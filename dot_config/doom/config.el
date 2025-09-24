@@ -1,29 +1,10 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;; Doom
-;; (setq use-package-always-defer t)
-
-;; User
 (setq user-full-name "Frestein"
       user-mail-address "frestein@tuta.io")
 
-;; Theme
 (setq doom-theme 'doom-gruvbox)
 
-;; Global Auto Revert
-;; A buffer can get out of sync with respect to its visited file on disk if that
-;; file is changed by another program. To keep it up to date, you can enable
-;; Auto Revert mode by typing M-x auto-revert-mode, or you can set it to be
-;; turned on globally with ‘global-auto-revert-mode’. I have also turned on
-;; Global Auto Revert on non-file buffers, which is especially useful for
-;; ‘dired’ buffers.
-(global-auto-revert-mode t)
-(setq global-auto-revert-non-file-buffers t)
-
-;; Line settings
-(setq display-line-numbers-type 'relative)
-
-;; Fonts
 (setq doom-font                (font-spec :family "Maple Mono NF" :size 14)
       doom-big-font            (font-spec :family "Maple Mono NF" :size 24)
       doom-variable-pitch-font (font-spec :family "Noto Sans" :size 14)
@@ -50,40 +31,11 @@
 (custom-set-faces!
   '((font-lock-comment-face font-lock-keyword-face) :slant italic))
 
-;; Shell
 (setq shell-file-name (executable-find "bash"))
 (when (executable-find "fish")
   (setq-default vterm-shell (executable-find "fish")
                 explicit-shell-file-name (executable-find "fish")))
 
-;; Personal Modules
-;; Telega
-(when (modulep! :app telega)
-  ;; Autostart
-  (if (daemonp)
-      (add-hook! server-after-make-frame (telega 'no-popup))
-    (add-hook! doom-after-init (telega 'no-popup))))
-
-;; Forgejo
-(when (modulep! :tools forgejo)
-  (setq fj-host "https://codeberg.org"
-        fj-user "Frestein"
-        fj-token-use-auth-source nil)
-
-  (defun frestein/fj-set-token ()
-    (setq fj-token (auth-source-pass-get 'secret "work/git/codeberg.org/api/fj.el")))
-
-  (if (daemonp)
-      (add-hook! server-after-make-frame (frestein/fj-set-token))
-    (add-hook! doom-init-ui (frestein/fj-set-token))))
-
-;; Smooth scroll
-(when (modulep! :ui smooth-scroll)
-  ;; Disable ultra-scroll
-  (remove-hook 'doom-first-input-hook #'ultra-scroll-mode)
-  (remove-hook 'doom-first-file-hook #'ultra-scroll-mode))
-
-;; Mappings
 (map! :n "C-a" #'evil-numbers/inc-at-pt
       :v "C-a" #'evil-numbers/inc-at-pt-incremental
       :v "C-S-a" #'evil-numbers/inc-at-pt
@@ -147,79 +99,37 @@
        (:when (modulep! :checkers jinx)
          :desc "Jinx mode" "j" #'jinx-mode)))
 
-;; XDG
+(when (modulep! :editor evil)
+  (when (modulep! :app telega)
+    (after! telega
+      (defun frestein/telega-chatbuf-cancel-both ()
+        (interactive)
+        (telega-chatbuf-filter-cancel)
+        (telega-chatbuf-thread-cancel))
+
+      (evil-collection-define-key 'normal 'telega-chat-mode-map
+        "_" #'frestein/telega-chatbuf-cancel-both
+        "Za" nil
+        "Zf" nil
+        "Zv" nil)))
+
+  (after! evil-snipe
+    (when (modulep! :app telega)
+      (dolist (mode '(telega-root-mode telega-chat-mode telega-chatbuf-mode))
+        (unless (memq mode evil-snipe-disabled-modes)
+          (push mode evil-snipe-disabled-modes))))
+    (when (modulep! :tools ebuku)
+      (unless (memq 'ebuku-mode evil-snipe-disabled-modes)
+        (push 'ebuku-mode evil-snipe-disabled-modes)))))
+
+(setq which-key-idle-delay 0.2
+      ;; BUG: https://github.com/justbur/emacs-which-key/issues/345
+      ;; which-key-show-operator-state-maps t
+      )
+
 (use-package! xdg
   :demand t)
 
-;; Dired
-(setq delete-by-moving-to-trash t)
-(setq dired-mouse-drag-files t)
-(setq mouse-drag-and-drop-region-cross-program t)
-
-(map! :map dired-mode-map
-      :v "u" #'dired-unmark)
-
-;; Dirvish
-(when (modulep! :emacs dired +dirvish)
-  (use-package! dirvish
-    :config
-    (dirvish-peek-mode t)
-
-    (setq dirvish-quick-access-entries
-          `(("h" "~/"                                 "Home")
-            ("d" ,(xdg-user-dir "DOWNLOAD")           "Downloads")
-            ("D" ,(xdg-user-dir "DOCUMENTS")          "Documents")
-            ("v" ,(xdg-user-dir "VIDEOS")             "Videos")
-            ("m" ,(xdg-user-dir "MUSIC")              "Music")
-            ("c" ,(getenv "XDG_CONFIG_HOME")          "Config")
-            ("C" "~/.local/share/chezmoi/dot_config/" "Dotfiles")
-            ("p" ,(xdg-user-dir "PICTURES")           "Pictures")
-            ("P" "~/Projects/"                        "Projects")
-            ("M" "/mnt/"                              "Drives")
-            ("t" "~/.local/share/Trash/files/"        "TrashCan")))
-
-    (setq dirvish-attributes '(collapse git-msg file-modes file-time)
-          dirvish-side-attributes '(collapse))
-
-    (when (modulep! :emacs dired +icons)
-      (setq dirvish-subtree-always-show-state t)
-      (cl-callf append dirvish-attributes '(nerd-icons))
-      (cl-callf append dirvish-side-attributes '(nerd-icons)))
-
-    (when (modulep! :ui vc-gutter)
-      ;; The vc-gutter module uses `diff-hl-dired-mode' + `diff-hl-margin-mode'
-      ;; for diffs in dirvish buffers. `vc-state' uses overlays, so they won't be
-      ;; visible in the terminal.
-      (when (or (daemonp) (display-graphic-p))
-        (push 'vc-state dirvish-side-attributes)))
-
-    (dirvish-define-preview eza (file)
-      "Use `eza' to generate directory preview."
-      :require ("eza")
-      (when (file-directory-p file)
-        `(shell . ("eza" "-al" "--group" "--group-directories-first" ,file))))
-
-    (push 'eza dirvish-preview-dispatchers)
-
-    (setq mouse-1-click-follows-link nil)
-
-    (map! :map dirvish-mode-map
-          "<mouse-1>" #'dirvish-subtree-toggle-or-open
-          "<mouse-2>" #'dired-mouse-find-file-other-window
-          "<mouse-3>" #'dired-mouse-find-file
-          :n "gd" #'dirvish-quick-access)))
-
-;; Git
-;; Magit
-(when (modulep! :tools magit)
-  (setq magit-repository-directories `(("~/Projects" . 2)
-                                       (,(xdg-user-dir "DOCUMENTS") . 1)
-                                       ("~/.local/share/chezmoi" . 1))))
-
-;; Projectile
-(setq projectile-project-search-path '(("~/Projects/" . 2)))
-
-;; Org
 (setq org-directory (concat (xdg-user-dir "DOCUMENTS") "/org")
       org-hide-emphasis-markers t
       org-log-done 'time)
@@ -297,8 +207,69 @@ If a region is active, emphasize it, else emphasize the word at point."
   (use-package! corg
     :hook (org-mode . corg-setup)))
 
-;; Languages
-;; Eglot
+(when (modulep! :tools magit)
+  (setq magit-repository-directories `(("~/Projects" . 2)
+                                       (,(xdg-user-dir "DOCUMENTS") . 1)
+                                       ("~/.local/share/chezmoi" . 1))))
+
+(setq projectile-project-search-path '(("~/Projects/" . 2)))
+
+(setq delete-by-moving-to-trash t
+      dired-mouse-drag-files t
+      mouse-drag-and-drop-region-cross-program t)
+
+(map! :map dired-mode-map
+      :v "u" #'dired-unmark)
+
+(when (modulep! :emacs dired +dirvish)
+  (use-package! dirvish
+    :config
+    (dirvish-peek-mode t)
+
+    (setq dirvish-quick-access-entries
+          `(("h" "~/"                                 "Home")
+            ("d" ,(xdg-user-dir "DOWNLOAD")           "Downloads")
+            ("D" ,(xdg-user-dir "DOCUMENTS")          "Documents")
+            ("v" ,(xdg-user-dir "VIDEOS")             "Videos")
+            ("m" ,(xdg-user-dir "MUSIC")              "Music")
+            ("c" ,(getenv "XDG_CONFIG_HOME")          "Config")
+            ("C" "~/.local/share/chezmoi/dot_config/" "Dotfiles")
+            ("p" ,(xdg-user-dir "PICTURES")           "Pictures")
+            ("P" "~/Projects/"                        "Projects")
+            ("M" "/mnt/"                              "Drives")
+            ("t" "~/.local/share/Trash/files/"        "TrashCan")))
+
+    (setq dirvish-attributes '(collapse git-msg file-modes file-time)
+          dirvish-side-attributes '(collapse))
+
+    (when (modulep! :emacs dired +icons)
+      (setq dirvish-subtree-always-show-state t)
+      (cl-callf append dirvish-attributes '(nerd-icons))
+      (cl-callf append dirvish-side-attributes '(nerd-icons)))
+
+    (when (modulep! :ui vc-gutter)
+      ;; The vc-gutter module uses `diff-hl-dired-mode' + `diff-hl-margin-mode'
+      ;; for diffs in dirvish buffers. `vc-state' uses overlays, so they won't be
+      ;; visible in the terminal.
+      (when (or (daemonp) (display-graphic-p))
+        (push 'vc-state dirvish-side-attributes)))
+
+    (dirvish-define-preview eza (file)
+      "Use `eza' to generate directory preview."
+      :require ("eza")
+      (when (file-directory-p file)
+        `(shell . ("eza" "-al" "--group" "--group-directories-first" ,file))))
+
+    (push 'eza dirvish-preview-dispatchers)
+
+    (setq mouse-1-click-follows-link nil)
+
+    (map! :map dirvish-mode-map
+          "<mouse-1>" #'dirvish-subtree-toggle-or-open
+          "<mouse-2>" #'dired-mouse-find-file-other-window
+          "<mouse-3>" #'dired-mouse-find-file
+          :n "gd" #'dirvish-quick-access)))
+
 (defun is-arch-linux-p ()
   "Return t if the current system is Arch Linux."
   (with-temp-buffer
@@ -316,7 +287,6 @@ If a region is active, emphasize it, else emphasize the word at point."
           (set-eglot-client! mode '("qmlls6"))
           (add-hook (intern (format "%s-local-vars-hook" mode)) #'lsp! 'append))))))
 
-;; WWW
 (setq browse-url-text-browser (executable-find "cha")
       browse-url-generic-program (executable-find "qutebrowser"))
 
@@ -352,9 +322,6 @@ If a region is active, emphasize it, else emphasize the word at point."
         (vterm-send-string (concat "g \C-u" encoded-url "\r"))
         (delete-other-windows)))))
 
-;; Eww
-;; Dependencies:
-;; - rdrview (https://github.com/eafer/rdrview)
 (defvar eww-urls
   '("www.opennet.ru" "lwn.net")
   "List of domains to open using eww browser.")
@@ -422,7 +389,6 @@ It should be the title of the web page as returned by `rdrview'."
   (map! :map eww-mode-map
         :n "R" #'frestein-eww-readable))
 
-;; Elfeed
 (when (modulep! :app rss)
   (after! elfeed
     (setq elfeed-search-filter "@2-week-ago +unread -youtube -reddit -x")
@@ -452,12 +418,6 @@ It should be the title of the web page as returned by `rdrview'."
               (group (:title . "Tech") (:elements (query . (and youtube tech))))
               (group (:title . "Music") (:elements (query . (and youtube music))))))))))
 
-;; Zen
-(when (modulep! :ui zen)
-  (setq +zen-text-scale 0
-        writeroom-width 100))
-
-;; Printer
 (after! lpr
   (setq lpr-lp-system t
         lpr-command "lp"
@@ -488,7 +448,6 @@ It should be the title of the web page as returned by `rdrview'."
                pdf-misc-print-program-args)))
         (pdf-misc-print-document filename)))))
 
-;; Pass
 (when (modulep! :tools pass)
   (when (executable-find "gopass")
     (setq backup-directory-alist
@@ -505,7 +464,16 @@ It should be the title of the web page as returned by `rdrview'."
     :config
     (setq pass-show-keybindings nil)))
 
-;; Hl-Todo
+(global-auto-revert-mode t)
+(setq global-auto-revert-non-file-buffers t)
+
+(setq display-line-numbers-type 'relative)
+
+(when (modulep! :ui smooth-scroll)
+  ;; Disable ultra-scroll
+  (remove-hook 'doom-first-input-hook #'ultra-scroll-mode)
+  (remove-hook 'doom-first-file-hook #'ultra-scroll-mode))
+
 (when (modulep! :ui hl-todo)
   (after! hl-todo
     (let ((frestein/hl-todo-keyword-faces
@@ -527,37 +495,31 @@ It should be the title of the web page as returned by `rdrview'."
                   (when faces (setcdr existing faces))
                 (push (cons a faces) hl-todo-keyword-faces)))))))))
 
-;; Which-Key
-(setq which-key-idle-delay 0.2)
+(when (modulep! :ui zen)
+  (setq +zen-text-scale 0
+        writeroom-width 100))
 
-;; BUG: https://github.com/justbur/emacs-which-key/issues/345
-;; which-key-show-operator-state-maps t
+(setq default-input-method "russian-computer"
+      calendar-week-start-day 1
+      confirm-kill-emacs nil)
 
-;; Evil
-(when (modulep! :editor evil)
-  (when (modulep! :app telega)
-    (after! telega
-      (defun frestein/telega-chatbuf-cancel-both ()
-        (interactive)
-        (telega-chatbuf-filter-cancel)
-        (telega-chatbuf-thread-cancel))
+(when (not (modulep! :ui doom-dashboard))
+  (setq initial-buffer-choice 'eshell))
 
-      (evil-collection-define-key 'normal 'telega-chat-mode-map
-        "_" #'frestein/telega-chatbuf-cancel-both
-        "Za" nil
-        "Zf" nil
-        "Zv" nil)))
+(when (modulep! :app telega)
+  ;; Autostart
+  (if (daemonp)
+      (add-hook! server-after-make-frame (telega 'no-popup))
+    (add-hook! doom-after-init (telega 'no-popup))))
 
-  (after! evil-snipe
-    (when (modulep! :app telega)
-      (dolist (mode '(telega-root-mode telega-chat-mode telega-chatbuf-mode))
-        (unless (memq mode evil-snipe-disabled-modes)
-          (push mode evil-snipe-disabled-modes))))
-    (when (modulep! :tools ebuku)
-      (unless (memq 'ebuku-mode evil-snipe-disabled-modes)
-        (push 'ebuku-mode evil-snipe-disabled-modes)))))
+(when (modulep! :tools forgejo)
+  (setq fj-host "https://codeberg.org"
+        fj-user "Frestein"
+        fj-token-use-auth-source nil)
 
-;; Misc
-(setq-default default-input-method "russian-computer")
+  (defun frestein/fj-set-token ()
+    (setq fj-token (auth-source-pass-get 'secret "work/git/codeberg.org/api/fj.el")))
 
-(setq calendar-week-start-day 1)
+  (if (daemonp)
+      (add-hook! server-after-make-frame (frestein/fj-set-token))
+    (add-hook! doom-init-ui (frestein/fj-set-token))))
