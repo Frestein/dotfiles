@@ -46,7 +46,6 @@
 .config/qutebrowser/.ruff_cache
 .config/qutebrowser/qsettings
 .config/qutebrowser/autoconfig.yml
-.config/rclone/
 .config/rustdesk/
 .config/scc/
 .config/silicon/
