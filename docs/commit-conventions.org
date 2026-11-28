@@ -184,6 +184,7 @@ scopes = [
   "quickshell",
   "qutebrowser",
   "qute-buku",
+  "rclone",
   "reverse-im",
   "rofimoji",
   "satty",
