@@ -45,6 +45,7 @@ type: description
 | =nvim=            | =nvim/*=                  | Subsystems move into the description                    |
 | =qutebrowser=     | =qb=, =qute=, =qutebrowser/*= | Full project name is unambiguous                        |
 | =hyprland=        | =hypr=, =hypr/*=            | Full compositor name; =hypr= is only the config directory |
+| =hyprland=        | =hypridle=, =hyprlock=, =hyprpaper=, =hyprtoolkit=, =hyprsunset= | Ecosystem components use =hyprland= with a subsystem prefix |
 | =chezmoi=         | =cz=, =ch=, =chezmoi/*=       | Short abbreviations were early experiments              |
 | =chezmoi-watcher= | =cz/watcher=              | A separate component, not a chezmoi subsystem           |
 
@@ -132,11 +133,7 @@ scopes = [
   "gsr",
   "handlr",
   "helix",
-  "hypridle",
   "hyprland",
-  "hyprlock",
-  "hyprpaper",
-  "hyprtoolkit",
   "ianny",
   "isync",
   "jamesdsp",
