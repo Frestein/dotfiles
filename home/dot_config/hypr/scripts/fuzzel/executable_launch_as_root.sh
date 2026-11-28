@@ -22,7 +22,8 @@ main() {
 	*) return ;;
 	esac
 
-	asroot "$@"
+	# Root GUI apps need the Wayland session environment.
+	ASROOT_FULL_ENV=1 asroot "$@"
 }
 
 main "$command"

@@ -1,28 +1,50 @@
 #!/usr/bin/env bash
 
+# Helpers are tried in order: `doas` with our askpass wrapper keeps the same
+# UX as `sudo -A`; `run0` is the systemd-native fallback for hosts without
+# an askpass-capable helper.
 run_with_privileges() {
-	if [ -n "$XDG_RUNTIME_DIR" ]; then
-		set -- "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "$@"
-	fi
-	if [ -n "$WAYLAND_DISPLAY" ]; then
-		set -- "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" "$@"
-	fi
-	if [ -n "$XDG_SESSION_TYPE" ]; then
-		set -- "XDG_SESSION_TYPE=$XDG_SESSION_TYPE" "$@"
-	fi
-	if [ -n "$LANG" ]; then
-		set -- "LANG=$LANG" "$@"
+	# Without arguments, `sudo -A env` would dump the root environment.
+	if [ "$#" -eq 0 ]; then
+		printf 'asroot: missing command\n' >&2
+		return 2
 	fi
 
+	# Only locale and terminal settings are forwarded by default. The GUI
+	# askpass helper reads display variables from the invoking shell, so
+	# leaking them into the root process is unnecessary for normal commands.
+	local -a forwarded_env=()
+	[ -n "${LANG:-}" ] && forwarded_env+=("LANG=$LANG")
+	[ -n "${TERM:-}" ] && forwarded_env+=("TERM=$TERM")
+
+	# GUI apps started as root need the session bus and display; opt in
+	# explicitly instead of forwarding them to every privileged command.
+	if [ "${ASROOT_FULL_ENV:-0}" = 1 ]; then
+		[ -n "${XDG_RUNTIME_DIR:-}" ] && forwarded_env+=("XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR")
+		[ -n "${WAYLAND_DISPLAY:-}" ] && forwarded_env+=("WAYLAND_DISPLAY=$WAYLAND_DISPLAY")
+		[ -n "${XDG_SESSION_TYPE:-}" ] && forwarded_env+=("XDG_SESSION_TYPE=$XDG_SESSION_TYPE")
+	fi
+
+	# Normally set by the shell profile, but do not depend on it. An empty
+	# array expands to zero words, leaving sudo's own configuration intact.
+	local -a askpass_env=()
+	if [ -z "${SUDO_ASKPASS:-}" ] && command -v askpass >/dev/null 2>&1; then
+		askpass_env+=("SUDO_ASKPASS=$(command -v askpass)")
+	fi
+
+	# `--` before the assignments ends option parsing; after an assignment
+	# GNU env treats it as the command name instead.
 	if command -v doas >/dev/null 2>&1 && command -v doas_askpass >/dev/null 2>&1; then
-		doas_askpass env "$@"
+		doas_askpass env -- "${forwarded_env[@]}" "$@"
 	elif command -v sudo-rs >/dev/null 2>&1; then
-		sudo-rs -A env "$@"
+		"${askpass_env[@]}" sudo-rs -A env -- "${forwarded_env[@]}" "$@"
 	elif command -v sudo >/dev/null 2>&1; then
-		sudo -A env "$@"
+		"${askpass_env[@]}" sudo -A env -- "${forwarded_env[@]}" "$@"
 	elif command -v run0 >/dev/null 2>&1; then
-		run0 env "$@"
+		run0 env -- "${forwarded_env[@]}" "$@"
 	else
+		# Silent failure here is confusing: every escalation path is gone.
+		printf 'asroot: no supported privilege helper found\n' >&2
 		return 1
 	fi
 }
