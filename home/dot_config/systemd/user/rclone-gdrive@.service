@@ -1,0 +1,23 @@
+[Unit]
+Description=Google Drive (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+RuntimeDirectory=gdrive
+ExecStartPre=/usr/bin/mkdir -p %t/gdrive/%i
+ExecStart=/usr/bin/rclone mount gdrive-%i: %t/gdrive/%i \
+  --vfs-cache-mode=full \
+  --vfs-cache-max-age=24h \
+  --vfs-cache-max-size=1G \
+  --attr-timeout=1m \
+  --dir-cache-time=1h \
+  --timeout=1m \
+  --contimeout=15s \
+  --low-level-retries=3
+ExecStop=/usr/bin/fusermount -zu %t/gdrive/%i
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target
