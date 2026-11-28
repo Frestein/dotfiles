@@ -64,6 +64,7 @@ locally with `git update-index --skip-worktree`, so they do not appear in
 - `home/dot_config/private_YouTube Music/encrypted_config.json.asc`
 - `home/dot_config/private_goofcord/GoofCord/encrypted_settings.json.asc`
 - `home/dot_config/private_qalculate/qalc.cfg`
+- `home/dot_config/rclone/encrypted_private_rclone.conf.asc`
 
 Never stage or commit these files unless the user explicitly asks to record
 significant changes. Before committing, check the protected files with
@@ -86,7 +87,8 @@ git update-index --skip-worktree -- \
   home/dot_config/doom/encrypted_bookmarks.eld.asc \
   "home/dot_config/private_YouTube Music/encrypted_config.json.asc" \
   home/dot_config/private_goofcord/GoofCord/encrypted_settings.json.asc \
-  home/dot_config/private_qalculate/qalc.cfg
+  home/dot_config/private_qalculate/qalc.cfg \
+  home/dot_config/rclone/encrypted_private_rclone.conf.asc
 ```
 
 ## Deprecated package data
