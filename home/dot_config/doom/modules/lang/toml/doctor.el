@@ -13,6 +13,6 @@
          "Can't find `toml-ts-mode'; Emacs 30.1+ is required.")
 
 (when (modulep! +lsp)
-  (unless (and (executable-find "tombi")
-               (executable-find "taplo"))
+  (unless (or (executable-find "tombi")
+              (executable-find "taplo"))
     (warn! "Couldn't find the tombi or taplo binary. LSP will be disabled.")))
