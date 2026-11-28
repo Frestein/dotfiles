@@ -7,6 +7,7 @@ if ! command -v hyprsunset >/dev/null 2>&1; then
 	exit 1
 fi
 
+BLUELIGHT_TEMPERATURE=${BLUELIGHT_TEMPERATURE:-6000}
 NOTIFY=0
 
 show_help() {
@@ -50,12 +51,30 @@ send_notify() {
 	fi
 }
 
-PID=$(pgrep -x hyprsunset)
-
-if [ -z "$PID" ]; then
-	hyprsunset >/dev/null 2>&1 &
-	send_notify low "Started"
-else
-	kill "$PID"
-	send_notify low "Stopped"
+# Profiles need the daemon alive; start it if it was killed manually.
+if ! pgrep -x hyprsunset >/dev/null 2>&1; then
+	systemctl --user start hyprsunset.service
+	i=0
+	while [ "$i" -lt 20 ] && ! pgrep -x hyprsunset >/dev/null 2>&1; do
+		sleep 0.1
+		i=$((i + 1))
+	done
 fi
+
+identity=$(hyprctl hyprsunset identity get 2>/dev/null | tr -d '[:space:]')
+
+case "$identity" in
+true)
+	hyprctl hyprsunset temperature "$BLUELIGHT_TEMPERATURE" >/dev/null 2>&1
+	send_notify low "On"
+	;;
+false)
+	hyprctl hyprsunset identity >/dev/null 2>&1
+	send_notify low "Off"
+	;;
+*)
+	echo "Error: cannot query hyprsunset identity" >&2
+	notify-send -u critical -h string:x-dunst-stack-tag:bluelight "Bluelight" "hyprsunset IPC unavailable"
+	exit 1
+	;;
+esac
