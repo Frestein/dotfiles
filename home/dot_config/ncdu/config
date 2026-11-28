@@ -1,3 +1,2 @@
 --color dark
---exclude GDrive
 --exclude .git

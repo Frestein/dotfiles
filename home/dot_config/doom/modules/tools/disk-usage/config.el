@@ -4,12 +4,12 @@
   :hook (disk-usage-mode . display-line-numbers-mode)
   :custom
   (disk-usage-du-args
-   "-sb --exclude=.git --exclude=GDrive")
+   "-sb --exclude=.git")
   (disk-usage--du-args
-   "-sb --exclude=.git --exclude=GDrive")
+   "-sb --exclude=.git")
   :config
   (defvar disk-usage-exclude-dirs
-    '(".git" "GDrive")
+    '(".git")
     "List of directory names to exclude from disk-usage calculations.")
 
   (defun disk-usage-filter-exclude (path _attributes)
