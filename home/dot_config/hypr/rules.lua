@@ -113,6 +113,14 @@ hl.window_rule { match = { title = "^org-agenda$" }, workspace = "special:agenda
 -- Game Launchers
 hl.window_rule { match = { class = "^(net.lutris.Lutris|steam)$" }, workspace = "6 silent" }
 
+-- Keep numbered workspaces alive across monitor hotplug. Workspace 1 is
+-- also the default for the only monitor, so reconnect restores focus to it
+-- instead of the first available empty workspace.
+hl.workspace_rule { workspace = "1", monitor = "HDMI-A-2", default = true, persistent = true }
+for i = 2, 6 do
+	hl.workspace_rule { workspace = tostring(i), persistent = true }
+end
+
 -- Smart border
 hl.workspace_rule { workspace = "w[tv1]", border_size = 0 }
 hl.window_rule { match = { float = true }, border_size = 2 }
