@@ -85,6 +85,16 @@
     { "action": "tool.use", "resource": "read:/home/frestein/.local/share/atuin/history.db*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*/atuin/history.db*", "effect": "deny" },
     { "action": "tool.use", "resource": "read:/home/frestein/.config/atuin/*", "effect": "deny" },
+
+    // Zoxide database: visited-directory history.
+    { "action": "tool.use", "resource": "read:/home/frestein/.local/share/zoxide/db.zed*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:/home/frestein/.local/share/zoxide/db.zed*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/zoxide/db.zed*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*zoxide q*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*zoxide edit*", "effect": "deny" },
+    // `z` and `zi` are zoxide's query aliases.
+    { "action": "tool.use", "resource": "shell:z *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:zi *", "effect": "deny" },
     { "action": "tool.use", "resource": "read:/home/frestein/.cache/cliphist/*", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:/home/frestein/.cache/cliphist/*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*/.cache/cliphist/*", "effect": "deny" },
