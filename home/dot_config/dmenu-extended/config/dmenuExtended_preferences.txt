@@ -10,7 +10,6 @@
     "frequently_used": 50,
     "global_ignore_folders": [],
     "ignore_folders": [
-        "~/GDrive/",
         "~/Tools/",
         "~/Music/",
         "~/Projects/",
