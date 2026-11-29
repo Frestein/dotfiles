@@ -86,6 +86,8 @@ rules and the table of deprecated aliases.
    regenerate the hook configuration.
 4. Do not rewrite published history. Amending your own most recent,
    unpublished commit is fine.
+5. Keep one logical change per commit. Split unrelated fixes, cleanups,
+   renames and data changes into separate commits, even in the same file.
 
 * Tooling
 
