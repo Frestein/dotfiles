@@ -114,7 +114,10 @@
                ((member set-name '("pl" "ple" "pom")) "pomicon")
                ((member set-name '("iec")) "ipsicon")
                ((member set-name '("dev")) "devicon")))
-             (icon-func (intern (concat "nerd-icons-" icon-set-name)))
+             (icon-func (progn
+                          (unless icon-set-name
+                            (user-error "Unknown nerd icon set in %S" name))
+                          (intern (concat "nerd-icons-" icon-set-name))))
              (icon (if color
                        (funcall icon-func name :face color)
                      (funcall icon-func name))))
