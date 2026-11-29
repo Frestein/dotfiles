@@ -599,7 +599,7 @@ argument - MSG to insert additional information after header."
               (lambda (reply)
                 (plist-put chat :telega-sponsored-messages reply))))))))
 
-  (defun fr/telega-video-play-incementally-mode ()
+  (defun fr/telega-video-play-incrementally-mode ()
     "Toggle telega video play incrementally mode."
     (interactive)
     (setopt telega-video-play-incrementally (not telega-video-play-incrementally))
