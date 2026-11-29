@@ -1,5 +1,6 @@
 #+title: Frestein's Doom Emacs
-#+author: Frestein (frestein@tuta.io)
+#+author: Frestein
+#+email: fresteinart@gmail.com
 #+description: Frestein's Doom Emacs config with personal modules.
 #+property: header-args :results silent
 #+startup: content
@@ -412,8 +413,7 @@ All Maple Font [[https://github.com/subframe7536/maple-font/blob/variable/source
 ** User
 
 #+begin_src elisp
-(setopt user-full-name "Frestein"
-        user-mail-address "frestein@tuta.io")
+(require 'user-identity)
 #+end_src
 
 ** Holidays

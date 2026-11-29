@@ -208,8 +208,7 @@
       (user-error "Cannot restart Emacs 28 or older"))
     (restart-emacs)))
 
-(setopt user-full-name "Frestein"
-        user-mail-address "frestein@tuta.io")
+(require 'user-identity)
 
 (setopt holiday-general-holidays nil)
 (setopt holiday-christian-holidays nil)
