@@ -42,7 +42,7 @@ type: description
 | Canonical   | Deprecated aliases                                     | Why                                                       |
 |-------------+--------------------------------------------------------+-----------------------------------------------------------|
 | =emacs=       | =doom=, =doom/*=, =agenda=, =calfw=, =compile-angel=, =consult-gh=, =corfu=, =dired=, =dirvish=, =eglot=, =elfeed=, =elfeed-org=, =ement=, =eshell=, =everywhere=, =eww=, =flycheck=, =ghostel=, =jinx=, =lang.commonlisp=, =magit=, =magit-todos=, =mu4e=, =org=, =org-agenda=, =org-contacts=, =org-roam=, =org-srs=, =osm=, =pdf-tools=, =reverse-im=, =symex=, =telega=, =trashed=, =vterm= | Emacs packages and modules move into the =emacs= scope as subsystem prefixes |
-| =nvim=        | =nvim/*=                                                 | Subsystems move into the description                      |
+| =nvim=        | =nvim/*=, =ai.supermaven=, =gitu=, =neovide=                 | Neovim plugins and GUIs move into the =nvim= scope          |
 | =qutebrowser= | =qb=, =qute=, =qutebrowser/*=                                | Full project name is unambiguous                          |
 | =hyprland=    | =hypr=, =hypr/*=                                           | Full compositor name; =hypr= is only the config directory   |
 | =hyprland=    | =hypridle=, =hyprlock=, =hyprpaper=, =hyprtoolkit=, =hyprsunset= | Ecosystem components use =hyprland= with a subsystem prefix |
@@ -60,7 +60,6 @@ the history except deprecated aliases and nested forms with a slash.
 #+begin_src toml :tangle no :eval never
 scopes = [
   "acb",
-  "ai.supermaven",
   "aliases",
   "android",
   "arch",
@@ -107,7 +106,6 @@ scopes = [
   "fuzzel",
   "fzf",
   "git",
-  "gitu",
   "gnupg",
   "gosuki",
   "gpg-agent",
@@ -132,7 +130,6 @@ scopes = [
   "mimeapps",
   "mpv",
   "msmtp",
-  "neovide",
   "newsboat",
   "nm-dmenu",
   "nord",
