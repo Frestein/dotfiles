@@ -53,13 +53,11 @@
          :n "Zs" #'telega-chatbuf-attach-sticker
          :n "Zz" #'telega-chatbuf-attach
          (:localleader
-          "@" #'fr/telega-chatbuf-inline-bot-choose
           (:prefix ("t" . "translate")
                    "r" #'telega-translate-region
                    "R" #'telega-translate-region-inplace
                    "a" #'telega-auto-translate-mode)
           (:prefix ("i" . "input")
-                   "b" #'fr/telega-chatbuf-inline-bot-choose
                    (:prefix ("f" . "format")
                     :desc "Bold"          "b" #'fr/telega-format-bold
                     :desc "Italic"        "i" #'fr/telega-format-italic
