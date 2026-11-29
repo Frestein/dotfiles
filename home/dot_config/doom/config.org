@@ -1361,6 +1361,7 @@ DIRECTION is `next' or `prev'. ARG is the prefix argument."
                                (or arg 0)
                              (- corfu--total (or arg 1)))))))))
 
+    ;; Adapted from doomemacs/modules@f054be8; extended for comint/eshell.
     (defadvice! fr/corfu-dabbrev-or-next (&optional arg)
       "Invoke `cape-dabbrev' but respect `evil-complete-all-buffers'.
 
