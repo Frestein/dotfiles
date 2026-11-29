@@ -32,6 +32,8 @@ output must preserve them.
 
 - Python: =ruff= for lint/format and =ty= for type checking, wired through
   =eglot-python-preset=/=rass=.
+- Emacs Lisp: =lisp-indent-line= and =lisp-indent-function= handle indentation;
+  there is no custom =lisp-indent-offset=, so do not hand-align.
 - Lua: =stylua= via apheleia, plus =lua-language-server=.
 - Shell: =shfmt= and =shellcheck=.
 - Typst: =typstyle=.
@@ -50,5 +52,6 @@ scopes, and body width rules.
 * Tooling
 
 Formatter and linter hooks are generated from [[file:tooling.org][docs/tooling.org]]
-into =prek.toml=. Install them with =prek install=. Language-specific
-formatters are wired there as the workflow grows.
+into =prek.toml=. Install them with =prek install=. Parentheses in =.el= files
+are checked by the =check-elisp-parens= hook; language-specific formatters are
+wired there as the workflow grows.
