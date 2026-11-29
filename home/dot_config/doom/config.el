@@ -2653,6 +2653,7 @@ current users."
                :query "mime:image/*"
                :key ?p)))
 
+    ;; Adapted from doomemacs/modules@f054be8.
     (defadvice! fr/mu4e-initialise-icons ()
       :override #'+mu4e-initialise-icons
       (setopt mu4e-use-fancy-chars t)
@@ -2698,6 +2699,7 @@ current users."
     ;; Adding emails to the agenda.
     ;; Perfect for when you see an email you want to reply to
     ;; later, but don't want to forget about.
+    ;; Adapted from doomemacs/modules@f054be8.
     (defadvice! fr/mu4e-capture-msg-to-agenda (arg)
       "Refile a message and add a entry in `+org-capture-emails-file' with a
 deadline.  Default deadline is today.  With one prefix, deadline
