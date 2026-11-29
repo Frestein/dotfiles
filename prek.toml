@@ -7,7 +7,7 @@ rev = "v4.5.0"
 [[repos.hooks]]
 id = "conventional-pre-commit"
 stages = ["commit-msg"]
-args = ["--scopes=acb,aliases,android,arch,arch-update,aria2,arkenfox,askpass,asroot,atuin,authinfo,auth-source,bash,bin,bottom,brightnessctl,brush,btop,buku,chezmoi,chromium,cliphist,clipmanager,common-lisp,conky,cups,delta,discord,dmenu,dmenu-ex,doas,downloadctl,ebuku,emacs,enchant,fastfetch,ff,firefox,fish,fj,flow,fontconfig,fonts,foot,fuzzel,fzf,git,gnupg,gosuki,gpg-agent,gpu-screen-recorder,gsr,handlr,helix,hyprland,ianny,isync,jamesdsp,kanata,kanata-switcher,kanata-swtcher,kitty,kvantum,lazygit,LICENSE,mako,mangohud,mime,mimeapps,mpv,msmtp,newsboat,nm-dmenu,nord,nvchecker,nvim,nyxt,oh-my-posh,omp,opencode,packages,pacman,pear,pipewire,profile,pulse,qalc,qs,qt6ct,quickshell,qutebrowser,qute-buku,rclone,rofimoji,satty,sbcl,screen,screenshot,scripts,sessionctl,shell,ssh,sudo,swayimg,systemd,television,termfilechooser,tessen,tridactyl,tv,typst,udiskie,uosc,uwsm,waybar,waypaper,wluma,wt,xdg,xonsh,xremap,yarn,yay,yazi,yt-dlp,yt-dlp-plugins,ytm,yt-x,zathura,zoxide,zsh"]
+args = ["--scopes=arch-update,atuin,bash,bottom,chezmoi,cliphist,conky,cups,discord,dmenu,emacs,enchant,fastfetch,firefox,fish,fontconfig,foot,fzf,git,gnupg,gsr,handlr,hyprland,isync,jamesdsp,kanata,kvantum,mako,mangohud,mime,mpv,msmtp,nvchecker,nvim,oh-my-posh,opencode,pacman,pipewire,pulse,qalc,qt6ct,qutebrowser,rclone,satty,scripts,shell,ssh,sudo,swayimg,systemd,termfilechooser,tessen,tridactyl,typst,udiskie,uwsm,war-thunder,waybar,waypaper,xdg,xonsh,yarn,yay,yazi,yt-dlp,yt-x,ytm,zathura,zoxide"]
 
 [[repos]]
 repo = "https://github.com/pre-commit/pre-commit-hooks"
