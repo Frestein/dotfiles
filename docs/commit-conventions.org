@@ -88,6 +88,11 @@ rules and the table of deprecated aliases.
    unpublished commit is fine.
 5. Keep one logical change per commit. Split unrelated fixes, cleanups,
    renames and data changes into separate commits, even in the same file.
+6. For Emacs changes tied to a single module, prefix the subject with that
+   module's path: `refactor(emacs): lang/pkgbuild: drop redundant mail address`.
+   Prefer `<category>/<module>`; a bare module name is fine when unambiguous
+   (`telega:`). Omit the prefix for shared config (`config.org`, `user-lisp`)
+   or cross-module changes.
 
 * Tooling
 
