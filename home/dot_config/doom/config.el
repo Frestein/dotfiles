@@ -1436,30 +1436,6 @@ Does nothing if `fr/magit-enable-conventional-commits' is nil."
   ;; (setopt org-display-custom-times t)
   ;; (setopt org-timestamp-custom-formats '("%Y-%m-%d %a" . "%Y-%m-%d %a %I:%M %p"))
 
-  (defun fr/org-fold-respect-startup-ignore-tag ()
-    "Fold according to `#+STARTUP:' and ignore folding for tags from `#+STARTUP_IGNORE:'."
-    (when (eq major-mode 'org-mode)
-      (save-excursion
-        (goto-char (point-min))
-        (let* ((case-fold-search t)
-               (ignore-line (when (re-search-forward
-                                   "^#\\+STARTUP_IGNORE:[ \t]*\\(.*\\)" nil t)
-                              (match-string 1)))
-               (ignore-tags (when ignore-line
-                              (mapcar #'downcase
-                                      (split-string ignore-line "[ \t]+" t)))))
-          (org-cycle-set-startup-visibility)
-          (when ignore-tags
-            (goto-char (point-min))
-            (cl-loop while (re-search-forward org-outline-regexp nil t)
-                     for tags = (mapcar #'downcase (org-get-tags))
-                     when (cl-intersection ignore-tags tags :test #'string=)
-                     do (progn
-                          (org-show-entry)
-                          (org-show-subtree))))))))
-
-  (add-hook 'org-mode-hook #'fr/org-fold-respect-startup-ignore-tag)
-
   ;; QoL
   (defun fr/org-emphasize-dwim (char)
     "Toggle org emphasis CHAR on word or selected region.
