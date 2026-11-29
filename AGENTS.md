@@ -8,9 +8,10 @@ Load the `journal` skill before running `journalctl`; user-unit logs live in
 the system journal and use `--user-unit=<name>.service`, not `--user -u`.
 
 Never run `chezmoi apply`, `chezmoi status`, `chezmoi diff`, `chezmoi init`,
-`chezmoi update`, `chezmoi add --encrypt`, or `chezmoi re-add` (including
-`--re-encrypt`). The latter copies deployed files back into the source state
-and can involve encrypted files.
+`chezmoi update`, `chezmoi add --encrypt`, `chezmoi re-add` (including
+`--re-encrypt`), or `chezmoi execute-template`. The latter can render
+secret-backed templates; re-add copies deployed files back into the source
+state and can involve encrypted files.
 Never read, edit, glob or grep files outside the repository root. Never read
 deployed files marked as sensitive by the chezmoi conventions (encrypted-source
 results, gopass-rendered configs, credentials, browser profiles, token stores,
