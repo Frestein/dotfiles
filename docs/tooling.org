@@ -218,6 +218,14 @@ name = "Check commit body width"
 entry = "python3 scripts/check-commit-body.py"
 language = "system"
 stages = ["commit-msg"]
+
+[[repos.hooks]]
+id = "check-elisp-parens"
+name = "Check Emacs Lisp parentheses"
+entry = "python3 scripts/check-elisp-parens.py"
+language = "system"
+stages = ["pre-commit"]
+files = "\\.el$"
 #+end_src
 
 * Regenerating
