@@ -39,7 +39,7 @@
     (setopt telega-sticker-animated-play t))
 
   (setopt telega-known-inline-bots (append telega-known-inline-bots
-                                           '("@vid" "@hbvidbot" "@hlebashbot" "@wiki" "@foursquare")))
+                                           '("@vid" "@wiki" "@foursquare")))
 
   (setopt telega-filter-button-width '(0.10 10 20))
 
