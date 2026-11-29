@@ -1315,68 +1315,50 @@ References:
 #+begin_src elisp
 (when (modulep! :completion corfu)
   (after! corfu
-    (defun fr/corfu--dabbrev-dwim (direction arg)
-      "Shared implementation for `fr/corfu-dabbrev-or-next'/`-last'.
-DIRECTION is `next' or `prev'. ARG is the prefix argument."
-      (if (and (or (eq major-mode 'eshell-mode)
-                   (derived-mode-p 'comint-mode))
-               (not (and (frame-live-p corfu--frame) (frame-visible-p corfu--frame))))
-          (let ((n (or arg 1)))
-            (if (derived-mode-p 'comint-mode)
-                ;; Comint support
-                (let ((cmd (if (eq direction 'next)
-                               'comint-next-matching-input-from-input
-                             'comint-previous-matching-input-from-input))
-                      (opposite (if (eq direction 'next)
-                                    'comint-previous-matching-input-from-input
-                                  'comint-next-matching-input-from-input)))
-                  (and (not (memq last-command (list cmd opposite)))
-                       (> n 1)
-                       (setq n (1+ n)))
-                  (call-interactively cmd)
-                  (setq this-command cmd))
-              ;; Eshell support
+    (defun fr/corfu--comint-history-dwim (direction arg)
+      "Handle DIRECTION/ARG in comint/eshell; return non-nil if handled."
+      (when (and (or (eq major-mode 'eshell-mode)
+                     (derived-mode-p 'comint-mode))
+                 (not (and (frame-live-p corfu--frame)
+                           (frame-visible-p corfu--frame))))
+        (let ((n (or arg 1)))
+          (if (derived-mode-p 'comint-mode)
+              ;; Comint support
               (let ((cmd (if (eq direction 'next)
-                             'eshell-next-matching-input-from-input
-                           'eshell-previous-matching-input-from-input))
+                             'comint-next-matching-input-from-input
+                           'comint-previous-matching-input-from-input))
                     (opposite (if (eq direction 'next)
-                                  'eshell-previous-matching-input-from-input
-                                'eshell-next-matching-input-from-input)))
+                                  'comint-previous-matching-input-from-input
+                                'comint-next-matching-input-from-input)))
                 (and (not (memq last-command (list cmd opposite)))
                      (> n 1)
                      (setq n (1+ n)))
                 (call-interactively cmd)
-                (setq this-command cmd))))
-        ;; Corfu logic
-        (if corfu--candidates
-            (if (eq direction 'next) (corfu-next arg) (corfu-previous arg))
-          (require 'cape)
-          (let ((cape-dabbrev-buffer-function
-                 (if (bound-and-true-p evil-complete-all-buffers)
-                     #'cape-same-mode-buffers
-                   #'current-buffer)))
-            (cape-dabbrev t)
-            (when (> corfu--total 0)
-              (corfu--goto (if (eq direction 'next)
-                               (or arg 0)
-                             (- corfu--total (or arg 1)))))))))
+                (setq this-command cmd))
+            ;; Eshell support
+            (let ((cmd (if (eq direction 'next)
+                           'eshell-next-matching-input-from-input
+                         'eshell-previous-matching-input-from-input))
+                  (opposite (if (eq direction 'next)
+                                'eshell-previous-matching-input-from-input
+                              'eshell-next-matching-input-from-input)))
+              (and (not (memq last-command (list cmd opposite)))
+                   (> n 1)
+                   (setq n (1+ n)))
+              (call-interactively cmd)
+              (setq this-command cmd))))))
 
-    ;; Adapted from doomemacs/modules@f054be8; extended for comint/eshell.
-    (defadvice! fr/corfu-dabbrev-or-next (&optional arg)
-      "Invoke `cape-dabbrev' but respect `evil-complete-all-buffers'.
-
-Intended to mimic `evil-complete-next', unless the popup is already open."
-      :override #'+corfu/dabbrev-or-next
+    (defadvice! fr/corfu-dabbrev-or-next-a (fn &optional arg)
+      :around #'+corfu/dabbrev-or-next
       (interactive "p")
-      (fr/corfu--dabbrev-dwim 'next arg))
+      (or (fr/corfu--comint-history-dwim 'next arg)
+          (funcall fn arg)))
 
-    (defadvice! fr/corfu-dabbrev-or-last (&optional arg)
-      "Invoke `cape-dabbrev' but respect `evil-complete-all-buffers'.
-
-Intended to mimic `evil-complete-previous', unless the popup is already open."
-      :override #'+corfu/dabbrev-or-last
+    (defadvice! fr/corfu-dabbrev-or-last-a (fn &optional arg)
+      :around #'+corfu/dabbrev-or-last
       (interactive "p")
-      (fr/corfu--dabbrev-dwim 'prev arg))))
+      (or (fr/corfu--comint-history-dwim 'prev arg)
+          (funcall fn arg)))))
 #+end_src
 
 *** Vertico
