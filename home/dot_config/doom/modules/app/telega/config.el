@@ -615,13 +615,6 @@ argument - MSG to insert additional information after header."
         (message "Telega-Debug mode enabled")
       (message "Telega-Debug mode disabled")))
 
-  (defun fr/telega-chatbuf-inline-bot-choose ()
-    "Select an inline bot from telega-known-inline-bots and insert it."
-    (interactive)
-    (let ((bot (completing-read "Choose inline bot: " telega-known-inline-bots nil t)))
-      (when bot
-        (insert bot " "))))
-
   (defun fr/telega-format--apply (entity-type)
     "Apply ENTITY-TYPE to region or word at point."
     (let ((bounds (if (use-region-p)
