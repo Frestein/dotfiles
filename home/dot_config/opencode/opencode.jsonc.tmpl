@@ -12,6 +12,7 @@
 
     // Close everything outside the Location and the worktree.
     { "action": "tool.use", "resource": "external_directory:*", "effect": "deny" },
+    { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/.local/share/chezmoi*", "effect": "allow" },
 
     // Allowlist: explicit exceptions go after the broad deny (last match wins).
     // Policy resources use absolute paths: `~` is not expanded there.

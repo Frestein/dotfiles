@@ -8,7 +8,8 @@
     "scrollbar": false,
     "thinking": "hide",
     "permissions": "prompt",
-    "image_preview": true
+    "image_preview": true,
+    "new_location": "launch"
   },
   "tabs": {
     "scope": "cwd",
