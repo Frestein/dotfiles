@@ -620,7 +620,7 @@ argument - MSG to insert additional information after header."
     (interactive)
     (let ((bot (completing-read "Choose inline bot: " telega-known-inline-bots nil t)))
       (when bot
-        (insert bot))))
+        (insert bot " "))))
 
   (defun fr/telega-format--apply (entity-type)
     "Apply ENTITY-TYPE to region or word at point."
