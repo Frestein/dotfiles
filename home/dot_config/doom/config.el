@@ -1604,6 +1604,17 @@ CHAR is passed to `fr/org-emphasize-dwim' (e.g. ?* for bold, ?/ for italic)."
 
     (setopt org-refile-targets '((org-agenda-files :maxlevel . 6)))
 
+    (defun fr/org--dwim-at-toc-heading-p (context)
+      "Return non-nil if CONTEXT is a toc-org heading."
+      (and (fboundp 'toc-org-insert-toc)
+           (bound-and-true-p toc-org-toc-org-regexp)
+           (save-excursion
+             (goto-char (org-element-property :begin context))
+             (string-match-p toc-org-toc-org-regexp
+                             (buffer-substring-no-properties
+                              (line-beginning-position)
+                              (line-end-position))))))
+
     ;; TODO: Send this upstream to Doom: `+org/dwim-at-point' should use
     ;; `toc-org-toc-org-regexp' and `org-archive-tag' instead of hardcoded
     ;; "TOC"/"ARCHIVE" tags.
@@ -1646,13 +1657,7 @@ If on a:
              (cond ((memq (bound-and-true-p org-goto-map)
                           (current-active-maps))
                     (org-goto-ret))
-                   ((and (fboundp 'toc-org-insert-toc)
-                         (save-excursion
-                           (goto-char (org-element-property :begin context))
-                           (let ((heading (buffer-substring-no-properties
-                                           (line-beginning-position) (line-end-position))))
-                             (and (boundp 'toc-org-toc-org-regexp)
-                                  (string-match-p toc-org-toc-org-regexp heading)))))
+                   ((fr/org--dwim-at-toc-heading-p context)
                     (toc-org-insert-toc)
                     (message "Updating table of contents"))
                    ((member org-archive-tag (org-get-tags))
@@ -1667,13 +1672,7 @@ If on a:
              ;; Update any metadata or inline previews in this subtree
              (org-update-checkbox-count)
              (org-update-parent-todo-statistics)
-             (when (and (fboundp 'toc-org-insert-toc)
-                        (save-excursion
-                          (goto-char (org-element-property :begin context))
-                          (let ((heading (buffer-substring-no-properties
-                                          (line-beginning-position) (line-end-position))))
-                            (and (boundp 'toc-org-toc-org-regexp)
-                                 (string-match-p toc-org-toc-org-regexp heading)))))
+             (when (fr/org--dwim-at-toc-heading-p context)
                (toc-org-insert-toc)
                (message "Updating table of contents"))
              (let* ((beg (if (org-before-first-heading-p)
