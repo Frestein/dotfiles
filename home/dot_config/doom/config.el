@@ -1604,8 +1604,9 @@ CHAR is passed to `fr/org-emphasize-dwim' (e.g. ?* for bold, ?/ for italic)."
 
     (setopt org-refile-targets '((org-agenda-files :maxlevel . 6)))
 
-    ;; INFO: Removed hardcoded "TOC"/"ARCHIVE" checks.
-    ;; Now uses toc-org-toc-org-regexp and org-archive-tag.
+    ;; TODO: Send this upstream to Doom: `+org/dwim-at-point' should use
+    ;; `toc-org-toc-org-regexp' and `org-archive-tag' instead of hardcoded
+    ;; "TOC"/"ARCHIVE" tags.
     (defadvice! fr/org-dwim-at-point (&optional arg)
       "Do-what-I-mean at point.
 
@@ -1689,9 +1690,10 @@ If on a:
                      (cl-find-if (lambda (o) (overlay-get o 'org-image-overlay))
                                  overlays)))
                (+org--toggle-inline-images-in-subtree beg end)
-               (if (or image-overlays latex-overlays)
-                   (org-clear-latex-preview beg end)
-                 (org--latex-preview-region beg end))))
+               (when (display-graphic-p)
+                 (if (or image-overlays latex-overlays)
+                     (org-clear-latex-preview beg end)
+                   (org--latex-preview-region beg end)))))
 
             (`clock (org-clock-update-time-maybe))
 
