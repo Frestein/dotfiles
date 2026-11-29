@@ -2106,6 +2106,7 @@ CHAR is passed to `fr/org-emphasize-dwim' (e.g. ?* for bold, ?/ for italic)."
                               (line-beginning-position)
                               (line-end-position))))))
 
+    ;; Adapted from doomemacs/modules@f054be8.
     ;; TODO: Send this upstream to Doom: `+org/dwim-at-point' should use
     ;; `toc-org-toc-org-regexp' and `org-archive-tag' instead of hardcoded
     ;; "TOC"/"ARCHIVE" tags.
