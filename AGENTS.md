@@ -16,7 +16,7 @@ anything excluded by `.chezmoiignore`) — read the source copy instead.
 Never invoke secret backends (`gopass`, `secret-tool`, `pass`), read shell
 histories or the zoxide database (`zoxide query`, `zoxide edit`, and the `z`/`zi`
 aliases), or print private key material. Shell commands are denied by the
-`policies` block in `home/dot_config/opencode/opencode.jsonc`; this rule explains why.
+`policies` block in `home/dot_config/opencode/opencode.jsonc.tmpl`; this rule explains why.
 
 ## Chezmoi source state
 
