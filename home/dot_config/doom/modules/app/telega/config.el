@@ -297,6 +297,7 @@
         (setq telega-mnz-mode-lighter
               (concat " " (telega-symbol 'mode) "Mnz")))))
 
+  ;; Adapted from telega.el@d1682e1.
   ;; INFO: Redesign, make topic icon optional.
   (defadvice! fr/telega-chatbuf-prompt-ins-topic (&optional max-width with-topic-icon-p)
     "Inserter for the current topic in the chatbuf's input prompt."
@@ -331,6 +332,7 @@
              :with-icon-p with-topic-icon-p
              :with-maybe-pin-p t))))))
 
+  ;; Adapted from telega.el@d1682e1.
   ;; INFO: Redesign topic.
   (defadvice! fr/telega-ins--message-header (msg &optional msg-chat msg-sender
                                                  addon-inserter)
