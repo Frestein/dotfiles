@@ -1,0 +1,232 @@
+#+title: Tooling
+#+author: Frestein
+#+email: fresteinart@gmail.com
+#+description: Machine-readable scope list and generated prek configuration.
+
+* Commit hooks
+
+The block below is the machine-readable list of canonical commit scopes. It
+contains every top-level scope from the history except deprecated aliases and
+nested forms with a slash. See [[file:commit-conventions.org][commit conventions]]
+for the human-readable rules.
+
+#+name: canonical-scopes
+#+begin_src toml :tangle no :eval never
+scopes = [
+  "acb",
+  "aliases",
+  "android",
+  "arch",
+  "arch-update",
+  "aria2",
+  "arkenfox",
+  "askpass",
+  "asroot",
+  "atuin",
+  "authinfo",
+  "auth-source",
+  "bash",
+  "bin",
+  "bottom",
+  "brightnessctl",
+  "brush",
+  "btop",
+  "buku",
+  "chezmoi",
+  "chromium",
+  "cliphist",
+  "clipmanager",
+  "common-lisp",
+  "conky",
+  "cups",
+  "delta",
+  "discord",
+  "dmenu",
+  "dmenu-ex",
+  "doas",
+  "downloadctl",
+  "ebuku",
+  "emacs",
+  "enchant",
+  "fastfetch",
+  "ff",
+  "firefox",
+  "fish",
+  "fj",
+  "flow",
+  "fontconfig",
+  "fonts",
+  "foot",
+  "fuzzel",
+  "fzf",
+  "git",
+  "gnupg",
+  "gosuki",
+  "gpg-agent",
+  "gpu-screen-recorder",
+  "gsr",
+  "handlr",
+  "helix",
+  "hyprland",
+  "ianny",
+  "isync",
+  "jamesdsp",
+  "kanata",
+  "kanata-switcher",
+  "kanata-swtcher",
+  "kitty",
+  "kvantum",
+  "lazygit",
+  "LICENSE",
+  "mako",
+  "mangohud",
+  "mime",
+  "mimeapps",
+  "mpv",
+  "msmtp",
+  "newsboat",
+  "nm-dmenu",
+  "nord",
+  "nvchecker",
+  "nvim",
+  "nyxt",
+  "oh-my-posh",
+  "omp",
+  "opencode",
+  "packages",
+  "pacman",
+  "pear",
+  "pipewire",
+  "profile",
+  "pulse",
+  "qalc",
+  "qs",
+  "qt6ct",
+  "quickshell",
+  "qutebrowser",
+  "qute-buku",
+  "rclone",
+  "rofimoji",
+  "satty",
+  "sbcl",
+  "screen",
+  "screenshot",
+  "scripts",
+  "sessionctl",
+  "shell",
+  "ssh",
+  "sudo",
+  "swayimg",
+  "systemd",
+  "television",
+  "termfilechooser",
+  "tessen",
+  "tridactyl",
+  "tv",
+  "typst",
+  "udiskie",
+  "uosc",
+  "uwsm",
+  "waybar",
+  "waypaper",
+  "wluma",
+  "wt",
+  "xdg",
+  "xonsh",
+  "xremap",
+  "yarn",
+  "yay",
+  "yazi",
+  "yt-dlp",
+  "yt-dlp-plugins",
+  "ytm",
+  "yt-x",
+  "zathura",
+  "zoxide",
+  "zsh",
+]
+#+end_src
+
+#+name: scope-list
+#+begin_src emacs-lisp :results raw :exports none
+(let ((file (or buffer-file-name
+                (error "Tangle this block from the Org file"))))
+  (with-temp-buffer
+    (insert-file-contents file)
+    (goto-char (point-min))
+    (re-search-forward "^#\\+name: canonical-scopes$")
+    (re-search-forward "^#\\+begin_src")
+    (let ((start (point))
+          scopes)
+      (re-search-forward "^#\\+end_src")
+      (save-restriction
+        (narrow-to-region start (match-beginning 0))
+        (goto-char (point-min))
+        (while (re-search-forward "\"\\([^\"]+\\)\"" nil t)
+          (push (match-string 1) scopes)))
+      (mapconcat #'identity (nreverse scopes) ","))))
+#+end_src
+
+The hook configuration below owns =prek.toml=; do not edit the generated file.
+
+#+begin_src toml :tangle ../prek.toml :noweb yes
+default_install_hook_types = ["pre-commit", "commit-msg"]
+
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.5.0"
+
+[[repos.hooks]]
+id = "conventional-pre-commit"
+stages = ["commit-msg"]
+args = ["--scopes=<<scope-list()>>"]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v5.0.0"
+
+[[repos.hooks]]
+id = "trailing-whitespace"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "end-of-file-fixer"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "mixed-line-ending"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "check-yaml"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "check-toml"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "check-merge-conflict"
+stages = ["pre-commit"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "check-commit-body"
+name = "Check commit body width"
+entry = "python3 scripts/check-commit-body.py"
+language = "system"
+stages = ["commit-msg"]
+#+end_src
+
+* Regenerating
+
+Tangle this file from the repository root:
+
+#+begin_src sh :eval no
+emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate nil) (org-babel-tangle-file \"docs/tooling.org\"))"
+#+end_src
+
+Install and update hooks with =prek install= and =prek update=. =prek.toml= is
+=linguist-generated=; keep that attribute.

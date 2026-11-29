@@ -1,0 +1,54 @@
+#+title: Formatting
+#+author: Frestein
+#+email: fresteinart@gmail.com
+#+description: Formatting conventions for this repository.
+
+* General
+
+- Edit owned source files only; never edit generated outputs directly.
+- Keep one trailing newline at the end of every text file.
+- No trailing whitespace.
+- Use LF line endings.
+- Follow the Emacs configuration for indentation; do not invent per-file rules.
+
+* Org
+
+- Align tables with =org-table-align=; never align them by hand.
+
+* Indentation
+
+Values come from [[file:../home/dot_config/doom/config.org][config.org]]; formatter
+output must preserve them.
+
+| Language     | Type   | Width |
+|--------------+--------+-------|
+| CSS / JSON   | tabs   | 2     |
+| Lua          | tabs   | 4     |
+| Shell / Fish | tabs   | 4     |
+| Typst        | spaces | 2     |
+| Python       | spaces | 4     |
+
+* Languages
+
+- Python: =ruff= for lint/format and =ty= for type checking, wired through
+  =eglot-python-preset=/=rass=.
+- Lua: =stylua= via apheleia, plus =lua-language-server=.
+- Shell: =shfmt= and =shellcheck=.
+- Typst: =typstyle=.
+- TOML: =tombi=, =python-toml-sort=.
+- Web/JSON/YAML/Markdown: =prettier=, =markdownlint-cli2=, =yamllint=,
+  =vscode-css-languageserver=, =vscode-json-languageserver=,
+  =yaml-language-server=.
+- Fennel: =fnlfmt=.
+- Prose: =typos=/=typos-lsp= and =enchant=/=jinx= for spelling.
+
+* Commit messages
+
+See [[file:commit-conventions.org][docs/commit-conventions.org]] for types,
+scopes, and body width rules.
+
+* Tooling
+
+Formatter and linter hooks are generated from [[file:tooling.org][docs/tooling.org]]
+into =prek.toml=. Install them with =prek install=. Language-specific
+formatters are wired there as the workflow grows.
