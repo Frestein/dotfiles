@@ -69,6 +69,7 @@ scopes = [
   "typst",
   "udiskie",
   "uwsm",
+  "vibe",
   "war-thunder",
   "waybar",
   "waypaper",
