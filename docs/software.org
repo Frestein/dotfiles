@@ -1,0 +1,96 @@
+#+title: Software configuration
+#+author: Frestein
+#+startup: content
+
+* Hyprland
+
+Generic Hyprland API, keybind rules, submaps, and hyprctl usage live in the
+global =hyprland= skill.
+
+** Structure
+
+- ~hyprland.lua~ - Basically an assembly file; open to suggestions on what else belongs here.
+- ~binds.lua~ - All keybinds and submaps.
+- ~rules.lua~ - Window, layer, and workspace rules.
+- ~autostart.lua~ - Startup hook.
+- ~lib/~ - Reusable logic.
+- ~scripts/~ - Scripts used only by Hyprland.
+- ~themes/~ - Color schemes.
+- ~wallpapers/hyprlock/~ - Lock screen wallpaper.
+- ~hypridle.conf~ - Configuration for hypridle.
+- ~hyprlock.conf~ - Configuration for hyprlock.
+- ~hyprpaper.conf~ - Configuration for hyprpaper.
+- ~hyprtoolkit.conf~ - Configuration for hyprtoolkit.
+
+* Qutebrowser
+
+** Structure
+
+- ~config.py~ - Main configuration and keybindings.
+- ~gruvbox.py~ - Color scheme.
+- ~greasemonkey/~ - Greasemonkey userscripts injected into pages.
+- ~userscripts/~ - Non-Greasemonkey userscripts spawned by qutebrowser.
+- External userscripts are declared in [[file:externals.org][externals.org]].
+
+** Advanced Content Blocker
+
+Greasemonkey userscripts that hide site-specific elements with CSS and provide
+an interactive selector picker. The scripts are public; the filter rules are
+stored separately and encrypted in the source state.
+
+*** Files
+
+| Purpose         | Source                                        | Target                                                              |
+|-----------------+-----------------------------------------------+---------------------------------------------------------------------|
+| Script template | [[file:../home/dot_config/private_qutebrowser/greasemonkey/private_advanced-content-blocker.user.js.tmpl][private_advanced-content-blocker.user.js.tmpl]] | =~/.config/qutebrowser/greasemonkey/advanced-content-blocker.user.js= |
+| Encrypted rules | [[file:../home/dot_config/private_qutebrowser/encrypted_private_acb-rules.json.asc][encrypted_private_acb-rules.json.asc]]          | =~/.config/qutebrowser/acb-rules.json=                                |
+| Picker script   | [[file:../home/dot_config/private_qutebrowser/greasemonkey/acb-picker.user.js][acb-picker.user.js]]                            | =~/.config/qutebrowser/greasemonkey/acb-picker.user.js=               |
+| Save helper     | [[file:../home/dot_config/private_qutebrowser/userscripts/executable_acb-add-rule][executable_acb-add-rule]]                       | =~/.config/qutebrowser/userscripts/acb-add-rule=                      |
+| Watcher entries | [[file:../home/dot_config/chezmoi-watcher/targets][targets]], [[file:../home/dot_config/chezmoi-watcher/quiet][quiet]]                                | =~/.config/chezmoi-watcher/{targets,quiet}=                           |
+
+*** Data flow
+
+The template reads the rules source with =include= and, once the source has
+been encrypted, pipes it through =decrypt=. =fromJson= turns the text into a
+map whose keys generate the =@match= lines, so no domain is ever written into
+the public template. The raw JSON text becomes =const filterRules= in the
+rendered script.
+
+=chezmoi apply= produces the target userscript with the rules embedded. The
+picker is a separate userscript with a wildcard =@match=, so it can run on any
+page, including one not yet in the rules. It copies a CSS selector to the
+Wayland clipboard; the save helper appends it to the deployed JSON atomically.
+The chezmoi watcher notices the change and runs =re-add=, which preserves the
+=encrypted_= attribute. One more =apply= regenerates the blocker with the new
+rule and its generated =@match=.
+
+*** Keybindings
+
+- =\bp= - Start or stop the element picker.
+- =\bq= - Stop the picker explicitly.
+- =\ba= - Save the picked selector into the rules file.
+
+Clicking the picker's overlay also closes it. =Esc= only reaches the page in
+passthrough mode.
+
+*** Adding a rule
+
+1. Open a page and press =\bp=.
+2. Click the element; its selector is copied to the clipboard.
+3. Press =\ba= to append the selector to the rules file.
+4. Run =chezmoi apply ~/.config/qutebrowser/greasemonkey/advanced-content-blocker.user.js=.
+5. Reload userscripts with =:greasemonkey-reload= and refresh the page.
+
+For a new domain no manual =@match= edit is needed: it is generated from the
+rules map on the next apply.
+
+*** Constraints
+
+- Clipboard access uses =wl-paste=; there is no X11 fallback.
+- The watcher target is in =quiet=, which suppresses only its success
+  notification. Failures still produce a desktop notification and a journal
+  line; lock-timeout failures are logged as warnings without a notification.
+  Journal: =journalctl --user-unit=chezmoi-watcher.service=.
+- Elements are hidden with =display: none !important=, not removed from the DOM.
+- Rules live in plaintext in the rendered target (=0600=), but only ciphertext
+  is stored in git.
