@@ -80,7 +80,9 @@ slow steps. Read `/tmp/opencode/chezmoi-debug.log`, then delete it.
 ## Special files
 
 - `.chezmoiignore` — target paths deliberately left unmanaged; also a hint about local state that should not be read.
-- `.chezmoiexternals/*.toml.tmpl` — external dependencies; the user refreshes them with `chezmoi apply`.
+- `.chezmoiexternals/*.toml.tmpl` — external dependencies. Without a flag,
+  chezmoi reuses cached externals until their `refreshPeriod`; after changing
+  an upstream URL or a pin, the user runs `chezmoi apply -R` to force a refresh.
 - `.chezmoiscripts/` — `run_once_*` and `run_onchange_*` hooks.
 - `.chezmoi.toml.tmpl` — GPG encryption plus `delta` pager and `nvim` merge command: another reason never to run chezmoi commands without a TTY.
 
