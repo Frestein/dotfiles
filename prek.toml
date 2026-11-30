@@ -1,3 +1,5 @@
+# Generated from docs/tooling.org - do not edit directly.
+
 default_install_hook_types = ["pre-commit", "commit-msg"]
 
 [[repos]]
