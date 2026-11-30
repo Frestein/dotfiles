@@ -60,7 +60,7 @@ add both attributes so forges track the Org file instead of the output.
 
 ## Hyprland config
 
-Project-specific details are in `docs/hyprland.org`.
+Project-specific details are in `docs/software.org`.
 
 ## Locally protected state files
 
