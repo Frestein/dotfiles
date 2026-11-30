@@ -10,10 +10,10 @@ description: >-
 # Neovim
 
 The config lives in `home/dot_config/nvim/` and deploys to `~/.config/nvim/`.
-Edit source files only; ask the user to run `chezmoi apply` afterwards. The
-current setup is LazyVim with lazy.nvim and needs Neovim 0.11+; a future move
-to the built-in `vim.pack` needs 0.12+. Check `nvim --version` before writing
-config.
+Follow the `chezmoi` skill for source-state rules and ask the user to apply
+changes. The current setup is LazyVim with lazy.nvim and needs Neovim 0.11+;
+a future move to the built-in `vim.pack` needs 0.12+. Check `nvim --version`
+before writing config.
 
 ## Layout and safe experiments
 

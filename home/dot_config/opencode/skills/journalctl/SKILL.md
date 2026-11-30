@@ -1,6 +1,10 @@
 ---
 name: journalctl
-description: 'Use when reading systemd logs with journalctl.'
+description: >-
+  Use when reading systemd logs with `journalctl` — reading user-unit logs
+  with `--user-unit=`, selecting the user journal with `--user`, or
+  distinguishing `--user-unit` from `-u`. Also triggered by requests to
+  inspect logs for a failed user service.
 ---
 
 # Reading systemd logs

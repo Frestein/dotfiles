@@ -9,18 +9,18 @@ This is supporting material for the `chezmoi` skill. Read it before renaming fil
 
 ## Source-state attributes
 
-| Source name | Target |
-| --- | --- |
-| `dot_gitconfig` | `~/.gitconfig` |
-| `dot_config/nvim/` | `~/.config/nvim/` |
-| `private_config.toml` | plain name, mode 0600/0700 on target |
-| `executable_script.sh` | plain name, executable bit set |
-| `symlink_config` | a symlink at the target |
-| `create_` | creates the file only if it is missing |
-| `modify_` | patches an existing file instead of replacing it |
-| `encrypted_config.asc` | decrypted on apply; never read its target |
-| `config.tmpl` | Go template, `.tmpl` removed in the target |
-| `config.literal` | copied verbatim, no template processing |
+| Source name            | Target                                           |
+| ---------------------- | ------------------------------------------------ |
+| `dot_gitconfig`        | `~/.gitconfig`                                   |
+| `dot_config/nvim/`     | `~/.config/nvim/`                                |
+| `private_config.toml`  | plain name, mode 0600/0700 on target             |
+| `executable_script.sh` | plain name, executable bit set                   |
+| `symlink_config`       | a symlink at the target                          |
+| `create_`              | creates the file only if it is missing           |
+| `modify_`              | patches an existing file instead of replacing it |
+| `encrypted_config.asc` | decrypted on apply; never read its target        |
+| `config.tmpl`          | Go template, `.tmpl` removed in the target       |
+| `config.literal`       | copied verbatim, no template processing          |
 
 `private_` is about filesystem permissions, not secrecy of the source file.
 

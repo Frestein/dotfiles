@@ -10,9 +10,9 @@ description: >-
 # Tridactyl
 
 The config lives in `home/dot_config/tridactyl/` and deploys to
-`~/.config/tridactyl/`. Edit source files only; the user runs `chezmoi apply`.
-Tridactyl is the Firefox counterpart of qutebrowser and shares its search
-engine data with it.
+`~/.config/tridactyl/`. Follow the `chezmoi` skill for source-state rules;
+the user applies changes. Tridactyl is the Firefox counterpart of
+qutebrowser and shares its search engine data with it.
 
 ## Path map
 
