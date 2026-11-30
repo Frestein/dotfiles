@@ -9,6 +9,17 @@
 - Always load the `chezmoi` skill before reading or editing any dotfile in
   the chezmoi repository.
 - Always load the `commit` skill before drafting a commit message.
+- Always load the `skill-authoring` skill when creating or editing a skill in
+  `home/dot_config/opencode/skills/` or `docs/externals.org`.
 - Skills may mention deployed paths such as `~/.config/...` or `~/.ssh/...`.
   Translate those writes into the chezmoi source state; never edit deployed
   targets or read local configs excluded by `.chezmoiignore`.
+
+# Formatting
+
+- Never align tables by hand. After editing a file, run the formatter from
+  `docs/formatting.org` on every changed file before reporting the work done:
+  `prettier --write` for Markdown/YAML/JSON, `org-table-align` for Org tables,
+  `stylua` for Lua, `shfmt` for shell, `ruff format` for Python.
+- Verify with `prettier --check` (or the equivalent formatter check) and
+  `git diff --check` before finishing.
