@@ -10,8 +10,9 @@ description: >-
 # Qutebrowser
 
 The config lives in `home/dot_config/private_qutebrowser/` and deploys to
-`~/.config/qutebrowser/`. Edit source files only; the user runs `chezmoi apply`.
-`docs/software.org` documents the layout and the content blocker data flow.
+`~/.config/qutebrowser/`. Follow the `chezmoi` skill for source-state rules;
+the user applies changes. `docs/software.org` documents the layout and the
+content blocker data flow.
 
 ## Path map
 

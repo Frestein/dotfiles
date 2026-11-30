@@ -16,7 +16,7 @@ never write to `/etc/systemd/system/` or use `sudo systemctl` for them.
 ## Before editing
 
 - Read the source unit in `home/dot_config/systemd/user/`, not the deployed
-  file, and ask the user to run `chezmoi apply` afterwards.
+  one, and follow the `chezmoi` skill for applying changes.
 - Check syntax with `systemd-analyze verify <source-file>`.
 - Reload with `systemctl --user daemon-reload`, then
   `systemctl --user enable --now <name>.service` (or `.timer`).
