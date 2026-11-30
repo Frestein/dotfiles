@@ -107,6 +107,44 @@ end)
   Prefer `--batch` and limit info calls. For live events use the event API,
   not polling.
 
+## Ecosystem configs
+
+Companion configs in `home/dot_config/hypr/` deploy to `~/.config/hypr/`.
+They use hyprlang, not Lua: `$VAR`, `source =` and `{}` blocks belong here,
+not in `hyprland.lua`.
+
+| Config             | Purpose                                                        |
+| ------------------ | -------------------------------------------------------------- |
+| `hyprlock.conf`    | Lock screen widgets; `source` pulls theme variables            |
+| `hypridle.conf`    | Idle listeners with `timeout`, `on-timeout`, `on-resume`       |
+| `hyprpaper.conf`   | Wallpaper daemon; `ipc = on` enables `hyprctl hyprpaper` calls |
+| `hyprsunset.conf`  | Time-based color-temperature profiles                          |
+| `hyprtoolkit.conf` | Toolkit colors                                                 |
+
+- `hyprlock.conf` supports `cmd[update:<ms>]` in label text; reuse theme
+  variables with `source`. hyprlock reads the file on launch — restart it.
+- `hypridle.conf` is normally run by `hypridle.service`; restart that service
+  after edits. `listener` blocks may also set `condition_cmd` and
+  `condition_retry`.
+- `hyprpaper.conf` only enables IPC and disables the splash; wallpapers are
+  set through `hyprctl hyprpaper ...`. Check `hyprpaper --help` for flags.
+- `hyprsunset.conf` and `hyprtoolkit.conf` are read at startup; restart the
+  matching daemon after a change.
+
+### Waybar
+
+`home/dot_config/waybar/` deploys to `~/.config/waybar/`. `config.jsonc` is
+JSONC with comments and a `$schema` header; `style.css`, `themes/`, `modules/`
+and `scripts/` live beside it. `executable_` in a source name sets the bit.
+
+- Module names in `modules-left` / `modules-center` / `modules-right` must
+  have matching `custom/<name>` blocks. Keep the schema URL when editing.
+- `reload_style_on_change: true` reloads CSS automatically. `killall -SIGUSR2
+waybar` reloads the config; `SIGUSR1` toggles visibility by default and can
+  be remapped with `on-sigusr1`.
+- Plain `jq` rejects the comments in JSONC. Validate with a JSONC-aware tool
+  or the editor, then check the bar visually after reload.
+
 ## Verification checklist
 
 1. `luac -p <config>` and `stylua --config-path <project stylua.toml> --check <config>`.
@@ -114,6 +152,9 @@ end)
 3. Apply the config using the project's workflow, then `hyprctl reload`.
 4. After reload: `hyprctl configerrors`, `hyprctl binds -j`, `hyprctl submap`,
    and `hyprctl repl` probes for runtime values.
+5. For ecosystem configs, restart the matching daemon (`hyprlock`,
+   `hypridle.service`, `hyprpaper`, `hyprsunset`) and reload waybar with
+   `SIGUSR2`; verify visually or with the tool's own logs.
 
 ## References
 
