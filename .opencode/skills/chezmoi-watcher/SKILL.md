@@ -1,6 +1,6 @@
 ---
 name: chezmoi-watcher
-description: 'Use when working on chezmoi-watcher.service, its targets/ignore files, or diagnosing why a watched file was or was not re-added.'
+description: "Use when working on chezmoi-watcher.service, its targets/ignore files, or diagnosing why a watched file was or was not re-added."
 ---
 
 # Chezmoi watcher
