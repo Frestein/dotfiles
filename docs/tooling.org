@@ -108,6 +108,8 @@ scopes = [
 The hook configuration below owns =prek.toml=; do not edit the generated file.
 
 #+begin_src toml :tangle ../prek.toml :noweb yes
+# Generated from docs/tooling.org - do not edit directly.
+
 default_install_hook_types = ["pre-commit", "commit-msg"]
 
 [[repos]]
