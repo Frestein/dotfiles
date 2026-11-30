@@ -21,6 +21,11 @@ histories or the zoxide database (`zoxide query`, `zoxide edit`, and the `z`/`zi
 aliases), or print private key material. Shell commands are denied by the
 `policies` block in `home/dot_config/opencode/opencode.jsonc.tmpl`; this rule explains why.
 
+Never read mpv viewing history or watch-later state: `watch_history.jsonl`,
+`recent/history.log`, files under the mpv watch-later directory, or any other
+local file containing the list of played files. Ask the user for metadata (file
+size, line count) instead of opening these files.
+
 ## Chezmoi source state
 
 All changes are made in the source state only, never in deployed targets
