@@ -96,7 +96,8 @@ chezmoi execute-template -f <source> > /tmp/opencode/rendered
 ## Externals
 
 - `.chezmoiexternals/*.toml.tmpl` defines git repositories and archives pulled into the target.
-- The user refreshes them with `chezmoi apply`; do not run that yourself.
+- The user refreshes them with `chezmoi apply -R`; a plain apply may reuse the
+  cache. Do not run that yourself.
 - `docs/externals.org` is the literate source for these files. Edit the Org
   document, never the generated `.toml.tmpl` files: `org-babel-tangle`
   overwrites them.

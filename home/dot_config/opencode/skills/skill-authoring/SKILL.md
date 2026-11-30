@@ -26,9 +26,12 @@ not copy them.
 | External | `docs/externals.org` → `.chezmoiexternals/opencode.toml.tmpl` | TerminalSkills and emacs-skills catalogs             |
 
 Edit source files only. For an external skill, add or change its entry in
-`docs/externals.org`, never the deployed file. `~/.config/opencode/skills` and
-`.opencode/skills` are discovery roots; later sources override earlier ones by
-ID, so avoid duplicate IDs. See https://opencode.ai/docs/skills/.
+`docs/externals.org`, never the deployed file. External skills are cached:
+after a source change or an upstream push, ask the user to run
+`chezmoi apply -R` so the cache is refreshed; a plain apply may reuse it.
+`~/.config/opencode/skills` and `.opencode/skills` are discovery roots; later
+sources override earlier ones by ID, so avoid duplicate IDs. See
+https://opencode.ai/docs/skills/.
 
 ## Frontmatter
 

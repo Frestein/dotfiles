@@ -49,7 +49,7 @@ not disable them to "clean up" state.
   `autoload.conf` and `auto_save_state.conf`.
 - `delete-current-file.lua` is the only local script in `scripts/`. Everything
   else comes from externals; change `docs/externals.org`, never the deployed
-  script or font files.
+  script or font files. Refresh them with `chezmoi apply -R`.
 - Streaming uses `ytdl-raw-options = cookies-from-browser=chromium:~/.local/share/qutebrowser`
   and a restrictive `ytdl-format`. Keep the qutebrowser path in sync with the
   browser profile; see the `yt-dlp` and `qutebrowser` skills. `yt-dlp` options

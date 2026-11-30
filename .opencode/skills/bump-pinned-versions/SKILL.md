@@ -29,13 +29,13 @@ Human-facing documentation is `docs/bump-pinned-versions.org`.
    `chore(chezmoi): externals: bump pinned versions` with one
    `- name: old -> new` line per change, then runs `nvtake` for the bumped
    names. If `nvtake` is skipped, nvchecker keeps reporting the same update.
-5. Ask the user to run `chezmoi apply` afterwards to refresh the externals,
+5. Ask the user to run `chezmoi apply -R` afterwards to refresh the externals,
    with a clean working tree before the real run.
 
 ## Manual single-pin path
 
 For one pin, edit `home/.chezmoidata/versions.toml`, show the diff and ask the
-user to commit, run `nvtake -c .nvchecker.toml <name>` and `chezmoi apply`.
+user to commit, run `nvtake -c .nvchecker.toml <name>` and `chezmoi apply -R`.
 Do not invent a new key: the value must match the nvchecker package name.
 
 ## Version hooks

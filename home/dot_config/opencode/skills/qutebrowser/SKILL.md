@@ -78,7 +78,7 @@ Emacs template and is irrelevant here.
 - Greasemonkey scripts under `greasemonkey/` are injected into pages and need
   `@match` metadata. Scripts under `userscripts/` are spawned by commands and
   need the `executable_` prefix in the source name. External scripts are
-  declared in `docs/externals.org`; refresh them through `chezmoi apply`, not
+  declared in `docs/externals.org`; refresh them with `chezmoi apply -R`, not
   by editing deployed files.
 - The advanced content blocker template reads `encrypted_private_acb-rules.json.asc`
   with `include | decrypt | fromJson` and generates one `@match` per domain.
