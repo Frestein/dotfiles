@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""qutebrowser userscript that saves a picked CSS selector into the ACB rules file.
+
+The rules file is machine-generated: keep its multiline JSON formatting and
+exclude it from any editor formatter.
+"""
+
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import urlparse
+
+INVALID_SELECTOR = re.compile(r"[{};@\r\n]")
+MAX_SELECTOR_LENGTH = 300
+
+
+def clean_text(text: str) -> str:
+    """Keep a status message on one line so qutebrowser parses it as one command."""
+    return " ".join(text.split())[:200]
+
+
+def message(level: str, text: str) -> None:
+    """Report the result back to qutebrowser."""
+    command = f"message-{level} {shlex.quote(clean_text(text))}"
+    fifo = os.environ.get("QUTE_FIFO")
+    if fifo:
+        with open(fifo, "w", encoding="utf-8") as stream:
+            stream.write(command + "\n")
+    else:
+        print(command, file=sys.stderr)
+
+
+def read_clipboard() -> str:
+    """Read the clipboard populated by the Greasemonkey picker (Wayland)."""
+    result = subprocess.run(
+        ["wl-paste"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(clean_text(result.stderr) or "wl-paste failed")
+    return result.stdout.strip()
+
+
+def rules_path() -> Path:
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return config_home / "qutebrowser" / "acb-rules.json"
+
+
+def main() -> int:
+    host = urlparse(os.environ.get("QUTE_URL", "")).hostname
+    if not host:
+        message("error", "ACB: cannot determine the current hostname")
+        return 1
+
+    try:
+        selector = read_clipboard()
+    except RuntimeError as error:
+        message("error", f"ACB: cannot read clipboard: {error}")
+        return 1
+
+    if (
+        not selector
+        or len(selector) > MAX_SELECTOR_LENGTH
+        or INVALID_SELECTOR.search(selector)
+    ):
+        message("error", "ACB: invalid CSS selector in clipboard")
+        return 1
+
+    path = rules_path()
+    try:
+        rules = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        message("error", f"ACB: cannot read rules: {error}")
+        return 1
+
+    selectors = rules.setdefault(host, [])
+    if selector in selectors:
+        message("info", f"ACB: rule already exists for {host}")
+        return 0
+    selectors.append(selector)
+
+    contents = json.dumps(rules, indent="\t", ensure_ascii=False) + "\n"
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=".acb-rules-",
+            delete=False,
+        ) as stream:
+            stream.write(contents)
+            temporary = Path(stream.name)
+        os.replace(temporary, path)
+    except OSError as error:
+        message("error", f"ACB: cannot save rules: {error}")
+        return 1
+
+    message("info", f"ACB: saved rule for {host}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

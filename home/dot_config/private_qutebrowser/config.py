@@ -291,6 +291,14 @@ bind("\\ra", "adblock-update")
 bind("\\rg", "greasemonkey-reload")
 
 # ---------------------------------------------------------------------------
+# Content blocker picker
+# ---------------------------------------------------------------------------
+
+bind("\\bp", "jseval --quiet --world main window.__acbStartPick()")
+bind("\\bq", "jseval --quiet --world main window.__acbStopPick()")
+bind("\\ba", "spawn -u acb-add-rule")
+
+# ---------------------------------------------------------------------------
 # Toggle
 # ---------------------------------------------------------------------------
 
