@@ -366,7 +366,7 @@ Recent shows a menu with recently played videos.
 #+begin_src toml :tangle ../home/.chezmoiexternals/mpv.toml.tmpl
 [".config/mpv/scripts/recent.lua"]
 type = "file"
-url = "https://raw.githubusercontent.com/Frestein/recent/refs/heads/master/recent.lua"
+url = "https://codeberg.org/Frestein/recent.mpv/raw/branch/main/recent.lua"
 refreshPeriod = "336h"
 #+end_src
 
