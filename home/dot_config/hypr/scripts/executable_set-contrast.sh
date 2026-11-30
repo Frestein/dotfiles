@@ -1,13 +1,23 @@
 #!/usr/bin/env bash
 
-# Poll the monitor with a lightweight DDC read instead of sleeping blindly.
-# A successful getvcp means I2C communication is up after DPMS resume.
+# Wait for DDC reads, then write twice: a same-value write can report success
+# while the monitor applies it only after it has settled post-DPMS.
 for _ in {1..20}; do
-    if ddcutil --maxtries 1,1,1 getvcp 12 >/dev/null 2>&1; then
-        exec ddcutil setvcp 12 79
-    fi
-    sleep 0.2
+	if ddcutil --maxtries 1,1,1 getvcp 12 > /dev/null 2>&1; then
+		break
+	fi
+	sleep 0.2
 done
 
-# Best effort if the monitor never answered.
-exec ddcutil setvcp 12 79
+for delay in 0 0.5; do
+	if [ "$delay" != 0 ]; then
+		sleep "$delay"
+	fi
+	for _ in {1..5}; do
+		if ddcutil setvcp 12 79 > /dev/null 2>&1; then
+			logger -t set-contrast -- "contrast write ok after ${delay}s"
+			break
+		fi
+		sleep 0.3
+	done
+done
