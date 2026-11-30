@@ -1,0 +1,64 @@
+// Generated from {{ .chezmoi.sourceFile }} - do not edit directly.
+{{- $rulesEncrypted := joinPath .chezmoi.sourceDir "dot_config/private_qutebrowser/encrypted_private_acb-rules.json.asc" -}}
+{{- $rulesPlain := joinPath .chezmoi.sourceDir "dot_config/private_qutebrowser/private_acb-rules.json" -}}
+{{- $rulesText := "" -}}
+{{- if stat $rulesEncrypted -}}
+{{- $rulesText = include $rulesEncrypted | decrypt -}}
+{{- else -}}
+{{- $rulesText = include $rulesPlain -}}
+{{- end -}}
+{{- $rules := $rulesText | fromJson }}
+// ==UserScript==
+// @name         Advanced Content Blocker
+// @namespace    http://tampermonkey.net/
+// @version      2.1.0
+// @description  Hides site-specific elements with CSS
+// @author       Frestein (fresteinart@gmail.com)
+{{- range $host, $selectors := $rules }}
+// @match        *://{{ $host }}/*
+{{- end }}
+// @grant        GM_addStyle
+// @run-at       document-start
+// ==/UserScript==
+
+(function () {
+    "use strict";
+
+    const filterRules = {{ $rulesText }};
+
+    function rulesForHost(host) {
+        const domains = Object.keys(filterRules)
+            .filter(
+                (domain) => host === domain || host.endsWith("." + domain),
+            )
+            .sort((left, right) => right.length - left.length);
+
+        return domains.flatMap((domain) => filterRules[domain]);
+    }
+
+    function applyCss() {
+        const selectors = rulesForHost(location.hostname);
+        if (selectors.length === 0) {
+            return true;
+        }
+        if (!document.documentElement) {
+            return false;
+        }
+
+        const css = selectors
+            .map((selector) => `${selector} { display: none !important; }`)
+            .join("\n");
+
+        try {
+            GM_addStyle(css);
+        } catch (error) {
+            console.error("Advanced Content Blocker: cannot inject CSS", error);
+            return false;
+        }
+        return true;
+    }
+
+    if (!applyCss()) {
+        document.addEventListener("DOMContentLoaded", applyCss, { once: true });
+    }
+})();
