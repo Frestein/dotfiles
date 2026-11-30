@@ -1,6 +1,6 @@
 ---
 name: journal
-description: 'Use when reading system logs in this dotfiles project, especially user units; never use `journalctl --user -u`.'
+description: "Use when reading system logs in this dotfiles project, especially user units; never use `journalctl --user -u`."
 ---
 
 # Journalctl in this project
