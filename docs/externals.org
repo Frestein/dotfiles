@@ -727,7 +727,8 @@ executable = true
 *** Opencode
 
 All Emacs skills are pulled from Frestein's own =emacs-skills= repository;
-entries track =refs/heads/main=.
+entries track =refs/heads/main=. Terminal skills come from the
+=TerminalSkills/skills= catalog, also tracking =refs/heads/main=.
 
 #+begin_src toml :tangle ../home/.chezmoiexternals/opencode.toml.tmpl
 # Generated from docs/externals.org - do not edit directly.
@@ -760,5 +761,23 @@ entries track =refs/heads/main=.
 [".config/opencode/skills/{{ $skill_file }}"]
 type = "file"
 url = {{ printf "%s%s" $emacs_skills_base $skill_file | quote }}
+{{- end }}
+
+{{- $terminal_skills_base := "https://raw.githubusercontent.com/TerminalSkills/skills/refs/heads/main/skills/" }}
+{{- $terminal_skills_files := list
+    "ffmpeg/SKILL.md"
+    "fzf/SKILL.md"
+    "gallery-dl/SKILL.md"
+    "rclone/SKILL.md"
+    "syncthing/SKILL.md"
+    "yazi/SKILL.md"
+    "yt-dlp/SKILL.md"
+}}
+
+{{- range $skill_file := $terminal_skills_files }}
+
+[".config/opencode/skills/{{ $skill_file }}"]
+type = "file"
+url = {{ printf "%s%s" $terminal_skills_base $skill_file | quote }}
 {{- end }}
 #+end_src

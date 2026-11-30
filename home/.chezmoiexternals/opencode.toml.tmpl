@@ -29,3 +29,21 @@
 type = "file"
 url = {{ printf "%s%s" $emacs_skills_base $skill_file | quote }}
 {{- end }}
+
+{{- $terminal_skills_base := "https://raw.githubusercontent.com/TerminalSkills/skills/refs/heads/main/skills/" }}
+{{- $terminal_skills_files := list
+    "ffmpeg/SKILL.md"
+    "fzf/SKILL.md"
+    "gallery-dl/SKILL.md"
+    "rclone/SKILL.md"
+    "syncthing/SKILL.md"
+    "yazi/SKILL.md"
+    "yt-dlp/SKILL.md"
+}}
+
+{{- range $skill_file := $terminal_skills_files }}
+
+[".config/opencode/skills/{{ $skill_file }}"]
+type = "file"
+url = {{ printf "%s%s" $terminal_skills_base $skill_file | quote }}
+{{- end }}
