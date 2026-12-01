@@ -1228,6 +1228,7 @@ Disable evil-snipe on specific modes.
 
 (map! :leader
       "x" nil
+      "e" #'embark-act
       (:prefix "x"
                (:when (modulep! :checkers syntax -flymake)
                  :desc "Toggle flycheck" "x" #'fr/flycheck-toggle-error-list))

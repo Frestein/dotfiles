@@ -61,6 +61,7 @@
        jinx
 
        :tools
+       agent
        ;; biome
        ;; blamer
        debugger
