@@ -53,6 +53,7 @@ set -q PAGER; or set -x PAGER less
 set -q LESS; or set -x LESS '-i -M -F'
 
 set -q BAT_THEME; or set -x BAT_THEME gruvbox-dark
+set -q RIPGREP_CONFIG_PATH; or set -x RIPGREP_CONFIG_PATH $XDG_CONFIG_HOME/ripgrep/ripgreprc
 
 set -q DOTNET_CLI_TELEMETRY_OPTOUT; or set -x DOTNET_CLI_TELEMETRY_OPTOUT 1
 set -q POWERSHELL_TELEMETRY_OPTOUT; or set -x POWERSHELL_TELEMETRY_OPTOUT 1
