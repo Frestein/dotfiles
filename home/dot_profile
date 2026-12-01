@@ -54,6 +54,7 @@ export PAGER=less
 export LESS='-i -M -F'
 
 export BAT_THEME=gruvbox-dark
+export RIPGREP_CONFIG_PATH="${RIPGREP_CONFIG_PATH:-$XDG_CONFIG_HOME/ripgrep/ripgreprc}"
 
 export DOTNET_CLI_TELEMETRY_OPTOUT="1"
 export POWERSHELL_TELEMETRY_OPTOUT="1"

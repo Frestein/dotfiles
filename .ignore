@@ -1,0 +1,4 @@
+# Generated files: search the Org/template sources instead.
+home/dot_config/doom/config.el
+home/.chezmoiexternals/*.toml.tmpl
+prek.toml
