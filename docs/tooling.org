@@ -161,6 +161,15 @@ language = "system"
 stages = ["commit-msg"]
 
 [[repos.hooks]]
+id = "check-commit-body-tests"
+name = "Test commit body checker"
+entry = "python3 -m unittest discover -s scripts/tests -p 'test_*.py'"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
 id = "check-elisp-parens"
 name = "Check Emacs Lisp parentheses"
 entry = "python3 scripts/check-elisp-parens.py"
@@ -178,4 +187,6 @@ emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate 
 #+end_src
 
 Install and update hooks with =prek install= and =prek update=. =prek.toml= is
-=linguist-generated=; keep that attribute.
+=linguist-generated=; keep that attribute. The =check-commit-body= hook has
+regression tests in =scripts/tests/=; the =check-commit-body-tests= hook runs
+them in the =pre-commit= stage.
