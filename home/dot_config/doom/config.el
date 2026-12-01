@@ -883,6 +883,7 @@ With prefix ARG, cycle backwards if ARG is negative."
 
 (map! :leader
       "x" nil
+      "e" #'embark-act
       (:prefix "x"
                (:when (modulep! :checkers syntax -flymake)
                  :desc "Toggle flycheck" "x" #'fr/flycheck-toggle-error-list))
