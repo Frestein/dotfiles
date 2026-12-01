@@ -32,7 +32,40 @@ instead of opening these files.
 
 All changes are made in the source state only, never in deployed targets
 under `$HOME`. Applying the source state is the user's responsibility.
-Never edit a target directly.
+Never edit a target directly. The one exception is `~/.vibe/config.toml`,
+see the Vibe config section below.
+
+## Vibe config
+
+`~/.vibe/config.toml` is machine-managed by the Vibe CLI: every saved
+setting rewrites the whole file, so comments and formatting are not
+preserved there and must not be expected. Edit this deployed target
+directly and treat it as machine output. `chezmoi-watcher.service` picks
+the file up and re-adds it into the source state, so do not hand-edit the
+source copy under `home/private_dot_vibe/` — the re-added result replaces
+it.
+
+Knowledge carried over from the comments of the old templated source:
+
+- Permission rules mirror the policies in
+  `home/dot_config/opencode/opencode.jsonc.tmpl`; the bash denylist in
+  turn mirrors the prohibitions in this file (chezmoi commands, secret
+  backends, clipboard and zoxide history).
+- `outside_workdir = "deny"` closes everything outside the working
+  directory; allowlist grants are checked before this boundary, and the
+  scratchpad stays exempt.
+- Shell allowlist/denylist entries match each compound-command part by
+  prefix: `command == pattern` or `command.startswith(pattern + " ")`.
+- File tools match entries with fnmatch over the absolute path; the
+  denylist is checked before the allowlist, so sensitive targets inside
+  the granted directories stay protected.
+- `sensitive_file_patterns` replaces the default (the `.env` family), so
+  keep those entries when adding secret files reachable through the
+  allowlisted directories; matches always ask, even on allowlisted paths.
+- `skill_paths` points at `~/.config/opencode/skills` to read the
+  OpenCode skills (including external catalogs) directly, no duplicates.
+- Telemetry and the Mistral experiments service are off; the experiments
+  service also drives the in-app experience surveys.
 
 ## Chezmoi data and templates
 
