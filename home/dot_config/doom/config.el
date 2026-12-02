@@ -921,7 +921,8 @@ With prefix ARG, cycle backwards if ARG is negative."
                (:when (modulep! :emacs dired)
                  :desc "Open directory in dirvish" "m" #'dirvish))
       (:prefix "h"
-               "e" #'fr/toggle-echo-area-messages)
+       :desc "Choose theme" "T" #'load-theme
+       :desc "Toggle echo-area" "e" #'fr/toggle-echo-area-messages)
       (:prefix "t"
        :desc "Automatic line breaking" "a" #'auto-fill-mode)
       (:prefix "n"
