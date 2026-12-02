@@ -76,6 +76,10 @@ return {
 			{ startup },
 		}
 
+		if vim.tbl_contains(LazyVim.config.json.data.extras, "plugins.extras.ui.seasonal-headers") then
+			opts.dashboard.preset.header = require("seasonal-headers").get_header()
+		end
+
 		return opts
 	end,
 }
