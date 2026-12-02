@@ -1,4 +1,28 @@
-local dashboard = require "modules.dashboard"
+---@type snacks.dashboard.Item[]
+local keys = {
+	{ icon = "󰦛 ", key = "s", desc = "Restore", action = ":lua require('persistence').load { last = true }" },
+	{ icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
+	{ icon = " ", key = "r", desc = "Recent", action = ":lua Snacks.dashboard.pick('oldfiles')" },
+	{ icon = "󱐁 ", key = "z", desc = "Zoxide", action = ":lua Snacks.picker.zoxide()" },
+	{ icon = " ", key = "S", desc = "Sessions", action = ":lua require('persistence').select()" },
+	{ icon = " ", key = "b", desc = "Keymaps", action = ":lua Snacks.dashboard.pick('keymaps')" },
+	{ icon = " ", key = "x", desc = "Extras", action = ":LazyExtras" },
+}
+
+local function startup()
+	local stats = require("lazy").stats()
+	local ms = math.floor(stats.startuptime)
+
+	return {
+		align = "center",
+		text = {
+			{ " Loaded ", hl = "footer" },
+			{ stats.loaded .. "/" .. stats.count, hl = "special" },
+			{ " plugins in ", hl = "footer" },
+			{ ms .. "ms", hl = "special" },
+		},
+	}
+end
 
 local function merge_keys(default_keys, user_keys)
 	local map = {}
@@ -39,8 +63,6 @@ return {
 	"folke/snacks.nvim",
 	optional = true,
 	opts = function(_, opts)
-		local keys = dashboard.keys
-
 		local merged = merge_keys(opts.dashboard and opts.dashboard.preset and opts.dashboard.preset.keys or {}, keys)
 		local desired_order = { "s", "p", "n", "f", "g", "r", "z", "S", "c", "b", "x", "l", "q" }
 
@@ -51,7 +73,7 @@ return {
 		opts.dashboard.sections = {
 			{ section = "header" },
 			{ section = "keys", gap = 1, padding = 1 },
-			{ dashboard.startup },
+			{ startup },
 		}
 
 		return opts
