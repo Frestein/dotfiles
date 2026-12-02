@@ -1004,6 +1004,20 @@ With prefix ARG, cycle backwards if ARG is negative."
         "M-q" #'vertico-quick-insert
         "M-q" #'vertico-quick-exit))
 
+(when (modulep! :completion vertico)
+  (when (modulep! :config default +bindings)
+    ;; Adapted from doomemacs/doomemacs@20393c7.
+    (defadvice! fr/man-or-woman ()
+      "Use `consult-man' at point when possible, falling back to `woman'."
+      :override #'+default/man-or-woman
+      (interactive)
+      (if (and (not (featurep :system 'macos))
+               (executable-find "man"))
+          (if (fboundp #'consult-man)
+              (consult-man (Man-default-man-entry))
+            (call-interactively (or (command-remapping #'man) #'man)))
+        (call-interactively #'woman)))))
+
 (setq abbrev-file-name (expand-file-name "abbrev.el" doom-user-dir))
 (setq save-abbrevs nil)
 
