@@ -55,15 +55,6 @@ return {
 				-- 	bg = colors.dark0,
 				-- },
 				QuickFixLine = { link = "Visual" },
-				--- mini.files ---
-				-- MiniFilesTitle = {
-				-- 	fg = colors.light4,
-				-- 	bg = colors.dark0,
-				-- },
-				-- MiniFilesTitleFocused = {
-				-- 	fg = colors.light2,
-				-- 	bg = colors.dark0,
-				-- },
 				--- foldtext.lua ---
 				-- FoldedSpace = {
 				-- 	fg = "NONE",
