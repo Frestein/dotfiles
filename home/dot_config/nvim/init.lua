@@ -4,5 +4,4 @@ require "config.lazy"
 require "config.compat"
 
 -- Load modules
-require("modules.improve-visual-block").setup()
 require "modules.punto-switcher"
