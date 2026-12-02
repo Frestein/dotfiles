@@ -51,7 +51,6 @@ o.foldlevelstart = 99
 o.foldlevel = 99
 o.foldmethod = "expr"
 o.foldexpr = "nvim_treesitter#foldexpr()"
-o.foldtext = require "modules.foldtext"
 
 --- Swap ---
 o.swapfile = false
