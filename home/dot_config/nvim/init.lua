@@ -2,6 +2,3 @@
 require "config.lazy"
 
 require "config.compat"
-
--- Load modules
-require "modules.punto-switcher"
