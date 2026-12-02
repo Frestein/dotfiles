@@ -49,7 +49,7 @@
   "refactoring.nvim": { "branch": "master", "commit": "179db16c5e8a7fff09065cf5780ba68798125fea" },
   "render-markdown.nvim": { "branch": "main", "commit": "d0eec75532054052517b493f70d9e804fb40a35c" },
   "scope.nvim": { "branch": "main", "commit": "d7b7e315975dee119248b818ed6785180b27c1f0" },
-  "seasonal-headers.nvim": { "branch": "main", "commit": "aa274779f564e8056453d4b11932a5fe8a58ad0a" },
+  "seasonal-headers.nvim": { "branch": "main", "commit": "27f7ed189af693dd3722b47c5c508c56800edef4" },
   "sibling-swap.nvim": { "branch": "main", "commit": "ae5aef7e62faf16228d570757e97ca92bf49f849" },
   "snacks.nvim": { "branch": "main", "commit": "882c996cf28183f4d63640de0b4c02ec886d01f2" },
   "todo-comments.nvim": { "branch": "main", "commit": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668" },
