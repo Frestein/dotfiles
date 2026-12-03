@@ -83,7 +83,7 @@
        tree-sitter
        tldr
        translate
-       zoxide
+       zox
 
        :os
        tty
