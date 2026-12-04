@@ -15,7 +15,7 @@
 
 ;;;###autoload
 (defun fr/chezmoi--evil-h ()
-  (if chezmoi-mode
+  (if (and chezmoi-mode (chezmoi--template-file-p (buffer-file-name)))
       (progn
         (add-hook 'evil-insert-state-entry-hook #'fr/chezmoi--evil-insert-state-enter nil 1)
         (add-hook 'evil-insert-state-exit-hook #'fr/chezmoi--evil-insert-state-exit nil 1))

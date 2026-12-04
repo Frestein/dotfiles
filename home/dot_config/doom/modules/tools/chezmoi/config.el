@@ -20,12 +20,27 @@
 
 (use-package! chezmoi
   :config
-  (setopt chezmoi-mode-overwrite-destination t)
+  ;; `lil/' marks code ported from Lillenne's fork and absent upstream; `fr/'
+  ;; is our own glue. Drop the prefix when preparing an upstream patch.
+  ;; Upstream dropped these knobs.
+  (defcustom fr/chezmoi-mode-overwrite-destination nil
+    "Always attach a hook to write to the target file in chezmoi buffers.
+If the target has been changed, it will be overwritten."
+    :group 'chezmoi
+    :type '(boolean))
 
-  (defcustom chezmoi-pager-command "less"
-    "Pager to use for chezmoi commands."
-    :type '(string)
-    :group 'chezmoi)
+  (defcustom fr/chezmoi-use-template-source-mode-regex '(".*")
+    "If any regex matches, activate the target file major mode in template files."
+    :group 'chezmoi
+    :type '(repeat string))
+
+  (setopt fr/chezmoi-mode-overwrite-destination t)
+
+  (defun fr/chezmoi--mode-overwrite-destination-h ()
+    "Always sync the target on save when the destination option is set.
+See `fr/chezmoi-mode-overwrite-destination'."
+    (when (and chezmoi-mode fr/chezmoi-mode-overwrite-destination)
+      (add-hook 'after-save-hook #'chezmoi-write nil t)))
 
   ;; Overridden because `chezmoi managed' inexplicably includes .chezmoiscripts,
   ;; breaking `chezmoi-find' logic.
@@ -39,7 +54,7 @@
 
   ;; Helper that collects every file under the chezmoi source directory,
   ;; used by `chezmoi-find' when invoked with a prefix argument.
-  (defun chezmoi--all-files ()
+  (defun fr/chezmoi--all-files ()
     "Return all managed files plus hidden chezmoi config files from source directory."
     (let* ((managed (chezmoi-managed-files))
            (source-files
@@ -52,6 +67,12 @@
                        append (mapcar #'abbreviate-file-name
                                       (directory-files-recursively abs ".*" nil))))))
       (delete-dups (append managed source-files))))
+
+  ;; Ported from the fork: upstream no longer provides this helper.
+  (defun fr/chezmoi--use-template (file)
+    "Return non-nil if FILE matches `fr/chezmoi-use-template-source-mode-regex'."
+    (cl-some (lambda (regex) (string-match-p regex file))
+             fr/chezmoi-use-template-source-mode-regex))
 
   ;; Extended to correctly handle hidden chezmoi files that are frequently
   ;; needed but missing from the original implementation.
@@ -69,7 +90,7 @@ configuration files."
     (interactive
      (list
       (let ((files (if current-prefix-arg
-                       (chezmoi--all-files)
+                       (fr/chezmoi--all-files)
                      (chezmoi-managed-files))))
         (chezmoi--completing-read "Select a dotfile to edit: "
                                   files
@@ -80,46 +101,53 @@ configuration files."
         (when source-file
           (find-file source-file)
           (let ((target-file (expand-file-name file)))
-            (when-let ((mode (and (chezmoi--use-template target-file)
-				  (assoc-default target-file auto-mode-alist 'string-match))))
-	      (let ((final-mode (or (assoc-default mode treesit-major-mode-remap-alist)
-				    (assoc-default mode major-mode-remap-alist)
-				    (assoc-default mode major-mode-remap-defaults)
-				    mode)))
-		(funcall
-		 (if (and (listp final-mode) (null (car final-mode)))
-		     (save-window-excursion
-		       (let* ((existed (get-file-buffer target-file))
-			      (_ (find-file target-file))
-			      (m major-mode))
-			 (unless existed (kill-current-buffer))
-			 m))
-		   final-mode))))
+            (when-let ((mode (and (fr/chezmoi--use-template target-file)
+                                  (assoc-default target-file auto-mode-alist 'string-match))))
+              (let ((final-mode (or (assoc-default mode treesit-major-mode-remap-alist)
+                                    (assoc-default mode major-mode-remap-alist)
+                                    (assoc-default mode major-mode-remap-defaults)
+                                    mode)))
+                (funcall
+                 (if (and (listp final-mode) (null (car final-mode)))
+                     (save-window-excursion
+                       (let* ((existed (get-file-buffer target-file))
+                              (_ (find-file target-file))
+                              (m major-mode))
+                         (unless existed (kill-current-buffer))
+                         m))
+                   final-mode))))
             (message target-file)
             (unless chezmoi-mode (chezmoi-mode))
             source-file)))))
 
+  (defun fr/chezmoi--show-buffer (buffer arg)
+    "Display BUFFER as a popup, selecting it only with a prefix ARG."
+    (display-buffer buffer)
+    (when arg
+      (when-let ((window (get-buffer-window buffer)))
+        (select-window window))))
+
   (defun fr/chezmoi-status (arg)
     "View output of `chezmoi status' in a status-buffer.
-If ARG is non-nil, switch to the status-buffer. "
+If ARG is non-nil, switch to the status-buffer."
     (interactive "i")
     (let ((b (get-buffer-create "*chezmoi-status*")))
       (with-current-buffer b
         (let ((inhibit-read-only t))
           (erase-buffer)
-          (chezmoi--locally
-           (shell-command (concat chezmoi-command " status --use-builtin-diff ") b))))
-      (unless arg
-        (let ((window (display-buffer b '((display-buffer-at-bottom)
-                                          (window-height . 0.25)))))
-          (select-window window)
-          (with-current-buffer b
-            (diff-mode)
-            (read-only-mode 1)
-            (whitespace-mode 0))))
+          (insert
+           (chezmoi--locally
+            (chezmoi--command-result-output
+             (chezmoi--run-command
+              (chezmoi--command-line "--no-pager status --use-builtin-diff")))))
+          (diff-mode)
+          (read-only-mode 1)
+          (whitespace-mode 0)))
+      (fr/chezmoi--show-buffer b arg)
       b))
 
-  ;; I don’t remember why I wrote it.
+  ;; Upstream's version uses `switch-to-buffer' (which ignores popup rules) and
+  ;; lets the configured delta pager emit ANSI codes, so override both.
   (defadvice! fr/chezmoi-diff (arg)
     "View output of `chezmoi diff' in a diff-buffer.
 If ARG is non-nil, switch to the diff-buffer."
@@ -129,23 +157,19 @@ If ARG is non-nil, switch to the diff-buffer."
       (with-current-buffer b
         (let ((inhibit-read-only t))
           (erase-buffer)
-          (chezmoi--locally
-           (shell-command (concat chezmoi-command " diff --use-builtin-diff "
-                                  "--pager " (shell-quote-argument chezmoi-pager-command))
-                          b))))
-      (unless arg
-        (let ((window (display-buffer b
-                                      '((display-buffer-pop-up-window)
-                                        (window-height . 0.50)))))
-          (select-window window)
-          (with-current-buffer b
-            (diff-mode)
-            (read-only-mode 1)
-            (whitespace-mode 0))))
+          (insert
+           (chezmoi--locally
+            (chezmoi--command-result-output
+             (chezmoi--run-command
+              (chezmoi--command-line "--no-pager diff --use-builtin-diff")))))
+          (diff-mode)
+          (read-only-mode 1)
+          (whitespace-mode 0)))
+      (fr/chezmoi--show-buffer b arg)
       b))
 
   ;; The original function does not support the --encrypt flag.
-  (defadvice! fr/chezmoi-dired-add-marked-files (arg)
+  (defadvice! fr/chezmoi-dired-add-marked-files (&optional arg)
     "Add files marked in Dired to source state.
 With universal argument ARG, adds `--encrypt' flag."
     :override #'chezmoi-dired-add-marked-files
@@ -155,24 +179,107 @@ With universal argument ARG, adds `--encrypt' flag."
                              (if arg "--encrypt " "")
                              (shell-quote-argument file)))))
 
-  (defun fr/chezmoi-dired-re-add-marked-files (arg)
-    "Re-add files marked in Dired to source state.
-With universal argument ARG, adds `--encrypt' flag."
-    (interactive "P")
+  (defun fr/chezmoi-dired-re-add-marked-files ()
+    "Re-add files marked in Dired to source state."
+    (interactive)
     (dolist (file (dired-get-marked-files))
       (shell-command (concat chezmoi-command " re-add "
-                             (if arg "--encrypt " "")
                              (shell-quote-argument file)))))
 
-  (when (modulep! :editor evil)
-    (add-hook! chezmoi-mode #'fr/chezmoi--evil-h)))
+  ;; Ported from Lillenne's fork: helpers and merge commands that upstream
+  ;; no longer ships.
+  (defun fr/chezmoi-source-file-p (file)
+    "Return non-nil if FILE is in the source state."
+    (string-prefix-p (expand-file-name fr/chezmoi-dir) (expand-file-name file)))
 
-;; TODO: Does not work
-;; https://github.com/tuh8888/chezmoi.el/issues/29#issuecomment-1678028390
-(use-package! chezmoi-cape
-  :when (modulep! :completion corfu)
-  :config
-  (add-to-list 'completion-at-point-functions #'chezmoi-capf))
+  (defun fr/chezmoi-template-file-p (file)
+    "Return non-nil if FILE is a chezmoi template file.
+Does not check if the file is managed by chezmoi."
+    (chezmoi--template-file-p (if (fr/chezmoi-source-file-p file)
+                                  file
+                                (chezmoi-source-file file))))
+
+  (defvar lil/chezmoi--merge-procs nil
+    "List of active chezmoi merge processes.")
+
+  (defun lil/chezmoi-merge (file)
+    "Run `chezmoi merge' on FILE.
+Requires chezmoi to be configured with an external mergetool."
+    (interactive
+     (list (chezmoi--completing-read "Select a dotfile to merge: "
+                                     (chezmoi-changed-files)
+                                     'project-file)))
+    (when (file-exists-p file)
+      (push (start-process-shell-command
+             "chezmoi" nil
+             (format "%s merge %s"
+                     chezmoi-command (shell-quote-argument file)))
+            lil/chezmoi--merge-procs)))
+
+  (defun lil/chezmoi-merge-all ()
+    "Run `chezmoi merge-all'."
+    (interactive)
+    (push (start-process-shell-command
+           "chezmoi" nil (format "%s merge-all" chezmoi-command))
+          lil/chezmoi--merge-procs))
+
+  (defun lil/chezmoi-merge-quit ()
+    "Kill all chezmoi merge processes started by `lil/chezmoi-merge'."
+    (interactive)
+    (dolist (process lil/chezmoi--merge-procs)
+      (kill-process process))
+    (setq lil/chezmoi--merge-procs nil))
+
+  (defun lil/chezmoi--get-ancestor (source-file)
+    "Return the ancestor of SOURCE-FILE from git HEAD as a temporary file."
+    (let* ((relative (file-relative-name source-file fr/chezmoi-dir))
+           (rev (string-trim
+                 (shell-command-to-string
+                  (format "git -C %s rev-parse --short HEAD"
+                          (shell-quote-argument fr/chezmoi-dir)))))
+           (temp-name (expand-file-name relative
+                                        (expand-file-name rev temporary-file-directory))))
+      (make-directory (file-name-directory temp-name) t)
+      (with-temp-file temp-name
+        (insert (shell-command-to-string
+                 (format "git -C %s show %s"
+                         (shell-quote-argument fr/chezmoi-dir)
+                         (shell-quote-argument (concat rev ":" relative))))))
+      temp-name))
+
+  (defun lil/chezmoi-template--buffer (template-file)
+    "Execute TEMPLATE-FILE and return a buffer with the result."
+    (unless (fr/chezmoi-template-file-p template-file)
+      (error "File: %s is not a chezmoi template file" template-file))
+    (let ((buf (get-buffer-create (generate-new-buffer-name template-file))))
+      (with-current-buffer buf
+        (insert (chezmoi-template-execute
+                 (with-temp-buffer
+                   (insert-file-contents template-file)
+                   (buffer-string)))))
+      buf))
+
+  (defun lil/chezmoi-ediff-merge (file)
+    "Start an `ediff-merge-with-ancestor' session of FILE.
+Merge source, target and ancestor.  Does not run `chezmoi merge'."
+    (interactive (list (buffer-file-name)))
+    (require 'ediff)
+    (let* ((target (chezmoi-target-file-p file))
+           (source-file (if target (chezmoi-source-file file) file))
+           (target-file (if target file (chezmoi-target-file file))))
+      (unless (and source-file target-file)
+        (user-error "Could not find source and target files for %s" file))
+      (ediff-merge-buffers-with-ancestor
+       (if (fr/chezmoi-template-file-p source-file)
+           (lil/chezmoi-template--buffer source-file)
+         (find-file source-file))
+       (find-file-noselect target-file)
+       (find-file-noselect (lil/chezmoi--get-ancestor source-file)))))
+
+  (when (modulep! :editor evil)
+    (add-hook! chezmoi-mode #'fr/chezmoi--evil-h))
+
+  (add-hook! chezmoi-mode #'fr/chezmoi--mode-overwrite-destination-h))
 
 (when (modulep! :editor file-templates)
   (advice-add #'fr/file-templates-in-emacs-dirs-p
@@ -181,3 +288,9 @@ With universal argument ARG, adds `--encrypt' flag."
               :override #'fr/chezmoi--file-templates-get-short-path-a))
 
 (add-hook! doom-after-modules-config #'fr/chezmoi--init-map-h)
+
+(set-popup-rule! "^\\*chezmoi-diff\\*$"
+  :side 'right :width 0.5 :slot 0 :ttl nil :quit t :select nil :modeline nil)
+
+(set-popup-rule! "^\\*chezmoi-status\\*$"
+  :side 'bottom :height 0.25 :slot 0 :ttl nil :quit t :select nil :modeline nil)

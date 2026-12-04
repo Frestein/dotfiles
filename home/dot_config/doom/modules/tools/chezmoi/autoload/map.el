@@ -12,8 +12,8 @@
          :desc "Show status" "s" #'fr/chezmoi-status
          :desc "Show diff" "d" #'chezmoi-diff
          :desc "Ediff file" "e" #'chezmoi-ediff
-         :desc "Ediff merge file" "E" #'chezmoi-ediff-merge
-         :desc "Merge file" "m" #'chezmoi-merge
+         :desc "Ediff merge file" "E" #'lil/chezmoi-ediff-merge
+         :desc "Merge file" "m" #'lil/chezmoi-merge
          :desc "Open source/target" "o" #'chezmoi-open-other
          :desc "Toggle display templates" "t" #'chezmoi-template-buffer-display
          :desc "Ripgrep" "g" #'fr/chezmoi-ripgrep
