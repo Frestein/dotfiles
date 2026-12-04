@@ -254,6 +254,17 @@ stripComponents = 2
 include = ["scripts/**"]
 #+end_src
 
+***** Autoload
+
+Autoload automatically adds directory entries to the playlist.
+
+#+begin_src toml :tangle ../home/.chezmoiexternals/mpv.toml.tmpl
+[".config/mpv/scripts/autoload.lua"]
+type = "file"
+url = "https://raw.githubusercontent.com/mpv-player/mpv/{{ .versions.mpv_autoload }}/TOOLS/lua/autoload.lua"
+refreshPeriod = "336h"
+#+end_src
+
 ***** Emacs-like minibuffer
 
 M-x provides an Emacs-like minibuffer.
