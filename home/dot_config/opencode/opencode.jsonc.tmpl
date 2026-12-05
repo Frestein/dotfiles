@@ -1,5 +1,31 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "numes/amazon/ergo-1.0:free",
+  "providers": {
+    "numes": {
+      "name": "Numes",
+      "package": "@opencode/ai/providers/openrouter",
+      "settings": {
+        "baseURL": "https://api.numes.ai/api/v1",
+        "apiKey": "{{ gopass `api/numes.ai/fresteinart@gmail.com/personal-opencode/inference` }}"
+      },
+      "models": {
+        "amazon/ergo-1.0:free": {
+          "name": "Ergo (free)",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"],
+            "temperature": true
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 131072
+          }
+        }
+      }
+    }
+  },
   "policies": [
     { "action": "tool.use", "resource": "shell:*chezmoi apply*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*chezmoi status*", "effect": "deny" },
@@ -88,6 +114,8 @@
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/msmtp/config", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/opencode/service.json", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/opencode/service.json", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/opencode/opencode.jsonc", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/opencode/opencode.jsonc", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/chromium/*", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/chromium/*", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/google-chrome/*", "effect": "deny" },
