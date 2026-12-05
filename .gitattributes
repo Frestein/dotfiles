@@ -5,3 +5,4 @@ docs/externals.org linguist-detectable=true
 docs/tooling.org linguist-detectable=true
 prek.toml linguist-generated=true
 home/.chezmoiexternals/*.toml.tmpl linguist-generated=true
+home/dot_config/nvim/headers/**/*.txt whitespace=-trailing-space
