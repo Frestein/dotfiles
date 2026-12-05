@@ -1,7 +1,6 @@
 ;;; tools/translate/config.el -*- lexical-binding: t; -*-
 
 (use-package! gt
-  :hook (doom-after-modules-config . +gt--init-map-h)
   :hook (gt-buffer-render-init . visual-line-mode)
   :commands (gt-setup gt-switch-translator)
   :config
@@ -40,3 +39,5 @@
 
   (set-popup-rule! (regexp-quote "*gt-result*")
     :actions '(fr/+popup-display-dynamic-side) :height .5 :width .5 :slot 1 :ttl 0))
+
+(add-hook! doom-after-modules-config :append #'+gt--init-map-h)

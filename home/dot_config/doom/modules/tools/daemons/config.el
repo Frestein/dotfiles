@@ -2,4 +2,4 @@
 
 (use-package! daemons)
 
-(add-hook! doom-after-modules-config #'fr/daemons--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/daemons--init-map-h)

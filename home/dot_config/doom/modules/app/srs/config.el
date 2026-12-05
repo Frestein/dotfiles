@@ -11,4 +11,4 @@
   :config
   (org-srs-ui-mode t))
 
-(add-hook! doom-after-modules-config #'fr/srs--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/srs--init-map-h)

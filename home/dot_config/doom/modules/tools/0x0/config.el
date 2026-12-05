@@ -2,4 +2,4 @@
 
 (use-package! 0x0)
 
-(add-hook! doom-after-modules-config #'fr/0x0--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/0x0--init-map-h)
