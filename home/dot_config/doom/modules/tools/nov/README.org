@@ -1,0 +1,43 @@
+# -*- doom-docs -*-
+#+title:    :tools nov
+#+subtitle: Read EPUB files
+#+created:  October 29, 2025
+
+* Description :unfold:
+EPUB reader with =nov=, opened automatically for =.epub= files. Reading
+positions are saved in the Doom cache directory.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:nov]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

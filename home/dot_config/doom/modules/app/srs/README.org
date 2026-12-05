@@ -1,0 +1,44 @@
+# -*- doom-docs -*-
+#+title:    :app srs
+#+subtitle: Spaced repetition with org-srs
+#+created:  October 29, 2025
+
+* Description :unfold:
+Spaced repetition for Org items built on =org-srs=. On Android the UI mode is
+enabled and item confirmation uses a command. Review keys are initialized after
+evil-collection.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:org-srs]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

@@ -1,0 +1,48 @@
+# -*- doom-docs -*-
+#+title:    :tools agent
+#+subtitle: ACP agents in Emacs
+#+created:  December 02, 2026
+
+* Description :unfold:
+Runs ACP agents inside Emacs with [[pkg:agent-shell]]. OpenCode is the preferred
+agent, and Mistral Vibe is registered as a second one. Sessions restore
+verbosely, the welcome message is hidden, and screenshots use =grimblast=.
+Bindings live under ~SPC a~ and in a local leader menu after evil-collection.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:agent-shell]]
+- [[package:acp]]
+- [[package:shell-maker]]
+
+** Hacks
+- Defines [[fns:fr/agent-shell-mistral-vibe-make-config]] to register Mistral Vibe.
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- the ACP agent CLIs you use, e.g. =opencode=.
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

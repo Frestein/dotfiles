@@ -1,0 +1,43 @@
+# -*- doom-docs -*-
+#+title:    :tools emureader
+#+subtitle: Document reader
+#+created:  November 03, 2026
+
+* Description :unfold:
+Integration for =emureader=. The reader directory points at the package's
+straight repo, and highlight-line is disabled in reader buffers.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:emureader]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

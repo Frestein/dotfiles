@@ -1,0 +1,50 @@
+# -*- doom-docs -*-
+#+title:    :tools chezmoi
+#+subtitle: Edit chezmoi-managed files in place
+#+created:  May 22, 2025
+
+* Description :unfold:
+Integration with =chezmoi= for editing source files while seeing their targets.
+The source directory comes from =$CHEZMOIROOT= or =chezmoi source-path=;
+saving a source buffer can write the destination, template buffers use the
+target's major mode, and [[cmd:chezmoi-find]] is extended with hidden config files.
+A =doctor.el= checks the CLI. Dired gets extra bindings.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:chezmoi]]
+
+** Hacks
+- Defines [[var:fr/chezmoi-dir]] and [[var:fr/chezmoi-doom-private-dir]].
+- Overrides [[fns:chezmoi-managed]] to drop =.chezmoi*= entries.
+- Restores upstream-dropped options [[var:fr/chezmoi-mode-overwrite-destination]] and
+  [[var:fr/chezmoi-use-template-source-mode-regex]].
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =chezmoi=.
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

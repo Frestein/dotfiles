@@ -1,0 +1,45 @@
+# -*- doom-docs -*-
+#+title:    :tools blamer
+#+subtitle: Git blame in the margin
+#+created:  October 05, 2025
+
+* Description :unfold:
+Shows Git blame information for the current line with [[pkg:blamer]]. The idle time
+is short, there is no line or offset limit, commits are shown as =- subject=,
+and the blame face is italic comment colour. Keys are initialized after
+evil-collection.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:blamer]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

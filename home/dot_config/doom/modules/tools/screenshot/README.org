@@ -1,0 +1,44 @@
+# -*- doom-docs -*-
+#+title:    :tools screenshot
+#+subtitle: Pretty code screenshots
+#+created:  July 29, 2025
+
+* Description :unfold:
+Renders code screenshots with =screenshot= using Maple Mono NF, line numbers,
+a width between 80 and 300 columns, rounded borders, padding and a soft shadow.
+The keys are initialized after evil-collection.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:screenshot]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

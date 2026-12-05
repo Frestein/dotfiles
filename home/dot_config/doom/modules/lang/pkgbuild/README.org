@@ -1,0 +1,49 @@
+# -*- doom-docs -*-
+#+title:    :lang pkgbuild
+#+subtitle: Edit and build Arch packages
+#+created:  March 06, 2026
+
+* Description :unfold:
+Editing for Arch Linux =PKGBUILD= files with [[major:pkgbuild-mode]]. It adds a
+Comint-based =makepkg= process, popup rules for =*PKGBUILD*= buffers and
+local leader commands for checksums, =.SRCINFO=, building, tagging and
+browsing the package URL. A =doctor.el= checks the LSP setup.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+- +lsp ::
+  Enable LSP support through =termux-language-server=. Requires
+  [[module::tools lsp]] and Eglot.
+
+** Packages
+- [[package:pkgbuild-mode]]
+
+** Hacks
+- Defines [[cmd:pkgbuild-makepkg]], [[cmd:pkgbuild-abort]] and a process sentinel on top of
+  Comint, marked as WIP in the source.
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =termux-language-server= (with +lsp).
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

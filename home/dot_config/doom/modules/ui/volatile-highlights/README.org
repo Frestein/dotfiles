@@ -1,0 +1,44 @@
+# -*- doom-docs -*-
+#+title:    :ui volatile-highlights
+#+subtitle: Flash changed regions
+#+created:  September 21, 2025
+
+* Description :unfold:
+Briefly highlights regions changed by commands with =volatile-highlights=.
+Pulse is the animation style, and Evil's paste commands are registered as
+extensions.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:volatile-highlights]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

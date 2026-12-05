@@ -1,0 +1,44 @@
+# -*- doom-docs -*-
+#+title:    :editor drag-stuff
+#+subtitle: Drag lines and regions around
+#+created:  August 05, 2025
+
+* Description :unfold:
+Drag lines and regions up, down, left and right. Enabled in prog, conf, Org and
+text buffers; [[kbd:M-hjkl]] moves in normal state and [[kbd:M-j]] / [[kbd:M-k]] also work in
+visual state.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:drag-stuff]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

@@ -1,0 +1,47 @@
+# -*- doom-docs -*-
+#+title:    :tools zox
+#+subtitle: Zoxide directory jumping
+#+created:  December 04, 2026
+
+* Description :unfold:
+Directory jumping with =zoxide= through =zox=. Visited files and projects are
+registered automatically, Eshell and Consult-Dir integration load when their
+modules are enabled, and Dired gets [[kbd:z]] bindings after evil-collection. A
+=doctor.el= checks =zoxide=.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:zox]]
+- [[package:eshell-z]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =zoxide=.
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./
