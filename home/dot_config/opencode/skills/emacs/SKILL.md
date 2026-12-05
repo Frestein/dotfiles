@@ -61,6 +61,9 @@ module shadows an official one with the same name.
   `:localleader`, `:prefix`) go before `:desc` and state keys (`:n`, `:i`, …),
   and a state applies only to the next key pair. Split unrelated binding
   groups into separate `map!` calls instead of nesting them.
+- Use `setq-hook!` instead of `add-hook` with a lambda that only sets
+  variables: it sets them buffer-locally, is idempotent, and `unsetq-hook!`
+  removes it.
 - Name keybinding helpers `fr/<module>--init-map-h`, where `<module>` is the
   module directory name (`fr/youtube--init-map-h` in `app/youtube`), and keep
   their docstrings in one form: `"Initialize <name> keybindings."` — `<name>`
