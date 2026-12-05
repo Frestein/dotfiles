@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/colorful--init-map-h ()
-  "Initialize colorful's mappings."
+  "Initialize colorful keybindings."
   (map! :leader
         (:prefix "t"
          :desc "Colorful mode" "C" #'global-colorful-mode)))

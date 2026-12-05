@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/zox--init-map-h ()
-  "Initialize zox's mappings."
+  "Initialize zox keybindings."
   (map! :n "gZ" #'zox-find-file)
 
   (map! :leader

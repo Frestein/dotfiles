@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/jinx--init-map-h ()
-  "Initialize jinx's mappings."
+  "Initialize jinx keybindings."
   (map! :leader
         (:prefix "t"
          :desc "Jinx mode" "j" #'jinx-mode)))

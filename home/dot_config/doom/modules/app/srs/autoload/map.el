@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/srs--init-map-h ()
-  "Initialize srs's mappings."
+  "Initialize srs keybindings."
   (map! :leader
         (:prefix "o"
          :desc "SRS review" "s" #'+org-srs-review-start-org-directory))

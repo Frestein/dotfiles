@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/consult-gh--init-map-h ()
-  "Initialize consult-gh's mappings."
+  "Initialize consult-gh keybindings."
   (map! :leader
         (:prefix "A"
          :desc "GitHub" "g" #'consult-gh)))

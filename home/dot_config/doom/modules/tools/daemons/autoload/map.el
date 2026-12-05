@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/daemons--init-map-h ()
-  "Initialize daemons's mappings."
+  "Initialize daemons keybindings."
   (map! :leader
         (:prefix "A"
          :desc "Daemons" "d" #'daemons)))

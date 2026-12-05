@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/blamer--init-map-h ()
-  "Initialize blamer's mappings."
+  "Initialize blamer keybindings."
   (map! :leader
         (:prefix "t"
          :desc "Blamer mode" "B" #'global-blamer-mode)))

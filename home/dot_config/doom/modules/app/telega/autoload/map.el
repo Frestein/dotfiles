@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/telega--init-map-h (&rest _)
-  "Initialize custom telega keybindings."
+  "Initialize telega keybindings."
   (evil-collection-define-key 'normal 'telega-chat-mode-map
     (kbd "RET") 'telega-chatbuf-newline-or-input-send)
 

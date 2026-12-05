@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/tldr--init-map-h ()
-  "Initialize tldr's mappings."
+  "Initialize tldr keybindings."
   (map! :leader
         (:prefix "h"
          :desc "TLDR" "t" #'tldr)))

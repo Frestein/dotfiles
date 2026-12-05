@@ -277,7 +277,7 @@ the variable `message-log-max'."
     (setopt eshell-banner-message ""))    ; Disable top banner message
 
   (defun fr/eshell--init-map-h ()
-    "Initialize custom eshell keybindings."
+    "Initialize eshell keybindings."
     (map! :map eshell-mode-map
           :n [return] #'eshell-send-input
           :n [S-return] #'+eshell/goto-end-of-prompt
@@ -577,7 +577,7 @@ rules and always open via `dired-find-file' instead."
         (dired-find-file))))
 
   (defun fr/dired--init-map-h ()
-    "Initialize custom dired keybindings."
+    "Initialize dired keybindings."
     (map! :map dired-mode-map
           :n "l" #'fr/dired-find-file-dwim
           :n "+" #'dired-create-empty-file

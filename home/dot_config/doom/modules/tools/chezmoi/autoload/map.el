@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/chezmoi--init-map-h ()
-  "Initialize chezmoi's mappings."
+  "Initialize chezmoi keybindings."
   (map! :leader
         (:prefix ("C" . "chezmoi")
          :desc "Find file in dotfiles" "f" #'chezmoi-find

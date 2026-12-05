@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/trashed--init-map-h ()
-  "Initialize trashed's mappings."
+  "Initialize trashed keybindings."
   (map! :leader
         (:prefix "f"
          :desc "Open trash can" "t" #'trashed)))
