@@ -3,6 +3,9 @@
 - Talk to the user in Russian.
 - Write code, comments, documentation, commit messages and other repository
   files in English unless the user explicitly asks for Russian.
+- If the current client does not provide the ask/question tool (for example
+  agent-shell in Emacs), ask in plain text at the end of the answer without
+  repeating the answer, then end the turn and wait for the user's next prompt.
 
 # Skills
 
