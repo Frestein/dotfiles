@@ -2358,21 +2358,13 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
       (add-hook (intern (format "%s-local-vars-hook" mode)) #'lsp! 'append))))
 
 (when (modulep! :lang web +tree-sitter)
-  (add-hook 'css-mode-hook (lambda ()
-                             (setopt indent-tabs-mode t)
-                             (setopt tab-width 2)
-                             (setopt css-indent-offset 2)))
-
-  (when (modulep! :lang web +tree-sitter)
-    (add-hook 'css-ts-mode-hook (lambda ()
-                                  (setopt indent-tabs-mode t)
-                                  (setopt tab-width 2)
-                                  (setopt css-indent-offset 2)))))
+  (setq-hook! '(css-mode-hook css-ts-mode-hook)
+    indent-tabs-mode t
+    tab-width 2
+    css-indent-offset 2))
 
 ;; Use tabs for indentation
-(add-hook 'sh-mode-hook
-          (lambda ()
-            (setopt indent-tabs-mode t)))
+(setq-hook! 'sh-mode-hook indent-tabs-mode t)
 
 (when (modulep! :lang sh +fish)
   (defun +fish-common-config (mode)
@@ -2390,9 +2382,7 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
     (+fish-common-config 'fish-mode))
 
   ;; Use tabs for indentation
-  (add-hook 'fish-mode-hook
-            (lambda ()
-              (setopt indent-tabs-mode t))))
+  (setq-hook! 'fish-mode-hook indent-tabs-mode t))
 
 (when (modulep! :editor evil +vimrc)
   (add-to-list 'auto-mode-alist '("tridactylrc\\'" . vimrc-mode)))
@@ -2475,7 +2465,7 @@ so `set-eglot-client!' can't reliably win that ordering race."
 (after! eww
   (setopt eww-readable-urls '("lwn\\.net"))
 
-  (add-hook 'eww-mode-hook (lambda () (setq-local doom-real-buffer-p t)))
+  (setq-hook! 'eww-mode-hook doom-real-buffer-p t)
 
   (set-popup-rule! "^\\*.*eww\\*$"
     :actions '(fr/+popup-display-dynamic-side)
