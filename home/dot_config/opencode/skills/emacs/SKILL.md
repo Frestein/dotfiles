@@ -50,6 +50,10 @@ for all Emacs evaluation — never `emacs --batch`.
 - Local modules live under `modules/<category>/<name>/` with an
   `empty_dot_doommodule` marker plus `config.el`, `packages.el` and `autoload/`.
   Keep that layout when adding one.
+- Write `map!` calls flat and separately: prefix keywords (`:leader`,
+  `:localleader`, `:prefix`) go before `:desc` and state keys (`:n`, `:i`, …),
+  and a state applies only to the next key pair. Split unrelated binding
+  groups into separate `map!` calls instead of nesting them.
 - `config.org` sets up gopass/password-store. Never invoke gopass or read
   secret backends, and do not document user-specific command keybindings in
   this skill (see `AGENTS.md`).
