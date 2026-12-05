@@ -54,9 +54,10 @@ module shadows an official one with the same name.
   the default `:tangle no` (see Verification).
 - `init.el` is the Doom module declaration (`doom!`); enable modules there and
   pin extra packages in `packages.el` with `package!` / `unpin!`.
-- Local modules live under `modules/<category>/<name>/` with an
-  `empty_dot_doommodule` marker plus `config.el`, `packages.el` and `autoload/`.
-  Keep that layout when adding one.
+- Local modules live under `modules/<category>/<name>/` with `config.el`,
+  `packages.el` and `autoload/`. `.doommodule` is optional; empty markers are
+  unnecessary and can confuse docs navigation, so omit them until the file
+  carries real v3 metadata.
 - Write `map!` calls flat and separately: prefix keywords (`:leader`,
   `:localleader`, `:prefix`) go before `:desc` and state keys (`:n`, `:i`, …),
   and a state applies only to the next key pair. Split unrelated binding
