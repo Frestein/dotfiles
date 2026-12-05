@@ -1004,9 +1004,8 @@ With prefix ARG, cycle backwards if ARG is negative."
   :when (modulep! :completion vertico)
   :config
   (map! :map vertico-map
-        "C-j" #'vertico-quick-jump
-        "M-q" #'vertico-quick-insert
-        "M-q" #'vertico-quick-exit))
+        "M-j" #'vertico-quick-jump
+        "M-i" #'vertico-quick-insert))
 
 (when (modulep! :completion vertico)
   (when (modulep! :config default +bindings)
