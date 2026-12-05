@@ -40,7 +40,7 @@ If the target has been changed, it will be overwritten."
     "Always sync the target on save when the destination option is set.
 See `fr/chezmoi-mode-overwrite-destination'."
     (when (and chezmoi-mode fr/chezmoi-mode-overwrite-destination)
-      (add-hook 'after-save-hook #'chezmoi-write nil t)))
+      (add-hook! 'after-save-hook :local #'chezmoi-write)))
 
   ;; Overridden because `chezmoi managed' inexplicably includes .chezmoiscripts,
   ;; breaking `chezmoi-find' logic.

@@ -46,8 +46,8 @@
           (comint-mode)
           (setq-local comint-prompt-regexp "^[^$#\n]*[#$%>] *")
           (setq-local comint-use-prompt-regexp t)
-          (add-hook 'comint-output-filter-functions
-                    #'comint-watch-for-password-prompt nil t))
+          (add-hook! 'comint-output-filter-functions
+            :local #'comint-watch-for-password-prompt))
         (display-buffer buf))
       (let ((proc (start-process-shell-command "makepkg" bufname command)))
         (set-process-filter proc #'comint-output-filter)
