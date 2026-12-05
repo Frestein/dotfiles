@@ -43,8 +43,8 @@ for all Emacs evaluation — never `emacs --batch`.
 ## Conventions
 
 - Keep Org section headers and `#+begin_src` blocks. Blocks marked
-  `:tangle no :eval no` stay out of `config.el`; ordinary elisp blocks tangle
-  to it by default.
+  `:tangle no :eval no` stay out of `config.el`; tangle the rest by overriding
+  the default `:tangle no` (see Verification).
 - `init.el` is the Doom module declaration (`doom!`); enable modules there and
   pin extra packages in `packages.el` with `package!` / `unpin!`.
 - Local modules live under `modules/<category>/<name>/` with an
@@ -60,10 +60,37 @@ for all Emacs evaluation — never `emacs --batch`.
 - Narrow tasks belong to the existing Emacs skills (`emacsclient`, `dired`,
   `open`, `highlight`, …); point to them instead of duplicating instructions.
 
+## Keybindings and evil-collection
+
+- Register every `fr/<module>--init-map-h` on `doom-after-modules-config` with
+  `:append`, so it runs after `evil-collection-init` and `evil-mode`.
+- Keep `<mode>-mode-map` bindings inside `fr/<module>--init-map-h`. Do not bind
+  mode maps from `after!` or `use-package :config`: the package may load before
+  `evil-collection-init` and evil-collection will overwrite the keys.
+- Use `add-hook! ... :append` for keybinding hooks instead of
+  `add-hook ... 'append`, and quote the hook: `(add-hook! 'eshell-mode-hook
+:append ...)`. An unquoted `eshell-mode-hook` is treated as a mode name and
+  becomes the nonexistent `eshell-mode-hook-hook`.
+- When a binding must live outside those functions, apply it after
+  evil-collection: `evil-collection-setup-hook` (runs after evil-collection
+  sets up a mode) or a mode hook with `:append`.
+- Verify the effective binding in a real mode buffer with `key-binding`, not
+  only in the mode's auxiliary keymap.
+
 ## Verification
 
-1. Tangle with `emacsclient`, then inspect the generated file:
-   `emacsclient --eval '(progn (find-file "/abs/path/to/config.org") (org-babel-tangle))'`.
+1. Tangle with `emacsclient`, overriding the default `:tangle no`, then
+   inspect the generated file:
+
+   ```elisp
+   (progn
+     (find-file "/abs/path/to/config.org")
+     (let ((org-babel-default-header-args
+            (cons (cons :tangle "yes")
+                  (assq-delete-all :tangle org-babel-default-header-args))))
+       (org-babel-tangle)))
+   ```
+
 2. Check parentheses and byte-compile changed elisp with `emacsclient` as
    described in the `emacsclient` skill.
 3. Show `git diff` and ask the user to apply, run `doom sync` when
