@@ -80,6 +80,9 @@
 **/README*
 **/LICENSE
 
+# Deploy module documentation, ignore README/LICENSE elsewhere
+!.config/doom/modules/*/*/README.org
+
 # $HOME/Tools/bgutil-ytdlp-pot-provider
 **/node_modules/
 **/build/
