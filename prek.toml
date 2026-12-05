@@ -18,10 +18,12 @@ rev = "v5.0.0"
 [[repos.hooks]]
 id = "trailing-whitespace"
 stages = ["pre-commit"]
+exclude = "^home/dot_config/nvim/headers/.*\\.txt$"
 
 [[repos.hooks]]
 id = "end-of-file-fixer"
 stages = ["pre-commit"]
+exclude = "^home/dot_config/nvim/headers/.*\\.txt$"
 
 [[repos.hooks]]
 id = "mixed-line-ending"
