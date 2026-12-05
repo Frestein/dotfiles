@@ -27,6 +27,13 @@ for all Emacs evaluation — never `emacs --batch`.
 | `~/.config/doom/encrypted_bookmarks.eld` | `encrypted_bookmarks.eld.asc` (encrypted; never read the target) |
 | `~/.config/emacs/user-lisp/*.el`         | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)          |
 
+Doom is split across repositories: core (`doomemacs/core`), official modules
+(`doomemacs/modules`) and community modules (`doomemacs/modules-contrib`).
+Modules load in `doom-module-load-path` order: `$DOOMDIR/modules`, then
+`~/.config/emacs/modules`, then
+`~/.config/emacs/sources/doom+/modules`. The first match wins, so a local
+module shadows an official one with the same name.
+
 ## Source versus generated
 
 - `config.org` is the literate source; `config.el` is tangled from it and is
@@ -64,6 +71,36 @@ for all Emacs evaluation — never `emacs --batch`.
   this skill (see `AGENTS.md`).
 - Narrow tasks belong to the existing Emacs skills (`emacsclient`, `dired`,
   `open`, `highlight`, …); point to them instead of duplicating instructions.
+
+## Module READMEs
+
+- Every local module has a `README.org` in Doom's module template shape:
+  `#+title: :category module`, `#+subtitle`, `#+created`, then Description,
+  Maintainers, Module flags, Packages, Hacks, TODO Changelog, Installation,
+  Usage, Configuration, Troubleshooting, FAQ and Appendix.
+  `doom/help-modules` and `doom/describe-module` are aliases for
+  `doom/docs-module`, which opens these files.
+- Start the file with `# -*- doom-docs -*-`. It opens the README in
+  `doom-docs-mode` (plain Org otherwise), which enables Doom's docs links:
+  - `package:` / `pkg:` for packages, `module:` for modules and flags
+    (`[[module::tools lsp]]`, `[[module:+lsp]]`),
+  - `var:`, `fns:`, `cmd:` for Elisp variables, functions and commands, and
+    `M-x:` when telling the reader to run a command,
+  - `mode:`, `major:`, `minor:`, `face:` for modes, major/minor modes and faces,
+  - `kbd:` for key sequences (`<leader>` and `<help>` are expanded in
+    `doom-docs-minor-mode`), `github:` for user handles, `repo:` for
+    issue/PR/tag refs (needs a `.doom` file), `sh:` for shell commands.
+  - The old `doom-package:`, `doom-module:`, `doom-user:`, `doom-ref:` and
+    `doom-suggest-*:` forms are gone.
+- `#+created` is the date of the module's first commit
+  (`git log --follow --diff-filter=A --format=%ad --date=short -- <path>`).
+- Take flags from the module's `init.el` entry and packages from
+  `packages.el`; document package extras shipped by the same recipe as flags.
+- Drop `#+since` for local modules. Do not use `doom-package:`,
+  `doom-module:`, `doom-contrib-*` or `doom-report:` links, nor fuzzy links
+  such as `[[:tools lsp]]`: they do not resolve locally and fail `org-lint`.
+  Use plain text or real URLs instead.
+- Maintainers reads `Maintained by Frestein.`
 
 ## Keybindings and evil-collection
 
