@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/yeetube--init-map-h ()
-  "Initialize yeetube's mappings."
+  "Initialize yeetube keybindings."
   (map! :leader
         (:prefix "A"
          :desc "YouTube (search)" "y" #'yeetube-search

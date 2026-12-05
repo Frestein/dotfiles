@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/pomm--init-map-h ()
-  "Initialize pomm's mappings."
+  "Initialize pomm keybindings."
   (map! :leader
         (:prefix "o"
          :desc "Third Time" "," #'pomm-third-time

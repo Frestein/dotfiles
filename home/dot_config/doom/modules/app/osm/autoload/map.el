@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/osm--init-map-h ()
-  "Initialize osm's mappings."
+  "Initialize osm keybindings."
   (map! :leader
         (:prefix "A"
          :desc "Osm" "m" #'osm-prefix-map)))

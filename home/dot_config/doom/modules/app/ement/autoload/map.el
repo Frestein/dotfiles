@@ -2,7 +2,7 @@
 
 ;;;###autoload
 (defun fr/ement--init-map-h ()
-  "Initialize ement's mappings."
+  "Initialize ement keybindings."
   (map! :leader
         (:prefix "A"
                  (:prefix ("e" . "ement")

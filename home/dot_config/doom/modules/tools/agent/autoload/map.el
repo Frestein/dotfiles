@@ -21,7 +21,7 @@ With universal prefix ARG, use DWIM context."
 
 ;;;###autoload
 (defun fr/agent--init-map-h ()
-  "Initialize agent-shell mappings."
+  "Initialize agent-shell keybindings."
   (map! :leader
         (:prefix ("a" . "agent")
          :desc "Agent shell" "a" #'fr/agent-shell
