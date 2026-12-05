@@ -33,4 +33,4 @@
           (list #'agent-shell-opencode-make-agent-config
                 #'fr/agent-shell-mistral-vibe-make-config)))
 
-(add-hook! doom-after-modules-config #'fr/agent--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/agent--init-map-h)
