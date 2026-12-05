@@ -54,9 +54,11 @@ for all Emacs evaluation — never `emacs --batch`.
   `:localleader`, `:prefix`) go before `:desc` and state keys (`:n`, `:i`, …),
   and a state applies only to the next key pair. Split unrelated binding
   groups into separate `map!` calls instead of nesting them.
-- Docstrings of `fr/<module>--init-map-h` helpers follow one form:
-  `"Initialize <name> keybindings."` — `<name>` is the mode or package,
-  without a possessive, one line ending with a period.
+- Name keybinding helpers `fr/<module>--init-map-h`, where `<module>` is the
+  module directory name (`fr/youtube--init-map-h` in `app/youtube`), and keep
+  their docstrings in one form: `"Initialize <name> keybindings."` — `<name>`
+  is the mode or module name, without a possessive, one line ending with a
+  period.
 - `config.org` sets up gopass/password-store. Never invoke gopass or read
   secret backends, and do not document user-specific command keybindings in
   this skill (see `AGENTS.md`).
