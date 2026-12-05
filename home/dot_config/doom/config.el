@@ -1140,8 +1140,7 @@ making an abbreviation to a function."
 
 (when (modulep! :ui smooth-scroll)
   ;; Disable ultra-scroll
-  (remove-hook 'doom-first-input-hook #'ultra-scroll-mode)
-  (remove-hook 'doom-first-file-hook #'ultra-scroll-mode))
+  (remove-hook! '(doom-first-input-hook doom-first-file-hook) #'ultra-scroll-mode))
 
 (when (modulep! :ui zen)
   (setopt +zen-text-scale 0.0)

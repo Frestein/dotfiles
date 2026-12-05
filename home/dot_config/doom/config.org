@@ -1551,8 +1551,7 @@ Disable ws-butler in Org Mode.
 #+begin_src elisp
 (when (modulep! :ui smooth-scroll)
   ;; Disable ultra-scroll
-  (remove-hook 'doom-first-input-hook #'ultra-scroll-mode)
-  (remove-hook 'doom-first-file-hook #'ultra-scroll-mode))
+  (remove-hook! '(doom-first-input-hook doom-first-file-hook) #'ultra-scroll-mode))
 #+end_src
 
 ** Zen Mode
