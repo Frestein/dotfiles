@@ -1,0 +1,44 @@
+# -*- doom-docs -*-
+#+title:    :tools disk-usage
+#+subtitle: Inspect disk usage
+#+created:  September 16, 2025
+
+* Description :unfold:
+Directory size browser with =disk-usage=. =du= runs as =-sb --exclude=.git=,
+=git= directories are filtered out of the listing, and line numbers are shown
+in the buffer.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:disk-usage]]
+
+** Hacks
+- Adds =disk-usage-filter-exclude= to the available and default filters.
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

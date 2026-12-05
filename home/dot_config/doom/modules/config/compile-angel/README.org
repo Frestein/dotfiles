@@ -1,0 +1,45 @@
+# -*- doom-docs -*-
+#+title:    :config compile-angel
+#+subtitle: Compile packages transparently on load
+#+created:  August 06, 2025
+
+* Description :unfold:
+Native and byte compilation of packages as they are loaded, built on
+=compile-angel=. Emacs prefers newer compiled files and waits for asynchronous
+native compilation on exit. =init.el=, =early-init.el= and Doom's own directory
+are excluded.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:compile-angel]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

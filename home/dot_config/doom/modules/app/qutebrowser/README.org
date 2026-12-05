@@ -1,0 +1,45 @@
+# -*- doom-docs -*-
+#+title:    :app qutebrowser
+#+subtitle: Launch and control qutebrowser from Emacs
+#+created:  December 21, 2025
+
+* Description :unfold:
+Integrates the =qutebrowser= browser with Emacs. It becomes the generic
+[[cmd:browse-url]] program and, under EXWM on X, uses a Consult-based launcher.
+A =doctor.el= checks the external dependencies.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:qutebrowser]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =qutebrowser=.
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

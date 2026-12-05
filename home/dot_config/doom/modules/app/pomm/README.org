@@ -1,0 +1,47 @@
+# -*- doom-docs -*-
+#+title:    :app pomm
+#+subtitle: Pomodoro timer with sound
+#+created:  October 30, 2025
+
+* Description :unfold:
+Pomodoro timer in the mode line. Timer sounds are played with =mpv= through a
+global [[minor:pomm-audio-mode]] minor mode, and notifications use =notify-send= when
+available.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:pomm]]
+
+** Hacks
+- Overrides [[fns:pomm--maybe-play-sound]] to play sounds with =mpv= without its
+  configuration or terminal output.
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =mpv=, for timer sounds.
+- =notify-send=, for desktop notifications.
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

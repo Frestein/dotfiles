@@ -1,0 +1,47 @@
+# -*- doom-docs -*-
+#+title:    :checkers jinx
+#+subtitle: Fast spell checking
+#+created:  June 15, 2025
+
+* Description :unfold:
+Spell checking with =jinx= for Russian and English (=ru_RU en_US=). The global
+mode covers Org and Telega buffers, corrections open in a Vertico grid, and
+Evil's next/previous flyspell errors are remapped to Jinx. A =doctor.el= checks
+the external dependencies.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:jinx]]
+
+** Hacks
+- Remaps [[cmd:evil-next-flyspell-error]] and [[cmd:evil-prev-flyspell-error]].
+- Moves point to the start of the word after [[cmd:jinx-next]].
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =enchant-2=.
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

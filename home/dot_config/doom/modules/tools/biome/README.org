@@ -1,0 +1,43 @@
+# -*- doom-docs -*-
+#+title:    :tools biome
+#+subtitle: Biome integration
+#+created:  October 10, 2025
+
+* Description :unfold:
+Loads the [[pkg:biome]] package after Org. Location-dependent settings are kept in
+=config.org= under the =:tools biome= module check.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:biome]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

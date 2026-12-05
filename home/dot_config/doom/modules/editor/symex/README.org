@@ -1,0 +1,54 @@
+# -*- doom-docs -*-
+#+title:    :editor symex
+#+subtitle: Structural Lisp editing
+#+created:  April 02, 2026
+
+* Description :unfold:
+Structural editing of Lisp code with =symex=, including its Evil integration
+and optional IDE features. Paredit is enabled in Lisp modes and [[kbd:RET]] is wrapped
+so it behaves sensibly in the minibuffer.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+- +ide ::
+  Enable =symex-ide= in Symex buffers.
+- +rigpa ::
+  Install =symex-rigpa=.
+
+** Packages
+- [[package:symex]]
+- [[package:symex-core]]
+- [[package:symex-evil]]
+- [[package:symex-ide]]
+- [[package:symex-rigpa]] (with [[module:+rigpa]])
+- [[package:paredit]]
+
+** Hacks
+- Overrides [[var:paredit-mode-map]]'s [[kbd:RET]] with [[cmd:fr/paredit-RET]], which falls back to
+  [[fns:read--expression-try-read]] in the minibuffer.
+- =enhanced-evil-paredit= is disabled because of a known bug.
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

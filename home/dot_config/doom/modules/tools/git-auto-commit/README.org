@@ -1,0 +1,44 @@
+# -*- doom-docs -*-
+#+title:    :tools git-auto-commit
+#+subtitle: Commit on save
+#+created:  September 25, 2025
+
+* Description :unfold:
+Commits changes automatically after saving with [[minor:git-auto-commit-mode]]. The
+debounce is 600 seconds, commits are pushed and reported silently, and the
+default message is =Update <relative file name>=.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:git-auto-commit-mode]]
+
+** Hacks
+- Overrides [[fns:gac-relative-file-name]] until the upstream fix is merged.
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

@@ -1,0 +1,52 @@
+# -*- doom-docs -*-
+#+title:    :tools consult-gh
+#+subtitle: GitHub through Consult
+#+created:  June 11, 2025
+
+* Description :unfold:
+Browses GitHub with =consult-gh=: repositories clone to =~/Projects/git=,
+previews open on [[kbd:C-o]], and the dashboard is grouped by reason. Visited orgs
+and repos persist through =savehist=. Transient, Embark, Forge and Nerd Icons
+integrations are enabled when their dependencies are. A =doctor.el= checks the
+=gh= CLI.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+- +icons ::
+  Enable Nerd Icons in Consult-GH buffers.
+
+** Packages
+- [[package:consult-gh]]
+- [[package:consult-gh-transient]]
+- [[package:consult-gh-embark]]
+- [[package:consult-gh-forge]]
+- [[package:consult-gh-nerd-icons]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =gh=.
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

@@ -1,0 +1,46 @@
+# -*- doom-docs -*-
+#+title:    :lang systemd
+#+subtitle: Edit systemd unit files
+#+created:  November 02, 2025
+
+* Description :unfold:
+Major mode for systemd unit files, with optional LSP support through
+=systemd-lsp=. A =doctor.el= checks the LSP setup.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+- +lsp ::
+  Enable LSP support through =systemd-lsp=. Requires [[module::tools lsp]] and
+  Eglot.
+
+** Packages
+- [[package:systemd]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+This module requires:
+- =systemd-lsp= (with +lsp).
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./

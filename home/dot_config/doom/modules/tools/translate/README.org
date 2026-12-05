@@ -1,0 +1,45 @@
+# -*- doom-docs -*-
+#+title:    :tools translate
+#+subtitle: Translate text with Google
+#+created:  March 25, 2026
+
+* Description :unfold:
+Translate text with =gt= and the Google engine between English and Russian.
+Word, sentence and paragraph translators are predefined with buffer and
+in-place renderers, results open in a side popup, and a leader menu is exposed
+under ~SPC T~.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:gt]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+/This module has no external requirements./
+
+* TODO Usage
+/This module has no usage documentation yet./
+
+* TODO Configuration
+/This module's configuration documentation is incomplete./
+
+* Troubleshooting
+/There are no known problems with this module./
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./
