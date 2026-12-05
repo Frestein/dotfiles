@@ -1,8 +1,8 @@
 ;;; app/youtube/autoload/map.el -*- lexical-binding: t; -*-
 
 ;;;###autoload
-(defun fr/yeetube--init-map-h ()
-  "Initialize yeetube keybindings."
+(defun fr/youtube--init-map-h ()
+  "Initialize youtube keybindings."
   (map! :leader
         (:prefix "A"
          :desc "YouTube (search)" "y" #'yeetube-search

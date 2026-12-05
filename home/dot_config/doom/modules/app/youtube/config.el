@@ -6,4 +6,4 @@
   (setq yeetube-invidious-instances '("inv.nadeko.net"))
   (setq-default yeetube-mpv-video-quality "1080"))
 
-(add-hook! doom-after-modules-config :append #'fr/yeetube--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/youtube--init-map-h)

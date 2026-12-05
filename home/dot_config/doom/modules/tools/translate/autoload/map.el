@@ -1,8 +1,8 @@
 ;;; tools/translate/autoload/map.el -*- lexical-binding: t; -*-
 
 ;;;###autoload
-(defun +gt--init-map-h ()
-  "Initialize gt's mappings."
+(defun fr/translate--init-map-h ()
+  "Initialize translate keybindings."
   (map! :leader
         (:prefix ("T" . "translate")
          :desc "Setup translator" "s" #'gt-setup

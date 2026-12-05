@@ -2,4 +2,4 @@
 
 (use-package! rg)
 
-(add-hook! doom-after-modules-config :append #'+rg--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/ripgrep--init-map-h)
