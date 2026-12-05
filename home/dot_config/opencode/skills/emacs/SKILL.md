@@ -116,6 +116,9 @@ module shadows an official one with the same name.
   `add-hook ... 'append`, and quote the hook: `(add-hook! 'eshell-mode-hook
 :append ...)`. An unquoted `eshell-mode-hook` is treated as a mode name and
   becomes the nonexistent `eshell-mode-hook-hook`.
+- Reach for `add-hook!`/`remove-hook!` only with several hooks or functions, or
+  with `:append`, `:local` or `:depth`. For one hook and one function, and for
+  computed hook names (`(intern ...)`), keep plain `add-hook`/`remove-hook`.
 - When a binding must live outside those functions, apply it after
   evil-collection: `evil-collection-setup-hook` (runs after evil-collection
   sets up a mode) or a mode hook with `:append`.
