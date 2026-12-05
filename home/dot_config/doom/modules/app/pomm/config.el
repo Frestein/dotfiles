@@ -41,4 +41,4 @@ which can be played by `pomm-audio-player-executable'."
                  prog
                  (append args (list sound))))))))
 
-(add-hook! doom-after-modules-config #'fr/pomm--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/pomm--init-map-h)

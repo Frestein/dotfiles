@@ -276,7 +276,8 @@ the variable `message-log-max'."
     (setopt eshell-buffer-maximum-lines 10000)
     (setopt eshell-banner-message ""))    ; Disable top banner message
 
-  (after! esh-mode
+  (defun fr/eshell--init-map-h ()
+    "Initialize custom eshell keybindings."
     (map! :map eshell-mode-map
           :n [return] #'eshell-send-input
           :n [S-return] #'+eshell/goto-end-of-prompt
@@ -284,6 +285,8 @@ the variable `message-log-max'."
           :i "C-n" #'eshell-next-matching-input-from-input
           :i "C-k" #'eshell-previous-prompt
           :i "C-j" #'eshell-next-prompt))
+
+  (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
 
   (after! em-term
     (dolist (cmd '("btm" "btop" "cha" "yt-x" "yazi" "journalctl" "fzf" "tv" "hx" "helix"))
@@ -604,7 +607,7 @@ rules and always open via `dired-find-file' instead."
                    "e" 'image-dired-dired-edit-comment-and-tags)))
 
   ;; Ensure this loads after evil-collection
-  (add-hook 'dired-mode-hook #'fr/dired--init-map-h 'append)
+  (add-hook! 'dired-mode-hook :append #'fr/dired--init-map-h)
 
   (after! dired
     (set-popup-rule! "^\\*image-dired"

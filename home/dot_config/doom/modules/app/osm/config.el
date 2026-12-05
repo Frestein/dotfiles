@@ -4,4 +4,4 @@
   :config
   (setopt osm-copyright nil))
 
-(add-hook! doom-after-modules-config #'fr/osm--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/osm--init-map-h)

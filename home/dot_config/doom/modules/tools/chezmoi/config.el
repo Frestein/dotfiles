@@ -287,7 +287,7 @@ Merge source, target and ancestor.  Does not run `chezmoi merge'."
   (advice-add #'fr/file-templates-get-short-path
               :override #'fr/chezmoi--file-templates-get-short-path-a))
 
-(add-hook! doom-after-modules-config #'fr/chezmoi--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/chezmoi--init-map-h)
 
 (set-popup-rule! "^\\*chezmoi-diff\\*$"
   :side 'right :width 0.5 :slot 0 :ttl nil :quit t :select nil :modeline nil)

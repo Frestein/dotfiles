@@ -12,4 +12,4 @@
                  '(helpful-mode . colorful-add-color-names)))
   :custom-face (colorful-base ((nil (:box nil)))))
 
-(add-hook! doom-after-modules-config #'fr/colorful--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/colorful--init-map-h)

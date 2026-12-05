@@ -4,4 +4,4 @@
   :config
   (setopt ee-terminal-command "footclient"))
 
-(add-hook! doom-after-modules-config #'fr/eee--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/eee--init-map-h)

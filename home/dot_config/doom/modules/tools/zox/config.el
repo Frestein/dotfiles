@@ -16,4 +16,4 @@
     (after! consult-dir
       (require 'zox-consult))))
 
-(add-hook! doom-after-modules-config #'fr/zox--init-map-h)
+(add-hook! doom-after-modules-config :append #'fr/zox--init-map-h)
