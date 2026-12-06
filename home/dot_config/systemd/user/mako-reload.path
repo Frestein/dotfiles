@@ -4,7 +4,7 @@ PartOf=graphical-session.target mako.service
 After=graphical-session.target mako.service
 
 [Path]
-PathModified=%h/.config/mako/config
+PathModified=%E/mako/config
 
 [Install]
 WantedBy=graphical-session.target
