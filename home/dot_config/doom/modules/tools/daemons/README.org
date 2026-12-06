@@ -31,7 +31,9 @@ This module requires:
 - =journalctl= and =systemctl= (with +journalctl).
 
 * TODO Usage
-/This module has no usage documentation yet./
+- =SPC A d= opens the daemon list for user services.
+- =SPC A D= opens the daemon list for system services.
+- =u= in the daemon list toggles between user and system services.
 
 * TODO Configuration
 /This module's configuration documentation is incomplete./
