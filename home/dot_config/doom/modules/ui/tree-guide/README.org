@@ -1,0 +1,48 @@
+# -*- doom-docs -*-
+#+title:    :ui tree-guide
+#+subtitle: Visual guides for Lisp editing
+#+created:  December 06, 2026
+
+* Description :unfold:
+Renders tree guide lines in Lisp source buffers with =tree-guide=. The guides
+follow the parent-child structure of expressions and update while editing.
+
+** Maintainers
+- [[codeberg:Frestein]]
+
+** Module flags
+/This module has no flags./
+
+** Packages
+- [[package:tree-guide]]
+
+** Hacks
+/No hacks documented for this module./
+
+** TODO Changelog
+/This module does not have a changelog yet./
+
+* Installation
+Enable this module in your [[fns:doom!]] block.
+
+The package is installed from [[https://github.com/benvvalk/tree-guide.el][its GitHub repository]].
+/This module has no external requirements./
+
+* Usage
+The mode is enabled automatically in =emacs-lisp-mode= buffers. Toggle it in
+the current buffer with [[cmd:tree-guide-mode]].
+
+* Configuration
+Adjust the guide appearance with [[var:tree-guide-min-handle-width]],
+[[var:tree-guide-min-depth]] and [[var:tree-guide-face]]. Set
+[[var:tree-guide-debug-flag]] to enable upstream debug logging.
+
+* Troubleshooting
+Upstream notes that guides can flicker during updates, can make indentation
+problems harder to notice, and have only been tested with Emacs Lisp.
+
+* Frequently asked questions
+/This module has no FAQs yet./
+
+* TODO Appendix
+/This module has no appendix yet./
