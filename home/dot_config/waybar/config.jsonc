@@ -96,19 +96,19 @@
 	"custom/wireplumber-icon": {
 		"format": "󰓃",
 		"cursor": true,
-		"tooltip": false
+		"tooltip": false,
+		"menu": "on-click-right",
+		"menu-file": "$XDG_CONFIG_HOME/waybar/modules/audio.xml",
+		"menu-actions": {
+			"pavucontrol": "pavucontrol",
+			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
+		}
 	},
 	"wireplumber#sink": {
 		"format": "{icon} {volume}%",
 		"format-muted": "󰝟",
 		"format-icons": ["󰕿", "󰖀", "󰕾"],
 		"on-click": "volctl --toggle",
-		"menu": "on-click-right",
-		"menu-file": "$XDG_CONFIG_HOME/waybar/modules/audio.xml",
-		"menu-actions": {
-			"pavucontrol": "pavucontrol",
-			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
-		},
 		"scroll-step": 2.0,
 		"tooltip": false
 	},
@@ -117,12 +117,6 @@
 		"format": "󰍬 {volume}%",
 		"format-muted": "󰍭",
 		"on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-		"menu": "on-click-right",
-		"menu-file": "$XDG_CONFIG_HOME/waybar/modules/audio.xml",
-		"menu-actions": {
-			"pavucontrol": "pavucontrol",
-			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
-		},
 		"tooltip": false
 	},
 	"mpd": {
