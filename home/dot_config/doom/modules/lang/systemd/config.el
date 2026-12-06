@@ -8,3 +8,5 @@
 (use-package! systemd
   :config
   (+systemd-common-config 'systemd-mode))
+
+(add-hook! doom-after-modules-config :append #'fr/systemd--init-map-h)

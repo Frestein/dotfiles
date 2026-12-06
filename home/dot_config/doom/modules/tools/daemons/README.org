@@ -34,6 +34,10 @@ This module requires:
 - =SPC A d= opens the daemon list for user services.
 - =SPC A D= opens the daemon list for system services.
 - =u= in the daemon list toggles between user and system services.
+- With +journalctl, =SPC A j= opens the journal browser.
+- With +journalctl, =J= in the daemon list or its output buffers opens the
+  journal for the daemon at point, using =--user-unit= when user services are
+  shown.
 
 * TODO Configuration
 /This module's configuration documentation is incomplete./

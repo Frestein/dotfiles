@@ -29,4 +29,10 @@
          :desc "Daemons (user)" "d" #'fr/daemons-user
          :desc "Daemons (system)" "D" #'fr/daemons-system
          ((:when (modulep! +journalctl))
-          :desc "Journalctl" "j" #'journalctl))))
+          :desc "Journalctl" "j" #'journalctl)))
+  (when (modulep! +journalctl)
+    (after! daemons
+      (map! :map daemons-mode-map
+            :n "J" #'fr/daemons-journalctl)
+      (map! :map daemons-output-mode-map
+            :n "J" #'fr/daemons-journalctl))))
