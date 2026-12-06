@@ -4,7 +4,7 @@ PartOf=graphical-session.target waybar.service
 After=graphical-session.target waybar.service
 
 [Path]
-PathModified=%h/.config/waybar/config.jsonc
+PathModified=%E/waybar/config.jsonc
 
 [Install]
 WantedBy=graphical-session.target
