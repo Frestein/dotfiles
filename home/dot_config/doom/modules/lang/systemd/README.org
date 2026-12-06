@@ -19,7 +19,10 @@ Major mode for systemd unit files, with optional LSP support through
 - [[package:systemd]]
 
 ** Hacks
-/No hacks documented for this module./
+With [[module::tools daemons +journalctl]], =<localleader> j= opens the journal
+for the unit in the current buffer. Drop-in files such as
+=foo.service.d/override.conf= resolve to =foo.service=; template units are
+rejected.
 
 ** TODO Changelog
 /This module does not have a changelog yet./
