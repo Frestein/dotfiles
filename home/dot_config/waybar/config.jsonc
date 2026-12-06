@@ -110,38 +110,6 @@
 		"on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
 		"tooltip": false
 	},
-	"mpd": {
-		"format": " {artist} - {title}",
-		"format-disconnected": " Disconnected",
-		"format-stopped": " Stopped",
-		"unknown-tag": "N/A",
-		"interval": 5,
-		"exec-if": "pgrep mpd",
-		"consume-icons": {
-			"on": " "
-		},
-		"random-icons": {
-			"off": "<span color=\"#f53c3c\"></span> ",
-			"on": " "
-		},
-		"repeat-icons": {
-			"on": " "
-		},
-		"single-icons": {
-			"on": "1 "
-		},
-		"state-icons": {
-			"paused": "",
-			"playing": ""
-		},
-		"tooltip-format": "{artist} - {album} - {title}",
-		"tooltip-format-disconnected": "MPD (disconnected)",
-		"max-length": 50,
-		"on-click": "mpc toggle",
-		"on-click-right": "footclient --app-id 'foot-mp-flt'  ncmpcpp -s visualizer -S playlist",
-		"on-scroll-up": "mpc next",
-		"on-scroll-down": "mpc prev"
-	},
 	"group/tray-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
