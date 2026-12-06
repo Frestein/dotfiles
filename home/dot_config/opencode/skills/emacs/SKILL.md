@@ -147,7 +147,13 @@ module shadows an official one with the same name.
    ```
 
 2. Check parentheses and byte-compile changed elisp with `emacsclient` as
-   described in the `emacsclient` skill.
+   described in the `emacsclient` skill. Byte-compilation warnings are normal
+   in module code: autoloaded commands, functions or variables defined in
+   another module, and `modulep!` macro expansions commonly produce
+   `not known to be defined`, `reference to free variable`, and
+   `value from call to doom-module is unused`. Ignore those warnings; only
+   fix actual errors or warnings that name a real typo in the changed code.
+   Do not add `declare-function` or `defvar` stubs solely to silence them.
 3. Show `git diff` and ask the user to apply, run `doom sync` when
    `init.el`/`packages.el` changed, and restart Emacs for the rest.
 
