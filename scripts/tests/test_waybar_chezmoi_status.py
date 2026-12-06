@@ -4,6 +4,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import signal
 import subprocess
 import sys
@@ -22,6 +23,8 @@ SCRIPT = (
     / "executable_chezmoi_status.py"
 )
 spec = importlib.util.spec_from_file_location("waybar_chezmoi_status", SCRIPT)
+if spec is None or spec.loader is None:
+    raise RuntimeError(f"Cannot load {SCRIPT}")
 chezmoi_status = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = chezmoi_status
 spec.loader.exec_module(chezmoi_status)
@@ -32,6 +35,16 @@ MM .config/attention
  D .config/deleted
  R .chezmoiscripts/run_onchange_example.sh
 """
+
+
+class StateDirTests(unittest.TestCase):
+    def test_state_dir_override(self) -> None:
+        with mock.patch.dict(
+            os.environ, {"WAYBAR_CHEZMOI_STATE_DIR": "~/custom-state"}
+        ):
+            self.assertEqual(
+                chezmoi_status.default_state_dir(), Path.home() / "custom-state"
+            )
 
 
 class ParseStatusTests(unittest.TestCase):

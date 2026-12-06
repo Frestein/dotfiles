@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Report pending chezmoi changes as Waybar custom-module JSON."""
+"""Report pending chezmoi changes as Waybar custom-module JSON.
+
+Set ``WAYBAR_CHEZMOI_STATE_DIR`` to override the directory holding the lock
+file and the status cache.
+"""
 
 from __future__ import annotations
 
@@ -21,6 +25,10 @@ STATUS_COMMAND = ("chezmoi", "status", "--path-style=relative")
 
 
 def default_state_dir() -> Path:
+    override = os.environ.get("WAYBAR_CHEZMOI_STATE_DIR")
+    if override:
+        return Path(override).expanduser()
+
     runtime_dir = os.environ.get("XDG_RUNTIME_DIR")
     if runtime_dir and Path(runtime_dir).is_dir():
         return Path(runtime_dir)
@@ -292,6 +300,26 @@ def emit(payload: dict[str, str]) -> None:
     sys.stdout.flush()
 
 
+def collect_payload() -> dict[str, str]:
+    try:
+        entries = parse_status(run_status())
+        checked_at = current_timestamp()
+        payload = build_payload(entries, checked_at=checked_at)
+    except StatusError as error:
+        cached = read_cache()
+        return error_payload(
+            str(error),
+            last_success=cached.checked_at if cached is not None else "",
+        )
+    except ValueError:
+        return error_payload("Unexpected chezmoi status output")
+    except Exception:  # noqa: BLE001 - Waybar must always receive JSON.
+        return error_payload("Unexpected helper failure")
+
+    write_cache(payload, checked_at=checked_at)
+    return payload
+
+
 def main() -> int:
     try:
         lock = acquire_lock()
@@ -305,31 +333,10 @@ def main() -> int:
         return 0
 
     try:
-        try:
-            entries = parse_status(run_status())
-            checked_at = current_timestamp()
-            payload = build_payload(entries, checked_at=checked_at)
-        except StatusError as error:
-            cached = read_cache()
-            emit(
-                error_payload(
-                    str(error),
-                    last_success=cached.checked_at if cached is not None else "",
-                )
-            )
-            return 0
-        except ValueError:
-            emit(error_payload("Unexpected chezmoi status output"))
-            return 0
-        except Exception:  # noqa: BLE001 - Waybar must always receive JSON.
-            emit(error_payload("Unexpected helper failure"))
-            return 0
-
-        write_cache(payload, checked_at=checked_at)
-        emit(payload)
-        return 0
+        emit(collect_payload())
     finally:
         lock.close()
+    return 0
 
 
 if __name__ == "__main__":
