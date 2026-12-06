@@ -54,6 +54,12 @@ module shadows an official one with the same name.
   the default `:tangle no` (see Verification).
 - `init.el` is the Doom module declaration (`doom!`); enable modules there and
   pin extra packages in `packages.el` with `package!` / `unpin!`.
+- In `autoload/` files, put a file-level conditional cookie
+  (`;;;###if` / `;;;###unless`) on the line directly after the file header,
+  with no blank line before it, and keep a blank line after it. An
+  `;;;###autoload` cookie follows the opposite rule: separate it from
+  preceding code with a blank line and attach it directly to the form it
+  annotates.
 - Local modules live under `modules/<category>/<name>/` with `config.el`,
   `packages.el` and `autoload/`. `.doommodule` is optional; empty markers are
   unnecessary and can confuse docs navigation, so omit them until the file
