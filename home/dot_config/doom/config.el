@@ -915,7 +915,7 @@ With prefix ARG, cycle backwards if ARG is negative."
         :desc "Daily Agenda" "d" (lambda () (interactive) (org-agenda nil "d"))
         :desc "Weekly Agenda" "w" (lambda () (interactive) (org-agenda nil "w"))
         :desc "Weekly Review" "r" (lambda () (interactive) (org-agenda nil "r"))))
-      (:prefix ("A" . "app")
+      (:prefix "A"
                (:when (modulep! :tools pass)
                  :desc "Pass" "p" #'pass)
                (:when (modulep! :app rss)
@@ -933,6 +933,13 @@ With prefix ARG, cycle backwards if ARG is negative."
                  (:prefix "r"
                           (:when (modulep! :lang org +mem)
                             "s" nil)))))
+
+(after! which-key
+  ;; HACK: In Doom's `map!', a labelled `:prefix' replaces the whole prefix
+  ;; keymap, discarding earlier bindings. Since `config.org' loads after
+  ;; modules, keep prefixes bare and add labels through which-key instead.
+  (which-key-add-keymap-based-replacements doom-leader-map
+    "A" (cons "app" (lookup-key doom-leader-map (kbd "A")))))
 
 (setopt bookmark-save-flag 1) ;; Save after every change
 (setopt bookmark-default-file "~/.config/doom/bookmarks.eld")
