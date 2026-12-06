@@ -139,6 +139,23 @@ box.module {
 	color: @bright1;
 }
 
+/* Chezmoi */
+#custom-chezmoi.pending {
+	color: @bright3;
+}
+
+#custom-chezmoi.attention {
+	color: @orange1;
+}
+
+#custom-chezmoi.error {
+	color: @bright1;
+}
+
+#custom-chezmoi.checking {
+	color: @bright0;
+}
+
 /* Temperature */
 .temperature-collapsible-children > * {
 	padding: 0 4px;

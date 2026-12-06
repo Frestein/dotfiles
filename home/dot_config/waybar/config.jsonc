@@ -14,6 +14,7 @@
 		"custom/jamesdsp",
 		"custom/autohide-lock",
 		"custom/notifications",
+		"custom/chezmoi",
 		"group/tray-collapsible",
 		"custom/hyprland-layout",
 		"hyprland/submap"
@@ -378,6 +379,18 @@
 		"on-click": "view-notifications",
 		"on-click-right": "makoctl mode -t dnd",
 		"tooltip": false
+	},
+	"custom/chezmoi": {
+		"format": "󰣖 {text}",
+		"hide-empty-text": true,
+		"exec": "$HOME/.config/waybar/scripts/chezmoi_status.py",
+		"return-type": "json",
+		"interval": 300,
+		"signal": 12,
+		"exec-on-event": false,
+		"on-click": "footclient chezmoi diff; pkill -SIGRTMIN+12 waybar",
+		"on-click-right": "pkill -SIGRTMIN+12 waybar",
+		"tooltip": true
 	},
 	"custom/autohide-lock": {
 		"exec-if": "true",
