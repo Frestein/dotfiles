@@ -4,17 +4,19 @@
 #+created:  November 02, 2025
 
 * Description :unfold:
-Interface for system daemons with [[pkg:daemons]]. Its keys are initialized after
-evil-collection.
+Interface for system daemons with [[package:daemons]] and optional journal viewing
+with [[package:journalctl-mode]]. Its keys are initialized after evil-collection.
 
 ** Maintainers
 - [[codeberg:Frestein]]
 
 ** Module flags
-/This module has no flags./
+- +journalctl ::
+  View the systemd journal with =journalctl-mode=.
 
 ** Packages
 - [[package:daemons]]
+- [[package:journalctl-mode]] (with [[module:+journalctl]])
 
 ** Hacks
 /No hacks documented for this module./
@@ -25,7 +27,8 @@ evil-collection.
 * Installation
 Enable this module in your [[fns:doom!]] block.
 
-/This module has no external requirements./
+This module requires:
+- =journalctl= and =systemctl= (with +journalctl).
 
 * TODO Usage
 /This module has no usage documentation yet./

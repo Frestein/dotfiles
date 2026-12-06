@@ -3,3 +3,5 @@
 
 (package! daemons)
 
+(when (modulep! +journalctl)
+  (package! journalctl-mode))

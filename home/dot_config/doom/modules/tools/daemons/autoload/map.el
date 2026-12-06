@@ -5,4 +5,6 @@
   "Initialize daemons keybindings."
   (map! :leader
         (:prefix "A"
-         :desc "Daemons" "d" #'daemons)))
+         :desc "Daemons" "d" #'daemons
+         ((:when (modulep! +journalctl))
+          :desc "Journalctl" "j" #'journalctl))))
