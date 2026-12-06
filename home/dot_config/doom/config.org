@@ -2896,6 +2896,47 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 #+begin_src elisp
 (use-package! corg
   :hook (org-mode . corg-setup))
+
+(defun fr/corg--completion-context-p ()
+  "Return non-nil when point is in a context handled by corg."
+  (and (derived-mode-p 'org-mode)
+       (let ((line (buffer-substring-no-properties
+                    (line-beginning-position)
+                    (line-end-position))))
+         (or
+          ;; Source, dynamic and call block headers.
+          (let ((case-fold-search t))
+            (string-match-p
+             (rx line-start
+                 (* blank)
+                 "#+"
+                 (or "begin_src" "begin:" "call:")
+                 (or blank line-end))
+             line))
+          ;; Noweb references and their arguments inside source blocks.
+          (and (org-in-src-block-p t)
+               (let ((line-start (line-beginning-position))
+                     (noweb-start
+                      (regexp-quote org-babel-noweb-wrap-start)))
+                 (or
+                  (looking-back
+                   (concat noweb-start (rx (* (any alnum "_-"))))
+                   line-start)
+                  (looking-back
+                   (concat noweb-start
+                           (rx (+ (any alnum "_-"))
+                               (opt "[" (* (not "]")) "]")
+                               "("
+                               (* (not ")"))))
+                   line-start))))))))
+
+;; `corfu-auto' is only consulted when `corfu-mode' starts, so suppress
+;; the deferred auto completion directly in corg contexts.
+(after! corfu-auto
+  (defadvice! fr/corfu-auto-skip-corg-context-a (fn &rest args)
+    :around #'corfu-auto--complete-deferred
+    (unless (fr/corg--completion-context-p)
+      (apply fn args))))
 #+end_src
 
 ** Markdown
