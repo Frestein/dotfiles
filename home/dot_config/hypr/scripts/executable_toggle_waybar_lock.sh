@@ -1,12 +1,50 @@
 #!/usr/bin/env sh
-# Toggle waybar autohide lock: creates/removes lock file and signals waybar to update
+# Toggle the Waybar autohide lock and report its state to Waybar.
 
-LOCK="/run/user/$(id -u)/waybar-autohide.lock"
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=home/dot_config/hypr/scripts/waybar-state.sh
+. "$SCRIPT_DIR/waybar-state.sh"
 
-if [ -f "$LOCK" ]; then
-	rm -f "$LOCK"
-else
-	touch "$LOCK"
-fi
+WAYBAR_SIGNAL=8
 
-pkill -SIGRTMIN+8 waybar
+usage() {
+	cat <<EOF
+Usage: ${0##*/} [--status|--toggle|--help]
+
+Options:
+  --status   Print Waybar JSON with the current lock state
+  --toggle   Toggle the lock and refresh Waybar (default)
+  --help     Show this help
+EOF
+}
+
+print_status() {
+	if [ -f "$LOCK" ]; then
+		printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' \
+			"" "Waybar autohide: locked" "locked"
+	else
+		printf '{"text":"","tooltip":"%s","class":"%s"}\n' \
+			"Waybar autohide: unlocked" "unlocked"
+	fi
+}
+
+toggle_lock() {
+	if [ -f "$LOCK" ]; then
+		rm -f "$LOCK"
+	else
+		touch "$LOCK"
+	fi
+
+	pkill -SIGRTMIN+"$WAYBAR_SIGNAL" waybar >/dev/null 2>&1 || true
+}
+
+case ${1:-} in
+--status) print_status ;;
+--toggle | "") toggle_lock ;;
+--help | -h) usage ;;
+*)
+	printf 'Invalid option: %s\n' "$1" >&2
+	usage >&2
+	exit 1
+	;;
+esac

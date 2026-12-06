@@ -405,10 +405,12 @@
 		"tooltip": true
 	},
 	"custom/autohide-lock": {
-		"exec-if": "true",
-		"exec": "LOCK=\"/run/user/$(id -u)/waybar-autohide.lock\"; if [ -f \"$LOCK\" ]; then echo '\nLocked'; else echo ''; fi",
-		"format": "{}",
-		"on-click": "bash -lc 'LOCK=\"/run/user/$(id -u)/waybar-autohide.lock\"; if [ -f \"$LOCK\" ]; then rm -f \"$LOCK\"; else touch \"$LOCK\"; fi; pkill -SIGRTMIN+8 waybar'",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle_waybar_lock.sh --status",
+		"return-type": "json",
+		"format": "{text}",
+		"hide-empty-text": true,
+		"tooltip": true,
+		"on-click": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle_waybar_lock.sh --toggle",
 		"signal": 8
 	},
 	"custom/weather": {
