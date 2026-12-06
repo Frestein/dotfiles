@@ -89,7 +89,7 @@
 		"cursor": true,
 		"tooltip": false,
 		"menu": "on-click-right",
-		"menu-file": "$XDG_CONFIG_HOME/waybar/modules/audio.xml",
+		"menu-file": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/audio.xml",
 		"menu-actions": {
 			"pavucontrol": "pavucontrol",
 			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
@@ -311,7 +311,7 @@
 		"on-scroll-up": "brightnessctl --inc",
 		"on-scroll-down": "brightnessctl --dec",
 		"menu": "on-click-right",
-		"menu-file": "$XDG_CONFIG_HOME/waybar/modules/brightness.xml",
+		"menu-file": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/brightness.xml",
 		"menu-actions": {
 			"custom": "brightnessctl --dmenu",
 			"bluelight": "toggle-bluelight"
