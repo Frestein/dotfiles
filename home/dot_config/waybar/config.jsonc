@@ -219,7 +219,7 @@
 	},
 	"custom/memory-icon": {
 		"format": " {}%",
-		"exec": "free | awk '/Mem|Swap/ { used+=$3; total+=$2 } END { print int(used/total*100) }'",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/memory_icon.sh",
 		"interval": 30,
 		"cursor": true,
 		"tooltip": false
@@ -374,7 +374,7 @@
 		"tooltip": false
 	},
 	"custom/notifications": {
-		"exec": "if makoctl mode | grep -q 'dnd'; then count=$(makoctl list -j | jq length); if [ $count -gt 0 ]; then echo \" $count\"; else echo \"\"; fi; else echo \"\"; fi",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/notifications.sh",
 		"interval": 2,
 		"format": "{}",
 		"on-click": "view-notifications",
@@ -384,7 +384,7 @@
 	"custom/chezmoi": {
 		"format": "󰣖 {text}",
 		"hide-empty-text": true,
-		"exec": "$HOME/.config/waybar/scripts/chezmoi_status.py",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/chezmoi_status.py",
 		"return-type": "json",
 		"interval": 300,
 		"signal": 12,
@@ -422,7 +422,7 @@
 	},
 	"custom/hyprland-layout": {
 		"format": "{}",
-		"exec": "/home/frestein/.config/waybar/scripts/hyprland_get_layout.sh",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/hyprland_get_layout.sh",
 		"exec-if": "pgrep -x Hyprland",
 		"return-type": "json",
 		"on-click": "hyprctl eval 'require(\"scripts.toggle_monocle\")()'",
