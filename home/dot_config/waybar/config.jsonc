@@ -60,15 +60,6 @@
 		"format": "󰘳 {}",
 		"tooltip": false
 	},
-	"idle_inhibitor": {
-		"format": "{icon}",
-		"format-icons": {
-			"activated": " ",
-			"deactivated": " "
-		},
-		"tooltip-format-activated": "Idle: {status}",
-		"tooltip-format-deactivated": "Idle: {status}"
-	},
 	"group/wireplumber-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
