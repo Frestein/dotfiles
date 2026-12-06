@@ -7,6 +7,13 @@
   agent-shell in Emacs), ask in plain text at the end of the answer without
   repeating the answer, then end the turn and wait for the user's next prompt.
 
+# External actions
+
+- Never run `gh issue create`, `gh pr create`, or any other command that
+  publishes content or changes remote state without explicit user approval.
+  Show the target, title, and full content first. A request to "report a bug"
+  authorizes drafting only, not publishing.
+
 # Skills
 
 - Always load the `chezmoi` skill before reading or editing any dotfile in
