@@ -4,6 +4,7 @@ Documentation=https://github.com/jtroo/kanata
 
 [Service]
 ExecStart=/usr/bin/kanata -p 10000
+Restart=on-failure
 RestartSec=5
 
 [Install]
