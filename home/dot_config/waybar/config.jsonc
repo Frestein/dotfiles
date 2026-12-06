@@ -75,7 +75,6 @@
 			"transition-duration": 200,
 			"transition-left-to-right": false,
 			"reveal-delay": 120,
-			"click-to-reveal": false,
 			"children-class": "wireplumber-collapsible-children"
 		},
 		"modules": [
@@ -163,7 +162,6 @@
 		"drawer": {
 			"transition-duration": 200,
 			"reveal-delay": 120,
-			"click-to-reveal": false,
 			"children-class": "tray-collapsible-children"
 		},
 		"modules": ["custom/tray-icon", "tray"]
@@ -212,7 +210,6 @@
 			"transition-duration": 200,
 			"transition-left-to-right": false,
 			"reveal-delay": 120,
-			"click-to-reveal": false,
 			"children-class": "memory-collapsible-children"
 		},
 		"modules": ["custom/memory-icon", "memory#ram", "memory#swap"]
@@ -238,7 +235,6 @@
 			"transition-duration": 200,
 			"transition-left-to-right": false,
 			"reveal-delay": 120,
-			"click-to-reveal": false,
 			"children-class": "temperature-collapsible-children"
 		},
 		"modules": ["custom/temperature-icon", "temperature#cpu", "temperature#gpu"]
@@ -279,7 +275,6 @@
 			"transition-duration": 200,
 			"transition-left-to-right": false,
 			"reveal-delay": 120,
-			"click-to-reveal": false,
 			"children-class": "disk-collapsible-children"
 		},
 		"modules": ["custom/disk-icon", "disk#root", "disk#home", "disk#hdd1"]
@@ -309,7 +304,6 @@
 		"drawer": {
 			"transition-duration": 200,
 			"reveal-delay": 120,
-			"click-to-reveal": false,
 			"children-class": "session-collapsible-children"
 		},
 		"modules": [
@@ -360,7 +354,6 @@
 		"format-icons": ["󰃞", "󰃟", "󰃠"],
 		"return-type": "json",
 		"exec": "brightnessctl --get",
-		"exec-if": "exit 0",
 		"on-click": "pkill -SIGRTMIN+9 waybar",
 		"on-scroll-up": "brightnessctl --inc",
 		"on-scroll-down": "brightnessctl --dec",
