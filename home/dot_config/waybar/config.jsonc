@@ -11,6 +11,7 @@
 		"group/session-collapsible",
 		"clock",
 		"custom/weather",
+		"custom/jamesdsp",
 		"custom/autohide-lock",
 		"custom/notifications",
 		"group/tray-collapsible",
@@ -80,6 +81,16 @@
 			"wireplumber#source",
 			"wireplumber#sink"
 		]
+	},
+	"custom/jamesdsp": {
+		"exec": "jamesdspctl --waybar",
+		"return-type": "json",
+		"format": " {}",
+		"interval": 5,
+		"signal": 11,
+		"on-click": "jamesdspctl --toggle",
+		"on-click-right": "jamesdspctl --choose-preset",
+		"tooltip": true
 	},
 	"custom/wireplumber-icon": {
 		"format": "󰓃",

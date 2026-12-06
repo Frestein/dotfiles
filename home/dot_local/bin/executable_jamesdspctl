@@ -1,126 +1,265 @@
 #!/usr/bin/env sh
 
-send_notify() {
-    notify-send -u "$1" -h string:x-dunst-stack-tag:jamesdsp "JamesDSP" "$2"
-}
-
-if ! command -v jamesdsp >/dev/null 2>&1; then
-    send_notify critical "jamesdsp not found"
-    exit 1
-fi
-
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/jamesdsp"
 STATE_FILE="${STATE_DIR}/preset"
+WAYBAR_SIGNAL=11
+
+send_notify() {
+	notify-send -u "$1" -h string:x-dunst-stack-tag:jamesdsp "JamesDSP" "$2"
+}
 
 dmenu_base_cmd="${DMENU:-fuzzel -d --minimal-lines --only-match}"
 prog="${dmenu_base_cmd%% *}"
 
 if [ "$prog" = "fuzzel" ] || [ "$prog" = "/usr/bin/fuzzel" ]; then
-    case "$dmenu_base_cmd" in
-    *--only-match*) ;;
-    *) dmenu_base_cmd="$dmenu_base_cmd --only-match" ;;
-    esac
+	case "$dmenu_base_cmd" in
+	*--only-match*) ;;
+	*) dmenu_base_cmd="$dmenu_base_cmd --only-match" ;;
+	esac
 fi
 
 DMENU_CMD="$dmenu_base_cmd"
 
 usage() {
-    cat <<EOF
+	cat <<EOF
 Usage: ${0##*/} [OPTION]...
 
 Options:
   --toggle              Toggle bypass state
   --state               Show current preset and bypass state
   --choose-preset       Show and choose preset
+  --waybar              Print Waybar JSON status
   --help                Show this help
 
 Note: --toggle cannot be used together with --choose-preset.
+      --waybar cannot be combined with other options.
 
-Multiple options can be combined, except the above restriction.
+Multiple options can be combined, except the above restrictions.
 EOF
 }
 
+current_preset() {
+	preset=""
+	if [ -r "$STATE_FILE" ]; then
+		preset=$(cat "$STATE_FILE")
+	fi
+
+	if [ -n "$preset" ]; then
+		printf '%s\n' "$preset"
+	else
+		printf '%s\n' "(none)"
+	fi
+}
+
+refresh_waybar() {
+	pkill -SIGRTMIN+"$WAYBAR_SIGNAL" waybar >/dev/null 2>&1 || true
+}
+
+print_waybar_json() {
+	jq -cn \
+		--arg text "$1" \
+		--arg tooltip "$2" \
+		--arg class "$3" \
+		'{text: $text, tooltip: $tooltip, class: $class}'
+}
+
+print_waybar_status() {
+	if ! command -v jamesdsp >/dev/null 2>&1; then
+		print_waybar_json "off" "JamesDSP: not found" "offline"
+		return 0
+	fi
+
+	if ! master_enable=$(jamesdsp --get master_enable 2>/dev/null); then
+		print_waybar_json "off" "JamesDSP: not running" "offline"
+		return 0
+	fi
+
+	preset=$(current_preset)
+
+	case "$master_enable" in
+	true)
+		bypass_state="disabled"
+		class="active"
+		;;
+	false)
+		bypass_state="enabled"
+		class="bypass"
+		;;
+	*)
+		print_waybar_json "off" "JamesDSP: unknown state" "offline"
+		return 0
+		;;
+	esac
+
+	tooltip="JamesDSP
+Preset: $preset
+Bypass: $bypass_state"
+
+	print_waybar_json "$preset" "$tooltip" "$class"
+}
+
 toggle_bypass() {
-    if [ "$(jamesdsp --get master_enable)" = "true" ]; then
-        jamesdsp --set master_enable=false
-        send_notify low "Bypass enabled"
-    else
-        jamesdsp --set master_enable=true
-        send_notify low "Bypass disabled"
-    fi
+	if ! master_enable=$(jamesdsp --get master_enable 2>/dev/null); then
+		send_notify critical "Failed to read bypass state"
+		return 1
+	fi
+
+	case "$master_enable" in
+	true)
+		new_state=false
+		message="Bypass enabled"
+		;;
+	false)
+		new_state=true
+		message="Bypass disabled"
+		;;
+	*)
+		send_notify critical "Unknown bypass state: $master_enable"
+		return 1
+		;;
+	esac
+
+	# jamesdsp --set returns non-zero even when the value was applied.
+	jamesdsp --set "master_enable=$new_state" >/dev/null 2>&1
+
+	if ! master_enable=$(jamesdsp --get master_enable 2>/dev/null); then
+		send_notify critical "Failed to verify bypass state"
+		return 1
+	fi
+
+	if [ "$master_enable" != "$new_state" ]; then
+		send_notify critical "Failed to change bypass state"
+		return 1
+	fi
+
+	send_notify low "$message"
+	refresh_waybar
 }
 
 show_current_state() {
-    preset=""
-    if [ -f "$STATE_FILE" ]; then
-        preset=$(cat "$STATE_FILE")
-    fi
-    [ -z "$preset" ] && preset="(none)"
+	preset=$(current_preset)
 
-    bypass_state=$(jamesdsp --get master_enable)
-    if [ "$bypass_state" = "false" ]; then
-        bypass_state="enabled"
-    else
-        bypass_state="disabled"
-    fi
+	if ! master_enable=$(jamesdsp --get master_enable 2>/dev/null); then
+		send_notify critical "Failed to read bypass state"
+		return 1
+	fi
 
-    send_notify low "Bypass: $bypass_state\nPreset: $preset"
+	case "$master_enable" in
+	true) bypass_state="disabled" ;;
+	false) bypass_state="enabled" ;;
+	*) bypass_state="unknown" ;;
+	esac
+
+	send_notify low "Bypass: $bypass_state\nPreset: $preset"
 }
 
 choose_and_load_preset() {
-    mkdir -p "$STATE_DIR"
+	if ! mkdir -p "$STATE_DIR"; then
+		send_notify critical "Failed to create state directory"
+		return 1
+	fi
 
-    presets=$(jamesdsp --list-presets)
+	if ! presets=$(jamesdsp --list-presets); then
+		send_notify critical "Failed to list presets"
+		return 1
+	fi
 
-    chosen=$(printf '%s\n' "$presets" | eval "$DMENU_CMD") || return 1
+	chosen=$(printf '%s\n' "$presets" | eval "$DMENU_CMD") || return 1
 
-    if ! printf '%s\n' "$presets" | grep -Fx "$chosen" >/dev/null 2>&1; then
-        send_notify critical "Invalid preset selected: $chosen"
-        return 1
-    fi
+	if ! printf '%s\n' "$presets" | grep -Fx "$chosen" >/dev/null 2>&1; then
+		send_notify critical "Invalid preset selected: $chosen"
+		return 1
+	fi
 
-    jamesdsp --load-preset "$chosen"
-    echo "$chosen" >"$STATE_FILE"
-    send_notify low "Loaded preset: $chosen"
+	if ! jamesdsp --is-connected >/dev/null 2>&1; then
+		send_notify critical "JamesDSP is not running"
+		return 1
+	fi
+
+	# jamesdsp --load-preset returns non-zero even when the preset was loaded.
+	jamesdsp --load-preset "$chosen" >/dev/null 2>&1
+
+	tmp_state_file="${STATE_FILE}.$$"
+	if ! printf '%s\n' "$chosen" >"$tmp_state_file"; then
+		rm -f "$tmp_state_file"
+		send_notify critical "Failed to save preset state: $chosen"
+		return 1
+	fi
+
+	if ! mv -f "$tmp_state_file" "$STATE_FILE"; then
+		rm -f "$tmp_state_file"
+		send_notify critical "Failed to save preset state: $chosen"
+		return 1
+	fi
+
+	send_notify low "Loaded preset: $chosen"
+	refresh_waybar
 }
 
 main() {
-    if [ $# -eq 0 ]; then
-        usage
-        exit 0
-    fi
+	if [ $# -eq 0 ]; then
+		usage
+		exit 0
+	fi
 
-    show_state_flag=false
-    choose_preset_flag=false
-    toggle_flag=false
+	show_state_flag=false
+	choose_preset_flag=false
+	toggle_flag=false
+	waybar_flag=false
 
-    for arg in "$@"; do
-        case "$arg" in
-        --toggle) toggle_flag=true ;;
-        --state) show_state_flag=true ;;
-        --choose-preset) choose_preset_flag=true ;;
-        --help | -h)
-            usage
-            exit 0
-            ;;
-        *)
-            send_notify critical "Invalid option: $arg"
-            echo "Invalid option: $arg" >&2
-            usage >&2
-            exit 1
-            ;;
-        esac
-    done
+	for arg in "$@"; do
+		case "$arg" in
+		--toggle) toggle_flag=true ;;
+		--state) show_state_flag=true ;;
+		--choose-preset) choose_preset_flag=true ;;
+		--waybar) waybar_flag=true ;;
+		--help | -h)
+			usage
+			exit 0
+			;;
+		*)
+			send_notify critical "Invalid option: $arg"
+			echo "Invalid option: $arg" >&2
+			usage >&2
+			exit 1
+			;;
+		esac
+	done
 
-    if $toggle_flag && $choose_preset_flag; then
-        send_notify critical "Error: --toggle cannot be used with --choose-preset"
-        echo "Error: --toggle cannot be used with --choose-preset" >&2
-        exit 1
-    fi
+	if $toggle_flag && $choose_preset_flag; then
+		send_notify critical "Error: --toggle cannot be used with --choose-preset"
+		echo "Error: --toggle cannot be used with --choose-preset" >&2
+		exit 1
+	fi
 
-    $toggle_flag && toggle_bypass
-    $show_state_flag && show_current_state
-    $choose_preset_flag && choose_and_load_preset
+	if [ "$waybar_flag" = true ] &&
+		{ [ "$toggle_flag" = true ] || [ "$show_state_flag" = true ] || [ "$choose_preset_flag" = true ]; }; then
+		send_notify critical "Error: --waybar cannot be combined with other options"
+		echo "Error: --waybar cannot be combined with other options" >&2
+		exit 1
+	fi
+
+	if [ "$waybar_flag" = true ]; then
+		print_waybar_status
+		exit $?
+	fi
+
+	if ! command -v jamesdsp >/dev/null 2>&1; then
+		send_notify critical "jamesdsp not found"
+		exit 1
+	fi
+
+	if $toggle_flag; then
+		toggle_bypass || return $?
+	fi
+
+	if $show_state_flag; then
+		show_current_state || return $?
+	fi
+
+	if $choose_preset_flag; then
+		choose_and_load_preset || return $?
+	fi
 }
 
 main "$@"
