@@ -58,6 +58,20 @@ box.module {
 	padding: 0 5px;
 }
 
+/* Collapsible drawer children */
+.temperature-collapsible-children > *,
+.disk-collapsible-children > *,
+.session-collapsible-children > * {
+	padding: 0 4px;
+	transition: background-color 0.2s ease;
+}
+
+.temperature-collapsible-children > *:hover,
+.disk-collapsible-children > *:hover,
+.session-collapsible-children > *:hover {
+	background-color: rgba(0, 0, 0, 0.2);
+}
+
 /* Workspaces */
 #workspaces {
 	margin: 0 4px;
@@ -170,11 +184,6 @@ box.module {
 }
 
 /* Temperature */
-.temperature-collapsible-children > * {
-	padding: 0 4px;
-	transition: background-color 0.2s ease;
-}
-
 #temperature.cpu {
 	color: @bright4;
 }
@@ -191,16 +200,7 @@ box.module {
 	color: @bright1;
 }
 
-.temperature-collapsible-children > *:hover {
-	background-color: rgba(0, 0, 0, 0.2);
-}
-
 /* Disk */
-.disk-collapsible-children > * {
-	padding: 0 4px;
-	transition: background-color 0.2s ease;
-}
-
 #disk.root {
 	color: @bright2;
 }
@@ -213,16 +213,7 @@ box.module {
 	color: @orange1;
 }
 
-.disk-collapsible-children > *:hover {
-	background-color: rgba(0, 0, 0, 0.2);
-}
-
 /* Session */
-.session-collapsible-children > * {
-	padding: 0 4px;
-	transition: background-color 0.2s ease;
-}
-
 #custom-session-icon {
 	color: @bright2;
 }
@@ -241,8 +232,4 @@ box.module {
 
 #custom-session-shutdown {
 	color: @bright1;
-}
-
-.session-collapsible-children > *:hover {
-	background-color: rgba(0, 0, 0, 0.2);
 }
