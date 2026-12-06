@@ -13,8 +13,10 @@ if ! command -v waybar >/dev/null 2>&1; then
 	exit 1
 fi
 
-LOCK="/run/user/$(id -u)/waybar-autohide.lock"
-STATE="/run/user/$(id -u)/waybar-autohide.state"
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=home/dot_config/hypr/scripts/waybar-state.sh
+. "$SCRIPT_DIR/waybar-state.sh"
+
 TOLERANCE=10 # Allowed pixel deviation from the monitor edges
 
 # Monitors will be reported in logical layout coordinates, refreshed every 5 s

@@ -3,7 +3,9 @@
 # Toggle waybar visibility and keep the shared state file in sync, so the
 # autohide loop and manual toggles agree on the bar's visibility.
 
-STATE="/run/user/$(id -u)/waybar-autohide.state"
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=home/dot_config/hypr/scripts/waybar-state.sh
+. "$SCRIPT_DIR/waybar-state.sh"
 
 if [ "$(cat "$STATE" 2>/dev/null)" = "hidden" ]; then
 	echo shown >"$STATE"
