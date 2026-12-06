@@ -130,6 +130,15 @@ box.module {
 	color: @bright2;
 }
 
+/* JamesDSP */
+#custom-jamesdsp.active {
+	color: @bright2;
+}
+
+#custom-jamesdsp.offline {
+	color: @bright1;
+}
+
 /* Temperature */
 .temperature-collapsible-children > * {
 	padding: 0 4px;
