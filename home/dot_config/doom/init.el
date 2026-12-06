@@ -65,7 +65,7 @@
        ;; biome
        ;; blamer
        debugger
-       daemons
+       (daemons +journalctl)
        ;; disk-usage
        chezmoi
        ;; fj
