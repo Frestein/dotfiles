@@ -26,6 +26,7 @@
       }
     }
   },
+  "permissions": [{ "action": "shell", "resource": "gh issue create *", "effect": "ask" }],
   "policies": [
     { "action": "tool.use", "resource": "shell:*chezmoi apply*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*chezmoi status*", "effect": "deny" },
