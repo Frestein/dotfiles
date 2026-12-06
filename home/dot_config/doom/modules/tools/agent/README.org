@@ -22,6 +22,7 @@ Bindings live under ~SPC a~ and in a local leader menu after evil-collection.
 
 ** Hacks
 - Defines [[fns:fr/agent-shell-mistral-vibe-make-config]] to register Mistral Vibe.
+- Defines [[fns:fr/agent-shell-switch-buffer]] to show each shell's model in the switch list.
 
 ** TODO Changelog
 /This module does not have a changelog yet./

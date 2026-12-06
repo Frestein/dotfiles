@@ -20,18 +20,114 @@ With universal prefix ARG, use DWIM context."
     (agent-shell '(4))))
 
 ;;;###autoload
+(defun fr/agent-shell-switch-buffer ()
+  "Switch to an agent-shell buffer, showing its model in the list."
+  (interactive)
+  (let* ((buffers (or (agent-shell-buffers)
+                      (user-error "No agent-shell buffers")))
+         (entries
+          (mapcar
+           (lambda (buffer)
+             (with-current-buffer buffer
+               (list (cons :buffer buffer)
+                     (cons :name (buffer-name buffer))
+                     (cons :prefix (agent-shell--buffer-name-prefix
+                                    (map-nested-elt agent-shell--state
+                                                    '(:agent-config :buffer-name))))
+                     (cons :icon (when agent-shell-show-config-icons
+                                   (agent-shell--config-icon
+                                    :config (agent-shell-get-config buffer))))
+                     (cons :status (symbol-name (agent-shell-status)))
+                     (cons :model (agent-shell-get-model-name agent-shell--state))
+                     (cons :title (string-trim
+                                   (car (split-string
+                                         (or (map-nested-elt
+                                              agent-shell--state
+                                              '(:session :title))
+                                             "")
+                                         "\n")))))))
+           buffers))
+         (homogeneous (seq-every-p
+                       (lambda (entry)
+                         (equal (map-elt entry :prefix)
+                                (map-elt (car entries) :prefix)))
+                       entries))
+         (display-name (lambda (entry)
+                         (if (and homogeneous (map-elt entry :prefix))
+                             (string-remove-prefix (map-elt entry :prefix)
+                                                   (map-elt entry :name))
+                           (map-elt entry :name))))
+         (name-width (apply #'max
+                            (mapcar (lambda (entry)
+                                      (length (funcall display-name entry)))
+                                    entries)))
+         (status-width (apply #'max
+                              (mapcar (lambda (entry)
+                                        (length (map-elt entry :status)))
+                                      entries)))
+         (model-width (apply #'max
+                             (mapcar (lambda (entry)
+                                       (length (or (map-elt entry :model) "")))
+                                     entries)))
+         (choices
+          (mapcar
+           (lambda (entry)
+             (cons (propertize
+                    (concat
+                     (string-pad
+                      (propertize (funcall display-name entry)
+                                  'face 'agent-shell-buffer-name)
+                      (1+ name-width))
+                     (string-pad
+                      (propertize (map-elt entry :status)
+                                  'face (pcase (map-elt entry :status)
+                                          ("busy" 'agent-shell-warning)
+                                          ("blocked" 'agent-shell-error)
+                                          (_ 'agent-shell-success)))
+                      (1+ status-width))
+                     (when (> model-width 0)
+                       (string-pad
+                        (propertize (or (map-elt entry :model) "")
+                                    'face 'agent-shell-model)
+                        (1+ model-width)))
+                     (propertize
+                      (if (> (length (map-elt entry :title)) 50)
+                          (concat (substring (map-elt entry :title) 0 47) "...")
+                        (map-elt entry :title))
+                      'face 'agent-shell-session-title))
+                    'agent-shell--icon (map-elt entry :icon))
+                   (map-elt entry :buffer)))
+           entries)))
+    (switch-to-buffer
+     (or (cdr (assoc (completing-read
+                      "Switch to agent-shell buffer: "
+                      (lambda (string pred action)
+                        (if (eq action 'metadata)
+                            '(metadata
+                              (display-sort-function . identity)
+                              (cycle-sort-function . identity)
+                              (affixation-function
+                               . agent-shell--icon-affixation))
+                          (complete-with-action action (mapcar #'car choices)
+                                                string pred)))
+                      nil t)
+                     choices))
+         (user-error "Nothing selected")))))
+
+;;;###autoload
 (defun fr/agent--init-map-h ()
   "Initialize agent-shell keybindings."
   (map! :leader
         (:prefix ("a" . "agent")
          :desc "Agent shell" "a" #'fr/agent-shell
+         :desc "Select buffer" "b" #'fr/agent-shell-switch-buffer
          :desc "New shell" "n" #'fr/agent-shell-new-shell-choose-agent
          :desc "Toggle agent shell" "t" #'agent-shell-toggle))
 
   (map! :map agent-shell-mode-map
         :n "gt" #'agent-shell-set-session-thought-level
         :n "gT" #'agent-shell-open-transcript
-        :n "gb" #'agent-shell-switch-buffer)
+        :n "gb" #'fr/agent-shell-switch-buffer)
 
   (map! :map agent-shell-mode-map
         :localleader
@@ -43,5 +139,5 @@ With universal prefix ARG, use DWIM context."
         :desc "Remove queued prompt" "Q" #'agent-shell-prompt-queue-remove
         :desc "Resume prompt queue" "r" #'agent-shell-prompt-queue-resume
         :desc "Compose prompt" "c" #'agent-shell-prompt-compose
-        :desc "Switch buffer" "b" #'agent-shell-switch-buffer
+        :desc "Switch buffer" "b" #'fr/agent-shell-switch-buffer
         :desc "Agent shell help" "h" #'agent-shell-help-menu))
