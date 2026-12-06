@@ -5,6 +5,7 @@ After=graphical-session.target pipewire.service
 BindsTo=pipewire.service
 
 [Service]
+Type=exec
 ExecStart=/usr/bin/jamesdsp --tray
 TimeoutStopSec=5sec
 Restart=on-failure
