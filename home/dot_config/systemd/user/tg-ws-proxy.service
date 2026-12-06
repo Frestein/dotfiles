@@ -5,6 +5,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
+Type=exec
 ExecStart=%h/.local/bin/TgWsProxy
 Restart=always
 Slice=app-graphical.slice
