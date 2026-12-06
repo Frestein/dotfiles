@@ -1,0 +1,186 @@
+#!/usr/bin/env sh
+# Report flagged AUR packages as Waybar custom-module JSON.
+
+MAINTAINER="Frestein"
+AUR_URL="https://aur.archlinux.org/rpc/v5/search?by=maintainer&arg=${MAINTAINER}"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/aur-flagged"
+CACHE_FILE="${CACHE_DIR}/response.json"
+CONNECT_TIMEOUT=5
+MAX_TIME=20
+NOTIFY_TAG="aur-flagged"
+
+DATA_FILE=""
+DATA_FRESH=false
+
+usage() {
+	cat <<EOF
+Usage: ${0##*/} [OPTION]...
+
+Options:
+  --waybar   Print Waybar JSON status (default)
+  --notify   Show flagged packages as a notification
+  --help     Show this help
+EOF
+}
+
+fetch_response() {
+	curl --connect-timeout "$CONNECT_TIMEOUT" --max-time "$MAX_TIME" \
+		--fail --silent --show-error "$AUR_URL"
+}
+
+valid_response() {
+	jq -e '(.type // "search") != "error" and (.results | type == "array")' \
+		>/dev/null 2>&1
+}
+
+update_cache() {
+	mkdir -p "$CACHE_DIR" 2>/dev/null || return 1
+	tmp_file="${CACHE_FILE}.$$"
+	if ! fetch_response >"$tmp_file" 2>/dev/null; then
+		rm -f "$tmp_file"
+		return 1
+	fi
+	if ! valid_response <"$tmp_file"; then
+		rm -f "$tmp_file"
+		return 1
+	fi
+	mv -f "$tmp_file" "$CACHE_FILE"
+}
+
+load_data() {
+	if update_cache; then
+		DATA_FILE="$CACHE_FILE"
+		DATA_FRESH=true
+		return 0
+	fi
+	if [ -r "$CACHE_FILE" ] && valid_response <"$CACHE_FILE"; then
+		DATA_FILE="$CACHE_FILE"
+		DATA_FRESH=false
+		return 0
+	fi
+	return 1
+}
+
+flagged_entries() {
+	jq -r '.results[]
+		| select(.OutOfDate != null)
+		| "\(.Name) (\(.OutOfDate | todate | .[0:10]))"' "$DATA_FILE" | sort
+}
+
+count_entries() {
+	if [ -z "$1" ]; then
+		printf '0\n'
+	else
+		printf '%s\n' "$1" | wc -l | tr -d ' '
+	fi
+}
+
+last_fetch_time() {
+	date -r "$CACHE_FILE" '+%Y-%m-%d %H:%M' 2>/dev/null
+}
+
+stale_note() {
+	if [ "$DATA_FRESH" = false ]; then
+		printf '\nAUR request failed; showing cached data'
+		fetched=$(last_fetch_time)
+		if [ -n "$fetched" ]; then
+			printf ' from %s' "$fetched"
+		fi
+		printf '\n'
+	fi
+}
+
+entries_body() {
+	printf '%s\n' "$1"
+	stale_note
+}
+
+build_tooltip() {
+	printf 'Flagged AUR packages: %s\n\n' "$1"
+	entries_body "$2"
+}
+
+emit_json() {
+	jq -cn \
+		--arg text "$1" \
+		--arg tooltip "$2" \
+		--arg class "$3" \
+		'{text: $text, tooltip: $tooltip, class: $class}'
+}
+
+print_waybar() {
+	if ! load_data; then
+		emit_json "?" "AUR: request failed and no cached data" "error"
+		return 0
+	fi
+
+	entries=$(flagged_entries)
+	count=$(count_entries "$entries")
+
+	if [ "$count" -eq 0 ]; then
+		emit_json "" "AUR: no flagged packages" "clean"
+		return 0
+	fi
+
+	class="flagged"
+	if [ "$DATA_FRESH" = false ]; then
+		class="stale"
+	fi
+
+	emit_json "$count" "$(build_tooltip "$count" "$entries")" "$class"
+}
+
+send_notify() {
+	notify-send -u "$1" -h "string:x-dunst-stack-tag:${NOTIFY_TAG}" "$2" "$3"
+}
+
+print_notify() {
+	if ! load_data; then
+		send_notify critical "AUR flagged packages" \
+			"Request failed and no cached data"
+		return 1
+	fi
+
+	entries=$(flagged_entries)
+	count=$(count_entries "$entries")
+
+	if [ "$count" -eq 0 ]; then
+		send_notify low "AUR flagged packages" "No flagged packages"
+		return 0
+	fi
+
+	noun="packages"
+	if [ "$count" -eq 1 ]; then
+		noun="package"
+	fi
+
+	send_notify normal "AUR: ${count} flagged ${noun}" "$(entries_body "$entries")"
+}
+
+main() {
+	mode="waybar"
+
+	for arg in "$@"; do
+		case "$arg" in
+		--waybar) mode="waybar" ;;
+		--notify) mode="notify" ;;
+		--help | -h)
+			usage
+			exit 0
+			;;
+		*)
+			echo "Invalid option: $arg" >&2
+			usage >&2
+			exit 1
+			;;
+		esac
+	done
+
+	case "$mode" in
+	waybar) print_waybar ;;
+	notify) print_notify ;;
+	esac
+}
+
+main "$@"
+exit $?

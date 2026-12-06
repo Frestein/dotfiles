@@ -15,6 +15,7 @@
 		"custom/autohide-lock",
 		"custom/notifications",
 		"custom/chezmoi",
+		"custom/aur-flagged",
 		"group/tray-collapsible",
 		"custom/hyprland-layout",
 		"hyprland/submap"
@@ -390,6 +391,17 @@
 		"exec-on-event": false,
 		"on-click": "footclient chezmoi diff; pkill -SIGRTMIN+12 waybar",
 		"on-click-right": "pkill -SIGRTMIN+12 waybar",
+		"tooltip": true
+	},
+	"custom/aur-flagged": {
+		"format": " {text}",
+		"hide-empty-text": true,
+		"exec": "aur-flagged --waybar",
+		"return-type": "json",
+		"interval": 1800,
+		"signal": 13,
+		"exec-on-event": false,
+		"on-click": "pkill -SIGRTMIN+13 waybar",
 		"tooltip": true
 	},
 	"custom/autohide-lock": {
