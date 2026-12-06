@@ -26,7 +26,27 @@
       }
     }
   },
-  "permissions": [{ "action": "shell", "resource": "gh issue create *", "effect": "ask" }],
+  "permissions": [
+    // GitHub CLI: ask by default; never expose credentials.
+    { "action": "shell", "resource": "gh *", "effect": "ask" },
+    { "action": "shell", "resource": "gh api *", "effect": "ask" },
+    { "action": "shell", "resource": "gh auth token *", "effect": "deny" },
+    { "action": "shell", "resource": "gh auth status *--show-token*", "effect": "deny" },
+    { "action": "shell", "resource": "gh config get *oauth_token*", "effect": "deny" },
+
+    // arch-update: only read-only queries are allowed.
+    { "action": "shell", "resource": "*arch-update *", "effect": "deny" },
+    { "action": "shell", "resource": "*arch-update -l", "effect": "allow" },
+    { "action": "shell", "resource": "*arch-update -n*", "effect": "allow" },
+    { "action": "shell", "resource": "*arch-update -s*", "effect": "allow" },
+    { "action": "shell", "resource": "*arch-update --list", "effect": "allow" },
+    { "action": "shell", "resource": "*arch-update --news*", "effect": "allow" },
+    { "action": "shell", "resource": "*arch-update --services", "effect": "allow" },
+
+    // Doom: sync requires confirmation, upgrades are forbidden.
+    { "action": "shell", "resource": "*doom sync *", "effect": "ask" },
+    { "action": "shell", "resource": "*doom upgrade *", "effect": "deny" }
+  ],
   "policies": [
     { "action": "tool.use", "resource": "shell:*chezmoi apply*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*chezmoi status*", "effect": "deny" },
@@ -117,6 +137,8 @@
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/opencode/service.json", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/opencode/opencode.jsonc", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/opencode/opencode.jsonc", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/gh/hosts.yml", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/gh/hosts.yml", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/chromium/*", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/chromium/*", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/google-chrome/*", "effect": "deny" },
@@ -132,6 +154,7 @@
     { "action": "tool.use", "resource": "shell:*web_exclude*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*keyfile.toml*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*service.json*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*gh/hosts.yml*", "effect": "deny" },
 
     // Secret backends and key material are off-limits for the agent.
     { "action": "tool.use", "resource": "shell:*gopass*", "effect": "deny" },
