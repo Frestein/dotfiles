@@ -1972,6 +1972,35 @@ CHAR is passed to `fr/org-emphasize-dwim' (e.g. ?* for bold, ?/ for italic)."
     (+org/yank-link)
     (+org/remove-link))
 
+  (defvar fr/org-src-window-setup 'current-window
+    "Window setup used when editing Org source blocks.
+The dynamic popup command binds this to `other-window'.")
+
+  ;; `org-edit-special' delegates source blocks to `org-edit-src-code', so this
+  ;; advice also covers source editing started from snippets.
+  (after! org-src
+    (defadvice! fr/org-edit-src-code-window-setup-a (fn &rest args)
+      :around #'org-edit-src-code
+      (let* ((window-setup fr/org-src-window-setup)
+             (org-src-window-setup window-setup)
+             (display-buffer-overriding-action
+              (if (eq window-setup 'current-window)
+                  '((display-buffer-same-window))
+                display-buffer-overriding-action)))
+        (prog1
+            (apply fn args)
+          ;; `org-edit-src-exit' reads the buffer-local value when restoring
+          ;; the window layout.
+          (when (bound-and-true-p org-src-mode)
+            (setq-local org-src-window-setup window-setup))))))
+
+  (defun fr/org-edit-special-dynamic (&optional arg)
+    "Edit the Org element at point, using a dynamic popup for source blocks.
+With prefix ARG, pass it to `org-edit-special'."
+    (interactive "P")
+    (let ((fr/org-src-window-setup 'other-window))
+      (org-edit-special arg)))
+
   (map! :map org-mode-map
         :after org
         :localleader
@@ -1980,6 +2009,7 @@ CHAR is passed to `fr/org-emphasize-dwim' (e.g. ?* for bold, ?/ for italic)."
         "B" #'org-babel-tangle
         "D" #'org-insert-drawer
         "E" #'org-export-dispatch
+        :desc "Edit source in popup" "\"" #'fr/org-edit-special-dynamic
         (:prefix "l"
                  "d" #'fr/org-yank-and-remove-link
                  "l" #'fr/org-insert-link-dwim)
