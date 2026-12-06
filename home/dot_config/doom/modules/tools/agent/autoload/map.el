@@ -98,21 +98,34 @@ With universal prefix ARG, use DWIM context."
                     'agent-shell--icon (map-elt entry :icon))
                    (map-elt entry :buffer)))
            entries)))
-    (switch-to-buffer
-     (or (cdr (assoc (completing-read
-                      "Switch to agent-shell buffer: "
-                      (lambda (string pred action)
-                        (if (eq action 'metadata)
-                            '(metadata
-                              (display-sort-function . identity)
-                              (cycle-sort-function . identity)
-                              (affixation-function
-                               . agent-shell--icon-affixation))
-                          (complete-with-action action (mapcar #'car choices)
-                                                string pred)))
-                      nil t)
-                     choices))
-         (user-error "Nothing selected")))))
+    (let* ((table (lambda (string pred action)
+                    (if (eq action 'metadata)
+                        '(metadata
+                          (display-sort-function . identity)
+                          (cycle-sort-function . identity)
+                          (affixation-function
+                           . agent-shell--icon-affixation))
+                      (complete-with-action
+                       action (mapcar #'car choices)
+                       (or string "") pred))))
+           (state (and (fboundp 'consult--read)
+                       (fboundp 'consult--buffer-state)
+                       (consult--buffer-state)))
+           (selection
+            (if state
+                (consult--read
+                 table
+                 :prompt "Switch to agent-shell buffer: "
+                 :require-match t
+                 :sort nil
+                 :preview-key 'any
+                 :state (lambda (action candidate)
+                          (funcall state action
+                                   (cdr (assoc-string candidate choices)))))
+              (completing-read "Switch to agent-shell buffer: " table nil t))))
+      (switch-to-buffer
+       (or (cdr (assoc-string selection choices))
+           (user-error "Nothing selected"))))))
 
 ;;;###autoload
 (defun fr/agent--init-map-h ()
