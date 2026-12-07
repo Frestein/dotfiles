@@ -3,6 +3,7 @@
 
 (defun fr/systemd--journalctl-unit ()
   "Return (UNIT . USER-P) for the current systemd unit buffer."
+  (require 'daemons-systemd)
   (let* ((file (or buffer-file-name
                    (user-error "Buffer is not visiting a unit file")))
          (name (file-name-nondirectory file))
@@ -13,9 +14,7 @@
                        (string-remove-suffix ".d" unit-dir)
                      (user-error "Cannot determine unit from %s" file))
                  name)))
-    (unless (string-match-p
-             "\\.\\(?:service\\|socket\\|device\\|mount\\|automount\\|swap\\|target\\|path\\|timer\\|slice\\|scope\\)\\'"
-             unit)
+    (unless (string-match-p daemons-systemd--unit-type-regexp unit)
       (user-error "Not a systemd unit: %s" unit))
     (when (string-match-p "@\\." unit)
       (user-error "Template units have no journal: %s" unit))

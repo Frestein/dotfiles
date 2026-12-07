@@ -1,28 +1,12 @@
 ;;; tools/daemons/autoload/journalctl.el -*- lexical-binding: t; -*-
 ;;;###if (modulep! +journalctl)
 
-;; TODO: Drop the local copies once daemons.el releases a public unit-name
-;; helper; upstream keeps `daemons-systemd--unit-type-regexp' and
-;; `daemons-systemd--unit-name' private and unreleased.
-(defconst fr/daemons--unit-type-regexp
-  (concat "\\.\\(?:service\\|socket\\|device\\|mount\\|automount\\|swap"
-          "\\|target\\|path\\|timer\\|slice\\|scope\\)\\'")
-  "Regexp matching a systemd unit type suffix.")
-
-(defun fr/daemons--unit-name (name)
-  "Return NAME as a systemd unit name.
-Append \".service\" unless NAME already has a unit type suffix."
-  (if (string-match-p fr/daemons--unit-type-regexp name)
-      name
-    (concat name ".service")))
-
 ;;;###autoload
 (defun fr/daemons-journalctl-open (unit &optional user-p)
   "Open journalctl for UNIT under `journalctl-mode'.
 With USER-P, filter with `--user-unit' instead of `--unit'."
   (require 'journalctl-mode)
-  ;; TODO: Switch to a public journalctl-mode entry point once one exists;
-  ;; `journalctl--run' and `journalctl-current-chunk' are internal.
+  ;; journalctl-mode has no public entry point that takes options.
   (let ((opts (append journalctl-default-options
                       (list (format "--%s=%s" (if user-p "user-unit" "unit")
                                     unit)))))
@@ -39,5 +23,5 @@ With USER-P, filter with `--user-unit' instead of `--unit'."
   (let ((unit (daemons--daemon-at-point)))
     (unless unit
       (user-error "No daemon at point"))
-    (fr/daemons-journalctl-open (fr/daemons--unit-name unit)
+    (fr/daemons-journalctl-open (daemons-systemd--unit-name unit)
                                 (bound-and-true-p daemons-systemd-is-user))))
