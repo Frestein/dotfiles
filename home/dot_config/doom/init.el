@@ -51,7 +51,6 @@
        vc
 
        :term
-       eat
        eshell
        (ghostel +everywhere)
        eee
