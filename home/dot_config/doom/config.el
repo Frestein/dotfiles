@@ -1395,6 +1395,69 @@ Does nothing if `fr/magit-enable-conventional-commits' is nil."
       :before #'magit-commit-create
       (once-hook 'git-commit-setup-hook #'fr/magit-conventional-commit-prompt))))
 
+(when (modulep! :tools magit)
+  (after! magit
+    (defun fr/magit--file-sections (section)
+      "Return all file sections below SECTION."
+      (let ((sections (when (eq (oref section type) 'file)
+                        (list section))))
+        (dolist (child (oref section children))
+          (setq sections (nconc sections (fr/magit--file-sections child))))
+        sections))
+
+    (defun fr/magit--generated-files (files)
+      "Return FILES marked linguist-generated in the current repository."
+      (when-let* ((toplevel (magit-toplevel))
+                  (files (delete-dups files)))
+        (let ((default-directory toplevel)
+              generated)
+          (with-temp-buffer
+            ;; -z: path NUL attribute NUL value NUL, robust for odd file names.
+            (apply #'magit-git-insert
+                   "check-attr" "-z" "linguist-generated" "--" files)
+            (let ((fields (split-string (buffer-string) "\0" t)))
+              (while fields
+                (let ((file (pop fields)))
+                  (pop fields) ; attribute name
+                  (when (equal (pop fields) "true")
+                    (push file generated))))))
+          generated)))
+
+    (defun fr/magit--generated-face ()
+      "Return the face for generated file markers.
+Use the current Doom theme palette, falling back to plain orange."
+      (list :inherit 'magit-diff-file-heading
+            :foreground (or (doom-color 'orange) "orange")))
+
+    (defun fr/magit--annotate-generated (section)
+      "Mark SECTION as generated and hide its body."
+      (when-let* ((content (oref section content)))
+        (save-excursion
+          (goto-char (1- content))
+          (unless (search-backward "[generated]" (line-beginning-position) t)
+            (let ((inhibit-read-only t)
+                  (beg (point)))
+              (insert " [generated]")
+              ;; An overlay outranks the heading highlight overlay and
+              ;; survives font-lock, which drops the text face property.
+              (let ((overlay (make-overlay beg (point))))
+                (overlay-put overlay 'face (fr/magit--generated-face))
+                (overlay-put overlay 'priority 10)
+                (overlay-put overlay 'evaporate t))))))
+      (magit-section-hide section))
+
+    (defun fr/magit-hide-generated-diffs ()
+      "Hide and annotate diff sections of linguist-generated files."
+      (when-let* ((sections (fr/magit--file-sections magit-root-section))
+                  (files (delq nil (mapcar (lambda (section) (oref section value))
+                                           sections)))
+                  (generated (fr/magit--generated-files files)))
+        (dolist (section sections)
+          (when (member (oref section value) generated)
+            (fr/magit--annotate-generated section)))))
+
+    (add-hook! 'magit-refresh-buffer-hook #'fr/magit-hide-generated-diffs)))
+
 (use-package! magit-delta
   :when (and (modulep! :tools magit +delta)
              (executable-find "delta"))
