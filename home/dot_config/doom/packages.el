@@ -59,3 +59,8 @@
   (package! kkp))
 
 (package! colorful-mode)
+
+;; FIX: since d814805 evil-snipe binds s/S in every buffer, overriding
+;; Magit keys; fixed in ca8ff482 (v2.2.0).  Unpin until Doom includes it.
+;; https://github.com/hlissner/evil-snipe/issues/103
+(unpin! evil-snipe)
