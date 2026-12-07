@@ -171,3 +171,9 @@ if command -v yay >/dev/null 2>&1; then
 		yay -Qem | awk '{print $1}' | xargs expac --timefmt="%F %T" "[%l] $(printf '\033[1;35m')%n$(printf '\033[0m') $(printf '\033[0;37m')(%v)$(printf '\033[0m')" | sort -k3
 	}
 fi
+
+# Zapret
+if [ -x "$HOME/zapret/install.sh" ]; then
+	alias zapret-config="$HOME/zapret/install.sh"
+	alias zapret-utils="$HOME/zapret/utils-zapret.sh"
+fi

@@ -152,3 +152,9 @@ if type -q yay
     abbr -a -- yamir yay -Syy
     abbr -a -- yaupd yay -Sy
 end
+
+# Zapret
+if test -x $HOME/zapret/install.sh
+    abbr -a -- zapret-config $HOME/zapret/install.sh
+    abbr -a -- zapret-utils $HOME/zapret/utils-zapret.sh
+end
