@@ -53,7 +53,6 @@
        :term
        eshell
        (ghostel +everywhere)
-       eee
 
        :checkers
        (syntax +icons)
