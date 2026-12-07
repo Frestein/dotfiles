@@ -2147,7 +2147,7 @@ With prefix ARG, pass it to `org-edit-special'."
                               (line-beginning-position)
                               (line-end-position))))))
 
-    ;; Adapted from doomemacs/modules@f054be8.
+    ;; Adapted from doomemacs/modules@68a8e81.
     ;; TODO: Send this upstream to Doom: `+org/dwim-at-point' should use
     ;; `toc-org-toc-org-regexp' and `org-archive-tag' instead of hardcoded
     ;; "TOC"/"ARCHIVE" tags.
@@ -3280,7 +3280,7 @@ It should be the title of the web page as returned by `rdrview'."
     "Wrapper to load the `elfeed' db from disk before opening, force update search and feeds."
     (interactive)
     (elfeed)
-    (elfeed-search-update--force)
+    (revert-buffer)
     (elfeed-update))
 
   (after! elfeed
@@ -3405,7 +3405,7 @@ current users."
     ;; Adding emails to the agenda.
     ;; Perfect for when you see an email you want to reply to
     ;; later, but don't want to forget about.
-    ;; Adapted from doomemacs/modules@f054be8.
+    ;; Adapted from doomemacs/modules@68a8e81.
     (defadvice! fr/mu4e-capture-msg-to-agenda (arg)
       "Refile a message and add a entry in `+org-capture-emails-file' with a
 deadline.  Default deadline is today.  With one prefix, deadline
