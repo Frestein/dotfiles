@@ -73,6 +73,11 @@
     { "action": "tool.use", "resource": "external_directory:/tmp/aur/*", "effect": "allow" },
     { "action": "tool.use", "resource": "external_directory:/usr/share/*", "effect": "allow" },
     { "action": "tool.use", "resource": "external_directory:/etc/*", "effect": "allow" },
+    // zapret2 install (hostlists excluded).
+    { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/zapret", "effect": "allow" },
+    { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/zapret/*", "effect": "allow" },
+    { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/zapret/hostlists", "effect": "deny" },
+    { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/zapret/hostlists/*", "effect": "deny" },
 
     // Personal user directories are out of bounds for the agent, for any user.
     // `shell:*` matches the command string; the `*/NAME/*` form covers absolute,
