@@ -1,8 +1,6 @@
 ;; -*- no-byte-compile: t; -*-
 ;;; $DOOMDIR/packages.el
 
-(package! once)
-
 (when (and (modulep! :tools lsp +eglot)
            (modulep! :lang python +lsp))
   (package! eglot-python-preset))

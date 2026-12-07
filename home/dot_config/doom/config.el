@@ -1302,98 +1302,185 @@ making an abbreviation to a function."
 
 (when (modulep! :tools magit)
   (after! magit
-    (require 'once)
-
-    (defgroup fr/magit-conventional-commits nil
-      "Customization for conventional commits in Magit."
+    (defgroup fr/git-commit nil
+      "Conventional Commit completion in Git commit buffers."
       :group 'magit)
 
-    (defcustom fr/magit-enable-conventional-commits t
-      "Enable conventional commit prompts in Magit.
-Can be set to nil in .dir-locals.el to disable for a specific project."
+    (defcustom fr/git-commit-types
+      '("feat" "fix" "docs" "style" "refactor" "perf" "test"
+        "build" "ci" "cd" "chore" "revert")
+      "Commit types offered when `prek.toml' declares none."
+      :type '(repeat string)
+      :group 'fr/git-commit)
+
+    (defcustom fr/git-commit-type-descriptions
+      '(("feat" . "new feature")
+        ("fix" . "bug fix")
+        ("docs" . "documentation")
+        ("style" . "formatting")
+        ("refactor" . "restructure")
+        ("perf" . "performance")
+        ("test" . "tests")
+        ("build" . "build system")
+        ("ci" . "continuous integration")
+        ("cd" . "continuous delivery")
+        ("chore" . "maintenance")
+        ("revert" . "revert"))
+      "Short descriptions shown next to commit types."
+      :type '(alist :key-type string :value-type string)
+      :group 'fr/git-commit)
+
+    (defcustom fr/git-commit-multi-scope nil
+      "Whether scope completion continues after a comma.
+When nil, only the first scope in a header is completed."
       :type 'boolean
-      :safe #'booleanp
-      :group 'fr/magit-conventional-commits)
+      :group 'fr/git-commit)
 
-    (defun fr/magit--get-project-unique-identifier ()
-      "Generate a unique identifier for the current project."
-      (let* ((project-path (magit-toplevel))
-             (canonical-path (file-truename project-path)))
-        (secure-hash 'md5 canonical-path)))
+    (defcustom fr/git-commit-history-limit 1000
+      "Maximum number of commits read from history for scopes."
+      :type 'natnum
+      :group 'fr/git-commit)
 
-    (defun fr/magit--find-conventional-commit-scopes ()
-      "Find all scopes used in conventional commits in the current Git project."
-      (let* ((project-id (fr/magit--get-project-unique-identifier))
-             (cache-dir (expand-file-name
-                         (format "magit/conventional-commits/%s" project-id)
-                         doom-cache-dir))
-             (cache-file (expand-file-name "commit-scopes.txt" cache-dir))
-             (default-directory (magit-toplevel))
-             (temp-buffer (generate-new-buffer " *commit-scopes-temp*")))
+    (defvar-local fr/git-commit--toplevel nil
+      "Cached repository root of the current commit buffer.")
 
-        (unless (file-exists-p cache-dir)
-          (make-directory cache-dir t))
+    (defvar-local fr/git-commit--prek 'unspecified
+      "Cached (TYPES . SCOPES) from prek.toml, or `unspecified'.")
 
-        (with-current-buffer temp-buffer
-          (call-process "git" nil t nil "log" "--pretty=format:%s")
+    (defvar-local fr/git-commit--scopes nil
+      "Cached Conventional Commit scopes for the current commit buffer.")
+
+    (defun fr/git-commit--reset-cache ()
+      "Drop cached completion data for a new commit message."
+      (setq fr/git-commit--toplevel nil
+            fr/git-commit--prek 'unspecified
+            fr/git-commit--scopes nil))
+
+    (add-hook 'git-commit-setup-hook #'fr/git-commit--reset-cache)
+
+    (defun fr/git-commit--get-toplevel ()
+      "Return and cache the repository root."
+      (or fr/git-commit--toplevel
+          (setq fr/git-commit--toplevel (magit-toplevel))))
+
+    (defun fr/git-commit--read-prek ()
+      "Return (TYPES . SCOPES) declared in prek.toml.
+Return nil when the file or its conventional hook is absent."
+      (when-let* ((toplevel (fr/git-commit--get-toplevel))
+                  (file (expand-file-name "prek.toml" toplevel))
+                  ((file-readable-p file)))
+        (with-temp-buffer
+          (insert-file-contents file)
           (goto-char (point-min))
+          (when (re-search-forward "^args = \\[\\(.*--scopes=.*\\)\\]$" nil t)
+            (let ((line-end (match-end 0))
+                  types scopes)
+              (goto-char (match-beginning 1))
+              (while (re-search-forward "\"\\([^\"]+\\)\"" line-end t)
+                (let ((element (match-string 1)))
+                  (cond ((string-prefix-p "--scopes=" element)
+                         (setq scopes
+                               (split-string
+                                (substring element (length "--scopes="))
+                                "," t)))
+                        ((not (string-prefix-p "-" element))
+                         (push element types)))))
+              (cons (nreverse types) scopes))))))
 
-          (let ((scopes '()))
-            (while (re-search-forward "\\(feat\\|fix\\|docs\\|style\\|refactor\\|perf\\|test\\|build\\|ci\\|chore\\|revert\\)(\\([^)]+\\))" nil t)
-              (let ((scope-text (match-string 2)))
-                (dolist (scope (split-string scope-text "," t "[ \t]+"))
-                  (push (string-trim scope) scopes))))
+    (defun fr/git-commit--get-prek ()
+      "Return cached prek.toml data, reading it on first use."
+      (if (not (eq fr/git-commit--prek 'unspecified))
+          fr/git-commit--prek
+        (setq fr/git-commit--prek (fr/git-commit--read-prek))))
 
-            (with-temp-file cache-file
-              (insert (mapconcat #'identity (delete-dups scopes) "\n")))))
+    (defun fr/git-commit--types ()
+      "Return commit types from prek.toml or `fr/git-commit-types'."
+      (or (car (fr/git-commit--get-prek))
+          fr/git-commit-types))
 
-        (kill-buffer temp-buffer)
-        cache-file))
+    (defun fr/git-commit--history-scopes ()
+      "Return scopes used in the repository history."
+      (when-let* ((toplevel (fr/git-commit--get-toplevel)))
+        (let ((default-directory toplevel)
+              scopes)
+          (dolist (subject (magit-git-lines
+                            "log" "--pretty=format:%s"
+                            (format "-n%d" fr/git-commit-history-limit)))
+            (unless (string-match-p "\\`\\(?:fixup\\|squash\\)! " subject)
+              (when (string-match "\\`[[:alpha:]]+(\\([^)]*\\))" subject)
+                (dolist (scope (split-string (match-string 1 subject)
+                                             "," t "[ \t]+"))
+                  (push (string-trim scope) scopes)))))
+          (nreverse scopes))))
 
-    (defun fr/magit--get-commit-scopes ()
-      "Get commit scopes from cache or generate them if needed."
-      (let* ((project-id (fr/magit--get-project-unique-identifier))
-             (cache-dir (expand-file-name
-                         (format "magit/conventional-commits/%s" project-id)
-                         doom-cache-dir))
-             (cache-file (expand-file-name "commit-scopes.txt" cache-dir))
-             (default-directory (magit-toplevel)))
-        (unless (and (file-exists-p cache-file)
-                     (> (time-to-seconds (time-since (file-attribute-modification-time (file-attributes cache-file))))
-                        (* 60 60 24)))
-          (fr/magit--find-conventional-commit-scopes))
+    (defun fr/git-commit--get-scopes ()
+      "Return cached scopes, preferring prek.toml over history."
+      (or fr/git-commit--scopes
+          (setq fr/git-commit--scopes
+                (or (cdr (fr/git-commit--get-prek))
+                    (delete-dups (fr/git-commit--history-scopes))))))
 
-        (when (file-exists-p cache-file)
-          (with-temp-buffer
-            (insert-file-contents cache-file)
-            (split-string (buffer-string) "\n" t)))))
+    (defun fr/git-commit--annotate-type (type)
+      "Return a short description of TYPE for completion."
+      (when-let* ((description
+                   (cdr (assoc type fr/git-commit-type-descriptions))))
+        (concat " " (propertize description 'face 'completions-annotations))))
 
-    (defun fr/magit-conventional-commit-prompt ()
-      "Prompt for conventional commit type with scope completion.
-Does nothing if `fr/magit-enable-conventional-commits' is nil."
-      (let ((commit-types '("feat" "fix" "docs" "style" "refactor" "perf" "test" "build" "ci" "cd" "chore" "revert")))
-        (condition-case nil
-            (if (and fr/magit-enable-conventional-commits
-                     (y-or-n-p "Use conventional commit format? "))
-                (let* ((type (completing-read "Commit type: " commit-types nil t))
-                       (scopes (fr/magit--get-commit-scopes))
-                       (scope-input (completing-read "Scope (optional, comma-separated for multiple): " scopes nil nil)))
-                  (insert type
-                          (if (string-empty-p scope-input)
-                              ""
-                            (concat "(" scope-input ")"))
-                          ": ")
-                  (save-excursion
-                    (newline))
-                  (evil-insert-state))
-              (evil-insert-state))
-          (quit
-           (evil-insert-state)))))
+    (defun fr/git-commit-capf ()
+      "Complete Conventional Commit types and scopes at point."
+      (when (and (bound-and-true-p git-commit-mode)
+                 (<= (point)
+                     (save-excursion
+                       (goto-char (point-min))
+                       (line-end-position))))
+        (let ((beg (line-beginning-position))
+              (end (point))
+              (case-fold-search nil))
+          (save-excursion
+            (goto-char beg)
+            (cond
+             ;; Type, before the scope parenthesis.
+             ((and (looking-at "[a-z]*")
+                   (= (match-end 0) end)
+                   (or (> end beg)
+                       (not (looking-at-p "[[:alpha:]]")))
+                   (not (save-excursion (search-forward "(" end t))))
+              (list beg end (fr/git-commit--types)
+                    :annotation-function #'fr/git-commit--annotate-type))
+             ;; Scope, inside the header parenthesis.
+             ((and (search-forward "(" end t)
+                   (string-match-p
+                    "\\`[[:alpha:]]+\\'"
+                    (buffer-substring-no-properties beg (1- (point))))
+                   (not (save-excursion (search-forward ")" end t))))
+              (let* ((open (1- (point)))
+                     (comma (save-excursion
+                              (goto-char end)
+                              (search-backward "," open t))))
+                (when (or fr/git-commit-multi-scope (not comma))
+                  (let ((start (if comma (1+ comma) (1+ open))))
+                    (save-excursion
+                      (goto-char start)
+                      (skip-chars-forward " \t" end)
+                      (setq start (point)))
+                    (list start end (fr/git-commit--get-scopes)))))))))))
 
-    (defadvice! fr/magit-commit-with-conventional-prompt (&rest args)
-      "Advice for `magit-commit-create': adds conventional commit prompt only for this command."
-      :before #'magit-commit-create
-      (once-hook 'git-commit-setup-hook #'fr/magit-conventional-commit-prompt))))
+    (defun fr/git-commit-setup ()
+      "Add Conventional Commit completion to the current buffer."
+      (add-hook 'completion-at-point-functions #'fr/git-commit-capf 0 t))
+
+    (defun fr/git-commit--finalize ()
+      "Drop dabbrev and enable auto completion after commit setup."
+      (remove-hook 'completion-at-point-functions #'dabbrev-capf t)
+      (remove-hook 'completion-at-point-functions #'cape-dabbrev t)
+      (setq-local corfu-auto t)
+      ;; `corfu-auto' is read when `corfu-mode' starts, so restart it.
+      (when (bound-and-true-p corfu-mode)
+        (corfu-mode -1)
+        (corfu-mode +1)))
+
+    (add-hook 'git-commit-setup-hook #'fr/git-commit-setup)
+    (add-hook! 'git-commit-setup-hook :append #'fr/git-commit--finalize)))
 
 (when (modulep! :tools magit)
   (after! magit
