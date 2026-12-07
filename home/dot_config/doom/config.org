@@ -570,6 +570,11 @@ the variable `message-log-max'."
       (setq eshell-command-aliases-list
             (append eshell-command-aliases-list alist)))
 
+    (when (file-executable-p (expand-file-name "~/zapret/install.sh"))
+      (fr/eshell-append-aliases
+       '(("zapret-config" "$HOME/zapret/install.sh")
+         ("zapret-utils" "$HOME/zapret/utils-zapret.sh"))))
+
     (when (executable-find "eza")
       (defcustom fr/eshell--eza-defaults "--group --group-directories-first"
         "Default flags for eza used by eshell aliases."
