@@ -40,14 +40,24 @@
   (after! unicode-fonts
     (setopt unicode-fonts-fallback-font-list doom-symbol-fallback-font-families)
 
-    (dolist (block '("Dingbats"
-                     "Emoticons"
-                     "Transport and Map Symbols"
-                     "Miscellaneous Symbols and Pictographs"
-                     "Miscellaneous Symbols and Arrows"
-                     "Enclosed Alphanumeric Supplement"
-                     "Supplemental Symbols and Pictographs"))
-      (push "Twemoji" (cadr (assoc block unicode-fonts-block-font-mapping))))))
+    ;; Doom prepends `doom-symbol-font' to every block after this config runs,
+    ;; so reorder the fonts just before the fontset is built.
+    (defadvice! fr/unicode-prefer-twemoji-a (&rest _)
+      "Put Twemoji ahead of the default symbol font in emoji Unicode blocks."
+      :before #'unicode-fonts-setup
+      (dolist (block '("Miscellaneous Symbols"
+                       "Dingbats"
+                       "Emoticons"
+                       "Transport and Map Symbols"
+                       "Geometric Shapes Extended"
+                       "Miscellaneous Symbols and Pictographs"
+                       "Miscellaneous Symbols and Arrows"
+                       "Enclosed Alphanumeric Supplement"
+                       "Supplemental Symbols and Pictographs"
+                       "Symbols and Pictographs Extended-A"))
+        (when-let* ((entry (assoc block unicode-fonts-block-font-mapping)))
+          (setf (cadr entry)
+                (cons "Twemoji" (remove "Twemoji" (cadr entry)))))))))
 
 (when (modulep! :ui ligatures)
   (after! ligature
