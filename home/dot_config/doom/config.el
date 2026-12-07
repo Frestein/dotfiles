@@ -1219,6 +1219,22 @@ making an abbreviation to a function."
                   (when faces (setcdr existing faces))
                 (push (cons a faces) hl-todo-keyword-faces)))))))))
 
+(use-package! colorful-mode
+  :hook (doom-after-init . global-colorful-mode)
+  :config
+  (add-to-list 'global-colorful-modes 'conf-mode)
+  (add-to-list 'colorful-extra-color-keyword-functions
+               '(conf-mode . colorful-add-color-names))
+  (when (modulep! :lang emacs-lisp)
+    (add-to-list 'global-colorful-modes 'helpful-mode)
+    (add-to-list 'colorful-extra-color-keyword-functions
+                 '(helpful-mode . colorful-add-color-names)))
+  :custom-face (colorful-base ((nil (:box nil)))))
+
+(map! :leader
+      (:prefix "t"
+       :desc "Colorful mode" "C" #'global-colorful-mode))
+
 (add-to-list 'auto-mode-alist
              '("/\\.?config/git/.*\\'" . gitconfig-mode))
 

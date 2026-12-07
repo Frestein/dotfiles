@@ -8,7 +8,6 @@
        (vertico +icons)
 
        :ui
-       colorful
        doom
        hl-todo
        ligatures

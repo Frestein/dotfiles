@@ -59,3 +59,5 @@
 ;; https://github.com/doomemacs/modules/issues/109
 (when (< emacs-major-version 32)
   (package! kkp))
+
+(package! colorful-mode)
