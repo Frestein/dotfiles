@@ -52,3 +52,10 @@
 
 (when (modulep! :config default +gnupg)
   (package! pinentry))
+
+;; FIX: :os tty declared kkp only for Emacs 32+ while its config uses it
+;; below 32.  Fixed upstream in 04349d0c; drop this when the installed
+;; modules include that commit.
+;; https://github.com/doomemacs/modules/issues/109
+(when (< emacs-major-version 32)
+  (package! kkp))
