@@ -746,6 +746,50 @@ If called with a prefix argument, use `eshell-atuin-history' instead."
           :ni "C-j" #'ghostel-next-prompt
           :i "C-/" #'+ghostel/toggle))
 
+  (defun fr/ghostel-run (program &optional args on-exit)
+    "Run PROGRAM with ARGS in a new Ghostel buffer.
+ON-EXIT is called with no arguments after the process exits, while
+the terminal buffer is still current."
+    (require 'ghostel)
+    (let ((buffer (generate-new-buffer (format "*%s*" program)))
+          (directory default-directory))
+      (with-current-buffer buffer
+        (setq default-directory directory))
+      (switch-to-buffer buffer)
+      (ghostel-exec buffer program args)
+      (when (buffer-live-p buffer)
+        (with-current-buffer buffer
+          (when on-exit
+            (add-hook 'ghostel-exit-functions
+                      (lambda (_buffer _event) (funcall on-exit))
+                      nil t)
+            (unless (process-live-p ghostel--process)
+              (funcall on-exit)))))
+      buffer))
+
+  (defun fr/ghostel-yazi ()
+    "Open yazi in a Ghostel buffer and visit the chosen files."
+    (interactive)
+    (let* ((chooser (make-temp-file "yazi-chooser-"))
+           (start (or buffer-file-name default-directory))
+           (default-directory (if (file-directory-p start)
+                                  start
+                                (file-name-directory start))))
+      (fr/ghostel-run
+       "yazi" (list start (concat "--chooser-file=" chooser))
+       (lambda ()
+         (unwind-protect
+             (when (file-exists-p chooser)
+               (with-temp-buffer
+                 (insert-file-contents chooser)
+                 (dolist (destination (string-lines (buffer-string) t))
+                   (find-file destination))))
+           (ignore-errors (delete-file chooser)))))))
+
+  (map! :leader
+        (:prefix "f"
+         :desc "Open directory in yazi" "m" #'fr/ghostel-yazi))
+
   (after! ghostel-compile
     (when (modulep! :editor ripgrep)
       (add-to-list 'ghostel-compile-global-mode-excluded-modes 'rg-mode))))
@@ -1268,7 +1312,7 @@ Disable evil-snipe on specific modes.
                  :desc "Elfeed" "n" #'elfeed))
       (:prefix "f"
                (:when (modulep! :emacs dired)
-                 :desc "Open directory in dirvish" "m" #'dirvish))
+                 :desc "Open directory in dirvish" "M" #'dirvish))
       (:prefix "h"
        :desc "Choose theme" "T" #'load-theme
        :desc "Toggle echo-area" "e" #'fr/toggle-echo-area-messages)
