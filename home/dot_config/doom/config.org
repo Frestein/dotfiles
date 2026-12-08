@@ -132,7 +132,6 @@
     - [[#rdrview][Rdrview]]
   - [[#elfeed][Elfeed]]
     - [[#config-8][Config]]
-    - [[#elfeed-goodies][Elfeed Goodies]]
     - [[#elfeed-org][Elfeed Org]]
   - [[#mu4e][mu4e]]
 - [[#personal-modules][Personal Modules]]
@@ -3657,17 +3656,6 @@ It should be the title of the web page as returned by `rdrview'."
           :n [tab] #'elfeed-search-show-entry
           (:localleader
            :desc "Update feeds" "u" #'elfeed-update))))
-#+end_src
-
-*** Elfeed Goodies
-
-#+begin_src elisp
-(when (modulep! :app rss)
-  (after! elfeed-goodies
-    (setopt elfeed-goodies/entry-pane-position 'bottom)
-    (setopt elfeed-goodies/feed-source-column-width 36)
-    (setopt elfeed-goodies/tag-column-width 28)
-    (setopt elfeed-goodies/entry-pane-size 0.72)))
 #+end_src
 
 *** Elfeed Org
