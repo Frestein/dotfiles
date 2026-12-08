@@ -28,7 +28,12 @@
   the chezmoi repository.
 - Always load the `commit` skill before drafting a commit message.
 - Always load the `skill-authoring` skill when creating or editing a skill in
-  `home/dot_config/opencode/skills/`, `.opencode/skills/` or `docs/externals.org`.
+  `home/dot_config/opencode/skills/`, `.agents/skills/` or `docs/externals.org`.
+- Prefer unified cross-agent conventions: keep project skills in
+  `.agents/skills` and project instructions in `AGENTS.md` instead of
+  tool-specific copies (`.opencode/skills`, `.claude/skills`). The global
+  config stays in `~/.config/opencode` so skills and settings persist across
+  projects.
 - Skills may mention deployed paths such as `~/.config/...` or `~/.ssh/...`.
   Translate those writes into the chezmoi source state; never edit deployed
   targets or read local configs excluded by `.chezmoiignore`.
