@@ -34,6 +34,10 @@
     { "action": "shell", "resource": "gh auth status *--show-token*", "effect": "deny" },
     { "action": "shell", "resource": "gh config get *oauth_token*", "effect": "deny" },
 
+    // gh-public runs gh with a public-only token; writes need --write and approval.
+    { "action": "shell", "resource": "gh-public *", "effect": "allow" },
+    { "action": "shell", "resource": "gh-public *--write*", "effect": "ask" },
+
     // arch-update: only read-only queries are allowed.
     { "action": "shell", "resource": "*arch-update *", "effect": "deny" },
     { "action": "shell", "resource": "*arch-update -l", "effect": "allow" },
@@ -153,13 +157,14 @@
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/weechat/*", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/weechat/*", "effect": "deny" },
 
-    // Shell fallback for distinctive sensitive file names.
-    { "action": "tool.use", "resource": "shell:*authinfo*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*quickmarks*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*web_exclude*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*keyfile.toml*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*service.json*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*gh/hosts.yml*", "effect": "deny" },
+    // Shell fallback for deployed sensitive files. Match the deployed paths,
+    // not bare names, so git operations on the source tree stay possible.
+    { "action": "tool.use", "resource": "shell:*/.config/authinfo*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.config/qutebrowser/quickmarks*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.config/qutebrowser/web_exclude*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.config/nvchecker/keyfile.toml*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.config/opencode/service.json*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.config/gh/hosts.yml*", "effect": "deny" },
 
     // Secret backends and key material are off-limits for the agent.
     { "action": "tool.use", "resource": "shell:*gopass*", "effect": "deny" },
@@ -168,6 +173,10 @@
     { "action": "tool.use", "resource": "shell:*gpg*export-secret*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*private-keys-v1.d*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*chezmoi --debug*", "effect": "deny" },
+
+    // gh-public must never touch the main gh account or global configuration.
+    { "action": "tool.use", "resource": "shell:*gh-public auth *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*gh-public config *", "effect": "deny" },
 
     // Private keys, credential stores, and shell history.
     { "action": "tool.use", "resource": "read:*/.ssh/*", "effect": "deny" },
