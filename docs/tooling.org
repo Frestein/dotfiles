@@ -82,6 +82,7 @@ scopes = [
   "yt-dlp",
   "yt-x",
   "ytm",
+  "zapret",
   "zathura",
   "zoxide",
 ]
