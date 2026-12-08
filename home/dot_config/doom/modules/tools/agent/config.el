@@ -34,3 +34,4 @@
                 #'fr/agent-shell-mistral-vibe-make-config)))
 
 (add-hook! doom-after-modules-config :append #'fr/agent--init-map-h)
+(add-hook! 'agent-shell-mode-hook :append #'fr/agent--init-map-h)
