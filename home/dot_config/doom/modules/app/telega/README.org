@@ -30,8 +30,7 @@ exposes translation, formatting, folder, describe, search and sticker commands.
 
 ** Hacks
 - Binds [[kbd:RET]] in [[var:telega-chat-mode-map]] to [[cmd:telega-chatbuf-newline-or-input-send]].
-- Advises [[fns:evil-collection-telega-setup]] so custom bindings run after
-  evil-collection's.
+- Binds [[kbd:S-RET]] in [[var:telega-chat-mode-map]] to [[fns:fr/telega-goto-input]].
 
 ** TODO Changelog
 /This module does not have a changelog yet./

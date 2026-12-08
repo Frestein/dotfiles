@@ -649,12 +649,6 @@ If URL-PROMPT is non-nil, TYPE is treated as base type for link and prompts for 
     (interactive)
     (fr/telega-format--apply nil))
 
-  ;; Initialize custom keybindings
-  (if (modulep! :editor evil)
-      (after! evil-collection
-        (fr/telega--override-evil-collection-keys))
-    (fr/telega--init-map-h))
-
   ;; Recognize Telegram links for browse-url
   (setq browse-url-handlers
         (append '(("\\`tg:" . telega-browse-url)
@@ -774,3 +768,6 @@ If URL-PROMPT is non-nil, TYPE is treated as base type for link and prompts for 
   :after (org telega)
   :config
   (add-to-list 'org-modules 'ol-telega))
+
+(add-hook! doom-after-modules-config :append #'fr/telega--init-map-h)
+(add-hook! 'telega-chat-mode-hook :append #'fr/telega--init-map-h)
