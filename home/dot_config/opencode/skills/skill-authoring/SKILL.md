@@ -23,13 +23,16 @@ not copy them.
 | Kind     | Source                                                        | Notes                                                |
 | -------- | ------------------------------------------------------------- | ---------------------------------------------------- |
 | Local    | `home/dot_config/opencode/skills/<id>/SKILL.md`               | Deploys to `~/.config/opencode/skills/<id>/SKILL.md` |
+| Project  | `.agents/skills/<id>/SKILL.md`                                | Repository-local; shared with other agents           |
 | External | `docs/externals.org` → `.chezmoiexternals/opencode.toml.tmpl` | TerminalSkills and emacs-skills catalogs             |
 
 Edit source files only. For an external skill, add or change its entry in
 `docs/externals.org`, never the deployed file. External skills are cached:
 after a source change or an upstream push, ask the user to run
 `chezmoi apply -R` so the cache is refreshed; a plain apply may reuse it.
-`~/.config/opencode/skills` and `.opencode/skills` are discovery roots; later
+`~/.config/opencode/skills` (global) and `.agents/skills` (project) are the
+discovery roots we use. OpenCode also reads `.opencode/skills` and
+`.claude/skills`, but the project prefers the unified `.agents/skills`; later
 sources override earlier ones by ID, so avoid duplicate IDs. See
 https://opencode.ai/docs/skills/.
 
