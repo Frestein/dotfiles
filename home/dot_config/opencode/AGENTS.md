@@ -14,6 +14,14 @@
   Show the target, title, and full content first. A request to "report a bug"
   authorizes drafting only, not publishing.
 
+# GitHub
+
+- Use `gh-public` for GitHub commands that stay within public repositories:
+  it runs `gh` with a public-only token. Writes go through `gh-public --write`
+  and require approval.
+- Use plain `gh` only when a private repository or the main account is
+  explicitly involved; the policy asks for confirmation.
+
 # Skills
 
 - Always load the `chezmoi` skill before reading or editing any dotfile in

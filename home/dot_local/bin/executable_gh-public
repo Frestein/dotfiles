@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# GitHub CLI wrapper for the agent.
+#
+# Runs gh with a public-only token from gopass, so private repositories are
+# unreachable. Read-only by default: writes require an explicit --write flag,
+# which the OpenCode policy asks about.
+
+set -euo pipefail
+
+readonly token_path='api/github.com/frestein@tuta.io/public-access'
+
+write=false
+if [[ ${1:-} == '--write' ]]; then
+	write=true
+	shift
+fi
+
+if (($# == 0)); then
+	echo 'usage: gh-public [--write] <gh arguments>' >&2
+	exit 2
+fi
+
+# The wrapper must never change the account or global gh configuration.
+case "$1" in
+auth | config)
+	echo "gh-public: '$1' is not allowed; use plain gh with the main account" >&2
+	exit 1
+	;;
+esac
+
+is_read_command() {
+	case "$1" in
+	browse | search | status | help | version | completion) return 0 ;;
+	pr | issue | repo | release | run | workflow | gist | label | org | project | alias | extension)
+		case "${2:-}" in
+		list | view | diff | checks | status | watch) return 0 ;;
+		esac
+		;;
+	esac
+	return 1
+}
+
+if [[ $write == false ]]; then
+	if [[ $1 == api ]]; then
+		for arg in "${@:2}"; do
+			case "$arg" in
+			graphql | -X | --method | -f | -F | --field | --raw-field | --input | \
+				-X?* | --method=?* | -f?* | -F?* | --field=?* | --raw-field=?* | --input=?*)
+				echo "gh-public: '$arg' can modify GitHub; rerun with --write" >&2
+				exit 1
+				;;
+			esac
+		done
+	elif ! is_read_command "$@"; then
+		echo "gh-public: '$1 ${2:-}' is not read-only; rerun with --write" >&2
+		exit 1
+	fi
+fi
+
+token="$(gopass show -o "$token_path")"
+if [[ -z $token ]]; then
+	echo "gh-public: no token at $token_path" >&2
+	exit 1
+fi
+
+export GH_TOKEN="$token"
+export GH_HOST=github.com
+exec gh "$@"
