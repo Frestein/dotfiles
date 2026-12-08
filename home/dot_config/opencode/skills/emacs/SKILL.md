@@ -71,9 +71,11 @@ module shadows an official one with the same name.
 - Use `setq-hook!` instead of `add-hook` with a lambda that only sets
   variables: it sets them buffer-locally, is idempotent, and `unsetq-hook!`
   removes it.
-- Quote hook variables in `add-hook!`: `(add-hook! 'eshell-mode-hook
-:append ...)`. An unquoted hook is treated as a mode name, so
-  `eshell-mode-hook` becomes the nonexistent `eshell-mode-hook-hook`.
+- Use the `add-hook!` shorthand only with a bare mode or feature name that
+  does not already end in `-hook` or `-functions`: `(add-hook! doom-first-input ...)`
+  expands to `doom-first-input-hook`, while unquoted `eshell-mode-hook` becomes
+  the nonexistent `eshell-mode-hook-hook`. For a full hook variable, quote it:
+  `(add-hook! 'eshell-mode-hook :append ...)`.
 - Name keybinding helpers `fr/<module>--init-map-h`, where `<module>` is the
   module directory name (`fr/youtube--init-map-h` in `app/youtube`), and keep
   their docstrings in one form: `"Initialize <name> keybindings."` — `<name>`
@@ -124,9 +126,9 @@ module shadows an official one with the same name.
   `evil-collection-init` and evil-collection will overwrite the keys.
 - Use `add-hook! ... :append` for keybinding hooks instead of
   `add-hook ... 'append`.
-- Reach for `add-hook!`/`remove-hook!` only with several hooks or functions, or
-  with `:append`, `:local` or `:depth`. For one hook and one function, and for
-  computed hook names (`(intern ...)`), keep plain `add-hook`/`remove-hook`.
+- `add-hook!`/`remove-hook!` are fine for a single hook and function too,
+  including with `:append`, `:local` or `:depth`; keep plain
+  `add-hook`/`remove-hook` for computed hook names (`(intern ...)`).
 - When a binding must live outside those functions, apply it after
   evil-collection: `evil-collection-setup-hook` (runs after evil-collection
   sets up a mode) or a mode hook with `:append`.
