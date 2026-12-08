@@ -128,6 +128,27 @@ With universal prefix ARG, use DWIM context."
            (user-error "Nothing selected"))))))
 
 ;;;###autoload
+(defun fr/agent-shell-goto-prompt ()
+  "Move point to the end of the agent-shell input area."
+  (interactive)
+  (goto-char (point-max)))
+
+;;;###autoload
+(defun fr/agent-shell-ret ()
+  "Submit the prompt only when point is in the input area.
+Activate a link or button at point, and otherwise fall back to `evil-ret',
+so a stray RET in the transcript cannot send a prompt."
+  (interactive)
+  (let ((action (let ((map (get-char-property (point) 'keymap)))
+                  (and (keymapp map) (lookup-key map (kbd "RET"))))))
+    (cond
+     ((agent-shell--point-in-live-input-p)
+      (call-interactively #'evil-collection-agent-shell-submit))
+     ((commandp action) (call-interactively action))
+     ((button-at (point)) (call-interactively #'push-button))
+     (t (call-interactively #'evil-ret)))))
+
+;;;###autoload
 (defun fr/agent--init-map-h ()
   "Initialize agent-shell keybindings."
   (map! :leader
@@ -138,9 +159,16 @@ With universal prefix ARG, use DWIM context."
          :desc "Toggle agent shell" "t" #'agent-shell-toggle))
 
   (map! :map agent-shell-mode-map
-        :n "gt" #'agent-shell-set-session-thought-level
-        :n "gT" #'agent-shell-open-transcript
-        :n "gb" #'fr/agent-shell-switch-buffer)
+        :desc "Submit from input" :n "RET" #'fr/agent-shell-ret
+        :desc "Go to prompt" :n "S-RET" #'fr/agent-shell-goto-prompt
+        :n "S-<return>" #'fr/agent-shell-goto-prompt)
+
+  (map! :map agent-shell-mode-map
+        :desc "Send clipboard image" :n "Zc" #'agent-shell-send-clipboard-image
+        :desc "Send file" :n "Zf" #'agent-shell-send-file
+        :desc "Thought level" :n "gt" #'agent-shell-set-session-thought-level
+        :desc "Open transcript" :n "gT" #'agent-shell-open-transcript
+        :desc "Switch buffer" :n "gb" #'fr/agent-shell-switch-buffer)
 
   (map! :map agent-shell-mode-map
         :localleader
