@@ -68,6 +68,9 @@ module shadows an official one with the same name.
   `:localleader`, `:prefix`) go before `:desc` and state keys (`:n`, `:i`, …),
   and a state applies only to the next key pair. Split unrelated binding
   groups into separate `map!` calls instead of nesting them.
+- Use `setopt` instead of `setq` for `defcustom` options: it honors custom
+  setters and keeps `customize` state consistent. Reserve `setq` for plain
+  variables.
 - Use `setq-hook!` instead of `add-hook` with a lambda that only sets
   variables: it sets them buffer-locally, is idempotent, and `unsetq-hook!`
   removes it.
@@ -86,6 +89,20 @@ module shadows an official one with the same name.
   this skill (see `AGENTS.md`).
 - Narrow tasks belong to the existing Emacs skills (`emacsclient`, `dired`,
   `open`, `highlight`, …); point to them instead of duplicating instructions.
+
+## Docstrings
+
+- Start with an imperative one-line summary: a complete sentence ending with
+  a period that mentions every argument.
+- Write argument names in upper case (`DAEMON`, `USER-P`) and describe the
+  value in context: `Restart the selected DAEMON.`
+- Describe what the function does, not how the surrounding UI (picker,
+  minibuffer, window layout) reacts to it.
+- Sentence spacing: Emacs core conventionally uses two spaces after a
+  sentence-ending period, paired with `sentence-end-double-space`; one space
+  is equally common. Frestein prefers one space, so use one unless matching
+  surrounding two-space text. External package code is the exception: keep
+  its upstream style.
 
 ## Module READMEs
 
