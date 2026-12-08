@@ -21,6 +21,7 @@ the external dependencies.
 ** Hacks
 - Remaps [[cmd:evil-next-flyspell-error]] and [[cmd:evil-prev-flyspell-error]].
 - Moves point to the start of the word after [[cmd:jinx-next]].
+- Rebinds Jinx navigation from =M-n=/=M-p= to =M-[=/=M-]=.
 
 ** TODO Changelog
 /This module does not have a changelog yet./
