@@ -1,11 +1,14 @@
 ;;; app/telega/autoload/map.el -*- lexical-binding: t; -*-
 
 ;;;###autoload
-(defun fr/telega--init-map-h (&rest _)
-  "Initialize telega keybindings."
-  (evil-collection-define-key 'normal 'telega-chat-mode-map
-    (kbd "RET") 'telega-chatbuf-newline-or-input-send)
+(defun fr/telega-goto-input ()
+  "Move point to the end of the chat input."
+  (interactive)
+  (goto-char (point-max)))
 
+;;;###autoload
+(defun fr/telega--init-map-h ()
+  "Initialize telega keybindings."
   (map! :leader
         (:prefix "A"
          :desc "Telega" "t" telega-prefix-map))
@@ -33,6 +36,9 @@
          :n "K" #'telega-msg-previous
          :n "J" #'telega-msg-next)
         (:map telega-chat-mode-map
+         :n "RET" #'telega-chatbuf-newline-or-input-send
+         :n "S-RET" #'fr/telega-goto-input
+         :n "S-<return>" #'fr/telega-goto-input
          :n [tab] #'telega-button-forward
          :n [backtab] #'telega-button-backward
          :n "H" #'telega-describe-chat
@@ -92,10 +98,3 @@
                    "c" #'telega-stickerset-choose
                    "t" #'telega-stickerset-trends
                    "s" #'telega-stickerset-search)))))
-
-;;;###autoload
-(defun fr/telega--override-evil-collection-keys (&rest _)
-  "Ensure custom telega keybindings override evil-collection's defaults.
-Adds advice to `evil-collection-telega-setup' to run `fr/telega--init-map-h'
-after it, so personal bindings always take priority over evil-collection."
-  (advice-add #'evil-collection-telega-setup :after #'fr/telega--init-map-h))
