@@ -6,6 +6,8 @@
 * Description :unfold:
 Interface for system daemons with [[package:daemons]] and optional journal viewing
 with [[package:journalctl-mode]]. Its keys are initialized after evil-collection.
+With [[module::completion vertico]], services are selected with a Consult picker
+instead of the daemons list buffer.
 
 ** Maintainers
 - [[codeberg:Frestein]]
@@ -17,6 +19,7 @@ with [[package:journalctl-mode]]. Its keys are initialized after evil-collection
 ** Packages
 - [[package:daemons]]
 - [[package:journalctl-mode]] (with [[module:+journalctl]])
+- [[package:consult]] and [[package:embark]] (with [[module::completion vertico]])
 
 ** Hacks
 /No hacks documented for this module./
@@ -30,10 +33,26 @@ Enable this module in your [[fns:doom!]] block.
 This module requires:
 - =journalctl= and =systemctl= (with +journalctl).
 
-* TODO Usage
-- =SPC A d= opens the daemon list for user services.
-- =SPC A D= opens the daemon list for system services.
-- =u= in the daemon list toggles between user and system services.
+* Usage
+- =SPC A d= opens the service picker for user services.
+- =SPC A D= opens the service picker for system services.
+- In the picker, candidates are annotated in columns with their unit-file
+  state and description; the preview shows =systemctl status=. Colors follow
+  [[var:daemons-systemd-color]]. The preview follows the selection and
+  refreshes periodically, see [[var:fr/daemons-consult-follow-interval]].
+- =RET= opens the status of the selected service in a daemons output buffer
+  and closes the picker; the daemons keybindings manage it from there.
+- =S-<return>= in the Embark action menu opens the status and keeps
+  refreshing it every [[var:fr/daemons-consult-follow-interval]] seconds while
+  the output buffer is displayed; =f= in the output buffer toggles the
+  refresh.
+- Embark actions in the picker: =s= starts, =S= stops, =R= restarts, =r=
+  reloads, =e= enables and =d= disables the selected service without leaving
+  the picker; output goes to the minibuffer.
+- With +journalctl, =j= opens the journal for the selected service and closes
+  the picker.
+- Without Consult, =SPC A d= and =SPC A D= fall back to the daemons list
+  buffer, where =u= toggles between user and system services.
 - With +journalctl, =SPC A j= opens the journal browser.
 - With +journalctl, =J= in the daemon list or its output buffers opens the
   journal for the daemon at point, using =--user-unit= when user services are
