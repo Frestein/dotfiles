@@ -4,6 +4,7 @@
   :config
   (setopt agent-shell-preferred-agent-config 'opencode)
   (setopt agent-shell-session-restore-verbosity 'full)
+  (setopt agent-shell-header-style 'text)
   (setopt agent-shell-show-welcome-message nil)
   (setopt agent-shell-screenshot-command
           '("grimblast" "save" "area"))
