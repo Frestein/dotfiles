@@ -1,8 +1,7 @@
 ;;; editor/aas/config.el -*- lexical-binding: t; -*-
 
 (use-package! aas
-  :hook (text-mode . aas-activate-for-major-mode)
-  :hook (org-mode . aas-activate-for-major-mode)
+  :hook ((text-mode org-mode) . aas-activate-for-major-mode)
   :config
   (aas-set-snippets 'text-mode
     ";а" (string ?а ?\u0301) ; а́
