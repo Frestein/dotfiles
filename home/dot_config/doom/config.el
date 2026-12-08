@@ -3011,13 +3011,6 @@ It should be the title of the web page as returned by `rdrview'."
           (:localleader
            :desc "Update feeds" "u" #'elfeed-update))))
 
-(when (modulep! :app rss)
-  (after! elfeed-goodies
-    (setopt elfeed-goodies/entry-pane-position 'bottom)
-    (setopt elfeed-goodies/feed-source-column-width 36)
-    (setopt elfeed-goodies/tag-column-width 28)
-    (setopt elfeed-goodies/entry-pane-size 0.72)))
-
 (when (modulep! :app rss +org)
   (after! elfeed-org
     ;; INFO: https://github.com/remyhonig/elfeed-org/issues/99
