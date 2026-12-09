@@ -1,12 +1,12 @@
 [Unit]
-Description=TgWsProxy
+Description=Telegram WebSocket proxy
 Documentation=https://github.com/Flowseal/tg-ws-proxy
 PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
 Type=exec
-ExecStart=%h/.local/bin/TgWsProxy
+ExecStart=%h/.local/bin/tg-ws-proxy
 Restart=always
 Slice=app-graphical.slice
 

@@ -65,6 +65,7 @@ scopes = [
   "sudo",
   "swayimg",
   "systemd",
+  "telegram",
   "termfilechooser",
   "tridactyl",
   "typst",

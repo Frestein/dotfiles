@@ -1,5 +1,5 @@
 ;;; app/telega/autoload/tg-ws-proxy.el -*- lexical-binding: t; -*-
-;;;###if (or (executable-find "TgWsProxy") (executable-find "tg-ws-proxy"))
+;;;###if (or (executable-find "tg-ws-proxy") (executable-find "TgWsProxy"))
 
 ;;;###autoload
 (defcustom fr/telega-proxy-tgwsproxy-config
