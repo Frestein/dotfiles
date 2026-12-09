@@ -7,6 +7,9 @@ swayimg.overlay = false
 swayimg.decoration = false
 swayimg.dnd_button = "Shift-MouseRight"
 
+-- Mirror key bindings for the Russian (ЙЦУКЕН) layout.
+require("layout-bindings").install()
+
 -- Signal handlers (SIGUSR1/SIGUSR2)
 swayimg.viewer.on_signal("USR1", function()
 	swayimg.viewer.reload()
@@ -34,7 +37,8 @@ swayimg.text.shadow = 0xd0000000
 swayimg.text.background = 0x00000000
 swayimg.text.padding = 10
 swayimg.text.timeout = 5
-swayimg.text.status_timeout = 3
+local status_timeout = 3
+swayimg.text.status_timeout = status_timeout
 swayimg.text.visible = false
 
 -- ============================================================================
@@ -58,6 +62,7 @@ end
 local function toggle_image_background()
 	white_background = not white_background
 	apply_image_background()
+	swayimg.text.status = white_background and "Background: white" or "Background: chessboard"
 end
 
 -- ============================================================================
@@ -68,7 +73,7 @@ swayimg.viewer.set_window_background(0xff282828)
 swayimg.viewer.set_image_chessboard(chessboard_size, chessboard_color1, chessboard_color2)
 
 -- Scale, position, antialiasing
-local antialiasing_enabled = true
+swayimg.antialiasing = true
 
 -- Force set scale mode on window resize (useful for tiling compositors)
 swayimg.on_window_resize(function()
@@ -80,7 +85,6 @@ swayimg.on_window_resize(function()
 	end
 end)
 swayimg.viewer.default_position = "center"
-swayimg.antialiasing = antialiasing_enabled
 swayimg.viewer.loop = true
 swayimg.viewer.history = 50
 swayimg.viewer.preload = 25
@@ -152,6 +156,67 @@ swayimg.gallery.text = {
 -- Key bindings – helper functions
 -- ============================================================================
 local viewer = swayimg.viewer
+
+local function toggle_text()
+	swayimg.text.visible = not swayimg.text.visible
+end
+
+local function toggle_antialiasing()
+	swayimg.antialiasing = not swayimg.antialiasing
+	swayimg.text.status = "Antialiasing: " .. (swayimg.antialiasing and "on" or "off")
+end
+
+-- Help
+local help_timeout = 15
+
+local viewer_help = table.concat({
+	"F1  Show this help",
+	"h/j/k/l  Previous/next image",
+	"g/G  First/last image",
+	"Space  Next image",
+	"s  Slideshow    f  Fullscreen",
+	"a  Antialiasing    b  Background",
+	"n  Stop animation    t  Text",
+	"[  Rotate CCW    ]  Rotate CW",
+	"m/M  Flip vertical/horizontal",
+	"w/W  Fit width/height",
+	"z/Z  Fit/fill    0  Real size",
+	"Backspace  Optimal    Alt+p  Center",
+	"Alt+z  Keep scale    Alt+s  Optimal",
+	"Delete  Trash    Shift+Delete  Delete",
+	"q  Quit",
+}, "\n")
+
+local slideshow_help = table.concat({
+	"F1  Show this help",
+	"h/j/k/l  Previous/next image",
+	"g/G  First/last image",
+	"Space  Pause",
+	"s  Stop slideshow    f  Fullscreen",
+	"a  Antialiasing    b  Background",
+	"[  Rotate CCW    ]  Rotate CW",
+	"m/M  Flip vertical/horizontal",
+	"t  Text    Return  Viewer",
+	"Delete  Trash    Shift+Delete  Delete",
+	"q  Quit",
+}, "\n")
+
+local gallery_help = table.concat({
+	"F1  Show this help",
+	"h/j/k/l  Move selection",
+	"g/G  First/last    PgUp/PgDn  Page",
+	"Enter  Open    s  Slideshow",
+	"f  Fullscreen    a  Antialiasing",
+	"+/-  Thumbnail size    t  Text",
+	"Delete  Trash    Shift+Delete  Delete",
+	"q  Quit",
+}, "\n")
+
+local function show_help(text)
+	swayimg.text.status_timeout = help_timeout
+	swayimg.text.status = text
+	swayimg.text.status_timeout = status_timeout
+end
 
 local function step_left(dx)
 	local pos = viewer.get_position()
@@ -237,12 +302,18 @@ end)
 -- Special actions
 viewer.on_key("s", function()
 	swayimg.mode = "slideshow"
+	swayimg.text.status = "Slide show started"
 end)
 viewer.on_key("n", function()
 	viewer.animation = false
+	swayimg.text.status = "Animation stopped"
 end)
 viewer.on_key("f", function()
 	swayimg.fullscreen = not swayimg.fullscreen
+end)
+viewer.on_key("t", toggle_text)
+viewer.on_key("F1", function()
+	show_help(viewer_help)
 end)
 viewer.on_key("Return", function()
 	swayimg.mode = "gallery"
@@ -300,10 +371,10 @@ end)
 
 -- Transformations
 viewer.on_key("bracketleft", function()
-	viewer.rotate(90)
+	viewer.rotate(270)
 end)
 viewer.on_key("bracketright", function()
-	viewer.rotate(270)
+	viewer.rotate(90)
 end)
 viewer.on_key("m", function()
 	viewer.flip_vertical()
@@ -313,10 +384,7 @@ viewer.on_key("Shift+m", function()
 end)
 
 -- Misc
-viewer.on_key("a", function()
-	antialiasing_enabled = not antialiasing_enabled
-	swayimg.antialiasing = antialiasing_enabled
-end)
+viewer.on_key("a", toggle_antialiasing)
 viewer.on_key("b", function()
 	toggle_image_background()
 end)
@@ -453,13 +521,40 @@ slideshow.on_key("d", function()
 end)
 slideshow.on_key("Space", function()
 	swayimg.slideshow.timeout = 0 -- pause (timeout 0 stops timer)
+	swayimg.text.status = "Slide show paused"
+end)
+slideshow.on_key("s", function()
+	swayimg.mode = "viewer"
+	swayimg.text.status = "Slide show stopped"
 end)
 slideshow.on_key("f", function()
 	swayimg.fullscreen = not swayimg.fullscreen
 end)
+slideshow.on_key("a", toggle_antialiasing)
 slideshow.on_key("b", function()
 	toggle_image_background()
 end)
+
+-- Transformations
+slideshow.on_key("bracketleft", function()
+	slideshow.rotate(270)
+end)
+slideshow.on_key("bracketright", function()
+	slideshow.rotate(90)
+end)
+slideshow.on_key("m", function()
+	slideshow.flip_vertical()
+end)
+slideshow.on_key("Shift+m", function()
+	slideshow.flip_horizontal()
+end)
+
+-- Text layer
+slideshow.on_key("t", toggle_text)
+slideshow.on_key("F1", function()
+	show_help(slideshow_help)
+end)
+
 slideshow.on_key("Delete", function()
 	local img = swayimg.slideshow.get_image()
 	if img then
@@ -533,6 +628,7 @@ gallery.on_key("Next", function()
 end)
 gallery.on_key("s", function()
 	swayimg.mode = "slideshow"
+	swayimg.text.status = "Slide show started"
 end)
 gallery.on_key("f", function()
 	swayimg.fullscreen = not swayimg.fullscreen
@@ -540,10 +636,15 @@ end)
 gallery.on_key("Return", function()
 	swayimg.mode = "viewer"
 end)
-gallery.on_key("a", function()
-	antialiasing_enabled = not antialiasing_enabled
-	swayimg.antialiasing = antialiasing_enabled
+gallery.on_key("a", toggle_antialiasing)
+
+-- Text layer
+gallery.on_key("t", toggle_text)
+
+gallery.on_key("F1", function()
+	show_help(gallery_help)
 end)
+
 gallery.on_key("r", function()
 	gallery.reload()
 end)
