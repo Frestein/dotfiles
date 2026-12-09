@@ -13,4 +13,4 @@ RestartSec=1s
 Slice=app-graphical.slice
 
 [Install]
-WantedBy=pipewire.service
+WantedBy=graphical-session.target
