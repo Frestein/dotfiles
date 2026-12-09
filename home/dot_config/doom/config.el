@@ -2453,6 +2453,39 @@ with `org-agenda-block-separator' characters)."
 
 (setopt org-attach-auto-tag nil) ; Don't do it!
 
+(when (modulep! :lang org +dragndrop)
+  (after! org-download
+    (setopt org-download-edit-cmd "org-download-edit-satty %s")
+
+    (defun fr/org-download-screenshot-method (file)
+      "Capture a screen region to FILE with grimblast."
+      (when (file-exists-p file)
+        (delete-file file))
+      (call-process "grimblast" nil nil nil "save" "area" file))
+
+    (setopt org-download-screenshot-method
+            #'fr/org-download-screenshot-method)
+
+    (defadvice! fr/org-download-edit-a ()
+      "Open the image at point, resolving attachment and download links."
+      :override #'org-download-edit
+      (interactive)
+      (let ((context (org-element-context)))
+        (unless (eq (car-safe context) 'link)
+          (user-error "Not on a link"))
+        (let* ((type (org-element-property :type context))
+               (path (url-unhex-string (org-element-property :path context)))
+               (file (pcase type
+                       ("attachment" (org-attach-expand path))
+                       ("download"
+                        (expand-file-name
+                         path (or org-download-image-dir org-attach-id-dir ".")))
+                       (_ path))))
+          (start-process-shell-command
+           "org-download-edit" "org-download-edit"
+           (format org-download-edit-cmd
+                   (shell-quote-wildcard-pattern file))))))))
+
 (when (modulep! :lang org)
   (after! org
     (add-to-list 'org-modules 'ol-man))) ; Enable support for man pages

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Edit FILE in satty and save annotations back to FILE.
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+	echo "Usage: ${0##*/} FILE" >&2
+	exit 1
+fi
+
+exec satty \
+	--filename "$1" \
+	--output-filename "$1" \
+	--actions-on-enter save-to-file \
+	--early-exit save
