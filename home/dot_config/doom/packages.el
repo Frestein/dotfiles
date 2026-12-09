@@ -58,6 +58,11 @@
 (when (< emacs-major-version 32)
   (package! kkp))
 
+(when (modulep! :os tty)
+  (package! kitty-graphics
+    :recipe (:host github
+             :repo "cashmeredev/kitty-graphics.el")))
+
 (package! colorful-mode)
 
 ;; FIX: since d814805 evil-snipe binds s/S in every buffer, overriding

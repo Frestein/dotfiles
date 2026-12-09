@@ -36,6 +36,7 @@
       - [[#autosuggestions][Autosuggestions]]
       - [[#atuin][Atuin]]
     - [[#ghostel][Ghostel]]
+  - [[#terminal-images][Terminal Images]]
   - [[#security][Security]]
     - [[#easypg][EasyPG]]
     - [[#password-manager][Password Manager]]
@@ -809,6 +810,20 @@ the terminal buffer is still current."
   (after! ghostel-compile
     (when (modulep! :editor ripgrep)
       (add-to-list 'ghostel-compile-global-mode-excluded-modes 'rg-mode))))
+#+end_src
+
+** Terminal Images
+
+#+begin_src elisp
+(when (modulep! :os tty)
+  (use-package! kitty-graphics
+    :demand t
+    :config
+    ;; libsixel's img2sixel emits no data on this system, so force
+    ;; ImageMagick 7 for Sixel encoding.
+    (setopt kitty-graphics-shr-scale 'fit)
+    (setopt kitty-graphics-sixel-encoder-program "magick")
+    (kitty-graphics-setup)))
 #+end_src
 
 ** Security
