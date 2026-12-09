@@ -12,7 +12,7 @@
 		"clock",
 		"custom/weather",
 		"custom/jamesdsp",
-		"custom/autohide-lock",
+		"custom/auto-hide-lock",
 		"custom/notifications",
 		"custom/chezmoi",
 		"custom/aur-flagged",
@@ -350,13 +350,13 @@
 		"on-click": "pkill -SIGRTMIN+13 waybar",
 		"tooltip": true
 	},
-	"custom/autohide-lock": {
-		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle_waybar_lock.sh --status",
+	"custom/auto-hide-lock": {
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle-waybar-lock.sh --status",
 		"return-type": "json",
 		"format": "{text}",
 		"hide-empty-text": true,
 		"tooltip": true,
-		"on-click": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle_waybar_lock.sh --toggle",
+		"on-click": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle-waybar-lock.sh --toggle",
 		"signal": 8
 	},
 	"custom/weather": {

@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
 
-# Toggle waybar visibility and keep the shared state file in sync, so the
-# autohide loop and manual toggles agree on the bar's visibility.
+# Force waybar visible if the shared state says it is hidden; run as the
+# auto-hide service's ExecStopPost so disabling auto-hide never leaves the
+# bar stuck off-screen.
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=home/dot_config/hypr/scripts/waybar-state.sh
@@ -9,8 +10,5 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
 
 if [ "$(cat "$STATE" 2>/dev/null)" = "hidden" ]; then
 	echo shown >"$STATE"
-else
-	echo hidden >"$STATE"
+	pkill -USR1 waybar
 fi
-
-pkill -USR1 waybar
