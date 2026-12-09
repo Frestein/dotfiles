@@ -56,7 +56,13 @@
 ;; modules include that commit.
 ;; https://github.com/doomemacs/modules/issues/109
 (when (< emacs-major-version 32)
-  (package! kkp))
+  ;; TODO: Drop the recipe once benotn/kkp#39 is merged; it works around
+  ;; Evil intercepting KKP's handshake and decoder setup on the first tty
+  ;; client (benotn/kkp#38).
+  (package! kkp
+    :recipe (:host github
+             :repo "unship/kkp"
+             :branch "fix-evil-esc-filter-crash")))
 
 (when (modulep! :os tty)
   (package! kitty-graphics
