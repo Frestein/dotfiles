@@ -3,7 +3,7 @@ Description=Watch directory for file changes, add to chezmoi on change
 
 [Service]
 Type=exec
-ExecStart=%h/.local/bin/chezmoi-watcher
+ExecStart=%h/.local/libexec/chezmoi-watcher
 Restart=on-failure
 RestartSec=5
 

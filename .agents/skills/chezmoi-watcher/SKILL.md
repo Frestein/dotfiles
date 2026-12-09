@@ -11,7 +11,7 @@ in the chezmoi source repository.
 
 ## Rules
 
-1. Files: `home/dot_local/bin/executable_chezmoi-watcher`,
+1. Files: `home/dot_local/libexec/executable_chezmoi-watcher`,
    `home/dot_config/chezmoi-watcher/targets`,
    `home/dot_config/chezmoi-watcher/ignore`,
    `home/dot_config/chezmoi-watcher/quiet` and

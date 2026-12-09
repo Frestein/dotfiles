@@ -1,8 +1,6 @@
 [Unit]
-Description=Check disk usage and send critical notification if threshold exceeded
+Description=Check disk usage and notify when space is low
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/check-disk-usage
-Environment=DISPLAY=:0
-Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
+ExecStart=%h/.local/libexec/check-disk-usage

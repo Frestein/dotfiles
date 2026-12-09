@@ -2455,7 +2455,8 @@ with `org-agenda-block-separator' characters)."
 
 (when (modulep! :lang org +dragndrop)
   (after! org-download
-    (setopt org-download-edit-cmd "org-download-edit-satty %s")
+    (setopt org-download-edit-cmd
+        (concat (expand-file-name "~/.local/libexec/org-download-edit-satty") " %s"))
 
     (defun fr/org-download-screenshot-method (file)
       "Capture a screen region to FILE with grimblast."

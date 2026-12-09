@@ -8,8 +8,8 @@ A script's name depends on how it is invoked.
 ** PATH executables
 
 Executables in =~/.local/bin= have no extension: they are called by bare name
-through =PATH=, and the shebang selects the interpreter. Examples: =askpass=,
-=sessionctl=, =check-disk-usage=. An extension would have to be typed on every
+through =PATH=, and the shebang selects the interpreter. Examples: =sessionctl=,
+=jamesdspctl=, =volctl=. An extension would have to be typed on every
 invocation.
 
 ** Explicitly invoked helpers
@@ -19,7 +19,18 @@ Helpers in =scripts/= keep their format suffix: =bump-pinned-versions.py= and
 When a script is invoked by path or by an explicit interpreter, the extension
 tells both the shell and the reader what to expect.
 
+** Internal helpers
+
+Executables in =~/.local/libexec= are internal entry points for user services
+and other programs. They are not added to =PATH= and are invoked by absolute
+path, but like =PATH= commands they have no extension: the caller selects the
+program, and the shebang selects the interpreter. Examples are
+=chezmoi-watcher=, =check-disk-usage=, =askpass=, =git-handler= and
+=org-download-edit-satty=. Helpers that belong to a specific configuration
+stay next to it, for example =~/.config/hypr/scripts/=.
+
 * Rule
 
-If a script is invoked through =PATH=, an extension only gets in the way. If it
-is invoked by path or interpreter, state the format explicitly.
+If a script is a command in =PATH= or an internal entry point in
+=~/.local/libexec=, an extension only gets in the way. If it is a helper in
+=scripts/= invoked by path or interpreter, state the format explicitly.
