@@ -24,6 +24,12 @@
   (setopt telega-use-images t)
   (setopt telega-animation-play-inline 60)
 
+  ;; Keep unread counters, but hide mentions from the global mode line.
+  (setopt telega-mode-line-string-format
+          (remove '(:eval (telega-mode-line-mentions 'messages))
+                  telega-mode-line-string-format))
+  (telega-mode-line-update)
+
   (setopt telega-video-player-command (cond ((executable-find "mpv")
                                              '(concat "mpv"
                                                (when telega-ffplay-media-timestamp
