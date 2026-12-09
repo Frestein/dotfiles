@@ -28,8 +28,8 @@ run_with_privileges() {
 	# Normally set by the shell profile, but do not depend on it. An empty
 	# array expands to zero words, leaving sudo's own configuration intact.
 	local -a askpass_env=()
-	if [ -z "${SUDO_ASKPASS:-}" ] && command -v askpass >/dev/null 2>&1; then
-		askpass_env+=("SUDO_ASKPASS=$(command -v askpass)")
+	if [ -z "${SUDO_ASKPASS:-}" ] && [ -x "$HOME/.local/libexec/askpass" ]; then
+		askpass_env+=("SUDO_ASKPASS=$HOME/.local/libexec/askpass")
 	fi
 
 	# `--` before the assignments ends option parsing; after an assignment

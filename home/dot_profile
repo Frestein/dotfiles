@@ -60,7 +60,7 @@ export POWERSHELL_TELEMETRY_OPTOUT="1"
 
 export DMENU="fuzzel -d --minimal-lines"
 
-export SUDO_ASKPASS="$HOME/.local/bin/askpass"
+export SUDO_ASKPASS="$HOME/.local/libexec/askpass"
 export DOAS_ASKPASS="$SUDO_ASKPASS"
 
 export VDPAU_DRIVER=radeonsi

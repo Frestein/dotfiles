@@ -72,6 +72,10 @@ Knowledge carried over from the comments of the old templated source:
 - Contents of `.chezmoidata/*.yaml` and `.toml` are merged into the root
   template data, not nested under a key derived from the filename. Wrap
   values in a top-level key (for example `fzf:`) to namespace them.
+- Avoid hard-coded absolute home paths in source files. Use `~` or `$HOME`
+  when the target format expands them; otherwise convert the file to `.tmpl`
+  and use `{{ .chezmoi.homeDir }}` so the configuration does not depend on the
+  username.
 - Templates must be human-readable: use block form with trim markers
   (`{{- range ... }}` / `{{- end }}`), not an action and a value on one line.
 
@@ -80,9 +84,13 @@ Knowledge carried over from the comments of the old templated source:
 State the file format explicitly in the name: `config.sh`, `notes.md`,
 `settings.toml`. Exceptions:
 
-- Executables invoked by bare name via `PATH`, e.g. `~/.local/bin/askpass`
-  or `~/.local/bin/sessionctl`: no extension, the shebang selects the
-  interpreter.
+- Executables invoked by bare name via `PATH`, e.g.
+  `~/.local/bin/sessionctl` or `~/.local/bin/jamesdspctl`: no extension, the
+  shebang selects the interpreter.
+- Internal helpers in `~/.local/libexec` are program entry points invoked
+  by absolute path and are not added to `PATH`; like `PATH` commands, they
+  have no extension and use a shebang. Configuration-specific helpers stay
+  next to their configuration, such as `~/.config/hypr/scripts/`.
 - Conventional Unix dotfiles and config names: `.profile`, `.bashrc`,
   `config`, `zathurarc`, `npmrc`, `pythonrc`, `tridactylrc`, `env`, `README`,
   `LICENSE`, and similar.

@@ -19,7 +19,7 @@ terminal = false
 regexes = ['^https?://images\.steamusercontent\.com/ugc/\d+/[A-Za-z0-9]+/?$']
 
 [[handlers]]
-exec = "git_handler %u"
+exec = "{{ .chezmoi.homeDir }}/.local/libexec/git-handler %u"
 terminal = false
 regexes = ['^git\+https://']
 
