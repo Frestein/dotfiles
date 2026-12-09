@@ -1,5 +1,5 @@
 [Unit]
-Description=Restart waybar
+Description=Restart Waybar after configuration changes
 
 [Service]
 Type=oneshot

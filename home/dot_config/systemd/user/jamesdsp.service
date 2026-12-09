@@ -1,5 +1,6 @@
 [Unit]
-Description=JDSP4Linux
+Description=JamesDSP audio effects
+Documentation=https://github.com/Audio4Linux/JDSP4Linux
 PartOf=graphical-session.target
 After=graphical-session.target pipewire.service
 BindsTo=pipewire.service

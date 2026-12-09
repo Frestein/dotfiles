@@ -1,5 +1,5 @@
 [Unit]
-Description=Reloads mako after changes with config
+Description=Reload mako configuration
 
 [Service]
 Type=oneshot

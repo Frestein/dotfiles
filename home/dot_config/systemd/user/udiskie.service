@@ -1,5 +1,6 @@
 [Unit]
-Description=Udiskie daemon
+Description=Automount removable media with udiskie
+Documentation=https://github.com/coldfix/udiskie
 PartOf=graphical-session.target
 After=graphical-session.target
 
