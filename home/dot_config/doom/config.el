@@ -561,6 +561,47 @@ the terminal buffer is still current."
     (setopt kitty-graphics-sixel-encoder-program "magick")
     (kitty-graphics-setup)))
 
+(when (modulep! :os tty)
+  ;; Doom's tty clipboard init enables xclip-mode, which does not reach
+  ;; the Wayland clipboard from a daemon tty frame.  OSC 52 goes straight
+  ;; to the terminal instead.
+  (remove-hook 'tty-setup-hook #'doom-init-clipboard-in-tty-emacs-h)
+
+  (defun fr/tty-osc52-cut (text &rest _)
+    "Save TEXT to the clipboard, using OSC 52 in tty frames."
+    (let ((frame (selected-frame)))
+      (if (display-graphic-p frame)
+          (gui-select-text text)
+        (when select-enable-clipboard
+          (send-string-to-terminal
+           (format "\e]52;c;%s\a"
+                   (base64-encode-string
+                    (encode-coding-string text 'utf-8)
+                    t))
+           frame)))))
+
+  (setq interprogram-cut-function #'fr/tty-osc52-cut)
+
+  ;; Reading an OSC 52 reply would mean competing with kkp for tty input,
+  ;; so paste uses the Wayland clipboard directly.
+  (defun fr/tty-clipboard-paste ()
+    "Return text from the Wayland clipboard for tty frames."
+    (when (executable-find "wl-paste")
+      (with-temp-buffer
+        (when (zerop (call-process "wl-paste" nil t nil
+                                   "--no-newline" "--type" "text"))
+          (let ((text (buffer-string)))
+            (unless (string-empty-p text)
+              text))))))
+
+  (defun fr/clipboard-paste ()
+    "Return clipboard text, using wl-paste in tty frames."
+    (if (display-graphic-p (selected-frame))
+        (gui-selection-value)
+      (fr/tty-clipboard-paste)))
+
+  (setq interprogram-paste-function #'fr/clipboard-paste))
+
 (setopt epg-gpg-home-directory (getenv "GNUPGHOME")) ;; Respect XDG Base Directory Specification
 (setq epa-file-encrypt-to '("62AC23D90D0FF74BBF6CB3B9FD0E948816D7FF43")) ;; Personal PGP Key Fingerprint
 (setopt plstore-encrypt-to '("62AC23D90D0FF74BBF6CB3B9FD0E948816D7FF43")) ;; Personal PGP Key Fingerprint
