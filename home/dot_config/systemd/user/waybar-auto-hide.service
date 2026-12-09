@@ -1,11 +1,11 @@
 [Unit]
-Description=Waybar autohide script
+Description=Automatically hide Waybar
 PartOf=graphical-session.target waybar.service
 After=graphical-session.target waybar.service
 
 [Service]
-ExecStart=%E/hypr/scripts/waybar_autohide.sh
-ExecStopPost=%E/hypr/scripts/waybar_show.sh
+ExecStart=%E/hypr/scripts/waybar-auto-hide.sh
+ExecStopPost=%E/hypr/scripts/waybar-show.sh
 Restart=on-failure
 
 [Install]

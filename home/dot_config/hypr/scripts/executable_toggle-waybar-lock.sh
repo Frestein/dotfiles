@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Toggle the Waybar autohide lock and report its state to Waybar.
+# Toggle the Waybar auto-hide lock and report its state to Waybar.
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=home/dot_config/hypr/scripts/waybar-state.sh
@@ -21,10 +21,10 @@ EOF
 print_status() {
 	if [ -f "$LOCK" ]; then
 		printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' \
-			"" "Waybar autohide: locked" "locked"
+			"" "Waybar auto-hide: locked" "locked"
 	else
 		printf '{"text":"","tooltip":"%s","class":"%s"}\n' \
-			"Waybar autohide: unlocked" "unlocked"
+			"Waybar auto-hide: unlocked" "unlocked"
 	fi
 }
 

@@ -86,6 +86,8 @@ while true; do
 	if [ -z "$geometry" ]; then
 		continue
 	fi
+	# geometry contains four whitespace-separated coordinates; split intentionally.
+	# shellcheck disable=SC2086
 	set -- $geometry
 	edge_left=$1
 	edge_right=$2
