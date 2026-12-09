@@ -1,5 +1,6 @@
 [Unit]
 Description=Google Drive (%i)
+Documentation=https://rclone.org/drive/
 After=network-online.target
 Wants=network-online.target
 

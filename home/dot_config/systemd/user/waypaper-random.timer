@@ -1,5 +1,6 @@
 [Unit]
-Description=Set a random wallpaper with waypaper
+Description=Set a random wallpaper every 15 minutes
+Documentation=man:waypaper(1)
 
 [Timer]
 Persistent=true
