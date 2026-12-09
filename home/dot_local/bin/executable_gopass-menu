@@ -1,0 +1,397 @@
+#!/usr/bin/env bash
+
+# gopass-menu - a small gopass frontend for dmenu-style launchers.
+# It lists entries, lets the user pick a field, and copies or autotypes it.
+# The menu backend is selected with --backend or GOPASS_MENU_BACKEND.
+
+set -uo pipefail
+
+BACKEND=${GOPASS_MENU_BACKEND:-fuzzel}
+USER_KEY=${GOPASS_MENU_USER_KEY:-login}
+URL_KEY=${GOPASS_MENU_URL_KEY:-url}
+CLIPBOARD_TIMEOUT=${GOPASS_MENU_CLIPBOARD_TIMEOUT:-30}
+WTYPE_DELAY=${GOPASS_MENU_WTYPE_DELAY:-12}
+AUTOTYPE_DELAY=${GOPASS_MENU_AUTOTYPE_DELAY:-0.1}
+
+KEYVAL_REGEX='^[[:alnum:][:blank:]+#@_-]+:[[:blank:]].+$'
+
+PASSWORD=
+USERNAME=
+USER_LABEL=user
+URL=
+URL_LABEL=url
+FIELD_KEYS=()
+declare -A FIELD_VALUES=()
+
+usage() {
+	cat <<'EOF'
+Usage: gopass-menu [--backend BACKEND]
+
+Select a gopass entry, then choose data and copy or autotype it.
+
+Options:
+  -b, --backend BACKEND  Menu backend (default: fuzzel)
+  -h, --help             Show this help
+
+Environment:
+  GOPASS_MENU_BACKEND            Menu backend (default: fuzzel)
+  GOPASS_MENU_USER_KEY           Login field or regex (default: login)
+  GOPASS_MENU_URL_KEY            URL field or regex (default: url)
+  GOPASS_MENU_CLIPBOARD_TIMEOUT  Seconds before clearing the clipboard (default: 30)
+  GOPASS_MENU_WTYPE_DELAY        Delay between keystrokes in milliseconds (default: 12)
+  GOPASS_MENU_AUTOTYPE_DELAY     Delay before autotyping in seconds (default: 0.1)
+EOF
+}
+
+notify() {
+	local urgency=$1
+	local title=$2
+	local body=$3
+
+	if command -v notify-send >/dev/null 2>&1; then
+		notify-send -a gopass-menu -u "$urgency" \
+			-h string:x-dunst-stack-tag:gopass-menu \
+			"$title" "$body" >/dev/null 2>&1 || true
+	fi
+}
+
+notify_info() {
+	notify normal "Gopass" "$1"
+}
+
+notify_error() {
+	notify critical "Gopass" "$1"
+}
+
+die() {
+	printf 'gopass-menu: %s\n' "$1" >&2
+	notify_error "$1"
+	exit 1
+}
+
+require_command() {
+	command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
+}
+
+# Read newline-separated choices on stdin and print the selected choice.
+# Backend-specific code must stay inside this function.
+menu_select() {
+	local prompt=${1:-}
+	local -a opts=(--dmenu --minimal-lines --lines 15 --width 85)
+
+	if [[ -n $prompt ]]; then
+		opts+=(--prompt "$prompt")
+	fi
+
+	case "$BACKEND" in
+	fuzzel)
+		fuzzel "${opts[@]}"
+		;;
+	*)
+		die "Unsupported menu backend: $BACKEND"
+		;;
+	esac
+}
+
+gopass_list() {
+	gopass list --flat
+}
+
+gopass_raw() {
+	gopass show --nosync --nofuzzysearch --noparsing --unsafe --password=false "$1"
+}
+
+gopass_otp() {
+	gopass otp -o "$1"
+}
+
+# Parse the selected entry once, like tessen does. In particular, tessen uses
+# the basename of the entry as the username when the configured user key is
+# absent.
+parse_entry() {
+	local entry=$1
+	local secret line key value key_lower
+	local user_found=0 url_found=0
+	local user_pattern="^${USER_KEY,,}$"
+	local url_pattern="^${URL_KEY,,}$"
+	local first_line=1
+	local -A seen=()
+
+	PASSWORD=
+	USERNAME=
+	USER_LABEL=user
+	URL=
+	URL_LABEL=url
+	FIELD_KEYS=()
+	FIELD_VALUES=()
+
+	secret=$(gopass_raw "$entry") || return 1
+	[[ -n $secret ]] || return 1
+
+	PASSWORD=${secret%%$'\n'*}
+
+	while IFS= read -r line; do
+		if ((first_line)); then
+			first_line=0
+			continue
+		fi
+
+		[[ $line == *": "* ]] || continue
+
+		key=${line%%: *}
+		value=${line#*: }
+		[[ -n $key && -n $value ]] || continue
+
+		key_lower=${key,,}
+
+		[[ $key_lower == "password" ]] && continue
+
+		if ((! user_found)) && [[ $key_lower =~ $user_pattern ]]; then
+			USERNAME=$value
+			USER_LABEL=$key_lower
+			user_found=1
+			continue
+		fi
+
+		if ((! url_found)) && [[ $key_lower =~ $url_pattern ]]; then
+			URL=$value
+			URL_LABEL=$key_lower
+			url_found=1
+			continue
+		fi
+
+		[[ $key_lower == "autotype" ]] && continue
+		[[ $key_lower == "unsafe-keys" ]] && continue
+		[[ $key_lower == "otp" || $key_lower == "otpauth" ||
+			$key_lower == "totp" || $key_lower == "hotp" ]] && continue
+		[[ $line =~ $KEYVAL_REGEX ]] || continue
+		[[ -n ${seen["$key"]+x} ]] && continue
+
+		seen["$key"]=1
+		FIELD_KEYS+=("$key")
+		FIELD_VALUES["$key"]=$value
+	done <<<"$secret"
+
+	if ((! user_found)); then
+		USERNAME=${entry##*/}
+		USER_LABEL=user
+	fi
+
+	if ((! url_found)); then
+		URL=
+		URL_LABEL=url
+	fi
+}
+
+clear_clipboard_later() {
+	local value=$1
+
+	(
+		sleep "$CLIPBOARD_TIMEOUT"
+		local current
+		current=$(wl-paste --no-newline 2>/dev/null) || exit 0
+		if [[ $current == "$value" ]]; then
+			wl-copy --clear
+		fi
+	) >/dev/null 2>&1 &
+}
+
+copy_value() {
+	local value=$1
+	local label=$2
+
+	if [[ -z $value ]]; then
+		notify_error "Refusing to copy an empty $label"
+		return 1
+	fi
+
+	require_command wl-copy
+	require_command wl-paste
+
+	if ! printf '%s' "$value" | wl-copy --sensitive; then
+		notify_error "Failed to copy $label"
+		return 1
+	fi
+
+	notify_info "Copied $label"$'\n'"Clipboard clears in ${CLIPBOARD_TIMEOUT}s"
+	clear_clipboard_later "$value"
+}
+
+type_text() {
+	local text=$1
+
+	if [[ -z $text ]]; then
+		notify_error "Refusing to type empty text"
+		return 1
+	fi
+
+	require_command wtype
+	printf '%s' "$text" | wtype -d "$WTYPE_DELAY" -
+}
+
+type_after_delay() {
+	sleep "$AUTOTYPE_DELAY"
+	type_text "$1"
+}
+
+data_action() {
+	local value=$1
+	local label=$2
+	local choice
+
+	choice=$(printf '%s\n' copy autotype | menu_select "Action ") || return 0
+
+	case "$choice" in
+	autotype)
+		type_after_delay "$value"
+		;;
+	copy)
+		copy_value "$value" "$label"
+		;;
+	esac
+}
+
+otp_action() {
+	local entry=$1
+	local value
+
+	value=$(gopass_otp "$entry") || {
+		notify_error "Failed to read OTP"
+		return 1
+	}
+
+	data_action "$value" "OTP"
+}
+
+open_url() {
+	local url=$1
+
+	if [[ -z $url ]]; then
+		notify_error "Refusing to open an empty $URL_LABEL"
+		return 1
+	fi
+
+	require_command xdg-open
+	xdg-open "$url" >/dev/null 2>&1 &
+}
+
+url_action() {
+	local choice
+
+	choice=$(printf '%s\n' open copy | menu_select "URL ") || return 0
+
+	case "$choice" in
+	open)
+		open_url "$URL"
+		;;
+	copy)
+		copy_value "$URL" "$URL_LABEL"
+		;;
+	esac
+}
+
+auto_type_default() {
+	require_command wtype
+	sleep "$AUTOTYPE_DELAY"
+
+	if [[ -n $USERNAME ]]; then
+		type_text "$USERNAME" || {
+			notify_error "Failed to autotype $USER_LABEL"
+			return 1
+		}
+		wtype -P Tab -p Tab || {
+			notify_error "Failed to autotype Tab"
+			return 1
+		}
+	fi
+
+	type_text "$PASSWORD" || {
+		notify_error "Failed to autotype password"
+		return 1
+	}
+}
+
+main() {
+	while (($#)); do
+		case $1 in
+		-b | --backend)
+			(($# >= 2)) || die "Missing value for $1"
+			BACKEND=$2
+			shift 2
+			;;
+		--backend=*)
+			BACKEND=${1#*=}
+			shift
+			;;
+		-h | --help)
+			usage
+			exit 0
+			;;
+		*)
+			printf 'gopass-menu: unknown argument: %s\n' "$1" >&2
+			usage >&2
+			exit 2
+			;;
+		esac
+	done
+
+	require_command gopass
+
+	case "$BACKEND" in
+	fuzzel)
+		require_command fuzzel
+		;;
+	*)
+		die "Unsupported menu backend: $BACKEND"
+		;;
+	esac
+
+	local entries entry selection
+	local -a menu_items
+
+	entries=$(gopass_list) || die "Failed to list gopass entries"
+
+	if [[ -z $entries ]]; then
+		notify_info "No entries found"
+		exit 0
+	fi
+
+	entry=$(printf '%s\n' "$entries" | menu_select "Gopass ") || exit 0
+	[[ -n $entry ]] || exit 0
+
+	parse_entry "$entry" || die "Failed to read entry"
+
+	menu_items=("autotype" "$USER_LABEL" "password" "otp")
+	[[ -n $URL ]] && menu_items+=("$URL_LABEL")
+	menu_items+=("${FIELD_KEYS[@]}")
+
+	selection=$(printf '%s\n' "${menu_items[@]}" | menu_select "Data ") || exit 0
+	[[ -n $selection ]] || exit 0
+
+	case "$selection" in
+	"autotype")
+		auto_type_default
+		;;
+	"$USER_LABEL")
+		data_action "$USERNAME" "$USER_LABEL"
+		;;
+	"password")
+		data_action "$PASSWORD" "password"
+		;;
+	"otp")
+		otp_action "$entry"
+		;;
+	"$URL_LABEL")
+		url_action
+		;;
+	*)
+		if [[ -n ${FIELD_VALUES["$selection"]+x} ]]; then
+			data_action "${FIELD_VALUES["$selection"]}" "$selection"
+		else
+			die "Unknown selection: $selection"
+		fi
+		;;
+	esac
+}
+
+main "$@"

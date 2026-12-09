@@ -1,4 +1,0 @@
-pass_backend="gopass"
-dmenu_backend="fuzzel"
-fuzzel_config_file="$XDG_CONFIG_HOME/tessen/fuzzel.ini"
-userkey="login"
