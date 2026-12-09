@@ -5,6 +5,7 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$UID}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+export XDG_PICTURES_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}"
 export XDG_SCREENSHOTS_DIR="$XDG_PICTURES_DIR/screenshots"
 export XDG_WALLPAPERS_DIR="$XDG_PICTURES_DIR/wallpapers"
 
@@ -15,7 +16,24 @@ export GOPATH="$XDG_DATA_HOME/go"
 
 export CHEZMOIROOT="$(chezmoi source-path)"
 
-export PATH="$BUN_HOME/bin:$GOPATH/bin:$CARGO_HOME/bin:$XDG_CONFIG_HOME/emacs/bin:$HOME/.local/bin:$PATH"
+# Prepend a directory to PATH unless it is already present.
+path_prepend() {
+	case ":$PATH:" in
+	*":$1:"*) ;;
+	*) PATH="$1${PATH:+:$PATH}" ;;
+	esac
+}
+
+for dir in \
+	"$HOME/.local/bin" \
+	"$XDG_CONFIG_HOME/emacs/bin" \
+	"$CARGO_HOME/bin" \
+	"$GOPATH/bin" \
+	"$BUN_HOME/bin"; do
+	path_prepend "$dir"
+done
+unset dir
+export PATH
 
 export SCREENRC="$XDG_CONFIG_HOME/screen/screenrc"
 export EMACSDIR="$XDG_CONFIG_HOME/emacs"
@@ -34,13 +52,17 @@ export CUPS_CACHE_DIR="$XDG_CACHE_HOME/cups"
 export CUPS_DATA_DIR="$XDG_DATA_HOME/cups"
 
 export GNUPGHOME="$XDG_DATA_HOME/gnupg"
-export GPG_TTY="$(tty)"
+if tty -s; then
+	export GPG_TTY="$(tty)"
+else
+	unset GPG_TTY
+fi
 
 export VISUAL=nvim
 export EDITOR="$VISUAL"
 
 export TERMINAL=footclient
-export TERMCMD="$TERMINAL --title='footclient-center-half-float-yazi'"
+export TERMCMD="$TERMINAL --title=footclient-center-half-float-yazi"
 
 export BROWSER=qutebrowser
 
