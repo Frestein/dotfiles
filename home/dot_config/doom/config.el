@@ -551,6 +551,16 @@ the terminal buffer is still current."
     (when (modulep! :editor ripgrep)
       (add-to-list 'ghostel-compile-global-mode-excluded-modes 'rg-mode))))
 
+(when (modulep! :os tty)
+  (use-package! kitty-graphics
+    :demand t
+    :config
+    ;; libsixel's img2sixel emits no data on this system, so force
+    ;; ImageMagick 7 for Sixel encoding.
+    (setopt kitty-graphics-shr-scale 'fit)
+    (setopt kitty-graphics-sixel-encoder-program "magick")
+    (kitty-graphics-setup)))
+
 (setopt epg-gpg-home-directory (getenv "GNUPGHOME")) ;; Respect XDG Base Directory Specification
 (setq epa-file-encrypt-to '("62AC23D90D0FF74BBF6CB3B9FD0E948816D7FF43")) ;; Personal PGP Key Fingerprint
 (setopt plstore-encrypt-to '("62AC23D90D0FF74BBF6CB3B9FD0E948816D7FF43")) ;; Personal PGP Key Fingerprint
