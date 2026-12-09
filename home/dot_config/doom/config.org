@@ -100,6 +100,7 @@
     - [[#override-module-defaults][Override Module Defaults]]
     - [[#org-agenda][Org Agenda]]
     - [[#org-attach][Org Attach]]
+    - [[#org-download][Org Download]]
     - [[#modules][Modules]]
       - [[#org-link][Org Link]]
       - [[#org-habit][Org Habit]]
@@ -2976,6 +2977,43 @@ with `org-agenda-block-separator' characters)."
 
 #+begin_src elisp
 (setopt org-attach-auto-tag nil) ; Don't do it!
+#+end_src
+
+*** Org Download
+
+#+begin_src elisp
+(when (modulep! :lang org +dragndrop)
+  (after! org-download
+    (setopt org-download-edit-cmd "org-download-edit-satty %s")
+
+    (defun fr/org-download-screenshot-method (file)
+      "Capture a screen region to FILE with grimblast."
+      (when (file-exists-p file)
+        (delete-file file))
+      (call-process "grimblast" nil nil nil "save" "area" file))
+
+    (setopt org-download-screenshot-method
+            #'fr/org-download-screenshot-method)
+
+    (defadvice! fr/org-download-edit-a ()
+      "Open the image at point, resolving attachment and download links."
+      :override #'org-download-edit
+      (interactive)
+      (let ((context (org-element-context)))
+        (unless (eq (car-safe context) 'link)
+          (user-error "Not on a link"))
+        (let* ((type (org-element-property :type context))
+               (path (url-unhex-string (org-element-property :path context)))
+               (file (pcase type
+                       ("attachment" (org-attach-expand path))
+                       ("download"
+                        (expand-file-name
+                         path (or org-download-image-dir org-attach-id-dir ".")))
+                       (_ path))))
+          (start-process-shell-command
+           "org-download-edit" "org-download-edit"
+           (format org-download-edit-cmd
+                   (shell-quote-wildcard-pattern file))))))))
 #+end_src
 
 *** Modules
