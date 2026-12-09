@@ -42,7 +42,6 @@ set -q VISUAL; or set -x VISUAL nvim
 set -q EDITOR; or set -x EDITOR $VISUAL
 
 set -q TERMINAL; or set -x TERMINAL footclient
-set -q TERM; or set -x TERM $TERMINAL
 set -q TERMCMD; or set -x TERMCMD "$TERMINAL --title='foot-yazi-flt'"
 
 set -q BROWSER; or set -x BROWSER qutebrowser
