@@ -7,6 +7,24 @@
   agent-shell in Emacs), ask in plain text at the end of the answer without
   repeating the answer, then end the turn and wait for the user's next prompt.
 
+# Confidential data
+
+- The rule is about identifying details of the user's environment, not about
+  secrecy of the work. Describe the code, the repository and the problem
+  normally: a commit message must explain what changed and why.
+- Do not copy values that exist only on the user's machine or on a remote host
+  into text that leaves the conversation: absolute paths, host names, user
+  names, addresses, tokens, serial numbers, names of private projects,
+  directories and files. Keep the concrete value in the chat.
+- Repository content, tracked file names and the user's own wording are fine.
+  Anything read from outside the repository root or from a remote session is
+  not.
+- Replace such values with generic stand-ins: "a directory whose name contains
+  spaces", `/path with spaces`, `example.org`, `user@host`.
+- Screen the final text as it is read back from disk before reporting the work
+  as done: `git show -s --format=%B HEAD`, `.git/COMMIT_EDITMSG`, or a drafted
+  body file. Treat any concrete value found there as a bug to fix.
+
 # External actions
 
 - Never run `gh issue create`, `gh pr create`, or any other command that
