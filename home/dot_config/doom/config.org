@@ -1000,6 +1000,49 @@ and also renames visiting buffers."
         (dired-do-rename arg)
       (wdired-change-to-wdired-mode)))
 
+  (defun fr/dired--clipboard-text ()
+    "Return non-empty clipboard text, or nil."
+    (let ((text (or (and (fboundp 'fr/clipboard-paste)
+                         (fr/clipboard-paste))
+                    (and (fboundp 'gui-get-selection)
+                         (or (gui-get-selection 'CLIPBOARD 'UTF8_STRING)
+                             (gui-get-selection 'CLIPBOARD 'STRING)))
+                    (and (fboundp 'x-get-clipboard)
+                         (x-get-clipboard))
+                    (and (fboundp 'fr/tty-clipboard-paste)
+                         (fr/tty-clipboard-paste))
+                    (and interprogram-paste-function
+                         (funcall interprogram-paste-function)))))
+      (and (stringp text)
+           (not (string-empty-p text))
+           text)))
+
+  (defun fr/dired-save-clipboard-to-file (file)
+    "Save clipboard text to FILE."
+    (interactive
+     (list (read-file-name "Save clipboard to file: "
+                           (dired-current-directory))))
+    (let ((text (fr/dired--clipboard-text)))
+      (unless text
+        (user-error "Clipboard has no text"))
+      (setq file (expand-file-name file))
+      (when (or (directory-name-p file)
+                (file-directory-p file))
+        (user-error "Target is a directory"))
+      (when (and (file-exists-p file)
+                 (not (y-or-n-p (format "Overwrite %s? " file))))
+        (user-error "Aborted"))
+      (let ((dir (file-name-directory file)))
+        (when (and dir (not (file-directory-p dir)))
+          (make-directory dir t)))
+      (let ((coding-system-for-write 'utf-8-unix))
+        (with-temp-file file
+          (insert text)))
+      (when (equal (file-name-directory file) (dired-current-directory))
+        (revert-buffer)
+        (dired-goto-file file))
+      (message "Saved clipboard to %s" file)))
+
   (defun fr/dired--init-map-h ()
     "Initialize dired keybindings."
     (map! :map dired-mode-map
@@ -1013,6 +1056,14 @@ and also renames visiting buffers."
           :n "g." #'dired-omit-mode
           :n "ga" #'dired-find-alternate-file
           :v "u" #'dired-unmark)
+
+    (when (modulep! :emacs dired +dirvish)
+      (map! :map dired-mode-map
+            :n "p" nil
+            (:prefix ("p" . "paste")
+             :n "p" #'dirvish-yank
+             :n "m" #'dirvish-move
+             :n "c" #'fr/dired-save-clipboard-to-file)))
 
     (when (modulep! :tools trashed)
       (map! :map dired-mode-map
@@ -1071,6 +1122,24 @@ and also renames visiting buffers."
 
 #+begin_src elisp
 (when (modulep! :emacs dired +dirvish)
+  (defun fr/dirvish-copy-file-content ()
+    "Copy the content of the file at point or the marked file to the clipboard."
+    (interactive)
+    (let ((files (dired-get-marked-files)))
+      (when (> (length files) 1)
+        (user-error "Mark exactly one file"))
+      (let ((file (car files)))
+        (unless (file-regular-p file)
+          (user-error "Not a regular file"))
+        (if (executable-find "wl-copy")
+            (if (zerop (call-process "wl-copy" file nil nil))
+                (message "Copied %s to clipboard" (file-name-nondirectory file))
+              (user-error "wl-copy failed"))
+          (with-temp-buffer
+            (insert-file-contents file)
+            (kill-new (buffer-string))
+            (message "Copied %s to kill ring" (file-name-nondirectory file)))))))
+
   (use-package! dirvish
     :hook (doom-after-init . dirvish-peek-mode)
     :config
@@ -1180,7 +1249,17 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
           "<mouse-1>" #'dirvish-subtree-toggle-or-open
           "<mouse-2>" #'dired-mouse-find-file-other-window
           "<mouse-3>" #'dired-mouse-find-file
-          :n "gd" #'dirvish-quick-access)))
+          :n "gd" #'dirvish-quick-access)
+
+    (map! :map dirvish-mode-map
+          :n "p" nil
+          (:prefix ("p" . "paste")
+           :n "p" #'dirvish-yank
+           :n "m" #'dirvish-move
+           :n "c" #'fr/dired-save-clipboard-to-file))
+
+    (map! :map dirvish-mode-map
+          :n "yc" #'fr/dirvish-copy-file-content)))
 #+end_src
 
 ** TRAMP
