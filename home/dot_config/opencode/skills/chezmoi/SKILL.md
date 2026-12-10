@@ -4,8 +4,8 @@ description: >-
   Use when working with chezmoi-managed dotfiles in this repository —
   editing ~/.config files, adding or renaming dotfiles, changing templates,
   externals or scripts, or whenever the user mentions chezmoi or dotfiles.
-  Never run chezmoi apply, status, diff, init, update, add --encrypt or
-  re-add.
+  Never run chezmoi apply, status, diff, init, update, add --encrypt,
+  re-add or execute-template.
 ---
 
 # Chezmoi source-state workflow
@@ -15,12 +15,13 @@ description: >-
 1. The chezmoi source tree is the single source of truth. Edit source files;
    never edit deployed targets.
 2. Never run `chezmoi apply`, `chezmoi status`, `chezmoi diff`, `chezmoi init`,
-   `chezmoi update`, `chezmoi add --encrypt` or `chezmoi re-add` (including
-   `--re-encrypt`). These commands render, decrypt or re-encrypt secrets
-   through GPG, copy deployed files back into the source state, re-render the
-   config, or apply the source state. A non-interactive agent cannot answer
-   pinentry, and secret values could leak into the conversation; the user
-   performs these operations personally.
+   `chezmoi update`, `chezmoi add --encrypt`, `chezmoi re-add` (including
+   `--re-encrypt`) or `chezmoi execute-template`. They can render, decrypt or
+   re-encrypt secrets through GPG, copy deployed files back into the source
+   state, re-render the config, or apply the source state.
+   `execute-template` can render secret-backed templates. A non-interactive
+   agent cannot answer pinentry, and secret values could leak into the
+   conversation; the user performs these operations personally.
 3. Never read target files containing secrets or local state:
    - decrypted results of `encrypted_*` sources
      (`~/.config/qutebrowser/quickmarks`, `~/.config/qutebrowser/web_exclude.txt`,

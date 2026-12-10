@@ -84,14 +84,11 @@ Avoid `{{ range .fzf.common }}    {{ . }}` followed by `{{ end }}`: the trim
 markers keep the rendered output identical while making the source easier
 to read.
 
-Before changing a template, save its rendered output; after the change,
-render it again and diff byte-for-byte. Only do this for templates that do
-not call `gopass` or other secret backends, and keep rendered output in
-`/tmp/opencode`, never in the conversation:
-
-```sh
-chezmoi execute-template -f <source> > /tmp/opencode/rendered
-```
+Before changing a template, ask the user to save its rendered output; after
+the change, ask the user to render it again and diff byte-for-byte. Only do
+this for templates that do not call `gopass` or other secret backends. Keep
+rendered output in `/tmp/opencode`, never in the conversation. The agent must
+never run `chezmoi execute-template` itself.
 
 ## Externals
 
@@ -119,7 +116,10 @@ chezmoi execute-template -f <source> > /tmp/opencode/rendered
 
 - `[diff] pager = "delta"` and `[merge] command = "nvim"` in `.chezmoi.toml.tmpl` can hang without a TTY — one more reason not to run chezmoi diff/status/apply.
 - The target of `encrypted_quickmarks.asc` is `~/.config/qutebrowser/quickmarks`, not a file named `encrypted_*`.
-- `chezmoi source-path` and `chezmoi managed` are metadata-only and safe. Rendering templates is only acceptable for templates that call no secret backends, as described in "Template style"; never render config or encrypted sources.
+- `chezmoi source-path` and `chezmoi managed` are metadata-only and safe.
+  Never run `chezmoi execute-template`; ask the user to render non-secret
+  templates when a before/after comparison is needed, and never render
+  encrypted sources.
 - Removing a source file leaves its deployed target in place: `chezmoi apply`
   updates and writes targets but does not delete them. Ask the user to remove
   the target manually instead of assuming `apply` will clean it up.
