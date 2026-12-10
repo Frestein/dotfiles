@@ -1563,6 +1563,55 @@ making an abbreviation to a function."
   (abbrev-table-put org-mode-abbrev-table
                     :regexp "\\(?:^\\|[\t\s]+\\)\\(?1:[:;_].*\\|.*\\)"))
 
+(defvar-local fr/auto-abbrev-table nil
+  "Abbrev table for snippets that expand immediately after self-insert.")
+
+(defvar fr/auto-abbrev-empty-table (make-abbrev-table)
+  "Empty abbrev table used to isolate automatic expansion.")
+
+(defun fr/auto-abbrev-expand-h ()
+  "Expand an auto-abbrev after self-insertion."
+  (when (and abbrev-mode fr/auto-abbrev-table)
+    (let ((local-abbrev-table fr/auto-abbrev-table)
+          (global-abbrev-table fr/auto-abbrev-empty-table))
+      (expand-abbrev))))
+
+(add-hook 'post-self-insert-hook #'fr/auto-abbrev-expand-h)
+
+(defun fr/auto-abbrev-make-table (em-dash-enable-function)
+  "Return an auto-expanding typography abbrev table using EM-DASH-ENABLE-FUNCTION.
+EM-DASH-ENABLE-FUNCTION is used as the `:enable-function' property
+of the em dash abbrev."
+  (let ((table (make-abbrev-table)))
+    (abbrev-table-put table :regexp "\\(?1:;.\\|<<\\|>>\\|--\\)")
+    (abbrev-table-put table :case-fixed t)
+    (dolist (vowel (string-to-list "аеиоуыэюя"))
+      (define-abbrev table
+        (string ?\; vowel)
+        (string vowel ?\u0301)))
+    (define-abbrev table "<<" "«")
+    (define-abbrev table ">>" "»")
+    (define-abbrev table "--" "—" nil
+      :enable-function em-dash-enable-function)
+    table))
+
+(defun fr/text-auto-abbrev-em-dash-enabled-p ()
+  "Return non-nil if an em dash may expand in the current text buffer."
+  (not (and (derived-mode-p 'org-mode)
+            (or (org-in-src-block-p)
+                (org-in-verbatim-emphasis)))))
+
+(defvar fr/text-auto-abbrev-table nil
+  "Auto-expanding abbrev table for text and Org buffers.")
+
+(setq fr/text-auto-abbrev-table
+      (fr/auto-abbrev-make-table #'fr/text-auto-abbrev-em-dash-enabled-p))
+
+(setq-hook! '(text-mode-hook org-mode-hook)
+  fr/auto-abbrev-table fr/text-auto-abbrev-table)
+
+(map! :i "C-c u" #'unexpand-abbrev)
+
 (when (modulep! :editor format +lsp)
   (defcustom +format-with-lsp-disabled-modes
     '(css-mode

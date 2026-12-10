@@ -24,7 +24,6 @@
        (zen +focus)
 
        :editor
-       aas
        (evil +everywhere +vimrc)
        file-templates
        fold
