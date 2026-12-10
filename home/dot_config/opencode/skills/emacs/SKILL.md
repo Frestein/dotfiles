@@ -60,6 +60,17 @@ module shadows an official one with the same name.
   `;;;###autoload` cookie follows the opposite rule: separate it from
   preceding code with a blank line and attach it directly to the form it
   annotates.
+- In `lexical-binding: t` files, load a package before `let`-binding its
+  variables. If the `let` runs first, the variable gets a lexical binding
+  and the package's later `defvar` can fail, especially after AOT
+  compilation, with `Defining as dynamic an already lexical var: ...`:
+
+  ```elisp
+  (require 'some-package)
+  (let ((some-package-option ...))
+    ...)
+  ```
+
 - Local modules live under `modules/<category>/<name>/` with `config.el`,
   `packages.el` and `autoload/`. `.doommodule` is optional; empty markers are
   unnecessary and can confuse docs navigation, so omit them until the file
