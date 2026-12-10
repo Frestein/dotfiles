@@ -867,7 +867,11 @@ the terminal buffer is still current."
   (defun fr/clipboard-paste ()
     "Return clipboard text, using wl-paste in tty frames."
     (if (display-graphic-p (selected-frame))
-        (gui-selection-value)
+        (or (and (fboundp 'gui-get-selection)
+                 (or (gui-get-selection 'CLIPBOARD 'UTF8_STRING)
+                     (gui-get-selection 'CLIPBOARD 'STRING)))
+            (and (fboundp 'x-get-clipboard)
+                 (x-get-clipboard)))
       (fr/tty-clipboard-paste)))
 
   (setq interprogram-paste-function #'fr/clipboard-paste))
