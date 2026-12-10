@@ -1902,6 +1902,40 @@ Return nil when the file or its conventional hook is absent."
 
 (when (modulep! :tools magit)
   (after! magit
+    (defface fr/magit-backtick-code
+      '((t :inherit font-lock-constant-face))
+      "Face for inline code in commit messages."
+      :group 'magit-faces)
+
+    (defun fr/magit--wash-backticks ()
+      "Render `code` and `code' spans in the current buffer."
+      (save-excursion
+        (goto-char (point-min))
+        (while (re-search-forward "`\\([^`'\n]+\\)['`]" nil t)
+          (let ((beg (match-beginning 0))
+                (end (match-end 0))
+                (code-beg (match-beginning 1))
+                (code-end (match-end 1)))
+            ;; Leave runs of multiple backticks, such as code fences, alone.
+            (unless (or (eq (char-before beg) ?`)
+                        (eq (char-after end) ?`))
+              (put-text-property code-beg code-end
+                                 'font-lock-face 'fr/magit-backtick-code)
+              (put-text-property beg code-beg
+                                 'invisible 'fr/magit-backtick)
+              (put-text-property code-end end
+                                 'invisible 'fr/magit-backtick))))))
+
+    (defun fr/magit--enable-backtick-invisibility ()
+      "Enable hidden commit-message backticks in the current buffer."
+      (add-to-invisibility-spec 'fr/magit-backtick))
+
+    (add-hook! 'magit-mode-hook #'fr/magit--enable-backtick-invisibility)
+    (add-hook! 'magit-log-wash-summary-hook :append #'fr/magit--wash-backticks)
+    (add-hook! 'magit-revision-wash-message-hook :append #'fr/magit--wash-backticks)))
+
+(when (modulep! :tools magit)
+  (after! magit
     (defun fr/magit--file-sections (section)
       "Return all file sections below SECTION."
       (let ((sections (when (eq (oref section type) 'file)
