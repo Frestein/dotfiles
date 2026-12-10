@@ -61,9 +61,7 @@ not disable them to "clean up" state.
 
 1. Parse the config without playing a file:
    `mpv --config-dir=home/dot_config/mpv --show-profile=image`.
-2. Check command-line syntax with `mpv -n <args>`; it performs syntax checking
-   without executing commands.
-3. Show `git diff`, then ask the user to apply and reload the running mpv
+2. Show `git diff`, then ask the user to apply and reload the running mpv
    instance (many options require a restart, not a runtime change).
 
 ## References
