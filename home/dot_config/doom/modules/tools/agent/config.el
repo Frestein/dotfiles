@@ -1,6 +1,7 @@
 ;;; tools/agent/config.el -*- lexical-binding: t; -*-
 
 (use-package! agent-shell
+  :hook ((agent-shell-mode . abbrev-mode))
   :config
   (setopt agent-shell-preferred-agent-config 'opencode)
   (setopt agent-shell-session-restore-verbosity 'full)
@@ -32,7 +33,14 @@
 
   (setopt agent-shell-agent-configs
           (list #'agent-shell-opencode-make-agent-config
-                #'fr/agent-shell-mistral-vibe-make-config)))
+                #'fr/agent-shell-mistral-vibe-make-config))
+
+  (setq-hook! 'agent-shell-mode-hook
+    fr/auto-abbrev-table fr/text-auto-abbrev-table)
+
+  (after! text-mode
+    (abbrev-table-put agent-shell-mode-abbrev-table
+                      :parents (list text-mode-abbrev-table))))
 
 (after! ibuffer-projectile
   (defun fr/agent-shell--ibuffer-projectile-root-a (orig buf)
