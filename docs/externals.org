@@ -200,7 +200,8 @@ refreshPeriod = "336h"
 
 **** Clipboard to file
 
-save-clipboard-to-file saves clipboard contents to a new file.
+save-clipboard-to-file saves clipboard contents to a file and copies file
+content back to the clipboard with MIME awareness.
 
 #+begin_src toml :tangle ../home/.chezmoiexternals/yazi.toml.tmpl
 [".config/yazi/plugins/save-clipboard-to-file.yazi"]
