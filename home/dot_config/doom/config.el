@@ -686,10 +686,24 @@ rules and always open via `dired-find-file' instead."
             (apply #'start-process (concat "fr-dired-" (car argv)) nil argv))
         (dired-find-file))))
 
+  (defun fr/dired-rename-dwim (arg)
+    "Rename the file at point or the marked files.
+
+Without ARG, edit the names in the Dired buffer with `wdired', so
+several files can be renamed at once.  With ARG, fall back to
+`dired-do-rename', which prompts for one target name or directory
+and also renames visiting buffers."
+    (interactive "P")
+    (if arg
+        (dired-do-rename arg)
+      (wdired-change-to-wdired-mode)))
+
   (defun fr/dired--init-map-h ()
     "Initialize dired keybindings."
     (map! :map dired-mode-map
           :n "l" #'fr/dired-find-file-dwim
+          :n "r" #'fr/dired-rename-dwim
+          :n "R" #'dired-do-redisplay
           :n "+" #'dired-create-empty-file
           :n "a" #'dired-create-empty-file
           :n "," #'dired-clean-directory
