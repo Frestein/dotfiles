@@ -26,6 +26,9 @@ Bindings live under ~SPC a~ and in a local leader menu after evil-collection.
 - Defines [[fns:fr/agent-shell-goto-prompt]] and binds it to [[kbd:S-RET]].
 - Defines [[fns:fr/agent-shell-ret]] and binds it to [[kbd:RET]]; it submits
   only from the input area and activates links or buttons elsewhere.
+- Advises [[fns:ibuffer-projectile-root]] to group agent-shell buffers by the
+  Projectile project of their =default-directory=, since they have no visited
+  file. This also covers buffers restored from saved sessions.
 
 ** TODO Changelog
 /This module does not have a changelog yet./

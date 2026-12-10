@@ -34,5 +34,18 @@
           (list #'agent-shell-opencode-make-agent-config
                 #'fr/agent-shell-mistral-vibe-make-config)))
 
+(after! ibuffer-projectile
+  (defun fr/agent-shell--ibuffer-projectile-root-a (orig buf)
+    "Group agent-shell BUF by the project of its `default-directory'."
+    (or (funcall orig buf)
+        (with-current-buffer buf
+          (when (derived-mode-p 'agent-shell-mode)
+            (when-let* ((root (ignore-errors
+                                (projectile-project-root default-directory))))
+              (cons (projectile-project-name root) root))))))
+
+  (advice-add #'ibuffer-projectile-root :around
+              #'fr/agent-shell--ibuffer-projectile-root-a))
+
 (add-hook! doom-after-modules-config :append #'fr/agent--init-map-h)
 (add-hook! 'agent-shell-mode-hook :append #'fr/agent--init-map-h)
