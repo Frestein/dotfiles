@@ -561,6 +561,11 @@ the terminal buffer is still current."
     (setopt kitty-graphics-sixel-encoder-program "magick")
     (kitty-graphics-setup)))
 
+(defun fr/clipboard-owned-p ()
+  "Return non-nil when Emacs owns the clipboard."
+  (and (fboundp 'gui-backend-selection-owner-p)
+       (gui-backend-selection-owner-p 'CLIPBOARD)))
+
 (when (modulep! :os tty)
   ;; Doom's tty clipboard init enables xclip-mode, which does not reach
   ;; the Wayland clipboard from a daemon tty frame.  OSC 52 goes straight
@@ -585,7 +590,9 @@ the terminal buffer is still current."
   ;; Reading an OSC 52 reply would mean competing with kkp for tty input,
   ;; so paste uses the Wayland clipboard directly.
   (defun fr/wl-clipboard-text ()
-    "Return text from the Wayland clipboard, or nil."
+    "Return text from the Wayland clipboard, or nil.
+Do not call this while Emacs owns the clipboard; check
+`fr/clipboard-owned-p' first to avoid a deadlock."
     (when (executable-find "wl-paste")
       (with-temp-buffer
         (when (zerop (call-process "wl-paste" nil t nil
@@ -595,14 +602,20 @@ the terminal buffer is still current."
               text))))))
 
   (defun fr/clipboard-paste ()
-    "Return clipboard text, preferring wl-paste when available."
-    (or (fr/wl-clipboard-text)
-        (and (display-graphic-p (selected-frame))
-             (or (and (fboundp 'gui-get-selection)
-                      (or (gui-get-selection 'CLIPBOARD 'UTF8_STRING)
-                          (gui-get-selection 'CLIPBOARD 'STRING)))
-                 (and (fboundp 'x-get-clipboard)
-                      (x-get-clipboard))))))
+    "Return clipboard text, or nil when it should come from the kill ring.
+Return nil when Emacs owns the clipboard or when the text matches the
+top of the kill ring, so callers preserve text properties such as the
+Evil yank type."
+    (unless (fr/clipboard-owned-p)
+      (let ((text (or (fr/wl-clipboard-text)
+                      (and (display-graphic-p (selected-frame))
+                           (or (and (fboundp 'gui-get-selection)
+                                    (or (gui-get-selection 'CLIPBOARD 'UTF8_STRING)
+                                        (gui-get-selection 'CLIPBOARD 'STRING)))
+                               (and (fboundp 'x-get-clipboard)
+                                    (x-get-clipboard)))))))
+        (unless (and text kill-ring (string= text (car kill-ring)))
+          text))))
 
   (setq interprogram-paste-function #'fr/clipboard-paste))
 
@@ -711,7 +724,8 @@ and also renames visiting buffers."
                              (gui-get-selection 'CLIPBOARD 'STRING)))
                     (and (fboundp 'x-get-clipboard)
                          (x-get-clipboard))
-                    (and (fboundp 'fr/wl-clipboard-text)
+                    (and (not (fr/clipboard-owned-p))
+                         (fboundp 'fr/wl-clipboard-text)
                          (fr/wl-clipboard-text))
                     (and interprogram-paste-function
                          (funcall interprogram-paste-function)))))
@@ -745,7 +759,8 @@ and also renames visiting buffers."
 
   (defun fr/dired--clipboard-types ()
     "Return MIME types offered by the Wayland clipboard."
-    (when (executable-find "wl-paste")
+    (when (and (executable-find "wl-paste")
+               (not (fr/clipboard-owned-p)))
       (with-temp-buffer
         (when (zerop (call-process "wl-paste" nil t nil "--list-types"))
           (delete-dups
@@ -784,7 +799,9 @@ When PROMPT is non-nil, ask the user to choose."
 
   (defun fr/dired--clipboard-data (mime)
     "Return clipboard data for MIME as a unibyte string, or nil."
-    (when (and mime (executable-find "wl-paste"))
+    (when (and mime
+               (executable-find "wl-paste")
+               (not (fr/clipboard-owned-p)))
       (with-temp-buffer
         (set-buffer-multibyte nil)
         (let ((coding-system-for-read 'no-conversion))
