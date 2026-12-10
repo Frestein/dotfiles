@@ -712,6 +712,10 @@ and also renames visiting buffers."
           :n "ga" #'dired-find-alternate-file
           :v "u" #'dired-unmark)
 
+    (when (modulep! :tools trashed)
+      (map! :map dired-mode-map
+            :n "gt" #'trashed))
+
     (map! :map dired-mode-map
           :localleader
           (:prefix ("i" . "image")
@@ -774,8 +778,7 @@ and also renames visiting buffers."
               ("C" "~/.local/share/chezmoi/dot_config/" "Dotfiles")
               ("p" ,(xdg-user-dir "PICTURES")           "Pictures")
               ("P" "~/Projects/"                        "Projects")
-              ("M" "/mnt/"                              "Drives")
-              ("t" "~/.local/share/Trash/files/"        "TrashCan")))
+              ("M" "/mnt/"                              "Drives")))
 
     (setopt dirvish-attributes '(collapse git-msg file-modes file-time)
             dirvish-side-attributes '(collapse))
