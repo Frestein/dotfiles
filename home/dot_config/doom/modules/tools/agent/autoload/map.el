@@ -5,6 +5,7 @@
   "Start or reuse agent shell without DWIM.
 With universal prefix ARG, call `agent-shell' with DWIM context."
   (interactive "P")
+  (require 'agent-shell)
   (if arg
       (agent-shell arg)
     (let ((agent-shell-context-sources nil))
@@ -15,6 +16,7 @@ With universal prefix ARG, call `agent-shell' with DWIM context."
   "Start a new agent shell and choose the agent without DWIM.
 With universal prefix ARG, use DWIM context."
   (interactive "P")
+  (require 'agent-shell)
   (let ((agent-shell-preferred-agent-config nil)
         (agent-shell-context-sources (if arg agent-shell-context-sources nil)))
     (agent-shell '(4))))
