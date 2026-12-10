@@ -90,6 +90,25 @@ module shadows an official one with the same name.
 - Narrow tasks belong to the existing Emacs skills (`emacsclient`, `dired`,
   `open`, `highlight`, …); point to them instead of duplicating instructions.
 
+## Clipboard
+
+- On PGTK/Wayland, `gui-get-selection` and `x-get-clipboard` can return nil
+  while another application owns the clipboard, even when text is available.
+  Prefer `wl-paste` for text, but never call it while Emacs owns the
+  clipboard: `wl-paste` then waits for Emacs to serve the selection while
+  Emacs waits for `wl-paste`, which deadlocks. Check
+  `gui-backend-selection-owner-p` first and return nil so the caller uses the
+  kill-ring.
+- Returning clipboard text from `interprogram-paste-function` drops text
+  properties such as the Evil yank type. Return nil when Emacs owns the
+  clipboard or when the text matches `car kill-ring`.
+- Use `wl-paste --list-types` and `wl-paste --type MIME` to select a format,
+  and `wl-copy --type MIME` to set it. `--no-newline` avoids appending a
+  newline to pasted text.
+- Treat clipboard data as bytes. For binary formats, use unibyte buffers and
+  `no-conversion` for `coding-system-for-read`/`coding-system-for-write`;
+  text insertion or UTF-8 conversion corrupts images and other binary data.
+
 ## Docstrings
 
 - Start with an imperative one-line summary: a complete sentence ending with
