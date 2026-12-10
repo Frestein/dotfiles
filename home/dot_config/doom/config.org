@@ -854,8 +854,8 @@ the terminal buffer is still current."
 
   ;; Reading an OSC 52 reply would mean competing with kkp for tty input,
   ;; so paste uses the Wayland clipboard directly.
-  (defun fr/tty-clipboard-paste ()
-    "Return text from the Wayland clipboard for tty frames."
+  (defun fr/wl-clipboard-text ()
+    "Return text from the Wayland clipboard, or nil."
     (when (executable-find "wl-paste")
       (with-temp-buffer
         (when (zerop (call-process "wl-paste" nil t nil
@@ -865,14 +865,14 @@ the terminal buffer is still current."
               text))))))
 
   (defun fr/clipboard-paste ()
-    "Return clipboard text, using wl-paste in tty frames."
-    (if (display-graphic-p (selected-frame))
-        (or (and (fboundp 'gui-get-selection)
-                 (or (gui-get-selection 'CLIPBOARD 'UTF8_STRING)
-                     (gui-get-selection 'CLIPBOARD 'STRING)))
-            (and (fboundp 'x-get-clipboard)
-                 (x-get-clipboard)))
-      (fr/tty-clipboard-paste)))
+    "Return clipboard text, preferring wl-paste when available."
+    (or (fr/wl-clipboard-text)
+        (and (display-graphic-p (selected-frame))
+             (or (and (fboundp 'gui-get-selection)
+                      (or (gui-get-selection 'CLIPBOARD 'UTF8_STRING)
+                          (gui-get-selection 'CLIPBOARD 'STRING)))
+                 (and (fboundp 'x-get-clipboard)
+                      (x-get-clipboard))))))
 
   (setq interprogram-paste-function #'fr/clipboard-paste))
 #+end_src
@@ -1009,8 +1009,8 @@ and also renames visiting buffers."
                              (gui-get-selection 'CLIPBOARD 'STRING)))
                     (and (fboundp 'x-get-clipboard)
                          (x-get-clipboard))
-                    (and (fboundp 'fr/tty-clipboard-paste)
-                         (fr/tty-clipboard-paste))
+                    (and (fboundp 'fr/wl-clipboard-text)
+                         (fr/wl-clipboard-text))
                     (and interprogram-paste-function
                          (funcall interprogram-paste-function)))))
       (and (stringp text)
