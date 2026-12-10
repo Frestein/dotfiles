@@ -719,31 +719,139 @@ and also renames visiting buffers."
            (not (string-empty-p text))
            text)))
 
-  (defun fr/dired-save-clipboard-to-file (file)
-    "Save clipboard text to FILE."
-    (interactive
-     (list (read-file-name "Save clipboard to file: "
-                           (dired-current-directory))))
-    (let ((text (fr/dired--clipboard-text)))
-      (unless text
-        (user-error "Clipboard has no text"))
-      (setq file (expand-file-name file))
-      (when (or (directory-name-p file)
-                (file-directory-p file))
-        (user-error "Target is a directory"))
-      (when (and (file-exists-p file)
-                 (not (y-or-n-p (format "Overwrite %s? " file))))
-        (user-error "Aborted"))
-      (let ((dir (file-name-directory file)))
-        (when (and dir (not (file-directory-p dir)))
-          (make-directory dir t)))
+  (defconst fr/dired--mime-extensions
+    '(("application/json" . ".json")
+      ("application/pdf" . ".pdf")
+      ("application/xml" . ".xml")
+      ("image/avif" . ".avif")
+      ("image/bmp" . ".bmp")
+      ("image/gif" . ".gif")
+      ("image/heic" . ".heic")
+      ("image/heif" . ".heif")
+      ("image/jpeg" . ".jpg")
+      ("image/png" . ".png")
+      ("image/svg+xml" . ".svg")
+      ("image/tiff" . ".tiff")
+      ("image/webp" . ".webp")
+      ("text/csv" . ".csv")
+      ("text/html" . ".html")
+      ("text/markdown" . ".md")
+      ("text/plain" . ".txt"))
+    "File extensions for common clipboard MIME types.")
+
+  (defun fr/dired--mime-base (mime)
+    "Return MIME without parameters."
+    (car (split-string mime ";" t)))
+
+  (defun fr/dired--clipboard-types ()
+    "Return MIME types offered by the Wayland clipboard."
+    (when (executable-find "wl-paste")
+      (with-temp-buffer
+        (when (zerop (call-process "wl-paste" nil t nil "--list-types"))
+          (delete-dups
+           (seq-filter (lambda (type)
+                         (string-match-p "/" type))
+                       (split-string (buffer-string) "\n" t)))))))
+
+  (defun fr/dired--select-clipboard-mime (types &optional prompt)
+    "Return the preferred MIME type from TYPES.
+When PROMPT is non-nil, ask the user to choose."
+    (let* ((types (delete-dups
+                   (seq-filter (lambda (type) (string-match-p "/" type)) types)))
+           (base (lambda (type) (fr/dired--mime-base type)))
+           (preferred
+            (or (cl-find-if (lambda (type)
+                              (member (funcall base type)
+                                      '("image/avif" "image/gif" "image/heic"
+                                        "image/heif" "image/webp")))
+                            types)
+                (cl-find-if (lambda (type)
+                              (string-prefix-p "image/" (funcall base type)))
+                            types)
+                (cl-find-if (lambda (type)
+                              (equal (funcall base type) "application/pdf"))
+                            types)
+                (cl-find-if (lambda (type)
+                              (equal (funcall base type) "text/plain"))
+                            types)
+                (cl-find-if (lambda (type)
+                              (equal (funcall base type) "text/html"))
+                            types)
+                (car types))))
+      (if (and prompt types)
+          (completing-read "Clipboard MIME type: " types nil t nil nil preferred)
+        preferred)))
+
+  (defun fr/dired--clipboard-data (mime)
+    "Return clipboard data for MIME as a unibyte string, or nil."
+    (when (and mime (executable-find "wl-paste"))
+      (with-temp-buffer
+        (set-buffer-multibyte nil)
+        (let ((coding-system-for-read 'no-conversion))
+          (when (zerop (call-process "wl-paste" nil t nil
+                                     "--no-newline" "--type" mime))
+            (let ((data (buffer-string)))
+              (unless (string-empty-p data)
+                data)))))))
+
+  (defun fr/dired--mime-extension (mime)
+    "Return a file extension for MIME, or nil."
+    (cdr (assoc (fr/dired--mime-base mime) fr/dired--mime-extensions)))
+
+  (defun fr/dired--write-clipboard-file (file data binary &optional mime)
+    "Write clipboard DATA to FILE and reveal it in Dired.
+When BINARY is non-nil, write DATA without encoding conversion.
+MIME is used only for the status message."
+    (setq file (expand-file-name file))
+    (when (or (directory-name-p file)
+              (file-directory-p file))
+      (user-error "Target is a directory"))
+    (when (and (file-exists-p file)
+               (not (y-or-n-p (format "Overwrite %s? " file))))
+      (user-error "Aborted"))
+    (let ((dir (file-name-directory file)))
+      (when (and dir (not (file-directory-p dir)))
+        (make-directory dir t)))
+    (if binary
+        (with-temp-buffer
+          (set-buffer-multibyte nil)
+          (insert data)
+          (let ((coding-system-for-write 'no-conversion))
+            (write-region (point-min) (point-max) file nil 'silent)))
       (let ((coding-system-for-write 'utf-8-unix))
         (with-temp-file file
-          (insert text)))
-      (when (equal (file-name-directory file) (dired-current-directory))
-        (revert-buffer)
-        (dired-goto-file file))
-      (message "Saved clipboard to %s" file)))
+          (insert data))))
+    (when (equal (file-name-directory file) (dired-current-directory))
+      (revert-buffer)
+      (dired-goto-file file))
+    (message "Saved clipboard%s to %s"
+             (if mime (format " (%s)" (fr/dired--mime-base mime)) "")
+             file))
+
+  (defun fr/dired-save-clipboard-to-file ()
+    "Save clipboard data to a file.
+With a prefix argument, prompt for the clipboard MIME type."
+    (interactive)
+    (let* ((types (fr/dired--clipboard-types))
+           (mime (fr/dired--select-clipboard-mime types current-prefix-arg))
+           (data (and mime (fr/dired--clipboard-data mime)))
+           (text (unless data (fr/dired--clipboard-text)))
+           (mime (and data mime))
+           (extension (and mime (fr/dired--mime-extension mime)))
+           (file (read-file-name
+                  (if mime
+                      (format "Save clipboard (%s) to file: "
+                              (fr/dired--mime-base mime))
+                    "Save clipboard to file: ")
+                  (dired-current-directory)
+                  (and extension (concat "clipboard" extension)))))
+      (cond
+       (data
+        (fr/dired--write-clipboard-file file data t mime))
+       (text
+        (fr/dired--write-clipboard-file file text nil))
+       (t
+        (user-error "Clipboard has no data")))))
 
   (defun fr/dired--init-map-h ()
     "Initialize dired keybindings."
@@ -820,6 +928,16 @@ and also renames visiting buffers."
                     "\\|^\\."))))
 
 (when (modulep! :emacs dired +dirvish)
+  (defun fr/dirvish--file-mime (file)
+    "Return the MIME type of FILE, or nil."
+    (when (executable-find "file")
+      (with-temp-buffer
+        (when (zerop (call-process "file" nil t nil
+                                   "--dereference" "--mime-type" "-b" file))
+          (let ((mime (string-trim (buffer-string))))
+            (unless (string-empty-p mime)
+              mime))))))
+
   (defun fr/dirvish-copy-file-content ()
     "Copy the content of the file at point or the marked file to the clipboard."
     (interactive)
@@ -830,9 +948,14 @@ and also renames visiting buffers."
         (unless (file-regular-p file)
           (user-error "Not a regular file"))
         (if (executable-find "wl-copy")
-            (if (zerop (call-process "wl-copy" file nil nil))
-                (message "Copied %s to clipboard" (file-name-nondirectory file))
-              (user-error "wl-copy failed"))
+            (let ((mime (fr/dirvish--file-mime file)))
+              (if (zerop (if mime
+                             (call-process "wl-copy" file nil nil "--type" mime)
+                           (call-process "wl-copy" file nil nil)))
+                  (message "Copied %s to clipboard%s"
+                           (file-name-nondirectory file)
+                           (if mime (format " as %s" mime) ""))
+                (user-error "wl-copy failed")))
           (with-temp-buffer
             (insert-file-contents file)
             (kill-new (buffer-string))
