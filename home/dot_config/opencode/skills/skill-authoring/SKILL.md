@@ -77,6 +77,10 @@ metadata:
   addition to those instructions.
 - Write imperative, executable instructions with concrete paths and
   commands. Avoid second-person prose such as "you should".
+- Keep examples generic. A general skill should use neutral placeholders
+  (`some-package`, `some-variable`) and state the rule, not the concrete
+  package or bug that prompted the edit. Put concrete details only in the
+  skill for that tool; do not edit a narrow skill to document a general rule.
 - Never put secrets, decrypted values or local state into a skill.
 
 ## Workflow
