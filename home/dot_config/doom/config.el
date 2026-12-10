@@ -859,6 +859,16 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
           "<mouse-3>" #'dired-mouse-find-file
           :n "gd" #'dirvish-quick-access)))
 
+(when (modulep! :emacs tramp)
+  ;; GNU coreutils `readlink' quotes its output when stdout is a TTY.
+  ;; TRAMP reads the output through a PTY, so `file-truename' returns
+  ;; a shell-quoted name like "'/path with spaces'".  Dired then treats
+  ;; the quotes as part of the directory name and fails.  Piping through
+  ;; `cat' makes stdout a pipe, so `readlink' prints the raw name.
+  (after! tramp-sh
+    (setq tramp-readlink-file-truename
+          "if %m -h \"$1\"; then echo t; else echo nil; fi\n%r \"$1\" | cat")))
+
 (setopt image-auto-resize 'fit-window)
 
 (defun fr/image-random ()
