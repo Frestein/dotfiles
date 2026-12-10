@@ -47,6 +47,13 @@
     { "action": "shell", "resource": "*arch-update --news*", "effect": "allow" },
     { "action": "shell", "resource": "*arch-update --services", "effect": "allow" },
 
+    // Clipboard: ask before reading or replacing clipboard contents;
+    // listing MIME types is metadata-only and safe.
+    { "action": "shell", "resource": "*wl-paste*", "effect": "ask" },
+    { "action": "shell", "resource": "wl-paste --list-types*", "effect": "allow" },
+    { "action": "shell", "resource": "wl-paste -l*", "effect": "allow" },
+    { "action": "shell", "resource": "*wl-copy*", "effect": "ask" },
+
     // Doom: sync requires confirmation, upgrades are forbidden.
     { "action": "shell", "resource": "*doom sync *", "effect": "ask" },
     { "action": "shell", "resource": "*doom upgrade *", "effect": "deny" }
@@ -214,7 +221,6 @@
     { "action": "tool.use", "resource": "shell:{{ .chezmoi.homeDir }}/.cache/cliphist/*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*cliphist list*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*cliphist decode*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*wl-paste*", "effect": "deny" },
 
     // mpv viewing history: played files and watch-later state.
     { "action": "tool.use", "resource": "read:*watch_history.jsonl*", "effect": "deny" },
