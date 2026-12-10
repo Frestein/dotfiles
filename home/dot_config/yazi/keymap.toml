@@ -38,16 +38,10 @@ prepend_keymap = [
   { on = ["T", "r"], run = "tab_rename --interactive", desc = "Rename current tab" },
   { on = ["T", "c"], run = "close", desc = "Close the current tab, or quit if it's last" },
   # Goto
-  { on = ["g", "h"], run = "cd ~", desc = "Home" },
-  { on = ["g", "c"], run = "cd ~/.config", desc = "~/.config" },
-  { on = ["g", "C"], run = "cd ~/.local/share/chezmoi/dot_config", desc = "~/.dot_config" },
-  { on = ["g", "d"], run = "cd ~/Downloads", desc = "~/Downloads" },
-  { on = ["g", "D"], run = "cd ~/Documents", desc = "~/Documents" },
-  { on = ["g", "m"], run = "cd ~/Music", desc = "~/Music" },
-  { on = ["g", "M"], run = "cd /mnt", desc = "Drives" },
-  { on = ["g", "v"], run = "cd ~/Videos", desc = "~/Videos" },
-  { on = ["g", "p"], run = "cd ~/Pictures", desc = "~/Pictures" },
-  { on = ["g", "P"], run = "cd ~/Projects", desc = "~/Projects" },
+  { on = ["g", "d"], run = "plugin quick-access", desc = "Go to directory" },
+  # Unbind the default goto directories, the menu replaces them
+  { on = ["g", "h"], run = "noop" },
+  { on = ["g", "c"], run = "noop" },
   # Action
   { on = "!", run = 'shell "$SHELL" --block', desc = "Open shell here" },
   { on = ["t", "h"], run = "hidden toggle", desc = "Toggle hidden" },
