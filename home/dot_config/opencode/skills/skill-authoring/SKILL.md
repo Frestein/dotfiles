@@ -94,7 +94,8 @@ metadata:
 4. Add `references/` or `scripts/` only when they earn their place; delete
    empty example directories.
 5. Format and verify (below), show `git diff`, then ask the user to run
-   `chezmoi apply`. Never run `chezmoi apply`, `status` or `diff` yourself.
+   `chezmoi apply`. Follow the full forbidden-command list in `AGENTS.md`
+   and the `chezmoi` skill; never run those commands yourself.
 
 ## Formatting and checks
 
