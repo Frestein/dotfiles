@@ -28,6 +28,15 @@ Never read or edit these deployed targets: `quickmarks`, `web_exclude.txt` and
 the `encrypted_*.asc` sources either; ask the user to run
 `chezmoi edit --apply <target>` when such data must change.
 
+## Sensitive logs
+
+`qute-pass` passes credentials to qutebrowser through `fake-key` commands, so
+its login details can appear in plaintext on `qute://log` and in submitted
+crash reports. Do not open or request `qute://log`, and never ask the user to
+paste it. Treat logs and crash reports as sensitive until credentials have been
+redacted. `qute://log` is an in-memory page, not a file, so path-based read
+policies cannot protect it.
+
 Do not edit generated files. Change their sources instead: the
 `searchengines.py.tmpl` template, the ACB template, the data in
 `home/.chezmoidata/searchengines.yaml`, or the external declarations in
@@ -100,7 +109,8 @@ Emacs template and is irrelevant here.
 2. `ruff check` / `ruff format --check` if available; the file uses `# noqa`
    and `# fmt: off` markers, so preserve them.
 3. Show `git diff`, then ask the user to apply and reload with `:config-source`
-   and `:greasemonkey-reload`. Config errors appear in `qute://log`.
+   and `:greasemonkey-reload`. Config errors appear in `qute://log`; ask the
+   user to inspect it locally and redact credentials before sharing an excerpt.
 
 ## References
 
