@@ -49,5 +49,5 @@ user-side post-apply steps; the agent does not execute them.
 - Never run the script without `--dry-run`: it commits and takes versions.
 - Never read `~/.config/nvchecker/keyfile.toml` (a gopass-backed token), and
   never paste its value into chat or logs.
-- Never edit generated `.chezmoiexternals/*.toml.tmpl` files directly; the
-  external declarations come from `docs/externals.org`.
+- Never edit generated `home/.chezmoiexternals/*.toml.tmpl` files directly;
+  the external declarations come from `docs/externals.org`.
