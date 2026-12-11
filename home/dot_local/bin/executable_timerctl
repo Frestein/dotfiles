@@ -1,0 +1,495 @@
+#!/usr/bin/env sh
+
+# Single-shot countdown timer with fuzzel presets, Waybar status,
+# desktop notifications, and an optional audible alarm.
+
+set -u
+
+APP_NAME="timerctl"
+STATE_DIR="${TIMERCTL_STATE_DIR:-${XDG_RUNTIME_DIR:-/tmp}/timerctl-$(id -u)}"
+STATE_FILE="$STATE_DIR/state"
+WAYBAR_SIGNAL=14
+SOUND_ENABLED="${TIMERCTL_SOUND:-1}"
+SOUND_FILE="${TIMERCTL_SOUND_FILE:-/usr/share/sounds/freedesktop/stereo/complete.oga}"
+SOUND_REPEATS="${TIMERCTL_SOUND_REPEATS:-1}"
+SOUND_VOLUME="${TIMERCTL_VOLUME:-30}"
+PRESETS='1m
+3m
+5m
+10m
+15m
+20m
+30m
+45m
+1h'
+
+STATE_ID=
+STATE_DEADLINE=
+STATE_DURATION=
+STATE_LABEL=
+
+usage() {
+	cat <<EOF
+Usage: ${0##*/} [DURATION [LABEL...]]
+       ${0##*/} --menu
+       ${0##*/} --waybar
+       ${0##*/} --cancel
+       ${0##*/} --add SECONDS
+
+Start a countdown timer. DURATION accepts minutes (10), seconds (90s),
+minutes and seconds (10m, 1h 10m), MM:SS (10:00), or HH:MM:SS (1:10:00).
+
+Options:
+  --menu          Choose a preset or enter a duration with fuzzel
+  --waybar        Print Waybar JSON status
+  --cancel        Cancel the active timer
+  --add SECONDS   Add time to the active timer
+  --no-sound      Disable sound for this timer
+  --sound         Enable sound for this timer
+  --help          Show this help
+
+Environment:
+  TIMERCTL_SOUND         Set to 0 to disable sound (default: 1)
+  TIMERCTL_VOLUME        mpv volume, 0-100 (default: 30)
+  TIMERCTL_SOUND_FILE    Alarm sound file
+  TIMERCTL_SOUND_REPEATS Number of plays, 1 or more (default: 1)
+EOF
+}
+
+send_notification() {
+	_urgency=$1
+	_summary=$2
+	_body=$3
+	_timeout=${4:-5000}
+	_category=${5:-}
+
+	command -v notify-send >/dev/null 2>&1 || return 0
+	set -- \
+		-a "$APP_NAME" \
+		-u "$_urgency" \
+		-t "$_timeout" \
+		-h string:x-dunst-stack-tag:timerctl
+	if [ -n "$_category" ]; then
+		set -- "$@" -c "$_category"
+	fi
+	notify-send "$@" "$_summary" "$_body" >/dev/null 2>&1 || true
+}
+
+error() {
+	printf 'Error: %s\n' "$1" >&2
+	send_notification critical "Timer" "Error: $1" 5000
+	exit 1
+}
+
+refresh_waybar() {
+	pkill -SIGRTMIN+"$WAYBAR_SIGNAL" waybar >/dev/null 2>&1 || true
+}
+
+sanitize_label() {
+	printf '%s' "$1" | tr '\n\r' '  '
+}
+
+read_state() {
+	STATE_ID=
+	STATE_DEADLINE=
+	STATE_DURATION=
+	STATE_LABEL=
+
+	[ -r "$STATE_FILE" ] || return 1
+
+	while IFS='=' read -r _key _value; do
+		case "$_key" in
+		id) STATE_ID=$_value ;;
+		deadline) STATE_DEADLINE=$_value ;;
+		duration) STATE_DURATION=$_value ;;
+		label) STATE_LABEL=$_value ;;
+		esac
+	done <"$STATE_FILE"
+
+	[ -n "$STATE_ID" ] || return 1
+	case "$STATE_DEADLINE" in
+	'' | *[!0-9]*) return 1 ;;
+	esac
+	case "$STATE_DURATION" in
+	'' | *[!0-9]*) return 1 ;;
+	esac
+
+	return 0
+}
+
+write_state() {
+	_id=$1
+	_deadline=$2
+	_duration=$3
+	_label=$4
+	_tmp="$STATE_FILE.$$"
+
+	mkdir -p "$STATE_DIR" || error "Failed to create state directory"
+	(
+		umask 077
+		printf 'id=%s\ndeadline=%s\nduration=%s\nlabel=%s\n' \
+			"$_id" "$_deadline" "$_duration" "$_label" >"$_tmp"
+	) || {
+		rm -f "$_tmp"
+		error "Failed to write timer state"
+	}
+	mv -f "$_tmp" "$STATE_FILE" || {
+		rm -f "$_tmp"
+		error "Failed to save timer state"
+	}
+}
+
+format_duration() {
+	_total=$1
+	_hours=$((_total / 3600))
+	_minutes=$(((_total % 3600) / 60))
+	_seconds=$((_total % 60))
+
+	if [ "$_hours" -gt 0 ]; then
+		printf '%d:%02d:%02d\n' "$_hours" "$_minutes" "$_seconds"
+	else
+		printf '%02d:%02d\n' "$_minutes" "$_seconds"
+	fi
+}
+
+parse_duration() {
+	_input=$(printf '%s' "$1" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+	[ -n "$_input" ] || return 1
+
+	case "$_input" in
+	*:[0-9]*)
+		printf '%s\n' "$_input" | awk -F: '
+			NF == 2 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9][0-9]$/ && $2 < 60 {
+				print $1 * 60 + $2
+				exit 0
+			}
+			NF == 3 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9][0-9]$/ && $3 ~ /^[0-9][0-9]$/ && $2 < 60 && $3 < 60 {
+				print $1 * 3600 + $2 * 60 + $3
+				exit 0
+			}
+			{ exit 1 }
+		'
+		return $?
+		;;
+	*[!0-9hms:]*)
+		return 1
+		;;
+	*[hms]*)
+		printf '%s\n' "$_input" | awk '
+			{
+				rest = $0
+				total = 0
+				while (length(rest) > 0) {
+					if (match(rest, /^[0-9]+h/)) {
+						total += substr(rest, 1, RLENGTH - 1) * 3600
+					}
+					else if (match(rest, /^[0-9]+m/)) {
+						total += substr(rest, 1, RLENGTH - 1) * 60
+					}
+					else if (match(rest, /^[0-9]+s/)) {
+						total += substr(rest, 1, RLENGTH - 1)
+					}
+					else {
+						exit 1
+					}
+					rest = substr(rest, RLENGTH + 1)
+				}
+				if (total > 0) {
+					print total
+					exit 0
+				}
+				exit 1
+			}
+		'
+		return $?
+		;;
+	*[!0-9]*)
+		return 1
+		;;
+	*)
+		[ "$_input" -gt 0 ] 2>/dev/null || return 1
+		printf '%s\n' "$((_input * 60))"
+		;;
+	esac
+}
+
+stop_timer_unit() {
+	_unit_id=$1
+	[ -n "$_unit_id" ] || return 0
+
+	systemctl --user stop "timerctl-$_unit_id.timer" >/dev/null 2>&1 || true
+	systemctl --user stop "timerctl-$_unit_id.service" >/dev/null 2>&1 || true
+}
+
+start_timer() {
+	_seconds=$1
+	_label=$(sanitize_label "${2:-Timer}")
+	[ -n "$_label" ] || _label="Timer"
+
+	case "$_seconds" in
+	'' | *[!0-9]*) error "Invalid duration in seconds: $_seconds" ;;
+	esac
+	[ "$_seconds" -gt 0 ] 2>/dev/null || error "Timer duration must be positive"
+
+	if read_state; then
+		stop_timer_unit "$STATE_ID"
+	fi
+
+	_id="$(date +%s)-$$"
+	_now=$(date +%s)
+	_deadline=$((_now + _seconds))
+	_script_path=$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")
+
+	write_state "$_id" "$_deadline" "$_seconds" "$_label"
+
+	if ! systemd-run \
+		--user \
+		--quiet \
+		--collect \
+		--unit="timerctl-$_id" \
+		--description="Timer: $_label" \
+		--setenv=TIMERCTL_STATE_DIR="$STATE_DIR" \
+		--setenv=TIMERCTL_SOUND_FILE="$SOUND_FILE" \
+		--setenv=TIMERCTL_SOUND_REPEATS="$SOUND_REPEATS" \
+		--setenv=TIMERCTL_SOUND="$SOUND_ENABLED" \
+		--setenv=TIMERCTL_VOLUME="$SOUND_VOLUME" \
+		--timer-property=AccuracySec=1s \
+		--on-active="${_seconds}s" \
+		"$_script_path" --fire "$_id" >/dev/null 2>&1; then
+		rm -f "$STATE_FILE"
+		refresh_waybar
+		error "Failed to schedule timer"
+	fi
+
+	refresh_waybar
+	send_notification low "$_label — $(format_duration "$_seconds")" "Timer started" 3000
+}
+
+start_from_input() {
+	_duration_input=$1
+	shift
+	_label=${*:-Timer}
+	_seconds=$(parse_duration "$_duration_input") || error "Invalid duration: $_duration_input"
+
+	start_timer "$_seconds" "$_label"
+}
+
+cancel_timer() {
+	if read_state; then
+		stop_timer_unit "$STATE_ID"
+		_label=$STATE_LABEL
+		rm -f "$STATE_FILE"
+		refresh_waybar
+		send_notification low "${_label:-Timer}" "Timer cancelled" 3000
+	else
+		send_notification low "Timer" "No active timer" 2000
+	fi
+}
+
+add_time() {
+	_extra=$1
+	case "$_extra" in
+	'' | *[!0-9]*) error "Invalid number of seconds: $_extra" ;;
+	esac
+
+	if ! read_state; then
+		send_notification low "Timer" "No active timer" 2000
+		return 1
+	fi
+
+	_now=$(date +%s)
+	_remaining=$((STATE_DEADLINE - _now))
+	[ "$_remaining" -lt 0 ] && _remaining=0
+	_label=$STATE_LABEL
+
+	start_timer "$((_remaining + _extra))" "$_label"
+}
+
+sound_enabled() {
+	case "$(printf '%s' "$SOUND_ENABLED" | tr '[:upper:]' '[:lower:]')" in
+	0 | false | no | off) return 1 ;;
+	*) return 0 ;;
+	esac
+}
+
+play_alarm() {
+	_label=$1
+	_notify_pid=
+	_sound_pid=
+
+	case "$SOUND_REPEATS" in
+	'' | *[!0-9]*) SOUND_REPEATS=1 ;;
+	esac
+	[ "$SOUND_REPEATS" -gt 0 ] 2>/dev/null || SOUND_REPEATS=1
+
+	case "$SOUND_VOLUME" in
+	'' | *[!0-9]*) SOUND_VOLUME=30 ;;
+	esac
+	[ "$SOUND_VOLUME" -le 100 ] || SOUND_VOLUME=100
+
+	if command -v mpv >/dev/null 2>&1 && [ -r "$SOUND_FILE" ]; then
+		_loop=$((SOUND_REPEATS - 1))
+		mpv \
+			--no-terminal \
+			--no-config \
+			--really-quiet \
+			--volume="$SOUND_VOLUME" \
+			--loop-file="$_loop" \
+			"$SOUND_FILE" >/dev/null 2>&1 &
+		_sound_pid=$!
+	elif command -v canberra-gtk-play >/dev/null 2>&1; then
+		canberra-gtk-play -i complete >/dev/null 2>&1 &
+		_sound_pid=$!
+	else
+		send_notification normal "${_label:-Timer}" "Time is up" 0 timer
+		return 0
+	fi
+
+	if command -v notify-send >/dev/null 2>&1; then
+		notify-send \
+			--wait \
+			-a "$APP_NAME" \
+			-u normal \
+			-t 0 \
+			-c timer \
+			-h string:x-dunst-stack-tag:timerctl \
+			"${_label:-Timer}" \
+			"Time is up" >/dev/null 2>&1 &
+		_notify_pid=$!
+	fi
+
+	if [ -n "$_notify_pid" ]; then
+		wait "$_notify_pid" 2>/dev/null || true
+		kill "$_sound_pid" >/dev/null 2>&1 || true
+		wait "$_sound_pid" 2>/dev/null || true
+	else
+		wait "$_sound_pid" 2>/dev/null || true
+	fi
+}
+
+fire_timer() {
+	_expected_id=$1
+
+	if ! read_state || [ "$STATE_ID" != "$_expected_id" ]; then
+		exit 0
+	fi
+
+	_label=$STATE_LABEL
+	rm -f "$STATE_FILE"
+	refresh_waybar
+
+	if sound_enabled; then
+		play_alarm "$_label"
+	else
+		send_notification normal "${_label:-Timer}" "Time is up" 0 timer
+	fi
+}
+
+waybar_status() {
+	if ! read_state; then
+		jq -cn '{text: "", tooltip: "", class: "idle"}'
+		return 0
+	fi
+
+	_now=$(date +%s)
+	_remaining=$((STATE_DEADLINE - _now))
+	[ "$_remaining" -lt 0 ] && _remaining=0
+	_formatted=$(format_duration "$_remaining")
+	_class=running
+	[ "$_remaining" -le 60 ] && _class=warning
+	[ "$_remaining" -le 10 ] && _class=critical
+	_end=$(date -d "@$STATE_DEADLINE" +%H:%M:%S 2>/dev/null || printf '?')
+	_label=${STATE_LABEL:-Timer}
+	_text="󰔛 $_formatted"
+	_tooltip="$_label
+Ends at: $_end"
+
+	jq -cn \
+		--arg text "$_text" \
+		--arg tooltip "$_tooltip" \
+		--arg class "$_class" \
+		'{text: $text, tooltip: $tooltip, class: $class}'
+}
+
+menu() {
+	command -v fuzzel >/dev/null 2>&1 || error "fuzzel not found"
+
+	_options=$PRESETS
+	if read_state; then
+		_now=$(date +%s)
+		_remaining=$((STATE_DEADLINE - _now))
+		[ "$_remaining" -lt 0 ] && _remaining=0
+		_options="Cancel timer ($(
+			format_duration "$_remaining"
+		))
++1 minute
+$_options"
+	fi
+
+	_choice=$(printf '%s\n' "$_options" | fuzzel \
+		--dmenu \
+		--minimal-lines \
+		--width 24 \
+		--prompt '󰔛 ' \
+		--placeholder 'Duration') || exit 0
+
+	[ -n "$_choice" ] || exit 0
+
+	case "$_choice" in
+	'Cancel timer ('*) cancel_timer ;;
+	'+1 minute') add_time 60 ;;
+	*) start_from_input "$_choice" ;;
+	esac
+}
+
+main() {
+	while [ $# -gt 0 ]; do
+		case "$1" in
+		--no-sound)
+			SOUND_ENABLED=0
+			shift
+			;;
+		--sound)
+			SOUND_ENABLED=1
+			shift
+			;;
+		*)
+			break
+			;;
+		esac
+	done
+
+	case "${1:-}" in
+	'')
+		menu
+		;;
+	--menu)
+		menu
+		;;
+	--waybar)
+		waybar_status
+		;;
+	--cancel)
+		cancel_timer
+		;;
+	--add)
+		[ $# -eq 2 ] || error "--add requires exactly one argument (SECONDS)"
+		add_time "$2"
+		;;
+	--fire)
+		[ $# -eq 2 ] || exit 2
+		fire_timer "$2"
+		;;
+	--help | -h)
+		usage
+		;;
+	-*)
+		error "Unknown option: $1"
+		;;
+	*)
+		start_from_input "$@"
+		;;
+	esac
+}
+
+main "$@"

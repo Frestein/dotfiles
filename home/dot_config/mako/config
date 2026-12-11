@@ -37,6 +37,9 @@ default-timeout=5000
 [urgency=critical]
 default-timeout=0
 
+[category=timer]
+default-timeout=0
+
 ############
 #   Mode   #
 ############

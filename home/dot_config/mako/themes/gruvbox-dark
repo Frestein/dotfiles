@@ -9,6 +9,12 @@ text-color=#EBDBB2FF
 border-color=#FB4934FF
 progress-color=#3C3836FF
 
+[category=timer]
+background-color=#282828FF
+text-color=#EBDBB2FF
+border-color=#FABD2FFF
+progress-color=#3C3836FF
+
 [app-name=Ianny]
 background-color=#282828FF
 text-color=#EBDBB2FF

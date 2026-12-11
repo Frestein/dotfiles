@@ -5,6 +5,7 @@ After=graphical-session.target mako.service
 
 [Path]
 PathModified=%E/mako/config
+PathModified=%E/mako/themes
 
 [Install]
 WantedBy=graphical-session.target
