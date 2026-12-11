@@ -23,7 +23,7 @@ With universal prefix ARG, use DWIM context."
 
 ;;;###autoload
 (defun fr/agent-shell-switch-buffer ()
-  "Switch to an agent-shell buffer, showing its model in the list."
+  "Switch to an agent-shell buffer, showing its project, state, session mode, model, and title."
   (interactive)
   (let* ((buffers (or (agent-shell-buffers)
                       (user-error "No agent-shell buffers")))
@@ -32,7 +32,8 @@ With universal prefix ARG, use DWIM context."
            (lambda (buffer)
              (with-current-buffer buffer
                (list (cons :buffer buffer)
-                     (cons :name (buffer-name buffer))
+                     (cons :name (or (map-elt agent-shell--state :base-buffer-name)
+                                     (buffer-name buffer)))
                      (cons :prefix (agent-shell--buffer-name-prefix
                                     (map-nested-elt agent-shell--state
                                                     '(:agent-config :buffer-name))))
@@ -40,6 +41,8 @@ With universal prefix ARG, use DWIM context."
                                    (agent-shell--config-icon
                                     :config (agent-shell-get-config buffer))))
                      (cons :status (symbol-name (agent-shell-status)))
+                     (cons :mode (or (agent-shell-get-mode-name agent-shell--state)
+                                     ""))
                      (cons :model (agent-shell-get-model-name agent-shell--state))
                      (cons :title (string-trim
                                    (car (split-string
@@ -49,16 +52,9 @@ With universal prefix ARG, use DWIM context."
                                              "")
                                          "\n")))))))
            buffers))
-         (homogeneous (seq-every-p
-                       (lambda (entry)
-                         (equal (map-elt entry :prefix)
-                                (map-elt (car entries) :prefix)))
-                       entries))
          (display-name (lambda (entry)
-                         (if (and homogeneous (map-elt entry :prefix))
-                             (string-remove-prefix (map-elt entry :prefix)
-                                                   (map-elt entry :name))
-                           (map-elt entry :name))))
+                         (string-remove-prefix (or (map-elt entry :prefix) "")
+                                               (map-elt entry :name))))
          (name-width (apply #'max
                             (mapcar (lambda (entry)
                                       (length (funcall display-name entry)))
@@ -67,6 +63,10 @@ With universal prefix ARG, use DWIM context."
                               (mapcar (lambda (entry)
                                         (length (map-elt entry :status)))
                                       entries)))
+         (mode-width (apply #'max
+                            (mapcar (lambda (entry)
+                                      (length (map-elt entry :mode)))
+                                    entries)))
          (model-width (apply #'max
                              (mapcar (lambda (entry)
                                        (length (or (map-elt entry :model) "")))
@@ -87,6 +87,10 @@ With universal prefix ARG, use DWIM context."
                                           ("blocked" 'agent-shell-error)
                                           (_ 'agent-shell-success)))
                       (1+ status-width))
+                     (string-pad
+                      (propertize (map-elt entry :mode)
+                                  'face 'agent-shell-session-mode)
+                      (1+ mode-width))
                      (when (> model-width 0)
                        (string-pad
                         (propertize (or (map-elt entry :model) "")
