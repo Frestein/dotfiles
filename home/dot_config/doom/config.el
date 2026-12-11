@@ -284,7 +284,9 @@ the variable `message-log-max'."
   (after! eshell
     (setopt eshell-history-size 10000)
     (setopt eshell-buffer-maximum-lines 10000)
-    (setopt eshell-banner-message ""))    ; Disable top banner message
+    (setopt eshell-banner-message "")     ; Disable top banner message
+    ;; Keep the mode line visible; Doom hides it in terminal buffers.
+    (remove-hook! 'eshell-mode-hook #'mode-line-invisible-mode))
 
   (defun fr/eshell--init-map-h ()
     "Initialize eshell keybindings."
@@ -490,6 +492,8 @@ If called with a prefix argument, use `eshell-atuin-history' instead."
 (when (modulep! :term ghostel)
   (after! ghostel
     (setopt ghostel-query-before-killing nil) ; Disable confirm before killing ghostel
+    ;; Keep the mode line visible; Doom hides it in terminal buffers.
+    (remove-hook! 'ghostel-mode-hook #'mode-line-invisible-mode)
 
     (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer))
     (add-to-list 'ghostel-eval-cmds '("magit-status" magit-status))
