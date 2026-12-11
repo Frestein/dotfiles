@@ -30,8 +30,9 @@ source-state rules; the user applies changes.
   sets XDG variables and PATH, `01-omp` starts oh-my-posh, `02-init` wires
   zoxide/atuin/fzf/batpipe, `10-abbrs` and `11-binds` define interactive
   shortcuts, `30-done` configures the `done` notifier.
-- Most fragments start with `status is-interactive; or exit`. Keep that guard
-  when adding non-interactive-safe setup.
+- Most fragments start with `status is-interactive; or exit`. Keep that
+  guard for interactive-only setup; omit it for code that must also run in
+  non-interactive shells.
 - `25-fzf-conf.fish.tmpl` is a chezmoi template; edit the `.tmpl` or the fzf
   data, never the deployed `.fish`. See the `fzf` skill for option syntax.
 - `functions/` holds autoloaded functions (one file per function, matching the
