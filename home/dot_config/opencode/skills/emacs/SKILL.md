@@ -16,16 +16,16 @@ for all Emacs evaluation — never `emacs --batch`.
 
 ## Path map
 
-| Target                                   | Source                                                           |
-| ---------------------------------------- | ---------------------------------------------------------------- |
-| `~/.config/doom/config.el`               | `home/dot_config/doom/config.org` (tangled, generated)           |
-| `~/.config/doom/README.org`              | symlink to `config.org`                                          |
-| `~/.config/doom/init.el`                 | `home/dot_config/doom/init.el`                                   |
-| `~/.config/doom/packages.el`             | `home/dot_config/doom/packages.el`                               |
-| `~/.config/doom/modules/**`              | `home/dot_config/doom/modules/**`                                |
-| `~/.config/doom/snippets/**`             | `home/dot_config/doom/snippets/**`                               |
-| `~/.config/doom/encrypted_bookmarks.eld` | `encrypted_bookmarks.eld.asc` (encrypted; never read the target) |
-| `~/.config/emacs/user-lisp/*.el`         | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)          |
+| Target                                   | Source                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| `~/.config/doom/config.el`               | `home/dot_config/doom/config.org` (tangled, generated)                                |
+| `~/.config/doom/README.org`              | symlink to `config.org`                                                               |
+| `~/.config/doom/init.el`                 | `home/dot_config/doom/init.el`                                                        |
+| `~/.config/doom/packages.el`             | `home/dot_config/doom/packages.el`                                                    |
+| `~/.config/doom/modules/**`              | `home/dot_config/doom/modules/**`                                                     |
+| `~/.config/doom/snippets/**`             | `home/dot_config/doom/snippets/**`                                                    |
+| `~/.config/doom/encrypted_bookmarks.eld` | `home/dot_config/doom/encrypted_bookmarks.eld.asc` (encrypted; never read the target) |
+| `~/.config/emacs/user-lisp/*.el`         | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)                               |
 
 Doom is split across repositories: core (`doomemacs/core`), official modules
 (`doomemacs/modules`) and community modules (`doomemacs/modules-contrib`).
@@ -41,7 +41,7 @@ module shadows an official one with the same name.
   and commit source plus regenerated output. `README.org` is a symlink to
   `config.org`, not a separate document.
 - `user-lisp/*.el.tmpl` renders search URLs from
-  `.chezmoidata/searchengines.yaml` and identity data from chezmoi config;
+  `home/.chezmoidata/searchengines.yaml` and identity data from chezmoi config;
   edit the templates or their data, not the deployed `.el` files.
 - `encrypted_bookmarks.eld.asc` is a protected source with `skip-worktree` and
   is watched by `chezmoi-watcher.service`. Never read the decrypted target or

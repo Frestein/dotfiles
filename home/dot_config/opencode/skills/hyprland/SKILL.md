@@ -4,7 +4,8 @@ description: >-
   Use when editing Hyprland configuration, adding or debugging keybinds and
   submaps, inspecting runtime state with hyprctl or hyprctl repl, or when the
   user mentions hyprland.lua, hl.bind, submap, hyprctl, or Hyprland keybind
-  behaviour.
+  behaviour. Also use for hyprlock.conf, hypridle.conf, hyprpaper.conf,
+  hyprsunset.conf, hyprtoolkit.conf, Waybar config.jsonc and style.css.
 ---
 
 # Hyprland
@@ -20,8 +21,8 @@ used by other tools in the ecosystem (`hyprlock.conf`, `hypridle.conf`,
 ## Before editing
 
 - Check `hyprctl version` when behaviour is unclear.
-- Follow the project's own instructions (`AGENTS.md`, `docs/`, or project
-  skills) for where the config lives and how changes are applied.
+- Follow the `chezmoi` skill for source-state rules and ask the user to
+  apply changes.
 - Validate the source with the project's tools before applying it. At minimum,
   check Lua syntax and formatting:
 
@@ -109,9 +110,8 @@ end)
 
 ## Ecosystem configs
 
-Companion configs in `home/dot_config/hypr/` deploy to `~/.config/hypr/`.
-They use hyprlang, not Lua: `$VAR`, `source =` and `{}` blocks belong here,
-not in `hyprland.lua`.
+Companion configs live in `~/.config/hypr/`. They use hyprlang, not Lua:
+`$VAR`, `source =` and `{}` blocks belong here, not in `hyprland.lua`.
 
 | Config             | Purpose                                                        |
 | ------------------ | -------------------------------------------------------------- |
@@ -133,9 +133,9 @@ not in `hyprland.lua`.
 
 ### Waybar
 
-`home/dot_config/waybar/` deploys to `~/.config/waybar/`. `config.jsonc` is
-JSONC with comments and a `$schema` header; `style.css`, `themes/`, `modules/`
-and `scripts/` live beside it. `executable_` in a source name sets the bit.
+Waybar config lives in `~/.config/waybar/`. `config.jsonc` is JSONC with
+comments and a `$schema` header; `style.css`, `themes/`, `modules/` and
+`scripts/` live beside it. `executable_` in a source name sets the bit.
 
 - Module names in `modules-left` / `modules-center` / `modules-right` must
   have matching `custom/<name>` blocks. Keep the schema URL when editing.

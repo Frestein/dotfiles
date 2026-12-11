@@ -9,11 +9,10 @@ description: >-
 
 # Neovim
 
-The config lives in `home/dot_config/nvim/` and deploys to `~/.config/nvim/`.
-Follow the `chezmoi` skill for source-state rules and ask the user to apply
-changes. The current setup is LazyVim with lazy.nvim and needs Neovim 0.11+;
-a future move to the built-in `vim.pack` needs 0.12+. Check `nvim --version`
-before writing config.
+The config lives in `~/.config/nvim/`. Follow the `chezmoi` skill for
+source-state rules and ask the user to apply changes. The current setup is
+LazyVim with lazy.nvim and needs Neovim 0.11+; a future move to the built-in
+`vim.pack` needs 0.12+. Check `nvim --version` before writing config.
 
 ## Layout and safe experiments
 
@@ -22,7 +21,7 @@ before writing config.
 - `lazy-lock.json` pins the current plugins. A future `vim.pack` setup uses
   `nvim-pack-lock.json` instead: commit whichever lockfile is active.
 - Use `NVIM_APPNAME` to try changes without touching the live config. The
-  repository README shows `NVIM_APPNAME=Frestein/dotfiles/dot_config/nvim nvim`.
+  repository README shows `NVIM_APPNAME=Frestein/dotfiles/home/dot_config/nvim nvim`.
 - `--clean` starts with no user config: the fastest way to separate a config
   bug from a Neovim bug.
 - Back up a config before a large migration, or work under `NVIM_APPNAME`.

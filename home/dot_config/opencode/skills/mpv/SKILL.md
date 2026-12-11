@@ -15,14 +15,14 @@ Most scripts, fonts and shaders are externals declared in `docs/externals.org`.
 
 ## Path map
 
-| Target                                            | Source                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------- |
-| `~/.config/mpv/mpv.conf`                          | `home/dot_config/mpv/mpv.conf`                                      |
-| `~/.config/mpv/input.conf`                        | `home/dot_config/mpv/input.conf`                                    |
-| `~/.config/mpv/script-opts/<name>.conf`           | `home/dot_config/mpv/script-opts/<name>.conf`                       |
-| `~/.config/mpv/scripts/<name>.lua`                | `home/dot_config/mpv/scripts/<name>.lua` (local scripts only)       |
-| `~/.config/mpv/shaders`                           | `home/dot_config/mpv/symlink_shaders` (chezmoi symlink)             |
-| `~/.config/mpv/scripts/*`, `~/.config/mpv/fonts/` | `docs/externals.org` (tangled to `.chezmoiexternals/mpv.toml.tmpl`) |
+| Target                                            | Source                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `~/.config/mpv/mpv.conf`                          | `home/dot_config/mpv/mpv.conf`                                           |
+| `~/.config/mpv/input.conf`                        | `home/dot_config/mpv/input.conf`                                         |
+| `~/.config/mpv/script-opts/<name>.conf`           | `home/dot_config/mpv/script-opts/<name>.conf`                            |
+| `~/.config/mpv/scripts/<name>.lua`                | `home/dot_config/mpv/scripts/<name>.lua` (local scripts only)            |
+| `~/.config/mpv/shaders`                           | `home/dot_config/mpv/symlink_shaders` (chezmoi symlink)                  |
+| `~/.config/mpv/scripts/*`, `~/.config/mpv/fonts/` | `docs/externals.org` (tangled to `home/.chezmoiexternals/mpv.toml.tmpl`) |
 
 ## Local state — never read
 

@@ -33,7 +33,7 @@ the `encrypted_*.asc` sources either; ask the user to run
 Do not edit generated files. Change their sources instead: the
 `searchengines.py.tmpl` template, the ACB template, the data in
 `home/.chezmoidata/searchengines.yaml`, or the external declarations in
-`docs/externals.org` (tangled to `.chezmoiexternals/qutebrowser.toml.tmpl`).
+`docs/externals.org` (tangled to `home/.chezmoiexternals/qutebrowser.toml.tmpl`).
 
 ## config.py conventions
 
