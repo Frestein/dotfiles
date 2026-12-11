@@ -144,6 +144,19 @@ box.module {
 	color: @bright2;
 }
 
+/* Timer */
+#custom-timer {
+	color: @bright2;
+}
+
+#custom-timer.warning {
+	color: @bright3;
+}
+
+#custom-timer.critical {
+	color: @bright1;
+}
+
 /* JamesDSP */
 #custom-jamesdsp.active {
 	color: @bright2;

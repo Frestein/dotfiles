@@ -10,6 +10,7 @@
 	"modules-left": [
 		"group/session-collapsible",
 		"clock",
+		"custom/timer",
 		"custom/weather",
 		"custom/jamesdsp",
 		"custom/auto-hide-lock",
@@ -153,6 +154,17 @@
 			"on-scroll-up": "shift_up",
 			"on-scroll-down": "shift_down"
 		}
+	},
+	"custom/timer": {
+		"exec": "timerctl --waybar",
+		"return-type": "json",
+		"interval": 1,
+		"signal": 14,
+		"format": "{}",
+		"hide-empty-text": true,
+		"on-click": "timerctl --menu",
+		"on-click-right": "timerctl --cancel",
+		"tooltip": true
 	},
 	"cpu": {
 		"format": " {usage}%"
