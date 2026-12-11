@@ -15,15 +15,14 @@ the `emacsclient` skill for all Emacs evaluation — never `emacs --batch`.
 
 ## Path map
 
-- `~/.config/doom/config.el` (tangled from `home/dot_config/doom/config.org`)
-- `~/.config/doom/README.org` (symlink to `config.org`)
+- `~/.config/doom/config.el` (tangled from source `config.org`)
+- `~/.config/doom/README.org` (symlink to source `config.org`)
 - `~/.config/doom/init.el`
 - `~/.config/doom/packages.el`
 - `~/.config/doom/modules/**`
 - `~/.config/doom/snippets/**`
-- `~/.config/doom/encrypted_bookmarks.eld` (encrypted source:
-  `home/dot_config/doom/encrypted_bookmarks.eld.asc`; never read the target)
-- `~/.config/emacs/user-lisp/*.el` (generated from `.el.tmpl`)
+- `~/.config/doom/encrypted_bookmarks.eld` (encrypted source; never read the target)
+- `~/.config/emacs/user-lisp/*.el` (generated)
 
 Doom is split across repositories: core (`doomemacs/core`), official modules
 (`doomemacs/modules`) and community modules (`doomemacs/modules-contrib`).
