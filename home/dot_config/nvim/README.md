@@ -17,5 +17,5 @@ git clone https://codeberg.org/Frestein/dotfiles.git ~/.config/Frestein/dotfiles
 Open Neovim with this config:
 
 ```sh
-NVIM_APPNAME=Frestein/dotfiles/dot_config/nvim nvim
+NVIM_APPNAME=Frestein/dotfiles/home/dot_config/nvim nvim
 ```

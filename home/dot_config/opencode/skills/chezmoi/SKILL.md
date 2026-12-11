@@ -31,7 +31,7 @@ description: >-
      `~/.config/msmtp/config`);
    - credential material and runtime state (`~/.ssh/*`, `~/.gnupg/*`,
      browser profiles, token stores);
-   - target paths that `.chezmoiignore` excludes because they are local,
+   - target paths that `home/.chezmoiignore` excludes because they are local,
      generated, or secret-bearing.
      Entries such as `**/node_modules/` or `**/__pycache__/` are build noise, not a secrecy signal.
 4. Reading is allowed: any file in the source tree (including `private_*` and
@@ -48,10 +48,23 @@ description: >-
 | ---------------------------- | ------------------------------------------------------------- |
 | `~/.config/nvim/init.lua`    | `home/dot_config/nvim/init.lua`                               |
 | `~/.config/fish/config.fish` | `home/dot_config/private_fish/config.fish`                    |
+| `~/.config/yazi/`            | `home/dot_config/yazi/`                                       |
+| `~/.config/hypr/`            | `home/dot_config/hypr/`                                       |
+| `~/.config/waybar/`          | `home/dot_config/waybar/`                                     |
 | `~/.local/libexec/askpass`   | `home/dot_local/libexec/executable_askpass`                   |
 | `~/.config/authinfo`         | `home/dot_config/private_authinfo.tmpl` (target is sensitive) |
 
 In source names, `dot_` becomes `.`, `private_` sets restrictive permissions, `executable_` sets the executable bit, and `.tmpl` is removed after rendering.
+
+## Path conventions
+
+- Skills refer to deployed configuration by its target path (`~/.config/...`).
+- Files that exist only in the source state (`.chezmoiignore`,
+  `.chezmoidata/`, `.chezmoiexternals/`, `.chezmoiscripts/`,
+  `.chezmoi.toml.tmpl`) are referenced from the repository root as
+  `home/.chezmoi...`.
+- Keep source/target mappings in this skill; other skills should point here
+  instead of repeating them.
 
 ## Safe verification
 
@@ -80,17 +93,17 @@ slow steps. Read `/tmp/opencode/chezmoi-debug.log`, then delete it.
 
 ## Special files
 
-- `.chezmoiignore` — target paths deliberately left unmanaged; also a hint about local state that should not be read.
-- `.chezmoiexternals/*.toml.tmpl` — external dependencies. Without a flag,
+- `home/.chezmoiignore` — target paths deliberately left unmanaged; also a hint about local state that should not be read.
+- `home/.chezmoiexternals/*.toml.tmpl` — external dependencies. Without a flag,
   chezmoi reuses cached externals until their `refreshPeriod`; after changing
   an upstream URL or a pin, the user runs `chezmoi apply -R` to force a refresh.
   Keep archive recipes focused on the upstream source: do not use `include` or
   `exclude` to trim files that an upstream layout change could move or rename.
   Hide auxiliary files such as documentation, tests, assets and license
-  variants with `.chezmoiignore` instead. They stay installed, which preserves
+  variants with `home/.chezmoiignore` instead. They stay installed, which preserves
   license notices, but stop adding noise to `chezmoi status`.
-- `.chezmoiscripts/` — `run_once_*` and `run_onchange_*` hooks.
-- `.chezmoi.toml.tmpl` — GPG encryption plus `delta` pager and `nvim` merge command: another reason never to run chezmoi commands without a TTY.
+- `home/.chezmoiscripts/` — `run_once_*` and `run_onchange_*` hooks.
+- `home/.chezmoi.toml.tmpl` — GPG encryption plus `delta` pager and `nvim` merge command: another reason never to run chezmoi commands without a TTY.
 
 ## Workflow
 

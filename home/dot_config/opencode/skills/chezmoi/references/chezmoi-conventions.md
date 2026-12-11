@@ -5,7 +5,7 @@ This is supporting material for the `chezmoi` skill. Read it before renaming fil
 ## Layout
 
 - `.chezmoiroot` contains `home`, so the git repository root holds documentation and metadata while chezmoi manages only `home/`.
-- In this project the working directory is the chezmoi source tree itself; all paths below are relative to it.
+- In this project the working directory is the repository root; chezmoi's source tree is `home/`. Paths below are relative to the repository root.
 
 ## Source-state attributes
 
@@ -54,12 +54,12 @@ Adapt the comment syntax to the target format.
 
 ## Data files
 
-Files in `.chezmoidata/` are merged into the root template data, not nested
+Files in `home/.chezmoidata/` are merged into the root template data, not nested
 under a key derived from the filename. To create a namespace, wrap the
 contents in a top-level key:
 
 ```yaml
-# .chezmoidata/fzf.yaml
+# home/.chezmoidata/fzf.yaml
 fzf:
   colors:
     - "fg:#ebdbb2"
@@ -92,7 +92,7 @@ never run `chezmoi execute-template` itself.
 
 ## Externals
 
-- `.chezmoiexternals/*.toml.tmpl` defines git repositories and archives pulled into the target.
+- `home/.chezmoiexternals/*.toml.tmpl` defines git repositories and archives pulled into the target.
 - The user refreshes them with `chezmoi apply -R`; a plain apply may reuse the
   cache. Do not run that yourself.
 - `docs/externals.org` is the literate source for these files. Edit the Org
@@ -103,18 +103,18 @@ never run `chezmoi execute-template` itself.
 
 ## Scripts
 
-- `.chezmoiscripts/` files are named `run_[once_|onchange_][before_|after_]<order>-<name>.<ext>[.tmpl]`.
+- `home/.chezmoiscripts/` files are named `run_[once_|onchange_][before_|after_]<order>-<name>.<ext>[.tmpl]`.
 - `run_once_` runs one time; `run_onchange_` re-runs when the script content changes.
 
 ## Ignore rules
 
-- `.chezmoiignore` patterns match target paths relative to `$HOME`; lines starting with `#` are comments.
+- `home/.chezmoiignore` patterns match target paths relative to `$HOME`; lines starting with `#` are comments.
 - Ignored paths are kept out of source state: generated state, local-only files, and build noise such as `**/node_modules/` and `**/__pycache__/`.
 - Treat an ignore entry as a warning about target content only when it exists to keep local or sensitive state out of the repository.
 
 ## Gotchas
 
-- `[diff] pager = "delta"` and `[merge] command = "nvim"` in `.chezmoi.toml.tmpl` can hang without a TTY — one more reason not to run chezmoi diff/status/apply.
+- `[diff] pager = "delta"` and `[merge] command = "nvim"` in `home/.chezmoi.toml.tmpl` can hang without a TTY — one more reason not to run chezmoi diff/status/apply.
 - The target of `encrypted_quickmarks.asc` is `~/.config/qutebrowser/quickmarks`, not a file named `encrypted_*`.
 - `chezmoi source-path` and `chezmoi managed` are metadata-only and safe.
   Never run `chezmoi execute-template`; ask the user to render non-secret

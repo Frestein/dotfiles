@@ -31,6 +31,9 @@ Yazi reads `yazi.toml`, `keymap.toml`, `init.lua`, and `vfs.toml` from
 Write only the options that differ from the defaults; the shipped presets
 are at <https://github.com/sxyazi/yazi/tree/shipped/yazi-config/preset>.
 
+In this repository, follow the `chezmoi` skill for source-state rules and
+ask the user to apply changes.
+
 Use `prepend_keymap` for bindings that must override defaults and
 `append_keymap` for bindings that should only apply when no default matches.
 Keep one array style per list.
@@ -45,8 +48,8 @@ A local plugin is a `<name>.yazi/` directory containing `main.lua`. Bind it
 with `run = "plugin <name>"` in `keymap.toml`, and call
 `require("<name>"):setup()` from `init.lua` only when it needs options.
 
-If a dotfiles manager installs plugins as external archives, manage them
-there instead of mixing `ya pkg` with the external set.
+In this repository, plugin and flavor archives are managed as externals in
+`docs/externals.org`; do not mix them with `ya pkg`.
 
 Yazi 26.9.1 runs `shell` through `sh -c` without positional arguments, so
 `$@` and `$1` are empty. Use Yazi's placeholders instead:
