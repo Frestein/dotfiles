@@ -44,26 +44,26 @@ description: >-
 
 ## Path map
 
-| Target                       | Source                                                        |
-| ---------------------------- | ------------------------------------------------------------- |
-| `~/.config/nvim/`            | `home/dot_config/nvim/`                                       |
-| `~/.config/emacs/`           | `home/dot_config/emacs/`                                      |
-| `~/.config/doom/`            | `home/dot_config/doom/`                                       |
-| `~/.config/fish/`            | `home/dot_config/private_fish/`                               |
-| `~/.config/yazi/`            | `home/dot_config/yazi/`                                       |
-| `~/.config/hypr/`            | `home/dot_config/hypr/`                                       |
-| `~/.config/waybar/`          | `home/dot_config/waybar/`                                     |
-| `~/.config/kanata/`          | `home/dot_config/kanata/`                                     |
-| `~/.config/swayimg/`         | `home/dot_config/swayimg/`                                    |
-| `~/.config/systemd/user/`    | `home/dot_config/systemd/user/`                               |
-| `~/.config/mpv/`             | `home/dot_config/mpv/`                                        |
-| `~/.config/qutebrowser/`     | `home/dot_config/private_qutebrowser/`                        |
-| `~/.config/tridactyl/`       | `home/dot_config/tridactyl/`                                  |
-| `~/.config/yt-dlp/`          | `home/dot_config/yt-dlp/`                                     |
-| `~/.config/yt-x/`            | `home/dot_config/yt-x/`                                       |
-| `~/.config/opencode/skills/` | `home/dot_config/opencode/skills/`                            |
-| `~/.local/libexec/askpass`   | `home/dot_local/libexec/executable_askpass`                   |
-| `~/.config/authinfo`         | `home/dot_config/private_authinfo.tmpl` (target is sensitive) |
+Only non-obvious mappings are listed. Most configs follow
+`home/dot_config/<name>` → `~/.config/<name>`; `dot_` and the directory
+structure cover the rest.
+
+| Target                                                                | Source                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `~/.config/doom/config.el`                                            | `home/dot_config/doom/config.org` (tangled)                                                      |
+| `~/.config/doom/README.org`                                           | `home/dot_config/doom/config.org` (symlink)                                                      |
+| `~/.config/doom/encrypted_bookmarks.eld`                              | `home/dot_config/doom/encrypted_bookmarks.eld.asc` (encrypted; never read the target)            |
+| `~/.config/emacs/user-lisp/*.el`                                      | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)                                          |
+| `~/.config/fish/`                                                     | `home/dot_config/private_fish/`                                                                  |
+| `~/.config/fish/conf.d/25-fzf-conf.fish`                              | `home/dot_config/private_fish/conf.d/25-fzf-conf.fish.tmpl` (generated)                          |
+| `~/.config/qutebrowser/`                                              | `home/dot_config/private_qutebrowser/`                                                           |
+| `~/.config/qutebrowser/searchengines.py`                              | `home/dot_config/private_qutebrowser/searchengines.py.tmpl` (generated)                          |
+| `~/.config/qutebrowser/greasemonkey/advanced-content-blocker.user.js` | `home/dot_config/private_qutebrowser/greasemonkey/private_advanced-content-blocker.user.js.tmpl` |
+| `~/.config/tridactyl/searchengines`                                   | `home/dot_config/tridactyl/searchengines.tmpl` (generated)                                       |
+| `~/.config/mpv/shaders`                                               | `home/dot_config/mpv/symlink_shaders` (symlink)                                                  |
+| `~/.config/yt-x/config`                                               | `home/dot_config/yt-x/config.tmpl` (generated)                                                   |
+| `~/.local/libexec/askpass`                                            | `home/dot_local/libexec/executable_askpass`                                                      |
+| `~/.config/authinfo`                                                  | `home/dot_config/private_authinfo.tmpl` (target is sensitive)                                    |
 
 In source names, `dot_` becomes `.`, `private_` sets restrictive permissions, `executable_` sets the executable bit, and `.tmpl` is removed after rendering.
 
