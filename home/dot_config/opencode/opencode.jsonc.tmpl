@@ -141,6 +141,12 @@
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/qutebrowser/quickmarks", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/qutebrowser/web_exclude.txt", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/qutebrowser/web_exclude.txt", "effect": "deny" },
+    // qute-pass credentials can appear in qutebrowser logs and crash reports.
+    // qute://log is in memory; the shell rule blocks attempts to open it.
+    { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.local/share/qutebrowser/crash.log", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.local/share/qutebrowser/crash.log", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/.local/share/qutebrowser/crash.log*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*qute://log*", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/YouTube Music/config.json", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/YouTube Music/config.json", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/authinfo", "effect": "deny" },
