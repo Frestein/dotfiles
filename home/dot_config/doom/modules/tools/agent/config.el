@@ -4,6 +4,7 @@
   :hook ((agent-shell-mode . abbrev-mode))
   :config
   (setopt agent-shell-preferred-agent-config 'opencode)
+  (setopt agent-shell-opencode-default-session-mode-id "plan")
   (setopt agent-shell-session-restore-verbosity 'full)
   (setopt agent-shell-header-style 'text)
   (setopt agent-shell-show-welcome-message nil)
