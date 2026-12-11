@@ -118,7 +118,7 @@ def main() -> None:
         cwd=repo,
     )
 
-    print("\nDone. Refresh the externals with: chezmoi apply")
+    print("\nDone. Refresh the externals with: chezmoi apply -R")
 
 
 if __name__ == "__main__":
