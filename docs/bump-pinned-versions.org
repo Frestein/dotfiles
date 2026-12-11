@@ -14,7 +14,8 @@ deployed as a dotfile.
 4. Replaces the corresponding =name = "version"= lines in place.
 5. Commits as =chore(chezmoi): externals: bump pinned versions= with one
    =name: old -> new= line per change in the body.
-6. Runs =nvtake= for the taken names and prints a reminder to apply.
+6. Runs =nvtake= for the taken names and prints a reminder to refresh with
+   =chezmoi apply -R=.
 
 Names without a pin are reported and skipped, as are names missing from the
 nvchecker results. Unchanged versions produce no commit.
@@ -32,7 +33,7 @@ The =nvchecker= package provides =nvchecker=, =nvcmp= and =nvtake=.
 * Conventions
 
 - Keys in =versions.toml= mirror nvchecker package names exactly.
-- Externals in [[file:../home/.chezmoiexternals][.chezmoiexternals/]] are pinned to release tags rather than
+- Externals in [[file:../home/.chezmoiexternals][home/.chezmoiexternals/]] are pinned to release tags rather than
   branches, so =chezmoi apply= is reproducible.
 
 * Safety
@@ -43,5 +44,5 @@ the dry run first.
 After the script finishes, refresh the externals:
 
 #+begin_src sh :eval no
-chezmoi apply
+chezmoi apply -R
 #+end_src

@@ -5,9 +5,11 @@
 
 * Externals
 
-Chezmoi externals pull configuration from remote archives and refresh it either
-with =refreshPeriod= or through versions tracked by nvchecker. Go template
-directives are expanded by chezmoi at apply time, not by Org.
+Chezmoi externals pull configuration from remote archives. They refresh
+periodically when =refreshPeriod= is set, through versions tracked by
+nvchecker, or explicitly with =chezmoi apply -R= when no =refreshPeriod= is
+set. Go template directives are expanded by chezmoi at apply time, not by
+Org.
 
 The =.toml.tmpl= files are generated: edit this Org file and tangle with
 =org-babel-tangle= instead of editing them directly. Commit the Org source
@@ -748,7 +750,10 @@ executable = true
 
 All Emacs skills are pulled from Frestein's own =emacs-skills= repository;
 entries track =refs/heads/main=. Terminal skills come from the
-=TerminalSkills/skills= catalog, also tracking =refs/heads/main=.
+=TerminalSkills/skills= catalog, also tracking =refs/heads/main=. These entries
+intentionally omit =refreshPeriod=, so they are not refreshed periodically.
+After changing the list or when an upstream update is wanted, ask the user to
+run =chezmoi apply -R=.
 
 #+begin_src toml :tangle ../home/.chezmoiexternals/opencode.toml.tmpl
 # Generated from docs/externals.org - do not edit directly.
