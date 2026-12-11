@@ -54,9 +54,9 @@ Do not edit generated files. Change their sources instead: the
   userscript, `jseval --quiet --world main` runs page-context JS.
 - The Russian-to-English keyboard mapping is built from `ru_keys` / `en_keys`;
   `config.unbind(".")` precedes it. Keep both halves in sync.
-- Reload from the browser: `\rc` = `:config-source`, `\rg` =
-  `:greasemonkey-reload`, `\ra` = `:adblock-update`. The `\b*` chain drives the
-  content blocker picker.
+- Reload from the browser with `:config-source`, `:greasemonkey-reload`
+  and `:adblock-update`. The content blocker picker has its own binding
+  chain in the config.
 
 ## Search engines and quickmarks
 
@@ -76,14 +76,13 @@ Emacs template and is irrelevant here.
 - Greasemonkey scripts under `greasemonkey/` are injected into pages and need
   `@match` metadata. Scripts under `userscripts/` are spawned by commands and
   need the `executable_` prefix in the source name. External scripts are
-  declared in `docs/externals.org`; refresh them with `chezmoi apply -R`, not
-  by editing deployed files.
+  declared in `docs/externals.org`; ask the user to refresh them with
+  `chezmoi apply -R`, not by editing deployed files.
 - The advanced content blocker template reads `encrypted_private_acb-rules.json.asc`
   with `include | decrypt | fromJson` and generates one `@match` per domain.
   Never paste decrypted rules into chat or into a public template. Rules are
-  edited via the picker (`\bp` start, `\bq` stop, `\ba` save); the save helper
-  uses `wl-paste`, so it is Wayland-only. See `docs/software.org` for the full
-  flow.
+  edited through the picker commands; the save helper uses `wl-paste`, so it
+  is Wayland-only. See `docs/software.org` for the full flow.
 - `chezmoi-watcher.service` watches `config.py` and `acb-rules.json` and
   re-adds them to the source state; the agent must not re-add them itself.
 
