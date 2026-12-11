@@ -88,7 +88,7 @@ local emacs_trashed = emacs_cmd "(trashed)"
 local emacs_ibuffer = emacs_cmd "(ibuffer)"
 local emacs_scratch = emacs_cmd "(scratch-buffer)"
 local emacs_dired = emacs_cmd "(dired-jump)"
-local emacs_ghostel = emacs_cmd "(ghostel)"
+local emacs_ghostel = emacs_cmd "(ghostel-new)"
 local emacs_pass = emacs_cmd "(pass)"
 local emacs_mu4e = emacs_cmd "(=mu4e)"
 
