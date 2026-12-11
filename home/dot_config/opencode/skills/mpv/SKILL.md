@@ -25,11 +25,10 @@ are externals declared in `docs/externals.org`.
 
 ## Local state — never read
 
-`watch_history.jsonl` and files under the watch-later directory contain the
-list of played files. Ask the user for metadata (file size, line count) instead
-of opening them. `save-watch-history = yes` and
-`write-filename-in-watch-later-config = yes` in `mpv.conf` are deliberate; do
-not disable them to "clean up" state.
+Follow `AGENTS.md`: do not read `watch_history.jsonl` or the watch-later
+directory. `save-watch-history = yes` and
+`write-filename-in-watch-later-config = yes` in `mpv.conf` are deliberate;
+do not disable them to "clean up" state.
 
 ## Config conventions
 
@@ -48,7 +47,7 @@ not disable them to "clean up" state.
   `autoload.conf` and `auto_save_state.conf`.
 - `delete-current-file.lua` is the only local script in `scripts/`. Everything
   else comes from externals; change `docs/externals.org`, never the deployed
-  script or font files. Refresh them with `chezmoi apply -R`.
+  script or font files. Ask the user to refresh them with `chezmoi apply -R`.
 - Streaming uses `ytdl-raw-options = cookies-from-browser=chromium:~/.local/share/qutebrowser`
   and a restrictive `ytdl-format`. Keep the qutebrowser path in sync with the
   browser profile; see the `yt-dlp` and `qutebrowser` skills. `yt-dlp` options
