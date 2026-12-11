@@ -16,7 +16,8 @@ in the chezmoi source repository.
    `home/dot_config/chezmoi-watcher/ignore`,
    `home/dot_config/chezmoi-watcher/quiet` and
    `home/dot_config/systemd/user/chezmoi-watcher.service`. After changing them,
-   ask the user to restart `chezmoi-watcher.service`.
+   ask the user to run `chezmoi apply` and then restart
+   `chezmoi-watcher.service`.
 2. A trailing `/` in `targets` or `ignore` is the explicit directory marker.
    Never classify a directory by whether it currently exists.
 3. `Skipping …: target already matches source state.` is a successful no-op
