@@ -115,6 +115,8 @@ git diff --check
 - Python: `ruff format` / `ruff check`; Lua: `stylua`; shell: `shfmt`.
 - `git diff --check` only catches whitespace. `prettier --check` is what
   catches table alignment — run both before reporting the work done.
+- Wrap potentially hanging verification commands in `timeout`; a command
+  that waits for a TTY or GUI can otherwise block the agent indefinitely.
 - Confirm the ID matches the directory, the description contains triggers,
   and every referenced supporting file exists.
 
