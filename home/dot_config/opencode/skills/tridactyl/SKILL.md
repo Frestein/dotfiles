@@ -34,41 +34,36 @@ browser-side change; the agent must not re-add it itself.
   `set modeindicatormodes.normal false`, `set keyboardlayoutbase qwerty`,
   `set keyboardlayoutforce true`, `set smoothscroll true` and an
   `editorcmd` based on `emacsclient`.
-- Unbind a default before rebinding the same key chain, as the existing config
-  does for `t`, `T`, `b`, `B` and others. The `;x`, `;X`, `;c` and `;:` binds
-  are deliberately unbound because they do not work on Wayland; do not
-  restore them without asking.
+- Unbind a default before rebinding the same key chain. Some binds are
+  deliberately unbound because they do not work on Wayland; do not restore
+  them without asking.
 - Mode-specific binds use `bind --mode=ex` (completion via
   `ex.next_completion` / `ex.prev_completion`) and `bind --mode=input`
   (`focusinput -n` / `-N`). `fillcmdline` pre-fills the command line instead
   of running a command immediately.
-- `\rc` reloads in place:
+- Reload in place with:
 
   ```
   composite sanitise tridactylconfig; source ~/.config/tridactyl/tridactylrc
   ```
 
-  Fix the source file, then ask the user to press that chain; the agent has no
-  browser window to press keys in.
+  Fix the source file, then ask the user to run the command in Tridactyl; the
+  agent has no browser window to run it.
 
 ## Search engines and quickmarks
 
-`home/.chezmoidata/searchengines.yaml` is shared with qutebrowser. It defines
-`instances`, `default`, `start_page`, `engines` (`group`, `name`, `url`) and
-`quickmarks` (`key`, `url`). `home/.chezmoitemplates/search-url.tmpl` resolves
-`{instance:<name>}` to a host and `{query}` to the browser placeholder — `%s`
-for Tridactyl, `{}` for qutebrowser.
-
-`searchengines.tmpl` clears the map with
-`js tri.config.set("searchurls", {})`, emits `set searchurls.<name> ...` per
-engine, sets `searchengine` to the configured default and emits `quickmark`
-lines. Add engines or quickmarks to the YAML, never to the generated file.
-The `org_link` field is used only by the Emacs template.
+Search engine data is shared with qutebrowser; see the `qutebrowser` skill
+for the YAML schema and template placeholders. `searchengines.tmpl` clears
+the map with `js tri.config.set("searchurls", {})`, emits
+`set searchurls.<name> ...` per engine, sets `searchengine` to the configured
+default and emits `quickmark` lines. Add engines or quickmarks to the YAML,
+never to the generated file. The `org_link` field is used only by the Emacs
+template.
 
 ## Verification
 
 There is no static validator for tridactylrc. Check the diff, ask the user to
-apply and reload with `\rc`, then have them check `:messages` or the Firefox
+apply and reload Tridactyl, then have them check `:messages` or the Firefox
 console for errors. Keep the mode line at the end of the file (`vim:
 filetype=vim`) and the section comments so the file stays readable in Emacs
 and Vim.
