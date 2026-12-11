@@ -8,9 +8,9 @@ description: >-
 
 # swayimg
 
-`home/dot_config/swayimg/init.lua` deploys to `~/.config/swayimg/init.lua`.
-Follow the `chezmoi` skill for source-state rules; the user applies changes.
-The Lua API changes between releases, so never guess a field or function name.
+The config lives in `~/.config/swayimg/init.lua`. Follow the `chezmoi` skill
+for source-state rules; the user applies changes. The Lua API changes between
+releases, so never guess a field or function name.
 
 ## Check the version first
 
@@ -50,8 +50,14 @@ read the `@see` tag in the upstream definition rather than relying on memory.
 
 ## Verification
 
-1. `luac -p home/dot_config/swayimg/init.lua` checks Lua syntax only. It does
-   not resolve swayimg API names.
+1. Check Lua syntax only:
+
+   ```sh
+   luac -p "$(chezmoi source-path ~/.config/swayimg/init.lua)"
+   ```
+
+   This does not resolve swayimg API names.
+
 2. `swayimg --version` does not load the config, and there is no headless API
    validator. Ask the user to run `swayimg -c <config> --verbose <image>` and
    report any errors, especially after using a version-gated field.

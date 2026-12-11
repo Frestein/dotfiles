@@ -9,20 +9,19 @@ description: >-
 
 # mpv
 
-The config lives in `home/dot_config/mpv/` and deploys to `~/.config/mpv/`.
-Follow the `chezmoi` skill for source-state rules; the user applies changes.
-Most scripts, fonts and shaders are externals declared in `docs/externals.org`.
+The config lives in `~/.config/mpv/`. Follow the `chezmoi` skill for
+source-state rules; the user applies changes. Most scripts, fonts and shaders
+are externals declared in `docs/externals.org`.
 
-## Path map
+## Paths
 
-| Target                                            | Source                                                                   |
-| ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `~/.config/mpv/mpv.conf`                          | `home/dot_config/mpv/mpv.conf`                                           |
-| `~/.config/mpv/input.conf`                        | `home/dot_config/mpv/input.conf`                                         |
-| `~/.config/mpv/script-opts/<name>.conf`           | `home/dot_config/mpv/script-opts/<name>.conf`                            |
-| `~/.config/mpv/scripts/<name>.lua`                | `home/dot_config/mpv/scripts/<name>.lua` (local scripts only)            |
-| `~/.config/mpv/shaders`                           | `home/dot_config/mpv/symlink_shaders` (chezmoi symlink)                  |
-| `~/.config/mpv/scripts/*`, `~/.config/mpv/fonts/` | `docs/externals.org` (tangled to `home/.chezmoiexternals/mpv.toml.tmpl`) |
+- `~/.config/mpv/mpv.conf`
+- `~/.config/mpv/input.conf`
+- `~/.config/mpv/script-opts/<name>.conf`
+- `~/.config/mpv/scripts/<name>.lua` (local scripts only)
+- `~/.config/mpv/shaders` (chezmoi symlink)
+- `~/.config/mpv/scripts/*`, `~/.config/mpv/fonts/` (externals from
+  `docs/externals.org`)
 
 ## Local state — never read
 
@@ -53,14 +52,17 @@ not disable them to "clean up" state.
 - Streaming uses `ytdl-raw-options = cookies-from-browser=chromium:~/.local/share/qutebrowser`
   and a restrictive `ytdl-format`. Keep the qutebrowser path in sync with the
   browser profile; see the `yt-dlp` and `qutebrowser` skills. `yt-dlp` options
-  in `home/dot_config/yt-dlp/config` and `CONFIG_BROWSER` in
-  `home/dot_config/yt-x/config.tmpl` use the same pattern. Edit the yt-x
-  template, not its generated `config`.
+  in `~/.config/yt-dlp/config` and `CONFIG_BROWSER` in `~/.config/yt-x/config`
+  use the same pattern. Edit the yt-x template, not its generated target.
 
 ## Verification
 
 1. Parse the config without playing a file:
-   `mpv --config-dir=home/dot_config/mpv --show-profile=image`.
+
+   ```sh
+   mpv --config-dir="$(chezmoi source-path ~/.config/mpv)" --show-profile=image
+   ```
+
 2. Show `git diff`, then ask the user to apply and reload the running mpv
    instance (many options require a restart, not a runtime change).
 

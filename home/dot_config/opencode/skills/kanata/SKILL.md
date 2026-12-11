@@ -9,18 +9,15 @@ description: >-
 
 # kanata
 
-The config lives in `home/dot_config/kanata/` and deploys to
-`~/.config/kanata/`. Follow the `chezmoi` skill for source-state rules; the
-user applies changes. Describe structure and validation instead of documenting
-user-specific keybindings in prose.
+The config lives in `~/.config/kanata/`; follow the `chezmoi` skill for
+source-state rules; the user applies changes. Describe structure and
+validation instead of documenting user-specific keybindings in prose.
 
-## Path map
+## Paths
 
-| Target                                                           | Source                                                                 |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `~/.config/kanata/kanata.kbd`                                    | `home/dot_config/kanata/kanata.kbd`                                    |
-| `~/.config/kanata/kanata-switcher.json`                          | `home/dot_config/kanata/kanata-switcher.json`                          |
-| `~/.config/systemd/user/kanata-switcher.service.d/override.conf` | `home/dot_config/systemd/user/kanata-switcher.service.d/override.conf` |
+- `~/.config/kanata/kanata.kbd`
+- `~/.config/kanata/kanata-switcher.json`
+- `~/.config/systemd/user/kanata-switcher.service.d/override.conf`
 
 ## Config structure
 
@@ -42,9 +39,15 @@ user-specific keybindings in prose.
 
 ## Verification
 
-1. `kanata --check -c home/dot_config/kanata/kanata.kbd` validates the config
-   and exits. Installed version at the time of writing was 1.12.0; check
+1. Validate the config and exit:
+
+   ```sh
+   kanata --check -c "$(chezmoi source-path ~/.config/kanata/kanata.kbd)"
+   ```
+
+   Installed version at the time of writing was 1.12.0; check
    `kanata --version` when behavior differs.
+
 2. Show `git diff`, then ask the user to apply and restart `kanata.service`.
    A live keymapper needs a restart, not a reload.
 

@@ -9,23 +9,21 @@ description: >-
 
 # Emacs / Doom
 
-The config lives in `home/dot_config/doom/` and `home/dot_config/emacs/` and
-deploys to `~/.config/doom/` and `~/.config/emacs/`. Follow the `chezmoi` skill
-for source-state rules; the user applies changes. Use the `emacsclient` skill
-for all Emacs evaluation — never `emacs --batch`.
+The config lives in `~/.config/doom/` and `~/.config/emacs/`. Follow the
+`chezmoi` skill for source-state rules and ask the user to apply changes. Use
+the `emacsclient` skill for all Emacs evaluation — never `emacs --batch`.
 
 ## Path map
 
-| Target                                   | Source                                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| `~/.config/doom/config.el`               | `home/dot_config/doom/config.org` (tangled, generated)                                |
-| `~/.config/doom/README.org`              | symlink to `config.org`                                                               |
-| `~/.config/doom/init.el`                 | `home/dot_config/doom/init.el`                                                        |
-| `~/.config/doom/packages.el`             | `home/dot_config/doom/packages.el`                                                    |
-| `~/.config/doom/modules/**`              | `home/dot_config/doom/modules/**`                                                     |
-| `~/.config/doom/snippets/**`             | `home/dot_config/doom/snippets/**`                                                    |
-| `~/.config/doom/encrypted_bookmarks.eld` | `home/dot_config/doom/encrypted_bookmarks.eld.asc` (encrypted; never read the target) |
-| `~/.config/emacs/user-lisp/*.el`         | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)                               |
+- `~/.config/doom/config.el` (tangled from `home/dot_config/doom/config.org`)
+- `~/.config/doom/README.org` (symlink to `config.org`)
+- `~/.config/doom/init.el`
+- `~/.config/doom/packages.el`
+- `~/.config/doom/modules/**`
+- `~/.config/doom/snippets/**`
+- `~/.config/doom/encrypted_bookmarks.eld` (encrypted source:
+  `home/dot_config/doom/encrypted_bookmarks.eld.asc`; never read the target)
+- `~/.config/emacs/user-lisp/*.el` (generated from `.el.tmpl`)
 
 Doom is split across repositories: core (`doomemacs/core`), official modules
 (`doomemacs/modules`) and community modules (`doomemacs/modules-contrib`).
@@ -184,12 +182,12 @@ module shadows an official one with the same name.
 
 ## Verification
 
-1. Tangle with `emacsclient`, overriding the default `:tangle no`, then
-   inspect the generated file:
+1. Tangle with `emacsclient` from the repository root, overriding the
+   default `:tangle no`, then inspect the generated file:
 
    ```elisp
    (progn
-     (find-file "/abs/path/to/config.org")
+     (find-file "home/dot_config/doom/config.org")
      (let ((org-babel-default-header-args
             (cons (cons :tangle "yes")
                   (assq-delete-all :tangle org-babel-default-header-args))))
