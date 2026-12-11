@@ -51,7 +51,7 @@ WantedBy=default.target
 - `Wants=` is a soft dependency, `Requires=` a hard one. `After=` only orders
   startup; it does not pull the other unit in.
 - Do not put secrets in a unit that lives in dotfiles. Point `EnvironmentFile=`
-  at a private source file instead.
+  at a separate private (mode 0600), encrypted file.
 - Hardening options such as `NoNewPrivileges=true`, `PrivateTmp=true` and
   `ProtectSystem=strict` need matching `ReadWritePaths=` entries. Do not add
   `User=` to a user unit.
