@@ -9,15 +9,26 @@ description: >-
 
 # systemd user units
 
-Every unit for this machine lives in `home/dot_config/systemd/user/` and
-deploys to `~/.config/systemd/user/`. Manage them with `systemctl --user`;
-never write to `/etc/systemd/system/` or use `sudo systemctl` for them.
+Every unit for this machine is deployed to `~/.config/systemd/user/`.
+Manage them with `systemctl --user`; never write to `/etc/systemd/system/`
+or use `sudo systemctl` for them.
 
 ## Before editing
 
-- Read the source unit in `home/dot_config/systemd/user/`, not the deployed
-  one, and follow the `chezmoi` skill for applying changes.
-- Check syntax with `systemd-analyze verify <source-file>`.
+- Resolve and read the source unit instead of the deployed one:
+
+  ```sh
+  chezmoi source-path ~/.config/systemd/user/<name>
+  ```
+
+  Follow the `chezmoi` skill for applying changes.
+
+- Check syntax with:
+
+  ```sh
+  systemd-analyze verify "$(chezmoi source-path ~/.config/systemd/user/<name>.service)"
+  ```
+
 - Reload with `systemctl --user daemon-reload`, then
   `systemctl --user enable --now <name>.service` (or `.timer`).
 - Read logs with `journalctl --user-unit=<name>.service -f`. `--user` only
@@ -27,7 +38,7 @@ never write to `/etc/systemd/system/` or use `sudo systemctl` for them.
 ## Service units
 
 ```ini
-# home/dot_config/systemd/user/example.service
+# ~/.config/systemd/user/example.service
 [Unit]
 Description=Example background service
 After=network-online.target
@@ -63,7 +74,7 @@ uses `OnCalendar=*:0/30` with `Persistent=true`. A timer starts a service of
 the same basename:
 
 ```ini
-# home/dot_config/systemd/user/backup.timer
+# ~/.config/systemd/user/backup.timer
 [Unit]
 Description=Nightly backup
 

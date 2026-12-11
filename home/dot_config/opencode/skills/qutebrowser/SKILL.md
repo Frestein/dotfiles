@@ -9,21 +9,19 @@ description: >-
 
 # Qutebrowser
 
-The config lives in `home/dot_config/private_qutebrowser/` and deploys to
-`~/.config/qutebrowser/`. Follow the `chezmoi` skill for source-state rules;
-the user applies changes. `docs/software.org` documents the layout and the
-content blocker data flow.
+The config lives in `~/.config/qutebrowser/`. Follow the `chezmoi` skill for
+source-state rules; the user applies changes. `docs/software.org` documents
+the layout and the content blocker data flow.
 
-## Path map
+## Paths
 
-| Target                                                                | Source                                                                                           |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `~/.config/qutebrowser/config.py`                                     | `home/dot_config/private_qutebrowser/config.py`                                                  |
-| `~/.config/qutebrowser/gruvbox.py`                                    | `home/dot_config/private_qutebrowser/gruvbox.py`                                                 |
-| `~/.config/qutebrowser/searchengines.py`                              | `home/dot_config/private_qutebrowser/searchengines.py.tmpl` (generated)                          |
-| `~/.config/qutebrowser/greasemonkey/<name>.user.js`                   | `home/dot_config/private_qutebrowser/greasemonkey/` or externals                                 |
-| `~/.config/qutebrowser/userscripts/<name>`                            | `home/dot_config/private_qutebrowser/userscripts/executable_<name>`                              |
-| `~/.config/qutebrowser/greasemonkey/advanced-content-blocker.user.js` | `home/dot_config/private_qutebrowser/greasemonkey/private_advanced-content-blocker.user.js.tmpl` |
+- `~/.config/qutebrowser/config.py`
+- `~/.config/qutebrowser/gruvbox.py`
+- `~/.config/qutebrowser/searchengines.py` (generated)
+- `~/.config/qutebrowser/greasemonkey/<name>.user.js` (or externals)
+- `~/.config/qutebrowser/userscripts/<name>`
+- `~/.config/qutebrowser/greasemonkey/advanced-content-blocker.user.js`
+  (generated from a template)
 
 Never read or edit these deployed targets: `quickmarks`, `web_exclude.txt` and
 `acb-rules.json` come from `encrypted_*` sources or are local state. Never edit
@@ -92,9 +90,14 @@ Emacs template and is irrelevant here.
 ## Verification
 
 1. Syntax check without writing bytecode:
-   `python3 -c "import ast, pathlib; ast.parse(pathlib.Path('home/dot_config/private_qutebrowser/config.py').read_text())"`
-   — the qutebrowser imports are type stubs, so importing the file is not a
+
+   ```sh
+   python3 -c "import ast, pathlib; ast.parse(pathlib.Path('$(chezmoi source-path ~/.config/qutebrowser/config.py)').read_text())"
+   ```
+
+   The qutebrowser imports are type stubs, so importing the file is not a
    valid check.
+
 2. `ruff check` / `ruff format --check` if available; the file uses `# noqa`
    and `# fmt: off` markers, so preserve them.
 3. Show `git diff`, then ask the user to apply and reload with `:config-source`

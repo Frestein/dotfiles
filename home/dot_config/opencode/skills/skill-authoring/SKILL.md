@@ -20,11 +20,11 @@ not copy them.
 
 ## Where skills live
 
-| Kind     | Source                                                             | Notes                                                |
-| -------- | ------------------------------------------------------------------ | ---------------------------------------------------- |
-| Local    | `home/dot_config/opencode/skills/<id>/SKILL.md`                    | Deploys to `~/.config/opencode/skills/<id>/SKILL.md` |
-| Project  | `.agents/skills/<id>/SKILL.md`                                     | Repository-local; shared with other agents           |
-| External | `docs/externals.org` → `home/.chezmoiexternals/opencode.toml.tmpl` | TerminalSkills and emacs-skills catalogs             |
+| Kind     | Source                                                             | Notes                                      |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------ |
+| Local    | `home/dot_config/opencode/skills/<id>/SKILL.md`                    | See the `chezmoi` skill for target mapping |
+| Project  | `.agents/skills/<id>/SKILL.md`                                     | Repository-local; shared with other agents |
+| External | `docs/externals.org` → `home/.chezmoiexternals/opencode.toml.tmpl` | TerminalSkills and emacs-skills catalogs   |
 
 Edit source files only. For an external skill, add or change its entry in
 `docs/externals.org`, never the deployed file. External skills are cached:

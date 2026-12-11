@@ -9,21 +9,17 @@ description: >-
 
 # Fish
 
-The source is `home/dot_config/private_fish/` and it deploys to
-`~/.config/fish/`. The `private_` prefix only sets target permissions; it does
-not mark secrets. Follow the `chezmoi` skill for source-state rules; the user
-applies changes.
+The config lives in `~/.config/fish/`. Follow the `chezmoi` skill for
+source-state rules; the user applies changes.
 
-## Path map
+## Paths
 
-| Target                                   | Source                                                                  |
-| ---------------------------------------- | ----------------------------------------------------------------------- |
-| `~/.config/fish/config.fish`             | `home/dot_config/private_fish/config.fish`                              |
-| `~/.config/fish/conf.d/<name>.fish`      | `home/dot_config/private_fish/conf.d/<name>.fish`                       |
-| `~/.config/fish/functions/<name>.fish`   | `home/dot_config/private_fish/functions/<name>.fish`                    |
-| `~/.config/fish/completions/<name>.fish` | `home/dot_config/private_fish/completions/<name>.fish`                  |
-| `~/.config/fish/themes/<name>.theme`     | `home/dot_config/private_fish/themes/<name>.theme`                      |
-| `~/.config/fish/conf.d/25-fzf-conf.fish` | `home/dot_config/private_fish/conf.d/25-fzf-conf.fish.tmpl` (generated) |
+- `~/.config/fish/config.fish`
+- `~/.config/fish/conf.d/<name>.fish`
+- `~/.config/fish/functions/<name>.fish`
+- `~/.config/fish/completions/<name>.fish`
+- `~/.config/fish/themes/<name>.theme`
+- `~/.config/fish/conf.d/25-fzf-conf.fish` (generated from a template)
 
 ## Conventions
 

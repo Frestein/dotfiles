@@ -9,19 +9,16 @@ description: >-
 
 # Tridactyl
 
-The config lives in `home/dot_config/tridactyl/` and deploys to
-`~/.config/tridactyl/`. Follow the `chezmoi` skill for source-state rules;
-the user applies changes. Tridactyl is the Firefox counterpart of
-qutebrowser and shares its search engine data with it.
+The config lives in `~/.config/tridactyl/`. Follow the `chezmoi` skill for
+source-state rules; the user applies changes. Tridactyl is the Firefox
+counterpart of qutebrowser and shares its search engine data with it.
 
-## Path map
+## Paths
 
-| Target                                        | Source                                                        |
-| --------------------------------------------- | ------------------------------------------------------------- |
-| `~/.config/tridactyl/tridactylrc`             | `home/dot_config/tridactyl/tridactylrc` (watched)             |
-| `~/.config/tridactyl/searchengines`           | `home/dot_config/tridactyl/searchengines.tmpl` (generated)    |
-| `~/.config/tridactyl/themes/gruvbox-dark.css` | `home/dot_config/tridactyl/themes/gruvbox-dark.css`           |
-| `.dir-locals.el`                              | `home/dot_config/tridactyl/.dir-locals.el` (Emacs imenu only) |
+- `~/.config/tridactyl/tridactylrc` (watched)
+- `~/.config/tridactyl/searchengines` (generated)
+- `~/.config/tridactyl/themes/gruvbox-dark.css`
+- `home/dot_config/tridactyl/.dir-locals.el` (Emacs imenu only)
 
 Never edit the generated `searchengines` target. Change the YAML data instead.
 `chezmoi-watcher.service` re-adds `tridactylrc` to the source state after a

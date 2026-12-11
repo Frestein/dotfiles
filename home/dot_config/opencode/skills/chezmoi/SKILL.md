@@ -46,11 +46,22 @@ description: >-
 
 | Target                       | Source                                                        |
 | ---------------------------- | ------------------------------------------------------------- |
-| `~/.config/nvim/init.lua`    | `home/dot_config/nvim/init.lua`                               |
-| `~/.config/fish/config.fish` | `home/dot_config/private_fish/config.fish`                    |
+| `~/.config/nvim/`            | `home/dot_config/nvim/`                                       |
+| `~/.config/emacs/`           | `home/dot_config/emacs/`                                      |
+| `~/.config/doom/`            | `home/dot_config/doom/`                                       |
+| `~/.config/fish/`            | `home/dot_config/private_fish/`                               |
 | `~/.config/yazi/`            | `home/dot_config/yazi/`                                       |
 | `~/.config/hypr/`            | `home/dot_config/hypr/`                                       |
 | `~/.config/waybar/`          | `home/dot_config/waybar/`                                     |
+| `~/.config/kanata/`          | `home/dot_config/kanata/`                                     |
+| `~/.config/swayimg/`         | `home/dot_config/swayimg/`                                    |
+| `~/.config/systemd/user/`    | `home/dot_config/systemd/user/`                               |
+| `~/.config/mpv/`             | `home/dot_config/mpv/`                                        |
+| `~/.config/qutebrowser/`     | `home/dot_config/private_qutebrowser/`                        |
+| `~/.config/tridactyl/`       | `home/dot_config/tridactyl/`                                  |
+| `~/.config/yt-dlp/`          | `home/dot_config/yt-dlp/`                                     |
+| `~/.config/yt-x/`            | `home/dot_config/yt-x/`                                       |
+| `~/.config/opencode/skills/` | `home/dot_config/opencode/skills/`                            |
 | `~/.local/libexec/askpass`   | `home/dot_local/libexec/executable_askpass`                   |
 | `~/.config/authinfo`         | `home/dot_config/private_authinfo.tmpl` (target is sensitive) |
 
@@ -59,10 +70,9 @@ In source names, `dot_` becomes `.`, `private_` sets restrictive permissions, `e
 ## Path conventions
 
 - Skills refer to deployed configuration by its target path (`~/.config/...`).
-- Files that exist only in the source state (`.chezmoiignore`,
-  `.chezmoidata/`, `.chezmoiexternals/`, `.chezmoiscripts/`,
-  `.chezmoi.toml.tmpl`) are referenced from the repository root as
-  `home/.chezmoi...`.
+- Files that exist only in the source state are referenced from the
+  repository root (`home/...`), including `home/.chezmoi...` for chezmoi
+  metadata.
 - Keep source/target mappings in this skill; other skills should point here
   instead of repeating them.
 
