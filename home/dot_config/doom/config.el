@@ -1493,6 +1493,9 @@ With prefix ARG, cycle backwards if ARG is negative."
   :after vertico
   :when (modulep! :completion vertico)
   :config
+  (custom-set-faces!
+    '(vertico-quick1 :inherit avy-lead-face)
+    '(vertico-quick2 :inherit avy-lead-face-0))
   (map! :map vertico-map
         "M-j" #'vertico-quick-jump
         "M-i" #'vertico-quick-insert))
