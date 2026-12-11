@@ -75,12 +75,14 @@ metadata:
 - Do not restate global rules from `AGENTS.md`, the chezmoi skill or
   `docs/formatting.org` — point to them instead. Skills are loaded in
   addition to those instructions.
-- Write imperative, executable instructions with concrete paths and
-  commands. Avoid second-person prose such as "you should".
-- Keep examples generic. A general skill should use neutral placeholders
-  (`some-package`, `some-variable`) and state the rule, not the concrete
-  package or bug that prompted the edit. Put concrete details only in the
-  skill for that tool; do not edit a narrow skill to document a general rule.
+- Write imperative, executable instructions. Tool-specific skills should
+  use concrete paths and commands; avoid second-person prose such as
+  "you should".
+- Keep examples that illustrate a general rule generic: use neutral
+  placeholders (`some-package`, `some-variable`) instead of the concrete
+  package or bug that prompted the edit. Put tool-specific details only in
+  the skill for that tool; do not edit a narrow skill to document a general
+  rule.
 - Never put secrets, decrypted values or local state into a skill.
 
 ## Workflow
@@ -104,6 +106,7 @@ metadata:
 ```sh
 prettier --write home/dot_config/opencode/skills/<id>/SKILL.md
 prettier --check home/dot_config/opencode/skills/<id>/SKILL.md
+python3 scripts/check-skills.py
 python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]).read().split('---')[1])" <file>
 git diff --check
 ```
@@ -115,6 +118,9 @@ git diff --check
 - Python: `ruff format` / `ruff check`; Lua: `stylua`; shell: `shfmt`.
 - `git diff --check` only catches whitespace. `prettier --check` is what
   catches table alignment — run both before reporting the work done.
+- `scripts/check-skills.py` validates frontmatter, duplicate IDs, local
+  links and prettier formatting; the `check-skills` hook runs it on staged
+  skill Markdown files.
 - Wrap potentially hanging verification commands in `timeout`; a command
   that waits for a TTY or GUI can otherwise block the agent indefinitely.
 - Confirm the ID matches the directory, the description contains triggers,

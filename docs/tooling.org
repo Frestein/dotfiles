@@ -181,6 +181,14 @@ entry = "python3 scripts/check-elisp-parens.py"
 language = "system"
 stages = ["pre-commit"]
 files = "\\.el$"
+
+[[repos.hooks]]
+id = "check-skills"
+name = "Check skill metadata, links and formatting"
+entry = "python3 scripts/check-skills.py"
+language = "system"
+stages = ["pre-commit"]
+files = "^(home/dot_config/opencode/skills|\\.agents/skills)/.*\\.md$"
 #+end_src
 
 * Regenerating
