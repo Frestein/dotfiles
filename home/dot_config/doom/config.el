@@ -2178,6 +2178,30 @@ Use the current Doom theme palette, falling back to plain orange."
   ;; (setopt org-timestamp-custom-formats '("%Y-%m-%d %a" . "%Y-%m-%d %a %I:%M %p"))
 
   ;; QoL
+  (defun fr/org-done-at-time (time)
+    "Mark the current Org entry DONE at TIME."
+    (interactive
+     (list
+      (let ((org-read-date-prefer-future nil))
+        (org-read-date t t nil "Done at: " (org-current-effective-time)))))
+    (let ((orig-auto-repeat (symbol-function #'org-auto-repeat-maybe))
+          (orig-float-time (symbol-function #'float-time)))
+      (cl-letf (((symbol-function #'org-current-effective-time)
+                 (lambda (&rest _) time))
+                ;; Auto-repeat reads `org-today' and `float-time' directly
+                ;; rather than `org-current-effective-time'.
+                ((symbol-function #'org-auto-repeat-maybe)
+                 (lambda (done-word)
+                   (cl-letf (((symbol-function #'org-today)
+                              (lambda (&rest _) (time-to-days time)))
+                             ((symbol-function #'float-time)
+                              (lambda (&optional arg)
+                                (funcall orig-float-time (or arg time)))))
+                     (funcall orig-auto-repeat done-word)))))
+        (if (derived-mode-p 'org-agenda-mode)
+            (org-agenda-todo 'done)
+          (org-todo 'done)))))
+
   (defun fr/org-emphasize-dwim (char)
     "Toggle org emphasis CHAR on word or selected region.
 If a region is active, emphasize it, else emphasize the word at point."
@@ -2260,6 +2284,8 @@ With prefix ARG, pass it to `org-edit-special'."
         "D" #'org-insert-drawer
         "E" #'org-export-dispatch
         :desc "Edit source in popup" "\"" #'fr/org-edit-special-dynamic
+        (:prefix "d"
+                 :desc "Done at time" "D" #'fr/org-done-at-time)
         (:prefix "l"
                  "d" #'fr/org-yank-and-remove-link
                  "l" #'fr/org-insert-link-dwim)
@@ -2293,7 +2319,9 @@ With prefix ARG, pass it to `org-edit-special'."
         "<mouse-9>" #'org-agenda-later
         (:localleader
          "s" #'org-save-all-org-buffers
-         "l" #'org-agenda-open-link)))
+         "l" #'org-agenda-open-link
+         (:prefix "d"
+                  :desc "Done at time" "D" #'fr/org-done-at-time))))
 
 (when (modulep! :lang org)
   (after! org
