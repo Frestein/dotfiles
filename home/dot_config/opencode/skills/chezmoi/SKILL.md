@@ -104,9 +104,10 @@ slow steps. Read `/tmp/opencode/chezmoi-debug.log`, then delete it.
 ## Special files
 
 - `home/.chezmoiignore` — target paths deliberately left unmanaged; also a hint about local state that should not be read.
-- `home/.chezmoiexternals/*.toml.tmpl` — external dependencies. Without a flag,
-  chezmoi reuses cached externals until their `refreshPeriod`; after changing
-  an upstream URL or a pin, the user runs `chezmoi apply -R` to force a refresh.
+- `home/.chezmoiexternals/*.toml.tmpl` — external dependencies. `chezmoi
+apply` installs them from the local cache; `refreshPeriod` controls
+  periodic re-downloads. After changing an upstream URL or a pin, the user
+  runs `chezmoi apply -R` to force a refresh.
   Keep archive recipes focused on the upstream source: do not use `include` or
   `exclude` to trim files that an upstream layout change could move or rename.
   Hide auxiliary files such as documentation, tests, assets and license
