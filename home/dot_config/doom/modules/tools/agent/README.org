@@ -22,7 +22,8 @@ Bindings live under ~SPC a~ and in a local leader menu after evil-collection.
 
 ** Hacks
 - Defines [[fns:fr/agent-shell-mistral-vibe-make-config]] to register Mistral Vibe.
-- Defines [[fns:fr/agent-shell-switch-buffer]] to show each shell's model in the switch list.
+- Defines [[fns:fr/agent-shell-switch-buffer]] to show each shell's project,
+  state, session mode, model, and title in the switch list.
 - Defines [[fns:fr/agent-shell-goto-prompt]] and binds it to [[kbd:S-RET]].
 - Defines [[fns:fr/agent-shell-ret]] and binds it to [[kbd:RET]]; it submits
   only from the input area and activates links or buttons elsewhere.
