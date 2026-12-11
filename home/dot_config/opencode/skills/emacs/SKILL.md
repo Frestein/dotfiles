@@ -170,9 +170,10 @@ module shadows an official one with the same name.
   `evil-collection-init` and evil-collection will overwrite the keys.
 - Use `add-hook! ... :append` for keybinding hooks instead of
   `add-hook ... 'append`.
-- `add-hook!`/`remove-hook!` are fine for a single hook and function too,
-  including with `:append`, `:local` or `:depth`; keep plain
-  `add-hook`/`remove-hook` for computed hook names (`(intern ...)`).
+- `add-hook!` is fine for a single hook and function too, including with
+  `:append`, `:local` or `:depth`; `remove-hook!` supports `:local` but not
+  `:depth`. Keep plain `add-hook`/`remove-hook` for computed hook names
+  (`(intern ...)`).
 - When a binding must live outside those functions, apply it after
   evil-collection: `evil-collection-setup-hook` (runs after evil-collection
   sets up a mode) or a mode hook with `:append`.
