@@ -96,13 +96,12 @@ swayimg.viewer.text = {
 		"{format}",
 		"{sizehr}",
 		"{frame.width}x{frame.height}",
-		"{meta.*}",
 	},
 	topright = {
 		"{list.index}/{list.total}",
 	},
 	bottomleft = {
-		"{scale}%",
+		"{scale}",
 		"{frame.index}/{frame.total}",
 	},
 }
@@ -124,7 +123,6 @@ swayimg.slideshow.history = 50
 swayimg.slideshow.text = {
 	bottomright = {
 		"{dir}",
-		"Status: {status}",
 	},
 }
 
@@ -148,7 +146,6 @@ swayimg.gallery.pstore = false
 swayimg.gallery.text = {
 	bottomright = {
 		"{name}",
-		"Status: {status}",
 	},
 }
 
