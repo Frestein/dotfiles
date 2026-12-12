@@ -121,36 +121,21 @@ function o() {
 
 # yazi
 function yy() {
-	local tmp
-	tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	local tmp cwd
+	local status=0
+
+	tmp="$(mktemp -t "yazi-cwd.XXXXXX")" || return
 	yazi "$@" --cwd-file="$tmp"
-	if cwd="$(cat -- "$tmp")" && [[ "$cwd" != "" ]] && [[ "$cwd" != "$PWD" ]]; then
-		cd -- "$cwd" || exit
+	if cwd="$(cat -- "$tmp")" && [[ -n "$cwd" ]] && [[ "$cwd" != "$PWD" ]]; then
+		cd -- "$cwd" || status=$?
 	fi
 	rm -f -- "$tmp"
+	return "$status"
 }
 
 # pacman
 function paclist() {
 	pacman -Qqe | xargs -I{} -P0 --no-run-if-empty pacman -Qs --color=auto "^{}$"
-}
-
-function pacdisowned() {
-	local tmp_dir db fs
-	tmp_dir=$(mktemp --directory)
-	db="$tmp_dir/db"
-	fs="$tmp_dir/fs"
-
-	trap 'rm -rf "$tmp_dir"' EXIT
-
-	pacman -Qlq | sort -u >"$db"
-
-	find /etc /usr ! -name lost+found \
-		\( -type d -printf '%p/\n' -o -print \) | sort >"$fs"
-
-	comm -23 "$fs" "$db"
-
-	rm -rf "$tmp_dir"
 }
 
 function pacmansignkeys() {
