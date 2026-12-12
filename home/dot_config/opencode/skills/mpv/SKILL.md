@@ -48,10 +48,12 @@ do not disable them to "clean up" state.
 - `delete-current-file.lua` is the only local script in `scripts/`. Everything
   else comes from externals; change `docs/externals.org`, never the deployed
   script or font files. Ask the user to refresh them with `chezmoi apply -R`.
-- Streaming uses `ytdl-raw-options = cookies-from-browser=chromium:~/.local/share/qutebrowser`
-  and a restrictive `ytdl-format`. Keep the qutebrowser path in sync with the
-  browser profile; see the `yt-dlp` and `qutebrowser` skills. `yt-dlp` options
-  in `~/.config/yt-dlp/config` use the same browser profile pattern.
+- Streaming gets cookies from `~/.config/yt-dlp/config`; `ytdl-raw-options`
+  only keeps `mark-watched` and restricts subtitle languages with
+  `sub-langs=en.*,ru`. A restrictive `ytdl-format` selects the streams. Keep
+  the qutebrowser profile path in sync between `~/.config/yt-dlp/config` and
+  `CONFIG_BROWSER` in `~/.config/yt-x/config`; see the `yt-dlp` and
+  `qutebrowser` skills.
 
 ## Verification
 

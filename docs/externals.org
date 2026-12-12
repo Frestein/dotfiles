@@ -455,7 +455,7 @@ Provider for YouTube PO tokens. See the
 {{- $bgutil_tag := .versions.bgutil_ytdlp_pot_provider }}
 {{- $bgutil_url := printf "https://github.com/Brainicism/bgutil-ytdlp-pot-provider/archive/refs/tags/%s.tar.gz" $bgutil_tag }}
 
-[".config/yt-dlp-plugins/bgutil-ytdlp-pot-provider"]
+[".config/yt-dlp/plugins/bgutil-ytdlp-pot-provider"]
 type = "archive"
 url = {{ $bgutil_url | quote }}
 exact = true
@@ -475,25 +475,6 @@ include = [
   "*/server/package-lock.json",
   "*/server/package.json",
   "*/server/tsconfig.json",
-]
-#+end_src
-
-*** Yandex.Translate
-
-Yandex.Translate for videos, based on voice-over-translation (vot) and
-vot-cli.
-
-#+begin_src toml :tangle ../home/.chezmoiexternals/yt-dlp.toml.tmpl
-[".config/yt-dlp-plugins/YandexTranslate/yt_dlp_plugins"]
-type = "archive"
-url = "https://github.com/gnfalex/YT_yt_dlp_plugin/archive/master.tar.gz"
-exact = true
-stripComponents = 2
-refreshPeriod = "336h"
-include = [
-  "*/yt_dlp_plugins/extractor/**",
-  "*/yt_dlp_plugins/postprocessor/**",
-  "*/yt_dlp_plugins/yandex.protoc",
 ]
 #+end_src
 
