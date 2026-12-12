@@ -11,6 +11,7 @@
 # Requirements:
 #  - fuzzel
 #  - xdg-open and xdg-mime
+#  - find (findutils), sort and numfmt (coreutils), column (util-linux)
 #  - You should configure qutebrowser to download files to a single directory
 #  - It comes in handy if you enable downloads.remove_finished. If you want to
 #    see the recent downloads, just press "sd".
@@ -18,28 +19,43 @@
 # Thorsten Wißmann, 2015 (thorsten` on Libera Chat)
 # Any feedback is welcome!
 
-set -e
+set -euo pipefail
 
 # open a file from the download directory using fuzzel
-DOWNLOAD_DIR=${DOWNLOAD_DIR:-$QUTE_DOWNLOAD_DIR}
-DOWNLOAD_DIR=${DOWNLOAD_DIR:-$HOME/Downloads}
+DOWNLOAD_DIR=${DOWNLOAD_DIR:-${QUTE_DOWNLOAD_DIR:-}}
+DOWNLOAD_DIR=${DOWNLOAD_DIR:-${HOME:-}/Downloads}
 # the name of the fuzzel command
 FUZZEL_CMD=${FUZZEL_CMD:-fuzzel}
 FUZZEL_ARGS=${FUZZEL_ARGS:-}
+QUTE_FIFO=${QUTE_FIFO:-}
+
+sanitize_message() {
+	local text=$1
+	text=${text//$'\r'/ }
+	text=${text//$'\n'/ }
+	text=${text//$'\t'/ }
+	# qutebrowser splits commands on ";;" before parsing quotes.
+	text=${text//;/:}
+	text=${text//\\/\\\\}
+	text=${text//\"/\\\"}
+	printf '%s' "$text"
+}
 
 msg() {
-	local cmd="$1"
+	local cmd=$1
 	shift
-	local msg="$*"
-	if [ "$QUTE_FIFO" = "" ]; then
-		echo "$cmd: $msg" >&2
+	local text
+	text=$(sanitize_message "$*")
+	if [[ -z $QUTE_FIFO ]]; then
+		printf '%s: %s\n' "$cmd" "$text" >&2
 	else
-		echo "message-$cmd '${msg//\'/\\\'}'" >>"$QUTE_FIFO"
+		printf 'message-%s "%s"\n' "$cmd" "$text" >>"$QUTE_FIFO"
 	fi
 }
+
 die() {
 	msg error "$*"
-	if [ "$QUTE_FIFO" != "" ]; then
+	if [[ -n $QUTE_FIFO ]]; then
 		# when run as a userscript, the above error message already informs the
 		# user about the failure, and no additional "userscript exited with status
 		# 1" is needed.
@@ -49,12 +65,17 @@ die() {
 	fi
 }
 
-if ! [ -d "$DOWNLOAD_DIR" ]; then
+if [[ ! -d $DOWNLOAD_DIR ]]; then
 	die "Download directory »$DOWNLOAD_DIR« not found!"
 fi
-if ! command -v "$FUZZEL_CMD" >/dev/null; then
-	die "Fuzzel command »${FUZZEL_CMD}« not found in PATH!"
+if ! command -v "$FUZZEL_CMD" >/dev/null 2>&1; then
+	die "Fuzzel command »$FUZZEL_CMD« not found in PATH!"
 fi
+for cmd in numfmt column; do
+	if ! command -v "$cmd" >/dev/null 2>&1; then
+		die "Required command »$cmd« not found in PATH!"
+	fi
+done
 
 fuzzel_default_args=(
 	--width 85
@@ -63,58 +84,95 @@ fuzzel_default_args=(
 	-p 'Downloads '
 )
 
+# FUZZEL_ARGS is split on whitespace. Use a FUZZEL_CMD wrapper if shell-style
+# quoting is needed.
+fuzzel_extra_args=()
+if [[ -n $FUZZEL_ARGS ]]; then
+	read -r -a fuzzel_extra_args <<<"$FUZZEL_ARGS"
+fi
+
 crop-first-column() {
 	local maxlength=${1:-40}
 	local expression='s|^\([^\t]\{0,'"$maxlength"'\}\)[^\t]*\t|\1\t|'
 	sed "$expression"
 }
 
-ls-files() {
-	# add the slash at the end of the download dir enforces to follow the
-	# symlink, if the DOWNLOAD_DIR itself is a symlink
-	# shellcheck disable=SC2010
-	ls -Q --quoting-style escape -h -o -1 -A -t "${DOWNLOAD_DIR}/" |
-		grep '^[-]' |
-		cut -d' ' -f3- |
-		sed 's,^\(.*[^\]\) \(.*\)$,\2\t\1,' |
-		sed 's,\\\(.\),\1,g'
-}
+files=()
+entries=()
+while IFS= read -r -d '' record; do
+	rest=${record#*$'\t'}
+	size=${rest%%$'\t'*}
+	name=${rest#*$'\t'}
 
-mapfile -t entries < <(ls-files)
+	display_name=${name//$'\t'/\\t}
+	display_name=${display_name//$'\r'/\\r}
+	display_name=${display_name//$'\n'/\\n}
+	display_name=${display_name//$'\033'/\\e}
+
+	files+=("$name")
+	entries+=("$display_name"$'\t'"$(numfmt --to=iec "$size")")
+done < <(
+	find "${DOWNLOAD_DIR}/" -maxdepth 1 -type f -printf '%T@\t%s\t%P\0' |
+		sort -z -t $'\t' -k1,1nr
+)
 
 # we need to manually check that there are items, because fuzzel doesn't show up
 # if there are no items and -no-custom is passed to fuzzel.
-if [ "${#entries[@]}" -eq 0 ]; then
+if [[ ${#entries[@]} -eq 0 ]]; then
 	die "Download directory »${DOWNLOAD_DIR}« empty"
 fi
 
+status=0
 line=$(printf '%s\n' "${entries[@]}" |
 	crop-first-column 55 |
 	column -s $'\t' -t |
-	"$FUZZEL_CMD" "${fuzzel_default_args[@]}" "$FUZZEL_ARGS") || true
-if [ "$line" = "" ]; then
+	"$FUZZEL_CMD" "${fuzzel_default_args[@]}" "${fuzzel_extra_args[@]}") || status=$?
+
+# fuzzel uses exit status 2 for cancellation in dmenu mode.
+if [[ $status -eq 2 ]]; then
 	exit 0
+elif [[ $status -ne 0 ]]; then
+	die "fuzzel failed with exit status $status"
 fi
 
-file="${entries[$line]}"
-file="${file%%$'\t'*}"
-path="$DOWNLOAD_DIR/$file"
+if [[ -z $line ]]; then
+	exit 0
+fi
+if [[ ! $line =~ ^[0-9]+$ ]]; then
+	die "fuzzel returned an invalid selection: $line"
+fi
+if ((line >= ${#files[@]})); then
+	die "fuzzel returned an out-of-range selection: $line"
+fi
 
-if [ -f /.flatpak-info ]; then
+file=${files[$line]}
+path=$DOWNLOAD_DIR/$file
+
+if [[ ! -f $path ]]; then
+	die "Selected file »$file« no longer exists"
+fi
+
+if [[ -f /.flatpak-info ]]; then
 	# with the help of the appchooser portal, flatpak let the user select the
 	# app associated with a mime type after executing xdg-open.
 	# we can't know ahead of time which app will be launched, and the sandbox
 	# doesn't have access to mime types known to the host.
 	msg info "Opening »$file« with XDG Desktop Portal"
 else
-	filetype=$(xdg-mime query filetype "$path")
-	application=$(xdg-mime query default "$filetype")
+	if ! filetype=$(xdg-mime query filetype "$path"); then
+		die "Cannot determine file type of »$file«"
+	fi
+	if ! application=$(xdg-mime query default "$filetype"); then
+		die "Cannot determine default application for »$filetype«"
+	fi
 
-	if [ "$application" = "" ]; then
+	if [[ -z $application ]]; then
 		die "Do not know how to open »$file« of type $filetype"
 	fi
 
 	msg info "Opening »$file« (of type $filetype) with ${application%.desktop}"
 fi
 
-xdg-open "$path"
+if ! xdg-open "$path"; then
+	die "Failed to open »$file«"
+fi

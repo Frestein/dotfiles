@@ -15,13 +15,15 @@ import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 
-INVALID_SELECTOR = re.compile(r"[{};@\r\n]")
+INVALID_SELECTOR = re.compile(r"[{};\r\n]")
 MAX_SELECTOR_LENGTH = 300
 
 
 def clean_text(text: str) -> str:
-    """Keep a status message on one line so qutebrowser parses it as one command."""
-    return " ".join(text.split())[:200]
+    """Keep a status message on one qutebrowser command line."""
+    collapsed = " ".join(text.split())
+    # qutebrowser splits commands on ";;" before parsing quotes.
+    return collapsed.replace(";", ":")[:200]
 
 
 def message(level: str, text: str) -> None:
@@ -29,32 +31,83 @@ def message(level: str, text: str) -> None:
     command = f"message-{level} {shlex.quote(clean_text(text))}"
     fifo = os.environ.get("QUTE_FIFO")
     if fifo:
-        with open(fifo, "w", encoding="utf-8") as stream:
-            stream.write(command + "\n")
+        try:
+            with open(fifo, "w", encoding="utf-8") as stream:
+                stream.write(command + "\n")
+        except OSError as error:
+            print(f"{command} (cannot write QUTE_FIFO: {error})", file=sys.stderr)
     else:
         print(command, file=sys.stderr)
 
 
 def read_clipboard() -> str:
     """Read the clipboard populated by the Greasemonkey picker (Wayland)."""
-    result = subprocess.run(
-        ["wl-paste"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["wl-paste", "--no-newline"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+    except OSError as error:
+        raise RuntimeError(f"cannot run wl-paste: {error}") from error
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError("wl-paste timed out") from error
+    except UnicodeDecodeError as error:
+        raise RuntimeError("clipboard is not valid UTF-8") from error
+
     if result.returncode != 0:
         raise RuntimeError(clean_text(result.stderr) or "wl-paste failed")
     return result.stdout.strip()
 
 
 def rules_path() -> Path:
+    config_dir = os.environ.get("QUTE_CONFIG_DIR")
+    if config_dir:
+        return Path(config_dir).expanduser() / "acb-rules.json"
+
     config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    return config_home / "qutebrowser" / "acb-rules.json"
+    return config_home.expanduser() / "qutebrowser" / "acb-rules.json"
+
+
+def validate_rules(value: object) -> dict[str, list[str]]:
+    """Validate the on-disk rules structure before modifying it."""
+    if not isinstance(value, dict):
+        raise TypeError("top-level JSON value must be an object")
+
+    rules: dict[str, list[str]] = {}
+    for host, selectors in value.items():
+        if not isinstance(host, str) or not isinstance(selectors, list):
+            raise TypeError("rules must map hostnames to arrays of selectors")
+        if not all(isinstance(selector, str) for selector in selectors):
+            raise TypeError("every saved selector must be a string")
+        rules[host] = selectors
+    return rules
+
+
+def read_rules(path: Path) -> dict[str, list[str]]:
+    try:
+        contents = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise RuntimeError(f"cannot read rules: {error}") from error
+
+    try:
+        value = json.loads(contents)
+    except json.JSONDecodeError as error:
+        raise RuntimeError(f"cannot parse rules: {error}") from error
+
+    try:
+        return validate_rules(value)
+    except (TypeError, ValueError) as error:
+        raise RuntimeError(f"invalid rules: {error}") from error
 
 
 def main() -> int:
-    host = urlparse(os.environ.get("QUTE_URL", "")).hostname
+    try:
+        host = urlparse(os.environ.get("QUTE_URL", "")).hostname
+    except ValueError:
+        host = None
     if not host:
         message("error", "ACB: cannot determine the current hostname")
         return 1
@@ -75,9 +128,9 @@ def main() -> int:
 
     path = rules_path()
     try:
-        rules = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
-        message("error", f"ACB: cannot read rules: {error}")
+        rules = read_rules(path)
+    except RuntimeError as error:
+        message("error", f"ACB: {error}")
         return 1
 
     selectors = rules.setdefault(host, [])
@@ -87,6 +140,7 @@ def main() -> int:
     selectors.append(selector)
 
     contents = json.dumps(rules, indent="\t", ensure_ascii=False) + "\n"
+    temporary: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
             mode="w",
@@ -99,6 +153,11 @@ def main() -> int:
             temporary = Path(stream.name)
         os.replace(temporary, path)
     except OSError as error:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
         message("error", f"ACB: cannot save rules: {error}")
         return 1
 
