@@ -25,7 +25,7 @@ prepend_keymap = [
   { on = "K", run = "plugin parent-arrow -1", desc = "Previous parent directory" },
   # Operations
   ## Yank
-  { on = ["y", "y"], run = ['shell -- for path in %s; do echo "file://$path"; done | wl-copy -t text/uri-list', "yank"], desc = "Yank selected files (copy)" },
+  { on = ["y", "y"], run = "plugin yy", desc = "Yank selected files (copy)" },
   { on = ["y", "c"], run = "plugin save-clipboard-to-file copy-file-content", desc = "Yank file content (copy)" },
   ## Paste
   { on = ["p", "p"], run = "paste", desc = "Paste yanked files" },

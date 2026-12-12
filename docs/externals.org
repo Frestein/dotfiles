@@ -29,6 +29,7 @@ a remote archive:
   inside Emacs, otherwise in a dedicated TTY frame.
 - =parent-arrow.yazi= — move between parent directories.
 - =smart-tab.yazi= — create a tab and enter the hovered directory.
+- =yy.yazi= — copy selected files as a URI list and yank them.
 
 *** Official plugins
 
