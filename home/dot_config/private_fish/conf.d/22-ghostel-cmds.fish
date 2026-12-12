@@ -1,6 +1,6 @@
 status is-interactive; or exit
 
-test "$INSIDE_EMACS" = ghostel; or exit
+string match -qr '^ghostel(,|$)' -- "$INSIDE_EMACS"; or exit
 
 function find_file -d "Switch to a buffer visiting file FILENAME, creating one if none already exists"
     set -q argv[1]; or set argv[1] "."
