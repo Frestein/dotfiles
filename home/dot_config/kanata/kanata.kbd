@@ -59,7 +59,6 @@
     ' (tap-hold-release-keys 250       200        (multi ' @tap) `    $right-hand-keys)
 
     caps (tap-hold 100 200 esc  lctl)
-    lmet (tap-hold 100 150 C-f1 lmet)
     spc  (tap-hold 100 200 spc  (layer-while-held extended))
 )
 
@@ -79,7 +78,6 @@
     '    @'
 
     caps @caps
-    lmet @lmet
     spc  @spc
 
     (template-expand triple-tap-layer-switch grv transparent)
@@ -108,8 +106,7 @@
 )
 
 (deflayermap (nomods)
-    caps @caps 
-    lmet @lmet
+    caps @caps
     spc  @spc
 )
 
