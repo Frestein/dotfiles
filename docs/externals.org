@@ -17,7 +17,8 @@ file's =linguist-detectable= attributes are defined in =.gitattributes=.
 
 ** Yazi
 
-Yazi plugins and flavors have no version tags, so all archives track =master=.
+Most Yazi plugins and flavors have no version tags, so their archives track
+=master=. Use a release tag when upstream provides a compatible one.
 
 *** Personal plugins
 
@@ -28,6 +29,7 @@ a remote archive:
 - =magit.yazi= — open Magit for the current directory: in the current frame
   inside Emacs, otherwise in a dedicated TTY frame.
 - =parent-arrow.yazi= — move between parent directories.
+- =quick-access.yazi= — jump to frequently used directories.
 - =smart-tab.yazi= — create a tab and enter the hovered directory.
 - =yy.yazi= — copy selected files as a URI list and yank them.
 
@@ -99,7 +101,8 @@ include = ["*/plugins/easyjump.yazi/**"]
 **** Size and archives
 
 what-size shows the size of the selection or current directory; compress
-archives selected files.
+archives selected files. The 0.6 release still uses the deprecated
+=fs.unique_name=, so compress tracks =master= until a fixed release.
 
 #+begin_src toml :tangle ../home/.chezmoiexternals/yazi.toml.tmpl
 [".config/yazi/plugins/what-size.yazi"]
@@ -133,12 +136,13 @@ refreshPeriod = "336h"
 
 **** Git status
 
-githead shows Git status in the header line.
+githead shows Git status in the header line. It is pinned to the v2.0.2
+release.
 
 #+begin_src toml :tangle ../home/.chezmoiexternals/yazi.toml.tmpl
 [".config/yazi/plugins/githead.yazi"]
 type = "archive"
-url = "https://github.com/llanosrocas/githead.yazi/archive/master.tar.gz"
+url = "https://github.com/llanosrocas/githead.yazi/archive/refs/tags/v2.0.2.tar.gz"
 exact = true
 stripComponents = 1
 refreshPeriod = "336h"
@@ -150,7 +154,8 @@ Each previewer covers one kind of document or media.
 
 ***** Image grid
 
-thumbnail.yazi browses images as a grid using swayimg.
+thumbnail.yazi browses images as a grid using swayimg on Wayland or nsxiv on
+X11.
 
 #+begin_src toml :tangle ../home/.chezmoiexternals/yazi.toml.tmpl
 [".config/yazi/plugins/thumbnail.yazi"]
