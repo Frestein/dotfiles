@@ -6,3 +6,6 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Local plaintext ACB rules; the encrypted source is tracked instead.
+home/dot_config/private_qutebrowser/private_acb-rules.json
