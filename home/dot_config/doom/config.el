@@ -313,6 +313,7 @@ the variable `message-log-max'."
             ("q" "exit")
             ("e" "find-file $1")
             ("ee" "find-file-other-window $1")
+            ("ed" "ediff $*")
             ("d" "dired $1")
             ("bd" "eshell-up $1")
             ("gg" "magit-status")
@@ -368,6 +369,14 @@ the variable `message-log-max'."
        `(("f" "fastfetch $*")
          ("ff" ,(concat "fastfetch -c " (xdg-config-home) "/fastfetch/config-full.jsonc $*")))))
 
+    (when (executable-find "wget")
+      (fr/eshell-append-aliases
+       '(("wget" "wget --hsts-file=$XDG_DATA_HOME/wget-hsts $*"))))
+
+    (when (executable-find "yarn")
+      (fr/eshell-append-aliases
+       '(("yarn" "yarn --use-yarnrc $XDG_CONFIG_HOME/yarn/config $*"))))
+
     (when (executable-find "rg")
       (fr/eshell-append-aliases '(("rg" "rg --color=always $*"))))
 
@@ -376,13 +385,17 @@ the variable `message-log-max'."
 
     (when (executable-find "doom")
       (fr/eshell-append-aliases
-       '(("ed" "ediff $*")
-         ("dm" "doom $*")
+       '(("dm" "doom $*")
          ("dms" "doom sync --aot $*")
          ("dmu" "doom upgrade -B --aot $*"))))
 
     (when (executable-find "yazi")
       (fr/eshell-append-aliases '(("y" "yazi $*"))))
+
+    (when (executable-find "nvim")
+      (fr/eshell-append-aliases
+       '(("v" "nvim $*")
+         ("vd" "nvim -d $*"))))
 
     (when (executable-find "chezmoi")
       (after! chezmoi
@@ -427,14 +440,12 @@ the variable `message-log-max'."
          ("paclst" "pacman -Qe $*")
          ("paclsta" "pacman -Qem | cut -d' ' -f1 | xargs expac --timefmt=\"%F %T\" \"[%l] \e[1;35m%n\e[0m \e[0;37m(%v)\e[0m\" | sort -k3")
          ("pacinsd" "asroot pacman -S --asdeps $*")
-         ("pacmir"  "asroot pacman -Syy $*")
          ("paclsorphans" "asroot pacman -Qdt $*")
-         ("pacrmorphans" "asroot pacman -Rs $(pacman -Qtdq)")
+         ("pacrmorphans" "pacman -Qtdq | xargs -r asroot pacman -Rs")
          ("pacfileupg" "asroot pacman -Fy $*")
          ("pacfiles" "pacman -F $*")
          ("pacls"   "pacman -Ql $*")
          ("pacown"  "pacman -Qo $*")
-         ("pacupd"  "asroot pacman -Sy $*")
          ("pacmanallkeys" "asroot pacman-key --refresh-keys $*"))))
 
     (when (executable-find "yay")
@@ -455,9 +466,7 @@ the variable `message-log-max'."
          ("yalst"  "yay -Qe $*")
          ("yalsta"  "yay -Qem | cut -d' ' -f1 | xargs expac --timefmt=\"%F %T\" \"[%l] \e[1;35m%n\e[0m \e[0;37m(%v)\e[0m\" | sort -k3")
          ("yaorph" "yay -Qtd $*")
-         ("yainsd" "yay -S --asdeps $*")
-         ("yamir"  "yay -Syy $*")
-         ("yaupd"  "yay -Sy $*"))))))
+         ("yainsd" "yay -S --asdeps $*"))))))
 
 (use-package! eshell-atuin
   :when (and (modulep! :term eshell)
