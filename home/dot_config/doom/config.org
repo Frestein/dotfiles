@@ -707,20 +707,6 @@ the variable `message-log-max'."
          ("yaupd"  "yay -Sy $*"))))))
 #+end_src
 
-**** Autosuggestions
-
-Fish-like autosuggestions.
-
-#+begin_src elisp
-(use-package! esh-autosuggest
-  :when (and (modulep! :term eshell)
-             (modulep! :completion company))
-  :hook (eshell-mode . esh-autosuggest-mode)
-  :config
-  (map! :map eshell-mode-map
-        :i "C-\\" #'esh-autosuggest-complete-word))
-#+end_src
-
 **** Atuin
 
 #+begin_src elisp

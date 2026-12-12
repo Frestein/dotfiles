@@ -459,14 +459,6 @@ the variable `message-log-max'."
          ("yamir"  "yay -Syy $*")
          ("yaupd"  "yay -Sy $*"))))))
 
-(use-package! esh-autosuggest
-  :when (and (modulep! :term eshell)
-             (modulep! :completion company))
-  :hook (eshell-mode . esh-autosuggest-mode)
-  :config
-  (map! :map eshell-mode-map
-        :i "C-\\" #'esh-autosuggest-complete-word))
-
 (use-package! eshell-atuin
   :when (and (modulep! :term eshell)
              (executable-find "atuin"))
