@@ -8,12 +8,9 @@
 (when (modulep! :editor evil +vimrc)
   (package! vimrc-mode))
 
-(when (modulep! :term eshell)
-  (when (modulep! :completion company)
-    (package! esh-autosuggest))
-
-  (when (executable-find "atuin")
-    (package! eshell-atuin)))
+(when (and (modulep! :term eshell)
+           (executable-find "atuin"))
+  (package! eshell-atuin))
 
 (when (modulep! :lang org)
   (package! org-expose-emphasis-markers)
