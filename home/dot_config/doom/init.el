@@ -1,7 +1,7 @@
 ;;; init.el -*- lexical-binding: t; -*-
 
 (doom! :input
-       reverse-im
+       layout-bindings
 
        :completion
        (corfu +orderless +dabbrev +icons)
