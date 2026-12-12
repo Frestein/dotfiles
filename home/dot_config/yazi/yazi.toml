@@ -18,14 +18,14 @@ image_delay = 0
 
 [opener]
 image = [
-  { for = "linux", run = "swayimg %s", desc = "Swayimg", orphan = true, block = true },
+  { for = "linux", run = "swayimg %s", desc = "Swayimg", orphan = true },
 ]
 
 [open]
 prepend_rules = [
   { mime = "image/{vnd.djvu,x-djvu,djvu}", use = ["open", "reveal"] },
   { mime = "image/*", use = ["image", "open", "reveal"] },
-  { url = "*.fb2", use = ["open", "reveal"] }, # file(1) detects FB2 as text/xml
+  { url = "*.fb2", use = ["open", "reveal"] },  # file(1) detects FB2 as text/xml
 ]
 
 # ===========================================================================

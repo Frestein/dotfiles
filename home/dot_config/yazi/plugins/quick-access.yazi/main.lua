@@ -5,7 +5,7 @@ local ENTRIES = {
 	{ on = "v", desc = "Videos", dir = "~/Videos" },
 	{ on = "m", desc = "Music", dir = "~/Music" },
 	{ on = "c", desc = "Config", dir = "~/.config" },
-	{ on = "C", desc = "Dotfiles", dir = "~/.local/share/chezmoi/dot_config" },
+	{ on = "C", desc = "Dotfiles", dir = "~/.local/share/chezmoi/home/dot_config" },
 	{ on = "p", desc = "Pictures", dir = "~/Pictures" },
 	{ on = "P", desc = "Projects", dir = "~/Projects" },
 	{ on = "M", desc = "Drives", dir = "/mnt" },
