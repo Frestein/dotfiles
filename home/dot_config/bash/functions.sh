@@ -47,11 +47,6 @@ ip-active() {
 	ip -br link show | awk '$2 == "UP" {print $1}'
 }
 
-# Show all network addresses on device
-ip-abbr() {
-	ip -o addr show | awk '{split($4,a,"/"); print a[1]}'
-}
-
 # Create a new directory and enter it
 function mkd() {
 	if [[ "$1" = "" ]]; then
@@ -135,7 +130,7 @@ function yy() {
 
 # pacman
 function paclist() {
-	pacman -Qqe | xargs -I{} -P0 --no-run-if-empty pacman -Qs --color=auto "^{}$"
+	pacman -Qqe | xargs -I{} -P4 --no-run-if-empty pacman -Qs --color=auto "^{}$"
 }
 
 function pacmansignkeys() {

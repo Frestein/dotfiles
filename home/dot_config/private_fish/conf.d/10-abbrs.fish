@@ -119,14 +119,12 @@ if type -q pacman
     abbr -a -- paclst pacman -Qe
     abbr -a -- paclsta "pacman -Qem | awk '{print \$1}' | xargs expac --timefmt=\"%F %T\" \"[%l] \$(printf '\\033[1;35m')%n\$(printf '\\033[0m') \$(printf '\\033[0;37m')(%v)\$(printf '\\033[0m')\" | sort -k3"
     abbr -a -- pacinsd asroot pacman -S --asdeps
-    abbr -a -- pacmir asroot pacman -Syy
     abbr -a -- paclsorphans asroot pacman -Qdt
-    abbr -a -- pacrmorphans asroot pacman -Rs '(pacman -Qtdq)'
+    abbr -a -- pacrmorphans 'pacman -Qtdq | xargs -r asroot pacman -Rs'
     abbr -a -- pacfileupg asroot pacman -Fy
     abbr -a -- pacfiles pacman -F
     abbr -a -- pacls pacman -Ql
     abbr -a -- pacown pacman -Qo
-    abbr -a -- pacupd asroot pacman -Sy
     abbr -a -- pacmanallkeys asroot pacman-key --refresh-keys
 end
 
@@ -149,8 +147,6 @@ if type -q yay
     abbr -a -- yalsta "yay -Qem | awk '{print \$1}' | xargs expac --timefmt=\"%F %T\" \"[%l] \$(printf '\\033[1;35m')%n\$(printf '\\033[0m') \$(printf '\\033[0;37m')(%v)\$(printf '\\033[0m')\" | sort -k3"
     abbr -a -- yaorph yay -Qtd
     abbr -a -- yainsd yay -S --asdeps
-    abbr -a -- yamir yay -Syy
-    abbr -a -- yaupd yay -Sy
 end
 
 # Zapret

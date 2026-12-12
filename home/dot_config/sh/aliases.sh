@@ -7,8 +7,13 @@ case $- in
 esac
 
 # Force XDG paths
-alias wget='wget --hsts-file="$XDG_DATA_HOME/wget-hsts"'
-alias yarn='yarn --use-yarnrc "$XDG_CONFIG_HOME/yarn/config"'
+if command -v wget >/dev/null 2>&1; then
+	alias wget='wget --hsts-file="$XDG_DATA_HOME/wget-hsts"'
+fi
+
+if command -v yarn >/dev/null 2>&1; then
+	alias yarn='yarn --use-yarnrc "$XDG_CONFIG_HOME/yarn/config"'
+fi
 
 # Quick aliases
 alias q='exit'
@@ -24,10 +29,15 @@ if command -v btm >/dev/null 2>&1; then
 fi
 
 alias path='echo "$PATH" | tr ":" " "'
-alias path_list='echo "$PATH" | tr ":" "\n" | sort'
+alias path-list='echo "$PATH" | tr ":" "\n" | sort'
 
 # Translation (trans)
 if command -v trans >/dev/null 2>&1; then
+	if command -v rlwrap >/dev/null 2>&1; then
+		trans() {
+			command rlwrap trans "$@"
+		}
+	fi
 	alias t='trans :ru'
 	alias tt='trans :en'
 	alias tl='trans :ru --shell --brief'
@@ -66,6 +76,8 @@ if command -v emacsclient >/dev/null 2>&1 && command -v emacs >/dev/null 2>&1; t
 	alias ew='emacsclient -nw'
 	if command -v doom >/dev/null 2>&1; then
 		alias dm='doom'
+		alias dms='doom sync --aot'
+		alias dmu='doom upgrade -B --aot'
 	fi
 fi
 
@@ -81,6 +93,9 @@ fi
 # Dotfiles (Chezmoi)
 if command -v chezmoi >/dev/null 2>&1; then
 	alias cz='chezmoi'
+	alias czs='chezmoi status'
+	alias czd='chezmoi diff'
+	alias cza='chezmoi apply'
 fi
 
 # Systemd
@@ -99,6 +114,10 @@ if command -v speedtest-go >/dev/null 2>&1; then
 fi
 
 alias ip-pub='curl -s ifconfig.me'
+ip_addr() {
+	ip -o addr show | awk '{split($4,a,"/"); print a[1]}'
+}
+alias ip-addr='ip_addr'
 
 # Arch Linux: Pacman
 ## Arch-Update (Update helper)
@@ -125,18 +144,16 @@ if command -v pacman >/dev/null 2>&1; then
 	alias pacloc='pacman -Qi'
 	alias paclocs='pacman -Qs'
 	alias pacinsd='asroot pacman -S --asdeps'
-	alias pacmir='asroot pacman -Syy'
 	alias paclsorphans='asroot pacman -Qdt'
 	alias pacfileupg='asroot pacman -Fy'
 	alias pacfiles='pacman -F'
 	alias pacls='pacman -Ql'
 	alias pacown='pacman -Qo'
-	alias pacupd='asroot pacman -Sy'
 	alias pacmanallkeys='asroot pacman-key --refresh-keys'
 
 	# Removing orphan packages
 	pacrmorphans() {
-		asroot pacman -Rs $(pacman -Qtdq)
+		pacman -Qtdq | xargs -r asroot pacman -Rs
 	}
 
 	# List of explicitly installed packages
@@ -164,8 +181,6 @@ if command -v yay >/dev/null 2>&1; then
 	alias yalst='yay -Qe'
 	alias yaorph='yay -Qtd'
 	alias yainsd='yay -S --asdeps'
-	alias yamir='yay -Syy'
-	alias yaupd='yay -Sy'
 
 	yalsta() {
 		yay -Qem | awk '{print $1}' | xargs expac --timefmt="%F %T" "[%l] $(printf '\033[1;35m')%n$(printf '\033[0m') $(printf '\033[0;37m')(%v)$(printf '\033[0m')" | sort -k3
