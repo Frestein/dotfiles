@@ -255,6 +255,33 @@ local function zoom(amount)
 	viewer.scale = scale + amount
 end
 
+local function shell_quote(value)
+	return "'" .. value:gsub("'", "'\\''") .. "'"
+end
+
+local function delete_current_image(mode, permanent)
+	local image = mode.get_image()
+	if not image then
+		return
+	end
+
+	if permanent then
+		local ok, err = os.remove(image.path)
+		if not ok then
+			swayimg.text.status = "Delete failed: " .. tostring(err)
+			return
+		end
+	else
+		local ok, _, code = os.execute("trash-put -- " .. shell_quote(image.path))
+		if ok ~= true and ok ~= 0 then
+			swayimg.text.status = "Delete failed: trash-put exited with code " .. tostring(code or "unknown")
+			return
+		end
+	end
+
+	swayimg.imagelist.remove(image.path)
+end
+
 -- ============================================================================
 -- Viewer mode key bindings
 -- ============================================================================
@@ -405,18 +432,10 @@ viewer.on_key("r", function()
 	viewer.reload()
 end)
 viewer.on_key("Delete", function()
-	local img = viewer.get_image()
-	if img then
-		os.execute('trash-put "' .. img.path .. '"')
-		viewer.open("next")
-	end
+	delete_current_image(viewer, false)
 end)
 viewer.on_key("Shift+Delete", function()
-	local img = viewer.get_image()
-	if img then
-		os.execute('rm -f "' .. img.path .. '"')
-		viewer.open("next")
-	end
+	delete_current_image(viewer, true)
 end)
 viewer.on_key("q", function()
 	swayimg.exit()
@@ -566,18 +585,10 @@ slideshow.on_key("F1", function()
 end)
 
 slideshow.on_key("Delete", function()
-	local img = swayimg.slideshow.get_image()
-	if img then
-		os.execute('trash-put "' .. img.path .. '"')
-		slideshow.open("next")
-	end
+	delete_current_image(slideshow, false)
 end)
 slideshow.on_key("Shift+Delete", function()
-	local img = swayimg.slideshow.get_image()
-	if img then
-		os.execute('rm -f "' .. img.path .. '"')
-		slideshow.open("next")
-	end
+	delete_current_image(slideshow, true)
 end)
 slideshow.on_key("Return", function()
 	swayimg.mode = "viewer"
@@ -672,16 +683,10 @@ gallery.on_key("Minus", function()
 	change_thumbnail_size(-20)
 end)
 gallery.on_key("Delete", function()
-	local img = gallery.get_image()
-	if img then
-		os.execute('trash-put "' .. img.path .. '"')
-	end
+	delete_current_image(gallery, false)
 end)
 gallery.on_key("Shift+Delete", function()
-	local img = gallery.get_image()
-	if img then
-		os.execute('rm -f "' .. img.path .. '"')
-	end
+	delete_current_image(gallery, true)
 end)
 gallery.on_key("q", function()
 	swayimg.exit()
