@@ -1,5 +1,12 @@
 local fs = require "utils.fs"
 
+local function find_selene_config(filename)
+	return vim.fs.find({ "selene.toml", ".selene.toml" }, {
+		path = vim.fs.dirname(filename),
+		upward = true,
+	})[1]
+end
+
 local plugins = {
 	recommended = function()
 		return LazyVim.extras.wants {
@@ -23,8 +30,17 @@ local plugins = {
 			linters = {
 				selene = {
 					condition = function(ctx)
-						return vim.fs.find({ "selene.toml" }, { path = ctx.filename, upward = true })[1]
+						return find_selene_config(ctx.filename) ~= nil
 					end,
+					args = {
+						"--config",
+						function()
+							return find_selene_config(vim.api.nvim_buf_get_name(0)) or "selene.toml"
+						end,
+						"--display-style",
+						"json",
+						"-",
+					},
 				},
 			},
 		},
