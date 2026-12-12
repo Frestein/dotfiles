@@ -984,7 +984,7 @@ With a prefix argument, prompt for the clipboard MIME type."
               ("v" ,(xdg-user-dir "VIDEOS")             "Videos")
               ("m" ,(xdg-user-dir "MUSIC")              "Music")
               ("c" ,(getenv "XDG_CONFIG_HOME")          "Config")
-              ("C" "~/.local/share/chezmoi/dot_config/" "Dotfiles")
+              ("C" "~/.local/share/chezmoi/home/dot_config/" "Dotfiles")
               ("p" ,(xdg-user-dir "PICTURES")           "Pictures")
               ("P" "~/Projects/"                        "Projects")
               ("M" "/mnt/"                              "Drives")))
