@@ -18,7 +18,6 @@ return {
 	{ "chrisgrieser/nvim-various-textobjs",          optional = true, cond = is_not_man_mode },
 	{ "nvim-mini/mini.ai",                         optional = true, cond = is_not_man_mode },
 	{ "nvim-mini/mini.align",                      optional = true, cond = is_not_man_mode },
-	{ "nvim-mini/mini.files",                      optional = true, cond = is_not_man_mode },
 	{ "nvim-mini/mini.move",                       optional = true, cond = is_not_man_mode },
 	{ "nvim-mini/mini.operators",                  optional = true, cond = is_not_man_mode },
 	{ "nvim-mini/mini.pairs",                      optional = true, cond = is_not_man_mode },
@@ -33,7 +32,6 @@ return {
 	{ "nvim-treesitter/nvim-treesitter-context",     optional = true, cond = is_not_man_mode },
 	{ "nvim-treesitter/nvim-treesitter-textobjects", optional = true, cond = is_not_man_mode },
 	{ "nvim-zh/colorful-winsep.nvim",                optional = true, cond = is_not_man_mode },
-	{ "tzachar/highlight-undo.nvim",                 optional = true, cond = is_not_man_mode },
 
 	{
 		"LazyVim/LazyVim",

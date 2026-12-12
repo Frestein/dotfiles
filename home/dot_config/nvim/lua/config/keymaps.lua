@@ -10,10 +10,6 @@ local function unmap_defaults(config)
 		["plugins.extras.keys.lazy-extended"] = {
 			{ mode = "n", key = "<leader>l" },
 		},
-		["plugins.extras.keys.bufferline.focus-left-or-right"] = {
-			{ mode = "n", key = "H" },
-			{ mode = "n", key = "L" },
-		},
 		["plugins.extras.util.magit"] = {
 			{ mode = "n", key = "<leader>gG" },
 		},
