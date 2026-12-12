@@ -1,5 +1,32 @@
 local lsp = vim.g.lazyvim_python_lsp or "pyright"
 
+local settings
+if lsp == "ty" then
+	settings = {
+		ty = {
+			diagnosticMode = "workspace",
+		},
+	}
+elseif lsp == "basedpyright" then
+	settings = {
+		basedpyright = {
+			analysis = {
+				diagnosticMode = "workspace",
+				typeCheckingMode = "off",
+			},
+		},
+	}
+else
+	settings = {
+		python = {
+			analysis = {
+				diagnosticMode = "workspace",
+				typeCheckingMode = "off",
+			},
+		},
+	}
+end
+
 return {
 	recommended = function()
 		return LazyVim.extras.wants {
@@ -18,19 +45,13 @@ return {
 	{
 		"neovim/nvim-lspconfig",
 		optional = true,
-		opts = function()
-			vim.lsp.enable(lsp)
-			vim.lsp.config(lsp, {
-				settings = {
-					[lsp] = {
-						analysis = {
-							diagnosticMode = "workspace",
-							typeCheckingMode = "off",
-						},
-					},
+		opts = {
+			servers = {
+				[lsp] = {
+					settings = settings,
 				},
-			})
-		end,
+			},
+		},
 	},
 
 	{
