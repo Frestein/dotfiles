@@ -51,7 +51,7 @@ autocmd({ "BufNewFile", "BufRead" }, {
 autocmd("VimEnter", {
 	group = augroup "spell",
 	callback = function()
-		for _, file in ipairs(vim.fn.glob("~/.config/nvim/spell/*.add", true, 1)) do
+		for _, file in ipairs(vim.fn.glob(vim.fn.stdpath "config" .. "/spell/*.add", true, 1)) do
 			local spl_file = file .. ".spl"
 			if
 				vim.fn.filereadable(file)

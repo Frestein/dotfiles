@@ -49,8 +49,6 @@ o.infercase = true
 --- Folds ---
 o.foldlevelstart = 99
 o.foldlevel = 99
-o.foldmethod = "expr"
-o.foldexpr = "nvim_treesitter#foldexpr()"
 
 --- Swap ---
 o.swapfile = false
