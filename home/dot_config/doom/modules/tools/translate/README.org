@@ -5,9 +5,9 @@
 
 * Description :unfold:
 Translate text with =gt= and the Google engine between English and Russian.
-Word, sentence and paragraph translators are predefined with buffer and
-in-place renderers, results open in a side popup, and a leader menu is exposed
-under ~SPC T~.
+Two presets are predefined: =google= for popup or overlay display and
+=google-replace= for in-place replacement. Results open in a side popup, and a
+leader menu is exposed under ~SPC T~.
 
 ** Maintainers
 - [[codeberg:Frestein]]
