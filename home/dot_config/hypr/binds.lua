@@ -97,7 +97,6 @@ local term = "footclient"
 local term_calc = "footclient -T 'footclient-center-half-float-calc' qalc"
 local term_top = "footclient -T 'footclient-center-half-float-top' btm -b --hide_avg_cpu"
 local term_yazi = "footclient -T 'footclient-center-half-float-yazi' yazi"
-local term_youtube = "footclient -T 'footclient-center-half-float-yt' yt-x"
 
 -- Dmenu
 local dmenu_launcher = "fuzzel -p ' ' -l 15"
@@ -188,7 +187,6 @@ hl.define_submap("scratchpad", "reset", function()
 	hl.bind("SHIFT + T", hl.dsp.workspace.toggle_special "telegram")
 	hl.bind("D", hl.dsp.workspace.toggle_special "discord")
 	hl.bind("N", hl.dsp.workspace.toggle_special "elfeed")
-	hl.bind("Y", hl.dsp.workspace.toggle_special "youtube")
 	hl.bind("F", hl.dsp.workspace.toggle_special "yazi")
 	hl.bind("A", hl.dsp.workspace.toggle_special "agenda")
 	hl.bind("S", hl.dsp.workspace.toggle_special "scratch")
@@ -205,7 +203,6 @@ local special_autostart = {
 	["special:telegram"] = telegram,
 	["special:discord"] = discord,
 	["special:elfeed"] = emacs_elfeed,
-	["special:youtube"] = term_youtube,
 	["special:yazi"] = term_yazi,
 	["special:agenda"] = emacs_agenda,
 	["special:scratch"] = emacs_scratch,

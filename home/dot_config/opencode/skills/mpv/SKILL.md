@@ -51,8 +51,7 @@ do not disable them to "clean up" state.
 - Streaming uses `ytdl-raw-options = cookies-from-browser=chromium:~/.local/share/qutebrowser`
   and a restrictive `ytdl-format`. Keep the qutebrowser path in sync with the
   browser profile; see the `yt-dlp` and `qutebrowser` skills. `yt-dlp` options
-  in `~/.config/yt-dlp/config` and `CONFIG_BROWSER` in `~/.config/yt-x/config`
-  use the same pattern. Edit the yt-x template, not its generated target.
+  in `~/.config/yt-dlp/config` use the same browser profile pattern.
 
 ## Verification
 

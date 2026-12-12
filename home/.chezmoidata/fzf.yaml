@@ -1,4 +1,4 @@
-# Shared fzf styling used by fish, bash and yt-x configs.
+# Shared fzf styling used by fish and bash configs.
 fzf:
   colors:
     - "fg:#ebdbb2"
