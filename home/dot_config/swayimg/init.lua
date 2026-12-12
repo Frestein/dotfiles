@@ -177,7 +177,7 @@ local viewer_help = table.concat({
 	"s  Slideshow    f  Fullscreen",
 	"a  Antialiasing    b  Background",
 	"n  Stop animation    t  Text",
-	"r  Reload    d/D  Next/prev directory",
+	"r  Reload    Ctrl+d/Ctrl+Shift+d  Next/prev directory",
 	"Shift+r  Random    o/O  Next/previous frame",
 	"Return  Gallery",
 	"[  Rotate CCW    ]  Rotate CW",
@@ -186,7 +186,7 @@ local viewer_help = table.concat({
 	"z/Z  Fit/fill    0  Real size",
 	"Backspace  Optimal    Alt+p  Center",
 	"Alt+z  Keep scale    Alt+s  Optimal",
-	"Delete  Trash    Shift+Delete  Delete",
+	"d/Delete  Trash    D/Shift+Delete  Delete (confirm)",
 	"q  Quit",
 }, "\n")
 
@@ -197,11 +197,11 @@ local slideshow_help = table.concat({
 	"Space  Pause/resume",
 	"s  Stop slideshow    f  Fullscreen",
 	"a  Antialiasing    b  Background",
-	"d/D  Next/prev directory    Shift+r  Random",
+	"Ctrl+d/Ctrl+Shift+d  Next/prev directory    Shift+r  Random",
 	"[  Rotate CCW    ]  Rotate CW",
 	"m/M  Flip vertical/horizontal",
 	"t  Text    Return  Viewer",
-	"Delete  Trash    Shift+Delete  Delete",
+	"d/Delete  Trash    D/Shift+Delete  Delete (confirm)",
 	"q  Quit",
 }, "\n")
 
@@ -213,7 +213,7 @@ local gallery_help = table.concat({
 	"f  Fullscreen    a  Antialiasing",
 	"+/-  Thumbnail size    t  Text",
 	"r  Reload",
-	"Delete  Trash    Shift+Delete  Delete",
+	"d/Delete  Trash    D/Shift+Delete  Delete (confirm)",
 	"q  Quit",
 }, "\n")
 
@@ -413,8 +413,8 @@ local viewer_nav_bindings = {
 	["Shift+Space"] = "prev",
 	Space = "next",
 	["Shift+r"] = "random",
-	["Shift+d"] = "prev_dir",
-	d = "next_dir",
+	["Ctrl+Shift+d"] = "prev_dir",
+	["Ctrl+d"] = "next_dir",
 }
 
 for key, direction in pairs(viewer_nav_bindings) do
@@ -518,6 +518,8 @@ end)
 viewer.on_key("r", function()
 	viewer.reload()
 end)
+bind_delete(viewer, "d", false)
+bind_delete(viewer, "Shift+d", true)
 bind_delete(viewer, "Delete", false)
 bind_delete(viewer, "Shift+Delete", true)
 viewer.on_key("q", function()
@@ -593,8 +595,8 @@ local slideshow_nav_bindings = {
 	k = "prev",
 	l = "next",
 	["Shift+r"] = "random",
-	["Shift+d"] = "prev_dir",
-	d = "next_dir",
+	["Ctrl+Shift+d"] = "prev_dir",
+	["Ctrl+d"] = "next_dir",
 }
 
 for key, direction in pairs(slideshow_nav_bindings) do
@@ -634,6 +636,8 @@ slideshow.on_key("F1", function()
 	show_help(slideshow_help)
 end)
 
+bind_delete(slideshow, "d", false)
+bind_delete(slideshow, "Shift+d", true)
 bind_delete(slideshow, "Delete", false)
 bind_delete(slideshow, "Shift+Delete", true)
 slideshow.on_key("Return", function()
@@ -705,6 +709,8 @@ end)
 gallery.on_key("Minus", function()
 	change_thumbnail_size(-20)
 end)
+bind_delete(gallery, "d", false)
+bind_delete(gallery, "Shift+d", true)
 bind_delete(gallery, "Delete", false)
 bind_delete(gallery, "Shift+Delete", true)
 gallery.on_key("q", function()
