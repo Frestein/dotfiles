@@ -1,5 +1,4 @@
---buffer-size 4096
---concurrent-fragments 4
---sub-langs en.*,ru
---extractor-args "youtubepot-bgutilscript:server_home=$HOME/Tools/bgutil-ytdlp-pot-provider"
+# The chezmoi external installs the upstream server/ contents here.
+--extractor-args "youtubepot-bgutilscript:server_home=~/Tools/bgutil-ytdlp-pot-provider"
+
 --cookies-from-browser chromium:~/.local/share/qutebrowser
