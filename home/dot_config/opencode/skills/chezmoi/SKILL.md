@@ -61,7 +61,6 @@ structure cover the rest.
 | `~/.config/qutebrowser/greasemonkey/advanced-content-blocker.user.js` | `home/dot_config/private_qutebrowser/greasemonkey/private_advanced-content-blocker.user.js.tmpl` |
 | `~/.config/tridactyl/searchengines`                                   | `home/dot_config/tridactyl/searchengines.tmpl` (generated)                                       |
 | `~/.config/mpv/shaders`                                               | `home/dot_config/mpv/symlink_shaders` (symlink)                                                  |
-| `~/.config/yt-x/config`                                               | `home/dot_config/yt-x/config.tmpl` (generated)                                                   |
 | `~/.local/libexec/askpass`                                            | `home/dot_local/libexec/executable_askpass`                                                      |
 | `~/.config/authinfo`                                                  | `home/dot_config/private_authinfo.tmpl` (target is sensitive)                                    |
 

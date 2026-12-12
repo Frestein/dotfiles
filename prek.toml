@@ -9,7 +9,7 @@ rev = "v4.5.0"
 [[repos.hooks]]
 id = "conventional-pre-commit"
 stages = ["commit-msg"]
-args = ["--scopes=arch-update,atuin,bash,bottom,chezmoi,cliphist,conky,cups,discord,dmenu,emacs,enchant,fastfetch,firefox,fish,fontconfig,foot,fzf,git,gnupg,gopass,gsr,handlr,hyprland,isync,jamesdsp,kanata,kvantum,mako,mangohud,mime,mpv,msmtp,nvchecker,nvim,oh-my-posh,opencode,pacman,pipewire,pulse,qalc,qt6ct,qutebrowser,rclone,rg,satty,scripts,shell,ssh,sudo,swayimg,systemd,telegram,termfilechooser,tridactyl,typst,udiskie,uwsm,vibe,war-thunder,waybar,waypaper,xdg,xonsh,yarn,yay,yazi,yt-dlp,yt-x,ytm,zapret,zathura,zoxide"]
+args = ["--scopes=arch-update,atuin,bash,bottom,chezmoi,cliphist,conky,cups,discord,dmenu,emacs,enchant,fastfetch,firefox,fish,fontconfig,foot,fzf,git,gnupg,gopass,gsr,handlr,hyprland,isync,jamesdsp,kanata,kvantum,mako,mangohud,mime,mpv,msmtp,nvchecker,nvim,oh-my-posh,opencode,pacman,pipewire,pulse,qalc,qt6ct,qutebrowser,rclone,rg,satty,scripts,shell,ssh,sudo,swayimg,systemd,telegram,termfilechooser,tridactyl,typst,udiskie,uwsm,vibe,war-thunder,waybar,waypaper,xdg,xonsh,yarn,yay,yazi,yt-dlp,ytm,zapret,zathura,zoxide"]
 
 [[repos]]
 repo = "https://github.com/pre-commit/pre-commit-hooks"

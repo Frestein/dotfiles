@@ -301,7 +301,7 @@ the variable `message-log-max'."
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
 
   (after! em-term
-    (dolist (cmd '("btm" "btop" "cha" "yt-x" "yazi" "journalctl" "fzf" "tv" "hx" "helix"))
+    (dolist (cmd '("btm" "btop" "cha" "yazi" "journalctl" "fzf" "tv" "hx" "helix"))
       (add-to-list 'eshell-visual-commands cmd))))
 
 (when (modulep! :term eshell)

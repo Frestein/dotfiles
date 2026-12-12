@@ -72,8 +72,6 @@
 .config/yazi/plugins/**/.stylua.toml
 .config/yazi/plugins/**/assets/
 .config/yazi/plugins/**/tests/
-.config/yt-x/extensions
-.config/yt-x/*.json
 .config/pavucontrol.ini
 .config/QtProject.conf
 .config/syncthingtray.ini
