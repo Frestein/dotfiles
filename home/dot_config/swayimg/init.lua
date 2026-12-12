@@ -59,6 +59,8 @@ local function apply_image_background()
 	end
 end
 
+apply_image_background()
+
 local function toggle_image_background()
 	white_background = not white_background
 	apply_image_background()
@@ -70,7 +72,6 @@ end
 -- ============================================================================
 -- Background & transparency
 swayimg.viewer.set_window_background(0xff282828)
-swayimg.viewer.set_image_chessboard(chessboard_size, chessboard_color1, chessboard_color2)
 
 -- Scale, position, antialiasing
 swayimg.antialiasing = true
@@ -114,7 +115,6 @@ local slideshow_paused = false
 
 swayimg.slideshow.timeout = slideshow_timeout
 swayimg.slideshow.set_window_background(0xff282828)
-swayimg.slideshow.set_image_chessboard(chessboard_size, chessboard_color1, chessboard_color2)
 swayimg.slideshow.default_scale = "optimal"
 swayimg.slideshow.default_position = "center"
 swayimg.slideshow.loop = true
@@ -524,9 +524,6 @@ viewer.on_scroll(function(kmods, horizontal, vertical)
 			viewer.open("next")
 		end
 	end
-end)
-viewer.on_mouse("MouseLeft", function()
-	viewer.drag_button = "MouseLeft"
 end)
 viewer.on_mouse("MouseSide", function()
 	viewer.open("prev")
