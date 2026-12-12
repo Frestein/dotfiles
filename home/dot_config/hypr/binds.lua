@@ -223,7 +223,7 @@ hl.on("workspace.created", function(ws)
 end)
 
 -- Applets
-hl.bind("CTRL + F1", hl.dsp.exec_cmd("pkill fuzzel || " .. with_en_layout(dmenu_launcher)))
+hl.bind("Super_L", hl.dsp.exec_cmd("pkill fuzzel || " .. with_en_layout(dmenu_launcher)), { release = true })
 hl.bind("SUPER + X", hl.dsp.exec_cmd("pkill fuzzel || " .. with_en_layout(dmenu_clipboard)))
 
 hl.bind("SUPER + A", hl.dsp.submap "applets")
