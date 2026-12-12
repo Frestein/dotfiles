@@ -148,4 +148,5 @@ git update-index --skip-worktree -- \
 (`.chezmoiscripts/linux/arch/run_onchange_01-install-arch-packages.sh.tmpl`)
 and the `get-packages-list` helper are a deprecated proof of concept. They are
 not the source of truth for installed packages and are not used in practice.
-Do not rely on them or extend them; the package workflow needs to be rewritten.
+Never modify any of them, even to remove an entry for software that is being
+deleted. The package workflow needs to be rewritten.
