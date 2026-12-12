@@ -2,6 +2,7 @@ status is-interactive; or exit
 
 # Environments
 set -gx SHELL /usr/bin/fish
+set -gx SUDO_PROMPT (tput setaf 3)"[sudo]"(tput sgr0)" password for "(tput setaf 10)"%p"(tput sgr0)": "
 
 # Generate LS_COLORS
 if type -q vivid
