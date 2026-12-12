@@ -290,6 +290,54 @@ local function delete_current_image(mode, permanent)
 	swayimg.imagelist.remove(image.path)
 end
 
+local delete_confirmation_timeout = 5
+local delete_generation = 0
+local pending_delete = nil
+
+local function request_delete_confirmation(mode, permanent)
+	local image = mode.get_image()
+	if not image then
+		pending_delete = nil
+		return
+	end
+
+	if
+		pending_delete
+		and pending_delete.mode == mode
+		and pending_delete.path == image.path
+		and pending_delete.permanent == permanent
+	then
+		pending_delete = nil
+		delete_generation = delete_generation + 1
+		delete_current_image(mode, permanent)
+		return
+	end
+
+	delete_generation = delete_generation + 1
+	local generation = delete_generation
+	pending_delete = {
+		mode = mode,
+		path = image.path,
+		permanent = permanent,
+	}
+
+	swayimg.text.status_timeout = delete_confirmation_timeout
+	swayimg.text.status = "Press again to " .. (permanent and "permanently delete " or "trash ") .. image.path
+	swayimg.text.status_timeout = status_timeout
+
+	swayimg.defer(delete_confirmation_timeout, function()
+		if delete_generation == generation then
+			pending_delete = nil
+		end
+	end)
+end
+
+local function bind_delete(mode, key, permanent)
+	mode.on_key(key, function()
+		request_delete_confirmation(mode, permanent)
+	end)
+end
+
 local function start_slideshow()
 	slideshow_paused = false
 	swayimg.slideshow.timeout = slideshow_timeout
@@ -470,12 +518,8 @@ end)
 viewer.on_key("r", function()
 	viewer.reload()
 end)
-viewer.on_key("Delete", function()
-	delete_current_image(viewer, false)
-end)
-viewer.on_key("Shift+Delete", function()
-	delete_current_image(viewer, true)
-end)
+bind_delete(viewer, "Delete", false)
+bind_delete(viewer, "Shift+Delete", true)
 viewer.on_key("q", function()
 	swayimg.exit()
 end)
@@ -590,12 +634,8 @@ slideshow.on_key("F1", function()
 	show_help(slideshow_help)
 end)
 
-slideshow.on_key("Delete", function()
-	delete_current_image(slideshow, false)
-end)
-slideshow.on_key("Shift+Delete", function()
-	delete_current_image(slideshow, true)
-end)
+bind_delete(slideshow, "Delete", false)
+bind_delete(slideshow, "Shift+Delete", true)
 slideshow.on_key("Return", function()
 	swayimg.mode = "viewer"
 end)
@@ -665,12 +705,8 @@ end)
 gallery.on_key("Minus", function()
 	change_thumbnail_size(-20)
 end)
-gallery.on_key("Delete", function()
-	delete_current_image(gallery, false)
-end)
-gallery.on_key("Shift+Delete", function()
-	delete_current_image(gallery, true)
-end)
+bind_delete(gallery, "Delete", false)
+bind_delete(gallery, "Shift+Delete", true)
 gallery.on_key("q", function()
 	swayimg.exit()
 end)
