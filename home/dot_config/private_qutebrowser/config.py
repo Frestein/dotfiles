@@ -29,6 +29,9 @@ from qutebrowser.config.configfiles import ConfigAPI  # noqa: E402, F401
 c: ConfigContainer = c  # noqa: F821 pylint: disable=E0602,C0103
 config: ConfigAPI = config  # noqa: F821 pylint: disable=E0602,C0103
 
+# Load autoconfig first so this file takes precedence.
+config.load_autoconfig()
+
 # ---------------------------------------------------------------------------
 # Web-sites errors
 # ---------------------------------------------------------------------------
@@ -61,10 +64,6 @@ config.set("content.javascript.enabled", True, "chrome-devtools://*")
 config.set("content.javascript.enabled", True, "devtools://*")
 config.set("content.javascript.enabled", True, "chrome://*/*")
 config.set("content.javascript.enabled", True, "qute://*/*")
-
-userscripts = config.datadir / "userscripts"
-config.set("content.local_content_can_access_remote_urls", True, f"file://{userscripts}/*")
-config.set("content.local_content_can_access_file_urls", False, f"file://{userscripts}/*")
 
 # fmt: on
 
@@ -118,8 +117,6 @@ c.content.blocking.adblock.lists = [
 # ===========================================================================
 # General settings
 # ===========================================================================
-
-config.load_autoconfig()
 
 # ---------------------------------------------------------------------------
 # UI / Behavior
@@ -204,7 +201,7 @@ c.fileselect.folder.command = yazi_chooser
 # Editor
 # ---------------------------------------------------------------------------
 
-c.editor.command = ["emacsclient", "-nc", "+{line}:{column}", "{file}"]
+c.editor.command = ["emacsclient", "-c", "+{line}:{column}", "{file}"]
 
 # c.editor.command = ["xdg-terminal-exec", "nvim", "{file}", "-c", "normal {line}G{column0}l"]
 
