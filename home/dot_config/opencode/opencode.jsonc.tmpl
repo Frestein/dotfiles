@@ -207,8 +207,6 @@
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/emacs/.local/etc/eshell/history", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:{{ .chezmoi.homeDir }}/.config/emacs/.local/etc/eshell/history", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*eshell*history*", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.local/share/xonsh/history_json/*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*/xonsh/history_json/*", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.local/share/atuin/history.db*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*/atuin/history.db*", "effect": "deny" },
     { "action": "tool.use", "resource": "read:{{ .chezmoi.homeDir }}/.config/atuin/*", "effect": "deny" },

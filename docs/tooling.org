@@ -76,7 +76,6 @@ scopes = [
   "waybar",
   "waypaper",
   "xdg",
-  "xonsh",
   "yarn",
   "yay",
   "yazi",
