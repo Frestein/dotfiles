@@ -231,11 +231,11 @@ hl.on("workspace.created", function(ws)
 end)
 
 -- Applets
-hl.bind("Super_L", hl.dsp.exec_cmd("pkill fuzzel || " .. with_en_layout(dmenu_launcher)), { release = true })
 hl.bind("SUPER + X", hl.dsp.exec_cmd("pkill fuzzel || " .. with_en_layout(dmenu_clipboard)))
 
 hl.bind("SUPER + A", hl.dsp.submap "applets")
 hl.define_submap("applets", function()
+	hl.bind("L", reset_then(hl.dsp.exec_cmd("pkill fuzzel || " .. with_en_layout(dmenu_launcher))))
 	hl.bind("Z", reset_then(hl.dsp.exec_cmd(with_en_layout(dmenu_pass))))
 	hl.bind("F", reset_then(hl.dsp.exec_cmd(with_en_layout(dmenu_files))))
 	hl.bind("R", reset_then(hl.dsp.exec_cmd(with_en_layout(dmenu_launch_as_root))))
