@@ -109,7 +109,10 @@ swayimg.viewer.text = {
 -- ============================================================================
 -- Slideshow mode
 -- ============================================================================
-swayimg.slideshow.timeout = 5
+local slideshow_timeout = 5
+local slideshow_paused = false
+
+swayimg.slideshow.timeout = slideshow_timeout
 swayimg.slideshow.set_window_background(0xff282828)
 swayimg.slideshow.set_image_chessboard(chessboard_size, chessboard_color1, chessboard_color2)
 swayimg.slideshow.default_scale = "optimal"
@@ -188,7 +191,7 @@ local slideshow_help = table.concat({
 	"F1  Show this help",
 	"h/j/k/l  Previous/next image",
 	"g/G  First/last image",
-	"Space  Pause",
+	"Space  Pause/resume",
 	"s  Stop slideshow    f  Fullscreen",
 	"a  Antialiasing    b  Background",
 	"[  Rotate CCW    ]  Rotate CW",
@@ -282,6 +285,50 @@ local function delete_current_image(mode, permanent)
 	swayimg.imagelist.remove(image.path)
 end
 
+local function start_slideshow()
+	slideshow_paused = false
+	swayimg.slideshow.timeout = slideshow_timeout
+	swayimg.mode = "slideshow"
+	swayimg.text.status = "Slide show started"
+end
+
+local function stop_slideshow()
+	slideshow_paused = false
+	swayimg.slideshow.timeout = slideshow_timeout
+	swayimg.mode = "viewer"
+	swayimg.text.status = "Slide show stopped"
+end
+
+local function restart_slideshow_timer()
+	local image = swayimg.slideshow.get_image()
+	if not image then
+		return
+	end
+
+	local frame = swayimg.slideshow.frame
+	local scale = swayimg.slideshow.scale
+	local position = swayimg.slideshow.get_position()
+	local animation = swayimg.slideshow.animation
+
+	if swayimg.slideshow.open("next") then
+		swayimg.slideshow.open("prev")
+	else
+		swayimg.slideshow.reload()
+	end
+
+	swayimg.slideshow.frame = frame
+	swayimg.slideshow.scale = scale
+	swayimg.slideshow.set_abs_position(position.x, position.y)
+	swayimg.slideshow.animation = animation
+end
+
+local function toggle_slideshow_pause()
+	slideshow_paused = not slideshow_paused
+	swayimg.slideshow.timeout = slideshow_paused and 0 or slideshow_timeout
+	restart_slideshow_timer()
+	swayimg.text.status = slideshow_paused and "Slide show paused" or "Slide show resumed"
+end
+
 -- ============================================================================
 -- Viewer mode key bindings
 -- ============================================================================
@@ -341,8 +388,7 @@ end)
 
 -- Special actions
 viewer.on_key("s", function()
-	swayimg.mode = "slideshow"
-	swayimg.text.status = "Slide show started"
+	start_slideshow()
 end)
 viewer.on_key("n", function()
 	viewer.animation = false
@@ -549,12 +595,10 @@ slideshow.on_key("d", function()
 	slideshow.open("next_dir")
 end)
 slideshow.on_key("Space", function()
-	swayimg.slideshow.timeout = 0 -- pause (timeout 0 stops timer)
-	swayimg.text.status = "Slide show paused"
+	toggle_slideshow_pause()
 end)
 slideshow.on_key("s", function()
-	swayimg.mode = "viewer"
-	swayimg.text.status = "Slide show stopped"
+	stop_slideshow()
 end)
 slideshow.on_key("f", function()
 	swayimg.fullscreen = not swayimg.fullscreen
@@ -652,8 +696,7 @@ gallery.on_key("Next", function()
 	gallery.select("pgdown")
 end)
 gallery.on_key("s", function()
-	swayimg.mode = "slideshow"
-	swayimg.text.status = "Slide show started"
+	start_slideshow()
 end)
 gallery.on_key("f", function()
 	swayimg.fullscreen = not swayimg.fullscreen
