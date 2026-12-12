@@ -12,7 +12,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 		os.exit(1)
 	end
 end
-vim.o.rtp = lazypath .. "," .. vim.o.rtp
+vim.opt.rtp:prepend(lazypath)
 
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "lazy",
