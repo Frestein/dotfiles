@@ -1,20 +1,20 @@
 # vim filetype=sh
 
+# Login-shell environment; graphical sessions use environment.d.
+
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$UID}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 export XDG_PICTURES_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}"
-export XDG_SCREENSHOTS_DIR="$XDG_PICTURES_DIR/screenshots"
-export XDG_WALLPAPERS_DIR="$XDG_PICTURES_DIR/wallpapers"
+export XDG_SCREENSHOTS_DIR="${XDG_SCREENSHOTS_DIR:-$XDG_PICTURES_DIR/screenshots}"
+export XDG_WALLPAPERS_DIR="${XDG_WALLPAPERS_DIR:-$XDG_PICTURES_DIR/wallpapers}"
 
 export BUN_HOME="$XDG_DATA_HOME/bun"
 export CARGO_HOME="$XDG_DATA_HOME/cargo"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 export GOPATH="$XDG_DATA_HOME/go"
-
-export CHEZMOIROOT="$(chezmoi source-path)"
 
 # Prepend a directory to PATH unless it is already present.
 path_prepend() {
@@ -35,17 +35,17 @@ done
 unset dir
 export PATH
 
-export SCREENRC="$XDG_CONFIG_HOME/screen/screenrc"
+if command -v chezmoi >/dev/null 2>&1; then
+	CHEZMOIROOT="$(chezmoi source-path)"
+	export CHEZMOIROOT
+fi
+
 export EMACSDIR="$XDG_CONFIG_HOME/emacs"
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
 export PASSWORD_STORE_DIR="$XDG_DATA_HOME/gopass/stores/root"
 export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
-export RENPY_PATH_TO_SAVES="$XDG_DATA_HOME/renpy"
 export WINEPREFIX="$XDG_DATA_HOME/wine"
 export PYTHONSTARTUP="$XDG_CONFIG_HOME/python/pythonrc"
-export _JAVA_OPTIONS=-Djava.util.prefs.userRoot="$XDG_CONFIG_HOME/java"
-export NUGET_PACKAGES="$XDG_CACHE_HOME/NuGetPackages"
-export DOTNET_CLI_HOME="$XDG_DATA_HOME/dotnet"
 export RLWRAP_HOME="$XDG_DATA_HOME/rlwrap"
 export CUPS_CONFIG_DIR="$XDG_CONFIG_HOME/cups"
 export CUPS_CACHE_DIR="$XDG_CACHE_HOME/cups"
@@ -53,7 +53,8 @@ export CUPS_DATA_DIR="$XDG_DATA_HOME/cups"
 
 export GNUPGHOME="$XDG_DATA_HOME/gnupg"
 if tty -s; then
-	export GPG_TTY="$(tty)"
+	GPG_TTY="$(tty)"
+	export GPG_TTY
 else
 	unset GPG_TTY
 fi
@@ -76,9 +77,6 @@ export LESS='-i -M -F'
 
 export BAT_THEME=gruvbox-dark
 export RIPGREP_CONFIG_PATH="${RIPGREP_CONFIG_PATH:-$XDG_CONFIG_HOME/ripgrep/ripgreprc}"
-
-export DOTNET_CLI_TELEMETRY_OPTOUT="1"
-export POWERSHELL_TELEMETRY_OPTOUT="1"
 
 export DMENU="fuzzel -d --minimal-lines"
 
