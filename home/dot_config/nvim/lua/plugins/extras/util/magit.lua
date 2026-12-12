@@ -1,6 +1,6 @@
 local function open_magit()
 	local cwd = vim.fn.getcwd()
-	local output = vim.fn.system({ "git", "-C", cwd, "rev-parse", "--is-inside-work-tree" })
+	local output = vim.fn.system { "git", "-C", cwd, "rev-parse", "--is-inside-work-tree" }
 	if vim.v.shell_error ~= 0 or vim.trim(output) ~= "true" then
 		Snacks.notify.warn("Not in a git repository: " .. cwd, { title = "Magit" })
 		return
