@@ -53,8 +53,9 @@ stored separately and encrypted in the source state.
 The template reads the rules source with =include= and, once the source has
 been encrypted, pipes it through =decrypt=. =fromJson= turns the text into a
 map whose keys generate the =@match= lines, so no domain is ever written into
-the public template. The raw JSON text becomes =const filterRules= in the
-rendered script.
+the public template. Keys may start with =*.=; the generated script matches
+both the host and its subdomains. The raw JSON text becomes =const filterRules=
+in the rendered script.
 
 =chezmoi apply= produces the target userscript with the rules embedded. The
 picker is a separate userscript with a wildcard =@match=, so it can run on any

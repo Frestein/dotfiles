@@ -11,11 +11,13 @@
 // ==UserScript==
 // @name         Advanced Content Blocker
 // @namespace    http://tampermonkey.net/
-// @version      2.1.0
+// @version      2.2.0
 // @description  Hides site-specific elements with CSS
 // @author       Frestein (fresteinart@gmail.com)
 {{- range $host, $selectors := $rules }}
-// @match        *://{{ $host }}/*
+{{- $domain := trimPrefix "*." $host }}
+// @match        *://{{ $domain }}/*
+// @match        *://*.{{ $domain }}/*
 {{- end }}
 // @grant        GM_addStyle
 // @run-at       document-start
@@ -24,7 +26,15 @@
 (function () {
     "use strict";
 
-    const filterRules = {{ $rulesText }};
+    const rawFilterRules = {{ $rulesText }};
+    const filterRules = Object.create(null);
+    for (const [domain, selectors] of Object.entries(rawFilterRules)) {
+        const normalized = domain.startsWith("*.") ? domain.slice(2) : domain;
+        if (!filterRules[normalized]) {
+            filterRules[normalized] = [];
+        }
+        filterRules[normalized].push(...selectors);
+    }
 
     function rulesForHost(host) {
         const domains = Object.keys(filterRules)
