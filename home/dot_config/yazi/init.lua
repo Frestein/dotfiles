@@ -15,7 +15,7 @@ function Status:mode()
 
 	local style = self:style()
 	return ui.Line {
-		ui.Span(th.status.sep_left.open):fg(style.main:bg()):bg "reset",
+		ui.Span(th.status.sep_left.open):fg(style.main:bg()):bg(App.bg()),
 		ui.Span(" " .. mode .. " "):style(style.main),
 		ui.Span(th.status.sep_left.close):fg(style.main:bg()):bg(style.alt:bg()),
 	}
@@ -25,7 +25,7 @@ local githead_config = {
 	order = {
 		"__spacer__",
 		"branch",
-		"remote",
+		"remote_branch",
 		"__spacer__",
 		"tag",
 		"__spacer__",
@@ -92,7 +92,7 @@ local githead_config = {
 	unstaged_symbol = "󰗖 ",
 
 	show_untracked = true,
-	untracked_color = "bright gray",
+	untracked_color = "darkgray",
 	untracked_symbol = " ",
 }
 
