@@ -26,9 +26,9 @@ return {
 		---@type conform.setupOpts
 		opts = {
 			formatters_by_ft = {
-				bash = { "shellharden", "shellcheck", "shfmt" },
+				bash = { "shfmt" },
 				dash = { "shfmt" },
-				sh = { "shellharden", "shellcheck", "shfmt" },
+				sh = { "shfmt" },
 				zsh = { "shfmt" },
 			},
 		},
