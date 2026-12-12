@@ -1,5 +1,6 @@
 -- All keybindings and submap definitions
 
+local context_history = require "lib.context_history"
 local paths = require "lib.paths"
 
 -- ===========================================================================
@@ -48,15 +49,22 @@ local function emacs_eval(expr)
 	return 'emacsclient -e "' .. expr .. '"'
 end
 
--- Close active special workspace if any; returns true if closed
-local function close_special()
-	local sp = hl.get_active_special_workspace()
-	if not sp then
-		return false
+-- Bind helper for special workspaces
+---@param name string
+---@return function
+local function special_bind(name)
+	return function()
+		context_history.open_special(name)
 	end
-	local name = sp.name:match "^special:(.+)$" or sp.name
-	hl.dispatch(hl.dsp.workspace.toggle_special(name))
-	return true
+end
+
+-- Bind helper for regular workspaces
+---@param selector string
+---@return function
+local function workspace_bind(selector)
+	return function()
+		context_history.focus_workspace(selector)
+	end
 end
 
 -- Sets english layout
@@ -176,23 +184,23 @@ hl.define_submap("editor", "reset", function()
 end)
 
 -- Scratchpad
-hl.bind("XF86Explorer", hl.dsp.workspace.toggle_special "yazi")
-hl.bind("XF86Tools", hl.dsp.workspace.toggle_special "music")
-hl.bind("XF86Calculator", hl.dsp.workspace.toggle_special "calc")
+hl.bind("XF86Explorer", special_bind "yazi")
+hl.bind("XF86Tools", special_bind "music")
+hl.bind("XF86Calculator", special_bind "calc")
 
 hl.bind("SUPER + S", hl.dsp.submap "scratchpad")
 hl.define_submap("scratchpad", "reset", function()
-	hl.bind("R", hl.dsp.workspace.toggle_special "music")
-	hl.bind("T", hl.dsp.workspace.toggle_special "telega")
-	hl.bind("SHIFT + T", hl.dsp.workspace.toggle_special "telegram")
-	hl.bind("D", hl.dsp.workspace.toggle_special "discord")
-	hl.bind("N", hl.dsp.workspace.toggle_special "elfeed")
-	hl.bind("F", hl.dsp.workspace.toggle_special "yazi")
-	hl.bind("A", hl.dsp.workspace.toggle_special "agenda")
-	hl.bind("S", hl.dsp.workspace.toggle_special "scratch")
-	hl.bind("C", hl.dsp.workspace.toggle_special "calc")
-	hl.bind("SHIFT + B", hl.dsp.workspace.toggle_special "top")
-	hl.bind("M", hl.dsp.workspace.toggle_special "mu4e")
+	hl.bind("R", special_bind "music")
+	hl.bind("T", special_bind "telega")
+	hl.bind("SHIFT + T", special_bind "telegram")
+	hl.bind("D", special_bind "discord")
+	hl.bind("N", special_bind "elfeed")
+	hl.bind("F", special_bind "yazi")
+	hl.bind("A", special_bind "agenda")
+	hl.bind("S", special_bind "scratch")
+	hl.bind("C", special_bind "calc")
+	hl.bind("SHIFT + B", special_bind "top")
+	hl.bind("M", special_bind "mu4e")
 	hl.bind("catchall", hl.dsp.submap "reset")
 end)
 
@@ -324,8 +332,8 @@ hl.bind("SUPER + W", hl.dsp.submap "window/workspace")
 
 hl.define_submap("window/workspace", function()
 	-- Prev/Next Workspace
-	hl.bind("Q", hl.dsp.focus { workspace = "-1" })
-	hl.bind("E", hl.dsp.focus { workspace = "+1" })
+	hl.bind("Q", workspace_bind "-1")
+	hl.bind("E", workspace_bind "+1")
 
 	-- Workspace Switching
 	for i = 1, 10 do
@@ -333,8 +341,7 @@ hl.define_submap("window/workspace", function()
 		local ws = i == 10 and "10" or tostring(i)
 		hl.bind(key, function()
 			hl.dispatch(hl.dsp.submap "reset")
-			close_special()
-			hl.dispatch(hl.dsp.focus { workspace = ws })
+			context_history.focus_workspace(ws)
 		end)
 		hl.bind("SHIFT + " .. key, reset_then(hl.dsp.window.move { workspace = ws }))
 	end
@@ -388,36 +395,23 @@ end)
 for i = 1, 10 do
 	local key = i == 10 and "0" or tostring(i)
 	local ws = i == 10 and "10" or tostring(i)
-	hl.bind("SUPER + " .. key, function()
-		close_special()
-		hl.dispatch(hl.dsp.focus { workspace = ws })
-	end)
+	hl.bind("SUPER + " .. key, workspace_bind(ws))
 	hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move { workspace = ws })
 end
 
 -- -- Prev/Next Workspace
-hl.bind("SUPER + SHIFT + H", hl.dsp.focus { workspace = "-1" })
-hl.bind("SUPER + SHIFT + J", hl.dsp.focus { workspace = "-1" })
-hl.bind("SUPER + SHIFT + K", hl.dsp.focus { workspace = "+1" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.focus { workspace = "+1" })
+hl.bind("SUPER + SHIFT + H", workspace_bind "-1")
+hl.bind("SUPER + SHIFT + J", workspace_bind "-1")
+hl.bind("SUPER + SHIFT + K", workspace_bind "+1")
+hl.bind("SUPER + SHIFT + L", workspace_bind "+1")
 
 -- -- Alt-Tab
-hl.bind("ALT + TAB", function()
-	if not close_special() then
-		hl.dispatch(hl.dsp.focus { workspace = "previous" })
-	end
-end)
+hl.bind("ALT + TAB", context_history.back)
 
 -- Mouse Manipulations
 -- -- Workspaces
-hl.bind("ALT + mouse_up", function()
-	close_special()
-	hl.dispatch(hl.dsp.focus { workspace = "e+1" })
-end)
-hl.bind("ALT + mouse_down", function()
-	close_special()
-	hl.dispatch(hl.dsp.focus { workspace = "e-1" })
-end)
+hl.bind("ALT + mouse_up", workspace_bind "e+1")
+hl.bind("ALT + mouse_down", workspace_bind "e-1")
 
 -- -- Groups
 hl.bind("ALT + SHIFT + mouse_down", hl.dsp.group.prev())
