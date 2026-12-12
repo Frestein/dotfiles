@@ -12,23 +12,34 @@ fi
 
 # ----------------------------Prompt--------------------------- #
 
-export SUDO_PROMPT="$(tput setaf 3)[sudo]$(tput sgr0) password for $(tput setaf 10)%p$(tput sgr0): "
+SUDO_PROMPT="$(tput setaf 3)[sudo]$(tput sgr0) password for $(tput setaf 10)%p$(tput sgr0): "
+export SUDO_PROMPT
 
 if [ -n "$FISH__BIND_MODE" ]; then
 	unset FISH__BIND_MODE
 fi
 
-eval "$(oh-my-posh init bash --config="$XDG_CONFIG_HOME/oh-my-posh/themes/bubblesline.omp.toml")"
+if command -v oh-my-posh >/dev/null 2>&1; then
+	eval "$(oh-my-posh init bash --config="$XDG_CONFIG_HOME/oh-my-posh/themes/bubblesline.omp.toml")"
+fi
 
 # ------------------Completions & Initializations-------------- #
 
 [ -r /usr/share/bash-completion/bash_completion ] &&
 	. /usr/share/bash-completion/bash_completion
 
-eval "$(zoxide init bash)"
-eval "$(atuin init bash)"
-eval "$(fzf --bash)"
-eval "$(SHELL=/usr/bin/bash batpipe)"
+if command -v zoxide >/dev/null 2>&1; then
+	eval "$(zoxide init bash)"
+fi
+if command -v atuin >/dev/null 2>&1; then
+	eval "$(atuin init bash)"
+fi
+if command -v fzf >/dev/null 2>&1; then
+	eval "$(fzf --bash)"
+fi
+if command -v batpipe >/dev/null 2>&1; then
+	eval "$(SHELL="$BASH" batpipe)"
+fi
 
 # ---------------------------Options--------------------------- #
 
@@ -38,7 +49,7 @@ eval "$(SHELL=/usr/bin/bash batpipe)"
 
 # History
 export HISTSIZE=50000
-export SAVEHIST=10000
+export HISTFILESIZE=10000
 export HISTCONTROL=ignoredups:erasedups
 export HISTFILE="$XDG_STATE_HOME/bash/history"
 shopt -s histappend # Append to history, don't overwrite it
@@ -50,5 +61,4 @@ set -o vi
 
 # ---------------------------Imports--------------------------- #
 [ -f "$XDG_CONFIG_HOME/bash/functions.sh" ] && . "$XDG_CONFIG_HOME/bash/functions.sh"
-[ -f "$XDG_CONFIG_HOME/bash/aliases.sh" ] && . "$XDG_CONFIG_HOME/bash/aliases.sh"
 [ -f "$XDG_CONFIG_HOME/sh/aliases.sh" ] && . "$XDG_CONFIG_HOME/sh/aliases.sh"
