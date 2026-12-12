@@ -173,10 +173,13 @@ local viewer_help = table.concat({
 	"F1  Show this help",
 	"h/j/k/l  Previous/next image",
 	"g/G  First/last image",
-	"Space  Next image",
+	"Space/Shift+Space  Next/previous image",
 	"s  Slideshow    f  Fullscreen",
 	"a  Antialiasing    b  Background",
 	"n  Stop animation    t  Text",
+	"r  Reload    d/D  Next/prev directory",
+	"Shift+r  Random    o/O  Next/previous frame",
+	"Return  Gallery",
 	"[  Rotate CCW    ]  Rotate CW",
 	"m/M  Flip vertical/horizontal",
 	"w/W  Fit width/height",
@@ -194,6 +197,7 @@ local slideshow_help = table.concat({
 	"Space  Pause/resume",
 	"s  Stop slideshow    f  Fullscreen",
 	"a  Antialiasing    b  Background",
+	"d/D  Next/prev directory    Shift+r  Random",
 	"[  Rotate CCW    ]  Rotate CW",
 	"m/M  Flip vertical/horizontal",
 	"t  Text    Return  Viewer",
@@ -208,6 +212,7 @@ local gallery_help = table.concat({
 	"Enter  Open    s  Slideshow",
 	"f  Fullscreen    a  Antialiasing",
 	"+/-  Thumbnail size    t  Text",
+	"r  Reload",
 	"Delete  Trash    Shift+Delete  Delete",
 	"q  Quit",
 }, "\n")
@@ -329,56 +334,44 @@ local function toggle_slideshow_pause()
 	swayimg.text.status = slideshow_paused and "Slide show paused" or "Slide show resumed"
 end
 
+local function bind_open(mode, key, direction)
+	mode.on_key(key, function()
+		mode.open(direction)
+	end)
+end
+
+local function bind_select(mode, key, direction)
+	mode.on_key(key, function()
+		mode.select(direction)
+	end)
+end
+
 -- ============================================================================
 -- Viewer mode key bindings
 -- ============================================================================
 
 -- Navigation
-viewer.on_key("Home", function()
-	viewer.open("first")
-end)
-viewer.on_key("End", function()
-	viewer.open("last")
-end)
-viewer.on_key("g", function()
-	viewer.open("first")
-end)
-viewer.on_key("Shift+g", function()
-	viewer.open("last")
-end)
-viewer.on_key("Prior", function()
-	viewer.open("prev")
-end)
-viewer.on_key("Next", function()
-	viewer.open("next")
-end)
-viewer.on_key("h", function()
-	viewer.open("prev")
-end)
-viewer.on_key("j", function()
-	viewer.open("next")
-end)
-viewer.on_key("k", function()
-	viewer.open("prev")
-end)
-viewer.on_key("l", function()
-	viewer.open("next")
-end)
-viewer.on_key("Shift+Space", function()
-	viewer.open("prev")
-end)
-viewer.on_key("Space", function()
-	viewer.open("next")
-end)
-viewer.on_key("Shift+r", function()
-	viewer.open("random")
-end)
-viewer.on_key("Shift+d", function()
-	viewer.open("prev_dir")
-end)
-viewer.on_key("d", function()
-	viewer.open("next_dir")
-end)
+local viewer_nav_bindings = {
+	Home = "first",
+	End = "last",
+	g = "first",
+	["Shift+g"] = "last",
+	Prior = "prev",
+	Next = "next",
+	h = "prev",
+	j = "next",
+	k = "prev",
+	l = "next",
+	["Shift+Space"] = "prev",
+	Space = "next",
+	["Shift+r"] = "random",
+	["Shift+d"] = "prev_dir",
+	d = "next_dir",
+}
+
+for key, direction in pairs(viewer_nav_bindings) do
+	bind_open(viewer, key, direction)
+end
 viewer.on_key("Shift+o", function()
 	step_frame(-1)
 end)
@@ -540,57 +533,29 @@ end)
 -- ============================================================================
 local slideshow = swayimg.slideshow
 
-slideshow.on_key("Home", function()
-	slideshow.open("first")
-end)
-slideshow.on_key("End", function()
-	slideshow.open("last")
-end)
-slideshow.on_key("g", function()
-	slideshow.open("first")
-end)
-slideshow.on_key("Shift+g", function()
-	slideshow.open("last")
-end)
-slideshow.on_key("Prior", function()
-	slideshow.open("prev")
-end)
-slideshow.on_key("Next", function()
-	slideshow.open("next")
-end)
-slideshow.on_key("Left", function()
-	slideshow.open("prev")
-end)
-slideshow.on_key("Right", function()
-	slideshow.open("next")
-end)
-slideshow.on_key("Up", function()
-	slideshow.open("prev")
-end)
-slideshow.on_key("Down", function()
-	slideshow.open("next")
-end)
-slideshow.on_key("h", function()
-	slideshow.open("prev")
-end)
-slideshow.on_key("j", function()
-	slideshow.open("next")
-end)
-slideshow.on_key("k", function()
-	slideshow.open("prev")
-end)
-slideshow.on_key("l", function()
-	slideshow.open("next")
-end)
-slideshow.on_key("Shift+r", function()
-	slideshow.open("random")
-end)
-slideshow.on_key("Shift+d", function()
-	slideshow.open("prev_dir")
-end)
-slideshow.on_key("d", function()
-	slideshow.open("next_dir")
-end)
+local slideshow_nav_bindings = {
+	Home = "first",
+	End = "last",
+	g = "first",
+	["Shift+g"] = "last",
+	Prior = "prev",
+	Next = "next",
+	Left = "prev",
+	Right = "next",
+	Up = "prev",
+	Down = "next",
+	h = "prev",
+	j = "next",
+	k = "prev",
+	l = "next",
+	["Shift+r"] = "random",
+	["Shift+d"] = "prev_dir",
+	d = "next_dir",
+}
+
+for key, direction in pairs(slideshow_nav_bindings) do
+	bind_open(slideshow, key, direction)
+end
 slideshow.on_key("Space", function()
 	toggle_slideshow_pause()
 end)
@@ -650,48 +615,26 @@ local function change_thumbnail_size(delta)
 	gallery.thumb_size = math.max(10, gallery.thumb_size + delta)
 end
 
-gallery.on_key("Home", function()
-	gallery.select("first")
-end)
-gallery.on_key("End", function()
-	gallery.select("last")
-end)
-gallery.on_key("g", function()
-	gallery.select("first")
-end)
-gallery.on_key("Shift+g", function()
-	gallery.select("last")
-end)
-gallery.on_key("Left", function()
-	gallery.select("left")
-end)
-gallery.on_key("Right", function()
-	gallery.select("right")
-end)
-gallery.on_key("Up", function()
-	gallery.select("up")
-end)
-gallery.on_key("Down", function()
-	gallery.select("down")
-end)
-gallery.on_key("h", function()
-	gallery.select("left")
-end)
-gallery.on_key("j", function()
-	gallery.select("down")
-end)
-gallery.on_key("k", function()
-	gallery.select("up")
-end)
-gallery.on_key("l", function()
-	gallery.select("right")
-end)
-gallery.on_key("Prior", function()
-	gallery.select("pgup")
-end)
-gallery.on_key("Next", function()
-	gallery.select("pgdown")
-end)
+local gallery_nav_bindings = {
+	Home = "first",
+	End = "last",
+	g = "first",
+	["Shift+g"] = "last",
+	Left = "left",
+	Right = "right",
+	Up = "up",
+	Down = "down",
+	h = "left",
+	j = "down",
+	k = "up",
+	l = "right",
+	Prior = "pgup",
+	Next = "pgdown",
+}
+
+for key, direction in pairs(gallery_nav_bindings) do
+	bind_select(gallery, key, direction)
+end
 gallery.on_key("s", function()
 	start_slideshow()
 end)
