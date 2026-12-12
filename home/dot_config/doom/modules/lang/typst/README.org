@@ -5,7 +5,7 @@
 
 * Description :unfold:
 This module adds [[https://typst.app/][Typst]] support to Doom Emacs through
-[[major:typst-ts-mode]], with Smartparens pairs tuned for Typst markup and optional live
+[[major:typst-ts-mode]], with =electric-pair-mode= integration tuned for Typst markup and optional live
 preview. A =doctor.el= checks the LSP and tree-sitter setup.
 
 ** Maintainers
@@ -26,7 +26,7 @@ preview. A =doctor.el= checks the LSP and tree-sitter setup.
 - [[package:typst-preview]] (with [[module:+preview]])
 
 ** Hacks
-- Configures Smartparens pairs for Typst delimiters, skipping math context.
+- Configures =electric-pair-mode= for Typst delimiters, with custom markup pairs, math-aware guards, and pair-aware deletion. Smartparens is disabled in Typst buffers.
 - Adds local leader bindings for watch mode and preview under =SPC m=.
 
 ** TODO Changelog

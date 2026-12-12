@@ -1,10 +1,15 @@
 ;;; app/telega/config.el -*- lexical-binding: t; -*-
 
+(defun fr/telega-disable-smartparens-h ()
+  "Disable smartparens in Telega chat buffers when it is active."
+  (when (bound-and-true-p smartparens-mode)
+    (smartparens-mode -1)))
+
 (use-package! telega
   :hook ((telega-load . telega-appindicator-mode)
          (telega-load . telega-mode-line-mode)
          (telega-load . telega-autoplay-mode)
-         (telega-chat-mode . turn-off-smartparens-mode)
+         (telega-chat-mode . fr/telega-disable-smartparens-h)
          (telega-chat-mode . telega-completions-setup-capf)
          (telega-root-mode . doom-disable-show-paren-mode-h)
          (telega-chat-mode . doom-disable-show-paren-mode-h))
