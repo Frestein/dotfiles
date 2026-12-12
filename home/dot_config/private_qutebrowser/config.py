@@ -53,10 +53,6 @@ c.content.javascript.log_message.excludes = {
 config.set("content.cookies.accept", "all", "chrome-devtools://*")
 config.set("content.cookies.accept", "all", "devtools://*")
 
-config.set("content.headers.accept_language", "", "https://matchmaker.krunker.io/*")
-config.set("content.headers.user_agent", "Mozilla/5.0 ({os_info}) AppleWebKit/{webkit_version} (KHTML, like Gecko) {upstream_browser_key}/{upstream_browser_version} Safari/{webkit_version}", "https://web.whatsapp.com/")
-config.set("content.headers.user_agent", "Mozilla/5.0 ({os_info}; rv:133.0) Gecko/20100101 Firefox/133.0", "https://accounts.google.com/*")
-
 config.set("content.images", True, "chrome-devtools://*")
 config.set("content.images", True, "devtools://*")
 
@@ -145,26 +141,6 @@ c.content.fullscreen.overlay_timeout = 0
 c.auto_save.session = True
 
 c.session.lazy_restore = True
-
-# ---------------------------------------------------------------------------
-# QtWebEgnine
-# ---------------------------------------------------------------------------
-
-c.qt.args = [
-    "enable-accelerated-video",
-    "enable-native-gpu-memory-buffers",
-    "enable-oop-rasterization",
-    "enable-quic",
-    # "enable-unsafe-webgpu",
-    # "enable-vulkan",
-    "enable-zero-copy",
-    "font-cache-shared-handle",
-    "ignore-gpu-blocklist",
-    "num-raster-threads=4",
-    "enable-features=VaapiIgnoreDriverChecks,AcceleratedVideoDecodeLinuxGL,AcceleratedVideoEncoder,FluentOverlayScrollbar,",
-    # TEST: AcceleratedVideoDecodeLinuxZeroCopyGL
-]
-c.qt.workarounds.disable_accelerated_2d_canvas = "never"
 
 # ---------------------------------------------------------------------------
 # Language & defaults
