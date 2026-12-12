@@ -234,6 +234,22 @@ local function step_down(dy)
 	local pos = viewer.get_position()
 	viewer.set_abs_position(pos.x, pos.y - dy)
 end
+
+local function step_frame(delta)
+	local image = viewer.get_image()
+	if not image or image.frames <= 1 then
+		return
+	end
+
+	local frame = viewer.frame + delta
+	if frame < 0 then
+		frame = image.frames - 1
+	elseif frame >= image.frames then
+		frame = 0
+	end
+	viewer.frame = frame
+end
+
 local function zoom(amount)
 	local scale = viewer.scale
 	viewer.scale = scale + amount
@@ -290,10 +306,10 @@ viewer.on_key("d", function()
 	viewer.open("next_dir")
 end)
 viewer.on_key("Shift+o", function()
-	viewer.frame = viewer.frame - 1
+	step_frame(-1)
 end)
 viewer.on_key("o", function()
-	viewer.frame = viewer.frame + 1
+	step_frame(1)
 end)
 
 -- Special actions
@@ -417,13 +433,10 @@ viewer.on_scroll(function(kmods, horizontal, vertical)
 			zoom(-0.1)
 		end
 	elseif kmods == "Alt" then
-		if vertical ~= 0 then
-			viewer.animation = false
-			if vertical < 0 then
-				viewer.frame = viewer.frame - 1
-			else
-				viewer.frame = viewer.frame + 1
-			end
+		if vertical < 0 then
+			step_frame(-1)
+		elseif vertical > 0 then
+			step_frame(1)
 		end
 	elseif kmods == "Shift" then
 		if horizontal < 0 then
@@ -581,6 +594,10 @@ end)
 -- ============================================================================
 local gallery = swayimg.gallery
 
+local function change_thumbnail_size(delta)
+	gallery.thumb_size = math.max(10, gallery.thumb_size + delta)
+end
+
 gallery.on_key("Home", function()
 	gallery.select("first")
 end)
@@ -646,26 +663,24 @@ gallery.on_key("r", function()
 	gallery.reload()
 end)
 gallery.on_key("Equal", function()
-	gallery.thumb_size = gallery.thumb_size + 20
+	change_thumbnail_size(20)
 end)
 gallery.on_key("Plus", function()
-	gallery.thumb_size = gallery.thumb_size + 20
+	change_thumbnail_size(20)
 end)
 gallery.on_key("Minus", function()
-	gallery.thumb_size = gallery.thumb_size - 20
+	change_thumbnail_size(-20)
 end)
 gallery.on_key("Delete", function()
 	local img = gallery.get_image()
 	if img then
 		os.execute('trash-put "' .. img.path .. '"')
-		gallery.select("next")
 	end
 end)
 gallery.on_key("Shift+Delete", function()
 	local img = gallery.get_image()
 	if img then
 		os.execute('rm -f "' .. img.path .. '"')
-		gallery.select("next")
 	end
 end)
 gallery.on_key("q", function()
@@ -676,9 +691,9 @@ end)
 gallery.on_scroll(function(kmods, horizontal, vertical)
 	if kmods == "Ctrl" then
 		if vertical < 0 then
-			gallery.thumb_size = gallery.thumb_size + 20
+			change_thumbnail_size(20)
 		elseif vertical > 0 then
-			gallery.thumb_size = gallery.thumb_size - 20
+			change_thumbnail_size(-20)
 		end
 	elseif horizontal < 0 then
 		gallery.select("left")
