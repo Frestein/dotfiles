@@ -79,11 +79,6 @@ if type -q systemctl
     abbr -a -- scu systemctl --user
 end
 
-if type -q journalctl
-    # Get the error messages
-    abbr -a -- jctl journalctl -p 3 -xb
-end
-
 # Network
 if type -q speedtest-go
     abbr -a -- speedtest speedtest-go
@@ -103,49 +98,25 @@ end
 
 ## Pacman
 if type -q pacman
-    abbr -a -- pacrip "expac --timefmt='%Y-%m-%d %T' '%l\t%n %v' | sort | tail -200 | nl" # Recently installed packages
     abbr -a -- pacupg asroot pacman -Syu
     abbr -a -- pacin asroot pacman -S
-    abbr -a -- paclean asroot pacman -Sc
-    abbr -a -- pacins asroot pacman -U
-    abbr -a -- paclr asroot pacman -Scc
-    abbr -a -- pacre asroot pacman -R
     abbr -a -- pacrem asroot pacman -Rns
-    abbr -a -- pacrep pacman -Si
     abbr -a -- pacreps pacman -Ss
-    abbr -a -- pacloc pacman -Qi
     abbr -a -- paclocs pacman -Qs
     abbr -a -- paclst pacman -Qe
     abbr -a -- paclsta "pacman -Qem | awk '{print \$1}' | xargs expac --timefmt=\"%F %T\" \"[%l] \$(printf '\\033[1;35m')%n\$(printf '\\033[0m') \$(printf '\\033[0;37m')(%v)\$(printf '\\033[0m')\" | sort -k3"
-    abbr -a -- pacinsd asroot pacman -S --asdeps
     abbr -a -- paclsorphans asroot pacman -Qdt
     abbr -a -- pacrmorphans 'pacman -Qtdq | xargs -r asroot pacman -Rs'
-    abbr -a -- pacfileupg asroot pacman -Fy
-    abbr -a -- pacfiles pacman -F
-    abbr -a -- pacls pacman -Ql
-    abbr -a -- pacown pacman -Qo
-    abbr -a -- pacmanallkeys asroot pacman-key --refresh-keys
 end
 
 ## Yay (AUR helper)
 if type -q yay
-    abbr -a -- yaconf yay -Pg
-    abbr -a -- yaclean yay -Sc
-    abbr -a -- yaclr yay -Scc
     abbr -a -- yaupg yay -Syu
-    abbr -a -- yasu yay -Syu --noconfirm
     abbr -a -- yain yay -S
-    abbr -a -- yains yay -U
-    abbr -a -- yare yay -R
     abbr -a -- yarem yay -Rns
-    abbr -a -- yarep yay -Si
     abbr -a -- yareps yay -Ss
-    abbr -a -- yaloc yay -Qi
-    abbr -a -- yalocs yay -Qs
     abbr -a -- yalst yay -Qe
     abbr -a -- yalsta "yay -Qem | awk '{print \$1}' | xargs expac --timefmt=\"%F %T\" \"[%l] \$(printf '\\033[1;35m')%n\$(printf '\\033[0m') \$(printf '\\033[0;37m')(%v)\$(printf '\\033[0m')\" | sort -k3"
-    abbr -a -- yaorph yay -Qtd
-    abbr -a -- yainsd yay -S --asdeps
 end
 
 # Zapret
