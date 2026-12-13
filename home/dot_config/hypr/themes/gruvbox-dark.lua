@@ -85,14 +85,19 @@ M.surface_0 = "rgb(3c3836)"
 M.active_border = M.bright_0
 M.inactive_border = M.regular_0
 
-M.group_active_border = M.bright_0
-M.group_inactive_border = M.regular_0
-M.group_locked_active_border = M.bright_0
-M.group_locked_inactive_border = M.regular_0
+M.group_active_border = M.accent
+M.group_inactive_border = M.surface_0
+M.group_locked_active_border = M.orange_1
+M.group_locked_inactive_border = M.orange_0
 
-M.group_bar_active_border = M.regular_2
-M.group_bar_inactive_border = M.regular_0
-M.group_bar_locked_active_border = M.orange_0
-M.group_bar_locked_inactive_border = M.regular_0
+M.group_bar_active = M.background
+M.group_bar_inactive = M.surface_0
+M.group_bar_locked_active = M.background
+M.group_bar_locked_inactive = M.surface_0
+
+M.group_bar_text_active = M.accent
+M.group_bar_text_inactive = M.regular_7
+M.group_bar_text_locked_active = M.orange_1
+M.group_bar_text_locked_inactive = M.regular_7
 
 return M
