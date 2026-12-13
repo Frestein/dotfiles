@@ -226,17 +226,15 @@
 
 (defun layout-bindings--translate-event (event)
   "Translate EVENT from the configured layout to English."
-  (if (not (characterp event))
-      event
-    (let* ((basic (event-basic-type event))
-           (modifiers (event-modifiers event))
-           (translated (and (characterp basic)
-                            (layout-bindings--translate-key-char basic))))
-      (if (or (not translated) (eq translated basic))
-          event
-        (if modifiers
-            (event-convert-list (append modifiers (list translated)))
-          translated)))))
+  (let* ((basic (event-basic-type event))
+         (modifiers (event-modifiers event))
+         (translated (and (characterp basic)
+                          (layout-bindings--translate-key-char basic))))
+    (if (or (not translated) (eq translated basic))
+        event
+      (if modifiers
+          (event-convert-list (append modifiers (list translated)))
+        translated))))
 
 (defun layout-bindings--read-context-p ()
   "Return the active read translation context, or nil."
@@ -256,7 +254,7 @@
   (let* ((context (layout-bindings--read-context-p))
          (event (apply orig args)))
     (if (and context
-             (characterp event)
+             (characterp (event-basic-type event))
              (or (eq context :always)
                  (not (minibufferp))))
         (layout-bindings--translate-event event)
@@ -267,7 +265,7 @@
   (let* ((context (layout-bindings--read-context-p))
          (event (apply orig args)))
     (if (and context
-             (characterp event)
+             (characterp (event-basic-type event))
              (or (eq context :always)
                  (not (minibufferp))))
         (layout-bindings--translate-event event)
