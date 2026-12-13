@@ -377,9 +377,6 @@ the variable `message-log-max'."
       (fr/eshell-append-aliases
        '(("yarn" "yarn --use-yarnrc $XDG_CONFIG_HOME/yarn/config $*"))))
 
-    (when (executable-find "rg")
-      (fr/eshell-append-aliases '(("rg" "rg --color=always $*"))))
-
     (when (executable-find "git")
       (fr/eshell-append-aliases '(("git" "git --no-pager $*"))))
 
@@ -410,9 +407,6 @@ the variable `message-log-max'."
       (fr/eshell-append-aliases '(("sc" "systemctl $*")
                                   ("scu" "systemctl --user $*"))))
 
-    (when (executable-find "journalctl")
-      (fr/eshell-append-aliases '(("jctl" "journalctl -p 3 -xb $*"))))
-
     (when (executable-find "speedtest-go")
       (fr/eshell-append-aliases '(("speedtest" "speedtest-go $*"))))
 
@@ -425,48 +419,24 @@ the variable `message-log-max'."
 
     (when (executable-find "pacman")
       (fr/eshell-append-aliases
-       `(("pacrip" "expac --timefmt='%Y-%m-%d %T' '%l\t%n %v' | sort | tail -200 | nl")
-         ("pacupg" "asroot pacman -Syu $*")
+       `(("pacupg" "asroot pacman -Syu $*")
          ("pacin"  "asroot pacman -S $*")
-         ("paclean" "asroot pacman -Sc $*")
-         ("pacins" "asroot pacman -U $*")
-         ("paclr"  "asroot pacman -Scc $*")
-         ("pacre"  "asroot pacman -R $*")
          ("pacrem" "asroot pacman -Rns $*")
-         ("pacrep" "pacman -Si $*")
          ("pacreps" "pacman -Ss $*")
-         ("pacloc" "pacman -Qi $*")
          ("paclocs" "pacman -Qs $*")
          ("paclst" "pacman -Qe $*")
          ("paclsta" "pacman -Qem | cut -d' ' -f1 | xargs expac --timefmt=\"%F %T\" \"[%l] \e[1;35m%n\e[0m \e[0;37m(%v)\e[0m\" | sort -k3")
-         ("pacinsd" "asroot pacman -S --asdeps $*")
          ("paclsorphans" "asroot pacman -Qdt $*")
-         ("pacrmorphans" "pacman -Qtdq | xargs -r asroot pacman -Rs")
-         ("pacfileupg" "asroot pacman -Fy $*")
-         ("pacfiles" "pacman -F $*")
-         ("pacls"   "pacman -Ql $*")
-         ("pacown"  "pacman -Qo $*")
-         ("pacmanallkeys" "asroot pacman-key --refresh-keys $*"))))
+         ("pacrmorphans" "pacman -Qtdq | xargs -r asroot pacman -Rs"))))
 
     (when (executable-find "yay")
       (fr/eshell-append-aliases
-       `(("yaconf" "yay -Pg $*")
-         ("yaclean" "yay -Sc $*")
-         ("yaclr"  "yay -Scc $*")
-         ("yaupg"  "yay -Syu $*")
-         ("yasu"   "yay -Syu --noconfirm $*")
+       `(("yaupg"  "yay -Syu $*")
          ("yain"   "yay -S $*")
-         ("yains"  "yay -U $*")
-         ("yare"   "yay -R $*")
          ("yarem"  "yay -Rns $*")
-         ("yarep"  "yay -Si $*")
          ("yareps" "yay -Ss $*")
-         ("yaloc"  "yay -Qi $*")
-         ("yalocs" "yay -Qs $*")
          ("yalst"  "yay -Qe $*")
-         ("yalsta"  "yay -Qem | cut -d' ' -f1 | xargs expac --timefmt=\"%F %T\" \"[%l] \e[1;35m%n\e[0m \e[0;37m(%v)\e[0m\" | sort -k3")
-         ("yaorph" "yay -Qtd $*")
-         ("yainsd" "yay -S --asdeps $*"))))))
+         ("yalsta"  "yay -Qem | cut -d' ' -f1 | xargs expac --timefmt=\"%F %T\" \"[%l] \e[1;35m%n\e[0m \e[0;37m(%v)\e[0m\" | sort -k3"))))))
 
 (use-package! eshell-atuin
   :when (and (modulep! :term eshell)

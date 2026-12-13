@@ -71,8 +71,15 @@ fi
 
 # Editors & File Manager
 if command -v emacsclient >/dev/null 2>&1 && command -v emacs >/dev/null 2>&1; then
-	alias ec='emacsclient -nc'
-	alias ew='emacsclient -nw'
+	alias e='emacsclient -t'
+	alias eg='emacsclient -nc'
+	ed() {
+		if [ "$#" -ne 2 ]; then
+			printf 'Usage: ed <file1> <file2>\n' >&2
+			return 1
+		fi
+		emacsclient -t -e "(ediff-files \"$1\" \"$2\")"
+	}
 	if command -v doom >/dev/null 2>&1; then
 		alias dm='doom'
 		alias dms='doom sync --aot'
@@ -103,10 +110,6 @@ if command -v systemctl >/dev/null 2>&1; then
 	alias scu='systemctl --user'
 fi
 
-if command -v journalctl >/dev/null 2>&1; then
-	alias jctl='journalctl -p 3 -xb' # Get the error messages
-fi
-
 # Network
 if command -v speedtest-go >/dev/null 2>&1; then
 	alias speedtest='speedtest-go'
@@ -129,26 +132,12 @@ fi
 
 ## Pacman
 if command -v pacman >/dev/null 2>&1; then
-	# Recently installed packages
-	alias pacrip="expac --timefmt='%Y-%m-%d %T' '%l\t%n %v' | sort | tail -200 | nl"
 	alias pacupg='asroot pacman -Syu'
 	alias pacin='asroot pacman -S'
-	alias paclean='asroot pacman -Sc'
-	alias pacins='asroot pacman -U'
-	alias paclr='asroot pacman -Scc'
-	alias pacre='asroot pacman -R'
 	alias pacrem='asroot pacman -Rns'
-	alias pacrep='pacman -Si'
 	alias pacreps='pacman -Ss'
-	alias pacloc='pacman -Qi'
 	alias paclocs='pacman -Qs'
-	alias pacinsd='asroot pacman -S --asdeps'
 	alias paclsorphans='asroot pacman -Qdt'
-	alias pacfileupg='asroot pacman -Fy'
-	alias pacfiles='pacman -F'
-	alias pacls='pacman -Ql'
-	alias pacown='pacman -Qo'
-	alias pacmanallkeys='asroot pacman-key --refresh-keys'
 
 	# Removing orphan packages
 	pacrmorphans() {
@@ -164,26 +153,16 @@ fi
 
 ## Yay (AUR helper)
 if command -v yay >/dev/null 2>&1; then
-	alias yaconf='yay -Pg'
-	alias yaclean='yay -Sc'
-	alias yaclr='yay -Scc'
 	alias yaupg='yay -Syu'
-	alias yasu='yay -Syu --noconfirm'
 	alias yain='yay -S'
-	alias yains='yay -U'
-	alias yare='yay -R'
 	alias yarem='yay -Rns'
-	alias yarep='yay -Si'
 	alias yareps='yay -Ss'
-	alias yaloc='yay -Qi'
-	alias yalocs='yay -Qs'
 	alias yalst='yay -Qe'
-	alias yaorph='yay -Qtd'
-	alias yainsd='yay -S --asdeps'
 
 	yalsta() {
 		yay -Qem | awk '{print $1}' | xargs expac --timefmt="%F %T" "[%l] $(printf '\033[1;35m')%n$(printf '\033[0m') $(printf '\033[0;37m')(%v)$(printf '\033[0m')" | sort -k3
 	}
+
 fi
 
 # Zapret
