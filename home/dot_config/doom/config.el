@@ -939,7 +939,7 @@ With a prefix argument, prompt for the clipboard MIME type."
 
   (after! dired-x
     (setopt dired-guess-shell-alist-user
-            `(("\\.\\(?:jpe?g\\|png\\|gif\\|xpm\\)\\'" "xdg-open")
+            `(("\\.\\(?:jpe?g\\|png\\|gif\\|xpm\\|heic\\|heif\\)\\'" "xdg-open")
               ("\\.xcf\\'" "xdg-open")
               ("\\.csv\\'" "xdg-open")
               ("\\.\\(?:mp4\\|mkv\\|avi\\|flv\\|rm\\|rmvb\\|ogv\\)\\(?:\\.part\\)?\\'" "xdg-open")
@@ -1115,13 +1115,16 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
           "if %m -h \"$1\"; then echo t; else echo nil; fi\n%r \"$1\" | cat")))
 
 (setopt image-auto-resize 'fit-window)
+(setopt image-use-external-converter t)
+
+(add-to-list 'auto-mode-alist '("\\.hei[cf]\\'" . image-mode))
 
 (defun fr/image-random ()
   "Open a random image file from the current directory."
   (interactive)
   (let* ((dir default-directory)
          (files (directory-files dir t
-                                 "\\.\\(jpg\\|jpeg\\|png\\|gif\\|bmp\\|svg\\)$" t))
+                                 "\\.\\(jpg\\|jpeg\\|png\\|gif\\|bmp\\|svg\\|heic\\|heif\\)$" t))
          (file (nth (random (length files)) files)))
     (if file (find-file file) (message "No images in %s" dir))))
 
