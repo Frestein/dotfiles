@@ -20,7 +20,7 @@ searchengines:
       url: https://ya.ru/search/?text={query}
     - group: Web
       name: search-4get
-      url: https://{instance:fourget}/web?scraper_ac=ddg&country=ru&nsfw=yes&s={query}
+      url: https://{instance:fourget}/web?scraper_ac=ddg&country=ru&nsfw=yes&theme=Dark&s={query}
       org_link: 4get
     - group: Web
       name: search-sx
