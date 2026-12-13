@@ -32,7 +32,6 @@ hl.config {
 		preserve_split = true,
 	},
 
-	-- FIX: Broken after rewriting groups in Hyprland
 	group = {
 		col = {
 			border_active = colors.group_active_border,
@@ -41,12 +40,24 @@ hl.config {
 			border_locked_inactive = colors.group_locked_inactive_border,
 		},
 		groupbar = {
-			font_size = 10,
+			font_family = "monospace",
+			font_size = 12,
+			height = 20,
+			indicator_height = 0,
+			gradients = true,
+			gaps_in = 0,
+			gaps_out = 0,
+			keep_upper_gap = false,
+			text_offset = -1,
+			text_color = colors.group_bar_text_active,
+			text_color_inactive = colors.group_bar_text_inactive,
+			text_color_locked_active = colors.group_bar_text_locked_active,
+			text_color_locked_inactive = colors.group_bar_text_locked_inactive,
 			col = {
-				active = colors.group_bar_active_border,
-				inactive = colors.group_bar_inactive_border,
-				locked_active = colors.group_bar_locked_active_border,
-				locked_inactive = colors.group_bar_locked_inactive_border,
+				active = colors.group_bar_active,
+				inactive = colors.group_bar_inactive,
+				locked_active = colors.group_bar_locked_active,
+				locked_inactive = colors.group_bar_locked_inactive,
 			},
 		},
 	},
