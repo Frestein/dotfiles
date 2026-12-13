@@ -77,6 +77,11 @@
   :type '(repeat regexp)
   :group 'layout-bindings)
 
+(defcustom layout-bindings-char-fold t
+  "Whether to add layout pairs to `char-fold-include'."
+  :type 'boolean
+  :group 'layout-bindings)
+
 (defconst layout-bindings--ru-jcuken-pairs
   '((?` . ?ё) (?q . ?й) (?w . ?ц) (?e . ?у)
     (?r . ?к) (?t . ?е) (?y . ?н) (?u . ?г)
@@ -116,6 +121,12 @@
 (defvar layout-bindings--read-context nil
   "Read translation context for the current command.")
 
+(defvar layout-bindings--saved-char-fold-include nil
+  "Value of `char-fold-include' before enabling the mode.")
+
+(defvar layout-bindings--char-fold-installed nil
+  "Non-nil when layout pairs are present in `char-fold-include'.")
+
 (defvar current-key-remap-sequence)
 
 (defun layout-bindings--pairs ()
@@ -135,6 +146,12 @@
         (mapcar (lambda (pair)
                   (cons (car pair) (cdr pair)))
                 (layout-bindings--pairs))))
+
+(defun layout-bindings--char-fold-pairs ()
+  "Return char-fold equivalence classes for the configured layout."
+  (mapcar (lambda (pair)
+            (list (car pair) (char-to-string (cdr pair))))
+          (layout-bindings--pairs)))
 
 (defun layout-bindings--translate-key-char (char)
   "Translate CHAR from the configured layout to English."
@@ -345,16 +362,70 @@
                layout-bindings--saved-key-translation-map)
   (setq layout-bindings--saved-key-translation-map nil))
 
+(defun layout-bindings--install-char-fold ()
+  "Add layout pairs to `char-fold-include'."
+  (when (and layout-bindings-char-fold
+             (not layout-bindings--char-fold-installed)
+             (require 'char-fold nil t))
+    (setq layout-bindings--saved-char-fold-include char-fold-include)
+    (setopt char-fold-include
+            (append char-fold-include (layout-bindings--char-fold-pairs)))
+    (setq layout-bindings--char-fold-installed t)))
+
+(defun layout-bindings--uninstall-char-fold ()
+  "Restore `char-fold-include'."
+  (when layout-bindings--char-fold-installed
+    (setopt char-fold-include layout-bindings--saved-char-fold-include)
+    (setq layout-bindings--saved-char-fold-include nil
+          layout-bindings--char-fold-installed nil)))
+
+(defun layout-bindings--translate-string (string)
+  "Translate STRING between English and the configured layout."
+  (let* ((to-english (string-match-p "[а-яА-ЯёЁ]" string))
+         (table (if to-english
+                    layout-bindings--ru-en
+                  layout-bindings--en-ru)))
+    (apply #'string
+           (mapcar (lambda (char)
+                     (or (cdr (assq char table)) char))
+                   (string-to-list string)))))
+
+;;;###autoload
+(defun layout-bindings-translate-region (start end)
+  "Translate the region between START and END."
+  (interactive "r")
+  (let* ((original (buffer-substring-no-properties start end))
+         (translated (layout-bindings--translate-string original)))
+    (unless (equal original translated)
+      (let ((position (point)))
+        (delete-region start end)
+        (insert translated)
+        (goto-char (min position (point-max)))))))
+
+;;;###autoload
+(defun layout-bindings-translate-word (arg)
+  "Translate ARG words before point."
+  (interactive "p")
+  (let* ((end (point))
+         (start (save-excursion
+                  (if (zerop arg)
+                      (move-beginning-of-line 1)
+                    (backward-word arg))
+                  (point))))
+    (layout-bindings-translate-region (min start end) (max start end))))
+
 (defun layout-bindings--enable ()
   "Enable layout-aware command bindings."
   (layout-bindings--build-translation-tables)
   (layout-bindings--install-function-key-map)
   (layout-bindings--install-key-translation-map)
+  (layout-bindings--install-char-fold)
   (layout-bindings--install-advice))
 
 (defun layout-bindings--disable ()
   "Disable layout-aware command bindings."
   (layout-bindings--uninstall-advice)
+  (layout-bindings--uninstall-char-fold)
   (layout-bindings--uninstall-key-translation-map)
   (layout-bindings--uninstall-function-key-map))
 
