@@ -663,13 +663,24 @@ Evil yank type."
     (set-popup-rule! "^\\*Password-Store"
       :actions '(fr/+popup-display-dynamic-side)
       :slot 20 :height 0.5 :width 0.5 :select t :quit nil)
+    (set-popup-rule! '(major-mode . pass-view-mode)
+      :actions '(fr/+popup-display-dynamic-side)
+      :slot 20 :height 0.5 :width 0.5 :select t :quit t :ttl 0)
+
+    ;; Prevent persp from displaying the file in the selected window before
+    ;; `find-file' hands it to `display-buffer'.
+    (when (modulep! :ui workspaces)
+      (setq-hook! 'pass-view-mode-hook
+        persp-add-buffer-on-find-file nil))
+
     (+popup-cleanup-rules-h)
 
     (map! :map pass-view-mode-map
           :n "t" #'pass-view-toggle-password
           :n "c" #'pass-view-copy-password
           :n "C" #'pass-view-copy-token
-          :n "q" #'pass-view-qrcode)))
+          :n "Q" #'pass-view-qrcode
+          :n "q" #'+popup/close)))
 
 (setopt gnutls-verify-error t) ; Prompts user if there are certificate issues
 (setopt tls-checktrust t)      ; Ensure SSL/TLS connections undergo trust verification
