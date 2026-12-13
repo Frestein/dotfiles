@@ -16,8 +16,9 @@
 // ==/UserScript==
 
 // Constants for video settings
+// Locally vendored to keep high-FPS streams enabled; upstream defaults to true.
 const BLOCK_HIGH_FPS = false;
-const DISALLOWED_TYPES_REGEX = /webm|vp8|vp9|av01/i;
+const DISALLOWED_TYPES_REGEX = /webm|vp0?8|vp0?9|av01/i;
 const FRAME_RATE_REGEX = /framerate=(\d+)/;
 
 (function () {
