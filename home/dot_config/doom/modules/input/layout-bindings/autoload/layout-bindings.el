@@ -43,6 +43,28 @@
                          (const shift)))
   :group 'layout-bindings)
 
+(defcustom layout-bindings-command-context-function
+  #'layout-bindings-default-command-context-p
+  "Function deciding whether unmodified keys act as commands."
+  :type 'function
+  :group 'layout-bindings)
+
+(defcustom layout-bindings-inhibit-modes nil
+  "Major modes where command translation is disabled."
+  :type '(repeat symbol)
+  :group 'layout-bindings)
+
+(defcustom layout-bindings-agent-shell-integration t
+  "Whether to use agent-shell prompt awareness."
+  :type 'boolean
+  :group 'layout-bindings)
+
+(defcustom layout-bindings-terminal-modes
+  '(term-mode vterm-mode ghostel-mode eat-mode eshell-mode shell-mode)
+  "Major modes where unmodified keys should reach the terminal."
+  :type '(repeat symbol)
+  :group 'layout-bindings)
+
 (defconst layout-bindings--ru-jcuken-pairs
   '((?` . ?ё) (?q . ?й) (?w . ?ц) (?e . ?у)
     (?r . ?к) (?t . ?е) (?y . ?н) (?u . ?г)
@@ -67,12 +89,104 @@
 (defvar layout-bindings--saved-function-key-parent nil
   "Parent of `function-key-map' before enabling the mode.")
 
+(defvar layout-bindings--saved-key-translation-map nil
+  "Default value of `key-translation-map' before enabling the mode.")
+
+(defvar layout-bindings--ru-en nil
+  "Alist of Russian to English character translations.")
+
+(defvar layout-bindings--en-ru nil
+  "Alist of English to Russian character translations.")
+
+(defvar current-key-remap-sequence)
+
 (defun layout-bindings--pairs ()
   "Return the configured list of (ENGLISH . RUSSIAN) pairs."
   (pcase layout-bindings-layout
     ('ru-jcuken layout-bindings--ru-jcuken-pairs)
     ('custom layout-bindings-custom-pairs)
     (_ layout-bindings--ru-jcuken-pairs)))
+
+(defun layout-bindings--build-translation-tables ()
+  "Build Russian-to-English and English-to-Russian tables."
+  (setq layout-bindings--ru-en
+        (mapcar (lambda (pair)
+                  (cons (cdr pair) (car pair)))
+                (layout-bindings--pairs))
+        layout-bindings--en-ru
+        (mapcar (lambda (pair)
+                  (cons (car pair) (cdr pair)))
+                (layout-bindings--pairs))))
+
+(defun layout-bindings--translate-key-char (char)
+  "Translate CHAR from the configured layout to English."
+  (or (cdr (assq char layout-bindings--ru-en)) char))
+
+(defun layout-bindings--soft-binding-p (binding)
+  "Return non-nil if BINDING should yield to layout translation."
+  (or (null binding)
+      (eq binding 'self-insert-command)
+      (eq binding 'undefined)))
+
+(defun layout-bindings--hard-binding-p (binding)
+  "Return non-nil if BINDING is a real command or prefix."
+  (and binding (not (layout-bindings--soft-binding-p binding))))
+
+(defun layout-bindings--evil-command-state-p ()
+  "Return non-nil in Evil states that use command keys."
+  (and (bound-and-true-p evil-state)
+       (memq evil-state '(normal motion visual operator))))
+
+(defun layout-bindings--agent-shell-command-context-p ()
+  "Return non-nil when point is outside agent-shell live input."
+  (not (and (fboundp 'agent-shell--point-in-live-input-p)
+            (agent-shell--point-in-live-input-p))))
+
+(defun layout-bindings-default-command-context-p ()
+  "Return non-nil when unmodified keys should act as commands."
+  (cond
+   ((minibufferp) nil)
+   ((bound-and-true-p isearch-mode) nil)
+   ((and layout-bindings-inhibit-modes
+         (apply #'derived-mode-p layout-bindings-inhibit-modes))
+    nil)
+   ((bound-and-true-p transient--prefix) t)
+   ((bound-and-true-p hydra-curr-map) t)
+   ((layout-bindings--evil-command-state-p) t)
+   ((and layout-bindings-agent-shell-integration
+         (derived-mode-p 'agent-shell-mode))
+    (layout-bindings--agent-shell-command-context-p))
+   ((apply #'derived-mode-p layout-bindings-terminal-modes) nil)
+   ((or buffer-read-only (derived-mode-p 'special-mode)) t)
+   (t nil)))
+
+(defun layout-bindings--command-context-p ()
+  "Return non-nil when unmodified keys should act as commands."
+  (and layout-bindings-command-context-function
+       (funcall layout-bindings-command-context-function)))
+
+(defun layout-bindings--should-translate-key-p (key translated)
+  "Return non-nil if KEY should be translated to TRANSLATED."
+  (and (layout-bindings--command-context-p)
+       (let ((original-binding (key-binding (vector key)))
+             (translated-binding (key-binding (vector translated))))
+         (and (layout-bindings--soft-binding-p original-binding)
+              (layout-bindings--hard-binding-p translated-binding)))))
+
+(defun layout-bindings--translate-key-prompt (_prompt)
+  "Translate a key sequence from the configured layout."
+  (let ((key-sequence current-key-remap-sequence))
+    (if (or (not (bound-and-true-p layout-bindings-mode))
+            (not (vectorp key-sequence))
+            (/= (length key-sequence) 1)
+            (not (equal (this-command-keys-vector) key-sequence)))
+        key-sequence
+      (let* ((key (aref key-sequence 0))
+             (translated (layout-bindings--translate-key-char key)))
+        (if (or (eq translated key)
+                (not (layout-bindings--should-translate-key-p key translated)))
+            key-sequence
+          (vector translated))))))
 
 (defun layout-bindings--modifier-combinations (modifiers)
   "Return all combinations of MODIFIERS, including the empty one."
@@ -111,12 +225,37 @@
                      layout-bindings--saved-function-key-parent)
   (setq layout-bindings--saved-function-key-parent nil))
 
+(defun layout-bindings--build-key-translation-map ()
+  "Build a `key-translation-map' for unmodified layout keys."
+  (let ((map (make-sparse-keymap)))
+    (dolist (pair (layout-bindings--pairs))
+      (define-key map (vector (cdr pair))
+                  #'layout-bindings--translate-key-prompt))
+    map))
+
+(defun layout-bindings--install-key-translation-map ()
+  "Install the layout translation map as the default."
+  (setq layout-bindings--saved-key-translation-map
+        (default-value 'key-translation-map))
+  (let ((map (layout-bindings--build-key-translation-map)))
+    (set-keymap-parent map layout-bindings--saved-key-translation-map)
+    (set-default 'key-translation-map map)))
+
+(defun layout-bindings--uninstall-key-translation-map ()
+  "Restore the default `key-translation-map'."
+  (set-default 'key-translation-map
+               layout-bindings--saved-key-translation-map)
+  (setq layout-bindings--saved-key-translation-map nil))
+
 (defun layout-bindings--enable ()
   "Enable layout-aware command bindings."
-  (layout-bindings--install-function-key-map))
+  (layout-bindings--build-translation-tables)
+  (layout-bindings--install-function-key-map)
+  (layout-bindings--install-key-translation-map))
 
 (defun layout-bindings--disable ()
   "Disable layout-aware command bindings."
+  (layout-bindings--uninstall-key-translation-map)
   (layout-bindings--uninstall-function-key-map))
 
 ;;;###autoload
