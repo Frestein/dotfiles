@@ -19,3 +19,9 @@ sep_outer = { open = "", close = "" }
 [status]
 sep_left = { open = "", close = "" }
 sep_right = { open = "", close = "" }
+
+[icon]
+prepend_exts = [
+  { name = "heic", text = "", fg = "#a074c4" },
+  { name = "heif", text = "", fg = "#a074c4" },
+]
