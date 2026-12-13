@@ -61,17 +61,11 @@ fi
 # Eza
 if command -v eza >/dev/null 2>&1; then
 	_eza_defaults='--group --group-directories-first'
-	alias lD="eza -lD $_eza_defaults"
-	alias lS="eza -lS $_eza_defaults"
-	alias lT="eza -lT $_eza_defaults"
-	alias laD="eza -laD $_eza_defaults"
-	alias ldot="eza -ld -a $_eza_defaults"
 	alias l="eza -l $_eza_defaults"
 	alias ll="eza -la $_eza_defaults"
-	alias lr="eza -R $_eza_defaults"
+	alias lr="eza -lR $_eza_defaults"
+	alias llr="eza -laR $_eza_defaults"
 	alias ls="eza $_eza_defaults"
-	alias lsd="eza -d $_eza_defaults"
-	alias lsdl="eza -dl $_eza_defaults"
 	unset _eza_defaults
 fi
 

@@ -345,17 +345,11 @@ the variable `message-log-max'."
         :group 'eshell)
 
       (fr/eshell-append-aliases
-       `(("lD"  ,(concat "eza -lD " fr/eshell--eza-defaults " $*"))
-         ("lS"  ,(concat "eza -lS " fr/eshell--eza-defaults " $*"))
-         ("lT"  ,(concat "eza -lT " fr/eshell--eza-defaults " $*"))
-         ("laD" ,(concat "eza -laD " fr/eshell--eza-defaults " $*"))
-         ("ldot",(concat "eza -ld -a " fr/eshell--eza-defaults " $*"))
-         ("l"   ,(concat "eza -l " fr/eshell--eza-defaults " $*"))
+       `(("l"   ,(concat "eza -l " fr/eshell--eza-defaults " $*"))
          ("ll"  ,(concat "eza -la " fr/eshell--eza-defaults " $*"))
-         ("lr"  ,(concat "eza -R " fr/eshell--eza-defaults " $*"))
-         ("ls"  ,(concat "eza " fr/eshell--eza-defaults " $*"))
-         ("lsd" ,(concat "eza -d " fr/eshell--eza-defaults " $*"))
-         ("lsdl",(concat "eza -dl " fr/eshell--eza-defaults " $*")))))
+         ("lr"  ,(concat "eza -lR " fr/eshell--eza-defaults " $*"))
+         ("llr" ,(concat "eza -laR " fr/eshell--eza-defaults " $*"))
+         ("ls"  ,(concat "eza " fr/eshell--eza-defaults " $*")))))
 
     (when (executable-find "bc")
       (fr/eshell-append-aliases '(("bc" "bc -q $*"))))
