@@ -187,6 +187,7 @@ local viewer_help = table.concat({
 	"Backspace  Optimal    Alt+p  Center",
 	"Alt+z  Keep scale    Alt+s  Optimal",
 	"d/Delete  Trash    D/Shift+Delete  Delete (confirm)",
+	"u  Restore last trashed",
 	"q  Quit",
 }, "\n")
 
@@ -202,6 +203,7 @@ local slideshow_help = table.concat({
 	"m/M  Flip vertical/horizontal",
 	"t  Text    Return  Viewer",
 	"d/Delete  Trash    D/Shift+Delete  Delete (confirm)",
+	"u  Restore last trashed",
 	"q  Quit",
 }, "\n")
 
@@ -214,6 +216,7 @@ local gallery_help = table.concat({
 	"+/-  Thumbnail size    t  Text",
 	"r  Reload",
 	"d/Delete  Trash    D/Shift+Delete  Delete (confirm)",
+	"u  Restore last trashed",
 	"q  Quit",
 }, "\n")
 
@@ -267,11 +270,42 @@ local function shell_quote(value)
 	return "'" .. value:gsub("'", "'\\''") .. "'"
 end
 
+local function snapshot_trashed_lines()
+	local lines = {}
+	local pipe = io.popen("trash-list --files 2>/dev/null")
+	if not pipe then
+		return lines
+	end
+	for line in pipe:lines() do
+		lines[line] = true
+	end
+	pipe:close()
+	return lines
+end
+
+local function find_new_trashed_file(before, path)
+	local pipe = io.popen("trash-list --files 2>/dev/null")
+	if not pipe then
+		return nil
+	end
+	for line in pipe:lines() do
+		if not before[line] and line:sub(21, 20 + #path) == path and line:sub(21 + #path, 24 + #path) == " -> " then
+			local trashed_file = line:sub(25 + #path)
+			pipe:close()
+			return trashed_file
+		end
+	end
+	pipe:close()
+	return nil
+end
+
 local function delete_current_image(mode, permanent)
 	local image = mode.get_image()
 	if not image then
 		return
 	end
+
+	local before = not permanent and snapshot_trashed_lines() or nil
 
 	if permanent then
 		local ok, err = os.remove(image.path)
@@ -288,7 +322,15 @@ local function delete_current_image(mode, permanent)
 	end
 
 	swayimg.imagelist.remove(image.path)
+
+	local trashed_file = nil
+	if not permanent then
+		trashed_file = find_new_trashed_file(before, image.path)
+	end
+	return image.path, trashed_file
 end
+
+local trash_stack = {}
 
 local delete_confirmation_timeout = 5
 local delete_generation = 0
@@ -309,7 +351,13 @@ local function request_delete_confirmation(mode, permanent)
 	then
 		pending_delete = nil
 		delete_generation = delete_generation + 1
-		delete_current_image(mode, permanent)
+		local deleted_path, trashed_file = delete_current_image(mode, permanent)
+		if deleted_path and not permanent then
+			trash_stack[#trash_stack + 1] = {
+				path = deleted_path,
+				trashed_file = trashed_file,
+			}
+		end
 		return
 	end
 
@@ -336,6 +384,79 @@ local function bind_delete(mode, key, permanent)
 	mode.on_key(key, function()
 		request_delete_confirmation(mode, permanent)
 	end)
+end
+
+local function path_exists(path)
+	local quoted = shell_quote(path)
+	local ok = os.execute("test -e " .. quoted .. " || test -L " .. quoted)
+	return ok == true or ok == 0
+end
+
+local function restore_via_trash_cli(path)
+	local count = 0
+	local pipe = io.popen("trash-list 2>/dev/null")
+	if pipe then
+		for line in pipe:lines() do
+			if line:sub(21) == path then
+				count = count + 1
+			end
+		end
+		pipe:close()
+	end
+	if count == 0 then
+		return false
+	end
+
+	local command =
+		string.format("printf '%d\n' | trash-restore --sort date %s >/dev/null 2>&1", count - 1, shell_quote(path))
+	os.execute(command)
+	return path_exists(path)
+end
+
+local function restore_last_trashed()
+	local entry = trash_stack[#trash_stack]
+	if not entry then
+		swayimg.text.status = "Trash restore stack is empty"
+		return
+	end
+
+	local path = entry.path
+	if path_exists(path) then
+		swayimg.text.status = "Restore failed: destination exists: " .. path
+		return
+	end
+
+	local restored = false
+	if entry.trashed_file and entry.trashed_file ~= "" then
+		if not path_exists(entry.trashed_file) then
+			swayimg.text.status = "Restore failed: trashed file missing: " .. entry.trashed_file
+			return
+		end
+
+		local dir, name = entry.trashed_file:match("^(.*)/files/([^/]+)$")
+		local ok, err = os.rename(entry.trashed_file, path)
+		if not ok then
+			swayimg.text.status = "Restore failed: " .. tostring(err)
+			return
+		end
+		if dir and name then
+			os.remove(dir .. "/info/" .. name .. ".trashinfo")
+		end
+		restored = true
+	else
+		restored = restore_via_trash_cli(path)
+	end
+
+	if restored then
+		table.remove(trash_stack)
+		swayimg.text.status = "Restored: " .. path
+	else
+		swayimg.text.status = "Restore failed: " .. path
+	end
+end
+
+local function bind_restore(mode)
+	mode.on_key("u", restore_last_trashed)
 end
 
 local function start_slideshow()
@@ -522,6 +643,7 @@ bind_delete(viewer, "d", false)
 bind_delete(viewer, "Shift+d", true)
 bind_delete(viewer, "Delete", false)
 bind_delete(viewer, "Shift+Delete", true)
+bind_restore(viewer)
 viewer.on_key("q", function()
 	swayimg.exit()
 end)
@@ -640,6 +762,7 @@ bind_delete(slideshow, "d", false)
 bind_delete(slideshow, "Shift+d", true)
 bind_delete(slideshow, "Delete", false)
 bind_delete(slideshow, "Shift+Delete", true)
+bind_restore(slideshow)
 slideshow.on_key("Return", function()
 	swayimg.mode = "viewer"
 end)
@@ -713,6 +836,7 @@ bind_delete(gallery, "d", false)
 bind_delete(gallery, "Shift+d", true)
 bind_delete(gallery, "Delete", false)
 bind_delete(gallery, "Shift+Delete", true)
+bind_restore(gallery)
 gallery.on_key("q", function()
 	swayimg.exit()
 end)
