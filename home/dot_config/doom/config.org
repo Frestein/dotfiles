@@ -2957,6 +2957,7 @@ If on a:
 - src block: execute it
 - latex fragment: toggle it.
 - link: follow it
+- embedded Org-srs entry: update its review entry.
 - otherwise, refresh all inline images in current tree."
       :override #'+org/dwim-at-point
       (interactive "P")
@@ -2969,6 +2970,11 @@ If on a:
             (setq context (org-element-property :parent context)
                   type (org-element-type context)))
           (pcase type
+            ((guard (and (modulep! :app srs)
+                         (fboundp 'fr/org-srs-embed-entry-at-point-p)
+                         (fr/org-srs-embed-entry-at-point-p)))
+             (call-interactively #'org-srs-embed-dwim))
+
             ((or `citation `citation-reference)
              (org-cite-follow context arg))
 
