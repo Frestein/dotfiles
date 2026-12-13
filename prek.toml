@@ -46,7 +46,7 @@ repo = "local"
 
 [[repos.hooks]]
 id = "check-commit-body"
-name = "Check commit body width"
+name = "Check commit message width"
 entry = "python3 scripts/check-commit-body.py"
 language = "system"
 stages = ["commit-msg"]
