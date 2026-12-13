@@ -70,9 +70,21 @@
                    (?q 'evil-record-macro)
                    (?ф 'self-insert-command)
                    (?a 'self-insert-command)
+                   (?л 'ignore)
+                   (?k 'evil-previous-line)
+                   (?с 'ignore)
+                   (?c 'evil-change)
+                   (?а 'ignore)
+                   (?f 'evil-snipe-f)
+                   (?ы 'ignore)
+                   (?s 'ignore)
                    (_ nil)))))
       (should (layout-bindings--should-translate-key-p ?й ?q))
-      (should-not (layout-bindings--should-translate-key-p ?ф ?a)))))
+      (should (layout-bindings--should-translate-key-p ?л ?k))
+      (should (layout-bindings--should-translate-key-p ?с ?c))
+      (should (layout-bindings--should-translate-key-p ?а ?f))
+      (should-not (layout-bindings--should-translate-key-p ?ф ?a))
+      (should-not (layout-bindings--should-translate-key-p ?ы ?s)))))
 
 (ert-deftest layout-bindings-test-key-prompt ()
   "Translate a key sequence when force translation is active."
@@ -143,29 +155,29 @@
 
 (ert-deftest layout-bindings-test-mode-lifecycle ()
   "Restore keymaps and advice when the mode is disabled."
-  (let ((was-enabled (bound-and-true-p layout-bindings-mode))
-        (saved-ktm (default-value 'key-translation-map))
-        (saved-fkp (keymap-parent function-key-map))
-        (saved-char-fold layout-bindings-char-fold))
-    (unwind-protect
-        (progn
-          (when was-enabled
-            (layout-bindings-mode -1))
-          (setq layout-bindings-char-fold nil)
-          (layout-bindings-mode 1)
-          (should layout-bindings-mode)
-          (should (advice-member-p #'layout-bindings--read-char-a 'read-char))
-          (layout-bindings-mode -1)
-          (should-not layout-bindings-mode)
-          (should (equal (default-value 'key-translation-map) saved-ktm))
-          (should (equal (keymap-parent function-key-map) saved-fkp))
-          (should-not (advice-member-p #'layout-bindings--read-char-a
-                                       'read-char)))
-      (when layout-bindings-mode
-        (layout-bindings-mode -1))
-      (setq layout-bindings-char-fold saved-char-fold)
-      (when was-enabled
-        (layout-bindings-mode 1)))))
+  (let ((was-enabled (bound-and-true-p layout-bindings-mode)))
+    (when was-enabled
+      (layout-bindings-mode -1))
+    (let ((saved-ktm (default-value 'key-translation-map))
+          (saved-fkp (keymap-parent function-key-map))
+          (saved-char-fold layout-bindings-char-fold))
+      (unwind-protect
+          (progn
+            (setq layout-bindings-char-fold nil)
+            (layout-bindings-mode 1)
+            (should layout-bindings-mode)
+            (should (advice-member-p #'layout-bindings--read-char-a 'read-char))
+            (layout-bindings-mode -1)
+            (should-not layout-bindings-mode)
+            (should (equal (default-value 'key-translation-map) saved-ktm))
+            (should (equal (keymap-parent function-key-map) saved-fkp))
+            (should-not (advice-member-p #'layout-bindings--read-char-a
+                                         'read-char)))
+        (when layout-bindings-mode
+          (layout-bindings-mode -1))
+        (setq layout-bindings-char-fold saved-char-fold)
+        (when was-enabled
+          (layout-bindings-mode 1))))))
 
 (provide 'layout-bindings-test)
 
