@@ -38,17 +38,11 @@ end
 # Eza
 if type -q eza
     set EZA_DEFAULTS --group --group-directories-first
-    abbr -a -- lD eza -lD $EZA_DEFAULTS
-    abbr -a -- lS eza -lS $EZA_DEFAULTS
-    abbr -a -- lT eza -lT $EZA_DEFAULTS
-    abbr -a -- laD eza -laD $EZA_DEFAULTS
-    abbr -a -- ldot eza -ld -a $EZA_DEFAULTS
     abbr -a -- l eza -l $EZA_DEFAULTS
     abbr -a -- ll eza -la $EZA_DEFAULTS
-    abbr -a -- lr eza -R $EZA_DEFAULTS
+    abbr -a -- lr eza -lR $EZA_DEFAULTS
+    abbr -a -- llr eza -laR $EZA_DEFAULTS
     abbr -a -- ls eza $EZA_DEFAULTS
-    abbr -a -- lsd eza -d $EZA_DEFAULTS
-    abbr -a -- lsdl eza -dl $EZA_DEFAULTS
     set -e EZA_DEFAULTS
 end
 
