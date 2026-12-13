@@ -3,8 +3,8 @@
 // @name:ru YouTube H.264 + FPS
 // @namespace https://www.youtube.com
 // @version 2023.11.20.2
-// @description Clone of h264ify with optional limit up to 30 FPS.
-// @description:ru Клон h264ify с опциональным ограничением до 30 FPS.
+// @description Block VP9/AV1 codecs, with optional 30 FPS limit.
+// @description:ru Блокировка VP9/AV1 с опциональным ограничением до 30 FPS.
 // @match *://*.youtube.com/*
 // @match *://*.youtube-nocookie.com/*
 // @match *://*.youtubekids.com/*
@@ -18,7 +18,8 @@
 // Constants for video settings
 // Locally vendored to keep high-FPS streams enabled; upstream defaults to true.
 const BLOCK_HIGH_FPS = false;
-const DISALLOWED_TYPES_REGEX = /webm|vp0?8|vp0?9|av01/i;
+// Match the codec filter used in mpv: allow H.264/VP8, block VP9/AV1.
+const DISALLOWED_TYPES_REGEX = /vp0?9|av0?1/i;
 const FRAME_RATE_REGEX = /framerate=(\d+)/;
 
 (function () {
