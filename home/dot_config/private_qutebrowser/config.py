@@ -149,6 +149,18 @@ c.auto_save.session = True
 c.session.lazy_restore = True
 
 # ---------------------------------------------------------------------------
+# QtWebEngine
+# ---------------------------------------------------------------------------
+
+# Keep zero-copy buffers and hardware video encoding; decoding is already
+# accelerated with QtWebEngine defaults.
+c.qt.args = [
+    "enable-native-gpu-memory-buffers",
+    "enable-zero-copy",
+    "enable-features=AcceleratedVideoEncoder",
+]
+
+# ---------------------------------------------------------------------------
 # Language & defaults
 # ---------------------------------------------------------------------------
 
