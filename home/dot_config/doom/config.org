@@ -556,8 +556,7 @@ the variable `message-log-max'."
     (setq +eshell-aliases nil)
 
     (setq eshell-command-aliases-list
-          '(("tb" "nc termbin.com 9999")
-            ("q" "exit")
+          '(("q" "exit")
             ("e" "find-file $1")
             ("ee" "find-file-other-window $1")
             ("ed" "ediff $*")
@@ -573,6 +572,13 @@ the variable `message-log-max'."
     (defun fr/eshell-append-aliases (alist)
       (setq eshell-command-aliases-list
             (append eshell-command-aliases-list alist)))
+
+    (when (executable-find "pb")
+      (fr/eshell-append-aliases
+       '(("pbd" "pb --provider dpaste $*")
+         ("pbh" "pb --provider hastebin $*")
+         ("pbx" "pb --provider xipe $*")
+         ("pbt" "pb --provider termbin $*"))))
 
     (when (file-executable-p (expand-file-name "~/zapret/install.sh"))
       (fr/eshell-append-aliases

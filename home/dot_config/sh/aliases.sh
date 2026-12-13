@@ -44,8 +44,13 @@ if command -v trans >/dev/null 2>&1; then
 	alias ttl='trans :en --shell --brief'
 fi
 
-# File sharing
-alias tb='nc termbin.com 9999'
+# Pastebin
+if command -v pb >/dev/null 2>&1; then
+	alias pbd='pb --provider dpaste'
+	alias pbh='pb --provider hastebin'
+	alias pbx='pb --provider xipe'
+	alias pbt='pb --provider termbin'
+fi
 
 # Fastfetch
 if command -v fastfetch >/dev/null 2>&1; then
