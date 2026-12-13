@@ -2,11 +2,17 @@
 # Requirements
 # ===========================================================================
 
-# This configuration depends on the following Python packages:
-# - python-adblock    : Brave's adblock (python-adblock library)
-# - python-pyperclip  : Clipboard access (qute-code-hint userscript)
-# - python-protobuf   : idk
-# - python-tldextract : TLD extraction (qute-pass userscript)
+# This configuration depends on the following external tools/packages:
+# - python-adblock        : Brave's adblock (python-adblock library)
+# - python-beautifulsoup4 : HTML parsing (openfeeds userscript)
+# - python-idna           : IDNA support (qute-pass userscript)
+# - python-pyperclip      : Clipboard access (qute-code-hint userscript)
+# - python-requests       : HTTP client (qute-translate-popup userscript)
+# - python-tldextract     : TLD extraction (qute-pass userscript)
+# - fuzzel                : dmenu provider (qute-pass, qute-downloads)
+# - gopass                : Password store (qute-pass userscript)
+# - qrencode              : QR code generation (qr userscript)
+# - wl-clipboard          : Clipboard access (acb-add-rule userscript)
 
 import os
 import shlex
@@ -219,15 +225,15 @@ c.aliases.update(
         "translate": "spawn -u qute-translate-popup",
         "gopass-login-path": f"{gopass}",
         "gopass-login-secret": f"{gopass} --username-target secret --username-pattern 'login: (.+)'",
-        "gopass-username-path": f"{gopass} --username-only ",
-        "gopass-username-secret": f"{gopass} --username-target secret --username-pattern 'login: (.+)' --username-only ",
+        "gopass-username-path": f"{gopass} --username-only",
+        "gopass-username-secret": f"{gopass} --username-target secret --username-pattern 'login: (.+)' --username-only",
         "gopass-password": f"{gopass} --password-only",
         "gopass-otp": f"{gopass} --otp-only",
     }
 )
 
 # ===========================================================================
-# Keybindigs
+# Keybindings
 # ===========================================================================
 
 bind = config.bind

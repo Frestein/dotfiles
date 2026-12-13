@@ -1,4 +1,4 @@
-# Gruvbox dark (hard) theme by Frestein <fresteinart@gmail.com>
+# Gruvbox dark (medium) theme by Frestein <fresteinart@gmail.com>
 #
 # Originally based on:
 # - base16-qutebrowser (https://github.com/theova/base16-qutebrowser)
@@ -33,7 +33,7 @@ bg0_hard = "#1d2021"
 bg0_soft = "#32302f"
 bg0_normal = "#282828"
 
-bg0 = bg0_normal
+bg0 = bg0_normal  # medium-contrast variant
 bg1 = "#3c3836"
 bg2 = "#504945"
 bg3 = "#665c54"
