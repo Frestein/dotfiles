@@ -73,6 +73,11 @@ layout.
 If a mode should keep Cyrillic input for unmodified keys, add its major
 mode to [[var:layout-bindings-inhibit-modes]].
 
+Buttons and links may bind printable characters to =ignore=.  The module
+treats =ignore= as a soft binding, so a Cyrillic key follows the same
+command as its Latin counterpart when one exists.  If both keys are
+ignored, behavior stays unchanged.
+
 If a command reads single keys and does not translate them, add its
 command name to [[var:layout-bindings-read-char-command-regexps]].
 Prompts such as =y-or-n-p= and =read-answer= are handled separately and
