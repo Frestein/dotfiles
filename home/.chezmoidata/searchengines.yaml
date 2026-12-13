@@ -60,7 +60,7 @@ searchengines:
       url: https://archlinux.org/packages/?q={query}
     - group: Development & Packages
       name: pkg-aur
-      url: https://aur.archlinux.org/packages?&K={query}
+      url: https://aur.archlinux.org/packages/?K={query}
     - group: Development & Packages
       name: pkg-linux
       url: https://pkgs.org/search/?q={query}

@@ -1,16 +1,22 @@
+{{- $instances := .searchengines.instances -}}
+{{- $placeholder := "{}" -}}
+{{- $startPage := .searchengines.start_page -}}
 {{- $defaultURL := "" -}}
 {{- range .searchengines.engines -}}
 {{- if eq .name $.searchengines.default -}}
 {{- $defaultURL = .url -}}
 {{- end -}}
 {{- end -}}
+{{- if not $defaultURL -}}
+{{- fail (printf "searchengines.default %q does not match any engine" $.searchengines.default) -}}
+{{- end -}}
 # Generated from {{ .chezmoi.sourceFile }} - do not edit directly.
 
-c.url.default_page = "{{ template "search-url.tmpl" (dict "url" .searchengines.start_page "instances" .searchengines.instances "placeholder" "{}") }}"
-c.url.start_pages = ["{{ template "search-url.tmpl" (dict "url" .searchengines.start_page "instances" .searchengines.instances "placeholder" "{}") }}"]
+c.url.default_page = "{{ template "search-url.tmpl" (dict "url" $startPage "instances" $instances "placeholder" $placeholder) }}"
+c.url.start_pages = ["{{ template "search-url.tmpl" (dict "url" $startPage "instances" $instances "placeholder" $placeholder) }}"]
 
 c.url.searchengines = {
-    "DEFAULT": "{{ template "search-url.tmpl" (dict "url" $defaultURL "instances" .searchengines.instances "placeholder" "{}") }}",
+    "DEFAULT": "{{ template "search-url.tmpl" (dict "url" $defaultURL "instances" $instances "placeholder" $placeholder) }}",
 {{- $previousGroup := "" -}}
 {{- range .searchengines.engines }}
 {{- if ne .group $previousGroup }}
@@ -18,13 +24,13 @@ c.url.searchengines = {
     # {{ .group }}
 {{- $previousGroup = .group }}
 {{- end }}
-    "{{ .name }}": "{{ template "search-url.tmpl" (dict "url" .url "instances" $.searchengines.instances "placeholder" "{}") }}",
+    "{{ .name }}": "{{ template "search-url.tmpl" (dict "url" .url "instances" $instances "placeholder" $placeholder) }}",
 {{- end }}
 }
 
 qsites = {
 {{- range .searchengines.quickmarks }}
-    "{{ .key }}": "{{ template "search-url.tmpl" (dict "url" .url "instances" $.searchengines.instances "placeholder" "{}") }}",
+    "{{ .key }}": "{{ template "search-url.tmpl" (dict "url" .url "instances" $instances "placeholder" $placeholder) }}",
 {{- end }}
 }
 
