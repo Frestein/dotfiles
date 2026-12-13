@@ -31,9 +31,10 @@ type: description
   scope, or split the change into separate commits. Do not combine scopes.
 - The description is lowercase and has no trailing period.
 - Separate the subject from the body with a blank line.
-- Keep the subject within 50 characters when possible; 72 is the hard limit.
-- Wrap the body at 72 characters. This is enforced by the =check-commit-body=
-  hook; a line that is only a URL may exceed the limit.
+- Keep the subject within 50 characters when possible; 72 is the hard limit
+  enforced by the =check-commit-body= hook.
+- Wrap the body at 72 characters. This is enforced by the same hook; a line
+  that is only a URL may exceed the limit.
 - Wrap code identifiers in backticks in the subject. Example:
   =fix(systemd): check-disk-usage: use `OnCalendar` instead of `OnUnitActiveSec`=
 - In the body, backticks are optional and serve only as visual separation

@@ -158,7 +158,7 @@ repo = "local"
 
 [[repos.hooks]]
 id = "check-commit-body"
-name = "Check commit body width"
+name = "Check commit message width"
 entry = "python3 scripts/check-commit-body.py"
 language = "system"
 stages = ["commit-msg"]
@@ -198,6 +198,6 @@ emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate 
 #+end_src
 
 Install and update hooks with =prek install= and =prek update=. =prek.toml= is
-=linguist-generated=; keep that attribute. The =check-commit-body= hook has
-regression tests in =scripts/tests/=; the =check-commit-body-tests= hook runs
-them in the =pre-commit= stage.
+=linguist-generated=; keep that attribute. The =check-commit-body= hook checks
+subject and body width and has regression tests in =scripts/tests/=; the
+=check-commit-body-tests= hook runs them in the =pre-commit= stage.
