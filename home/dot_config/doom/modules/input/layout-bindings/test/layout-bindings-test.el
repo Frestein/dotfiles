@@ -1,0 +1,172 @@
+;;; layout-bindings-test.el --- Tests for layout-bindings -*- lexical-binding: t; -*-
+
+;;; Commentary:
+
+;; ERT tests for the layout-bindings module.
+
+;;; Code:
+
+(require 'cl-lib)
+(require 'ert)
+(require 'layout-bindings)
+
+(defmacro layout-bindings-test-with-tables (&rest body)
+  "Run BODY with fresh layout translation tables."
+  (declare (indent 0))
+  `(let ((layout-bindings-layout 'ru-jcuken)
+         (layout-bindings-custom-pairs nil)
+         (saved-ru layout-bindings--ru-en)
+         (saved-en layout-bindings--en-ru))
+     (unwind-protect
+         (progn
+           (layout-bindings--build-translation-tables)
+           ,@body)
+       (setq layout-bindings--ru-en saved-ru
+             layout-bindings--en-ru saved-en))))
+
+(ert-deftest layout-bindings-test-translate-string ()
+  "Translate text in both directions."
+  (layout-bindings-test-with-tables
+    (should (equal (layout-bindings--translate-string "ghbdtn") "привет"))
+    (should (equal (layout-bindings--translate-string "привет") "ghbdtn"))))
+
+(ert-deftest layout-bindings-test-translate-region ()
+  "Translate a region between layouts."
+  (layout-bindings-test-with-tables
+    (with-temp-buffer
+      (insert "ghbdtn")
+      (layout-bindings-translate-region (point-min) (point-max))
+      (should (equal (buffer-string) "привет")))))
+
+(ert-deftest layout-bindings-test-translate-word ()
+  "Translate the word before point."
+  (layout-bindings-test-with-tables
+    (with-temp-buffer
+      (insert "ghbdtn ")
+      (goto-char (point-max))
+      (layout-bindings-translate-word 1)
+      (should (equal (buffer-string) "привет ")))))
+
+(ert-deftest layout-bindings-test-char-fold-pairs ()
+  "Produce valid char-fold entries."
+  (let ((layout-bindings-layout 'ru-jcuken)
+        (layout-bindings-custom-pairs nil))
+    (let ((pairs (layout-bindings--char-fold-pairs)))
+      (should (member '(?q "й") pairs))
+      (should (cl-every (lambda (entry)
+                          (and (integerp (car entry))
+                               (cl-every #'stringp (cdr entry))))
+                        pairs)))))
+
+(ert-deftest layout-bindings-test-should-translate-key ()
+  "Translate only soft bindings into hard command bindings."
+  (let ((layout-bindings--force-translate nil))
+    (cl-letf (((symbol-function 'layout-bindings--command-context-p)
+               (lambda () t))
+              ((symbol-function 'key-binding)
+               (lambda (key &rest _)
+                 (pcase (aref key 0)
+                   (?й 'undefined)
+                   (?q 'evil-record-macro)
+                   (?ф 'self-insert-command)
+                   (?a 'self-insert-command)
+                   (_ nil)))))
+      (should (layout-bindings--should-translate-key-p ?й ?q))
+      (should-not (layout-bindings--should-translate-key-p ?ф ?a)))))
+
+(ert-deftest layout-bindings-test-key-prompt ()
+  "Translate a key sequence when force translation is active."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--force-translate t)
+          (current-key-remap-sequence (vector ?н)))
+      (cl-letf (((symbol-function 'this-command-keys-vector)
+                 (lambda (&rest _) (vector ?н))))
+        (should (equal (layout-bindings--translate-key-prompt nil)
+                       (vector ?y)))))))
+
+(ert-deftest layout-bindings-test-read-char-advice ()
+  "Translate direct character reads in a read context."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--read-context :char)
+          (unread-command-events (list ?н)))
+      (should (eq (layout-bindings--read-char-a #'read-char) ?y)))))
+
+(ert-deftest layout-bindings-test-read-char-regexp ()
+  "Translate command reads selected by a regexp."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--read-context nil)
+          (this-command 'org-todo)
+          (unread-command-events (list ?т)))
+      (should (eq (layout-bindings--read-char-a #'read-char-exclusive) ?n)))))
+
+(ert-deftest layout-bindings-test-force-translation ()
+  "Force translation around short-answer prompts."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (unread-command-events (list ?н)))
+      (should (eq (layout-bindings--force-translation-a
+                   (lambda ()
+                     (layout-bindings--read-char-a #'read-char)))
+                  ?y)))))
+
+(ert-deftest layout-bindings-test-translate-event ()
+  "Translate character events with modifiers."
+  (layout-bindings-test-with-tables
+    (should (eq (layout-bindings--translate-event ?н) ?y))
+    (should (eq (layout-bindings--translate-event ?Й) ?Q))
+    (should (eq (layout-bindings--translate-event
+                 (event-convert-list (list 'control ?н)))
+                (event-convert-list (list 'control ?y))))))
+
+(ert-deftest layout-bindings-test-command-context ()
+  "Detect command and text contexts."
+  (cl-letf (((symbol-function 'layout-bindings--evil-command-state-p)
+             (lambda () nil)))
+    (with-temp-buffer
+      (should-not (layout-bindings-default-command-context-p))
+      (read-only-mode 1)
+      (should (layout-bindings-default-command-context-p))))
+  (with-temp-buffer
+    (special-mode)
+    (should (layout-bindings-default-command-context-p)))
+  (with-temp-buffer
+    (let ((layout-bindings-inhibit-modes '(special-mode)))
+      (special-mode)
+      (should-not (layout-bindings-default-command-context-p))))
+  (with-temp-buffer
+    (cl-letf (((symbol-function 'layout-bindings--evil-command-state-p)
+               (lambda () t)))
+      (should (layout-bindings-default-command-context-p)))))
+
+(ert-deftest layout-bindings-test-mode-lifecycle ()
+  "Restore keymaps and advice when the mode is disabled."
+  (let ((was-enabled (bound-and-true-p layout-bindings-mode))
+        (saved-ktm (default-value 'key-translation-map))
+        (saved-fkp (keymap-parent function-key-map))
+        (saved-char-fold layout-bindings-char-fold))
+    (unwind-protect
+        (progn
+          (when was-enabled
+            (layout-bindings-mode -1))
+          (setq layout-bindings-char-fold nil)
+          (layout-bindings-mode 1)
+          (should layout-bindings-mode)
+          (should (advice-member-p #'layout-bindings--read-char-a 'read-char))
+          (layout-bindings-mode -1)
+          (should-not layout-bindings-mode)
+          (should (equal (default-value 'key-translation-map) saved-ktm))
+          (should (equal (keymap-parent function-key-map) saved-fkp))
+          (should-not (advice-member-p #'layout-bindings--read-char-a
+                                       'read-char)))
+      (when layout-bindings-mode
+        (layout-bindings-mode -1))
+      (setq layout-bindings-char-fold saved-char-fold)
+      (when was-enabled
+        (layout-bindings-mode 1)))))
+
+(provide 'layout-bindings-test)
+
+;;; layout-bindings-test.el ends here
