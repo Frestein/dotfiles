@@ -160,8 +160,7 @@
 (defun layout-bindings--soft-binding-p (binding)
   "Return non-nil if BINDING should yield to layout translation."
   (or (null binding)
-      (eq binding 'self-insert-command)
-      (eq binding 'undefined)))
+      (memq binding '(self-insert-command undefined ignore))))
 
 (defun layout-bindings--hard-binding-p (binding)
   "Return non-nil if BINDING is a real command or prefix."
