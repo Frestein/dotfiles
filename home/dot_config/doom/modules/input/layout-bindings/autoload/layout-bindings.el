@@ -65,6 +65,18 @@
   :type '(repeat symbol)
   :group 'layout-bindings)
 
+(defcustom layout-bindings-read-char-command-regexps
+  '("^mu4e-.*"
+    "^org-agenda"
+    "^org-capture$"
+    "^org-export-dispatch$"
+    "^org-todo$"
+    "^org-set-tags-command$"
+    "^org-change-tag-in-region$")
+  "Regexps for commands that read keys with layout translation."
+  :type '(repeat regexp)
+  :group 'layout-bindings)
+
 (defconst layout-bindings--ru-jcuken-pairs
   '((?` . ?ё) (?q . ?й) (?w . ?ц) (?e . ?у)
     (?r . ?к) (?t . ?е) (?y . ?н) (?u . ?г)
@@ -97,6 +109,12 @@
 
 (defvar layout-bindings--en-ru nil
   "Alist of English to Russian character translations.")
+
+(defvar layout-bindings--force-translate nil
+  "Non-nil to translate keys regardless of context.")
+
+(defvar layout-bindings--read-context nil
+  "Read translation context for the current command.")
 
 (defvar current-key-remap-sequence)
 
@@ -167,11 +185,12 @@
 
 (defun layout-bindings--should-translate-key-p (key translated)
   "Return non-nil if KEY should be translated to TRANSLATED."
-  (and (layout-bindings--command-context-p)
-       (let ((original-binding (key-binding (vector key)))
-             (translated-binding (key-binding (vector translated))))
-         (and (layout-bindings--soft-binding-p original-binding)
-              (layout-bindings--hard-binding-p translated-binding)))))
+  (or layout-bindings--force-translate
+      (and (layout-bindings--command-context-p)
+           (let ((original-binding (key-binding (vector key)))
+                 (translated-binding (key-binding (vector translated))))
+             (and (layout-bindings--soft-binding-p original-binding)
+                  (layout-bindings--hard-binding-p translated-binding))))))
 
 (defun layout-bindings--translate-key-prompt (_prompt)
   "Translate a key sequence from the configured layout."
@@ -187,6 +206,85 @@
                 (not (layout-bindings--should-translate-key-p key translated)))
             key-sequence
           (vector translated))))))
+
+(defun layout-bindings--translate-event (event)
+  "Translate EVENT from the configured layout to English."
+  (if (not (characterp event))
+      event
+    (let* ((basic (event-basic-type event))
+           (modifiers (event-modifiers event))
+           (translated (and (characterp basic)
+                            (layout-bindings--translate-key-char basic))))
+      (if (or (not translated) (eq translated basic))
+          event
+        (if modifiers
+            (event-convert-list (append modifiers (list translated)))
+          translated)))))
+
+(defun layout-bindings--read-context-p ()
+  "Return the active read translation context, or nil."
+  (cond
+   ((not (bound-and-true-p layout-bindings-mode)) nil)
+   (layout-bindings--read-context layout-bindings--read-context)
+   ((and (symbolp this-command)
+         (not (minibufferp))
+         (seq-some (lambda (regexp)
+                     (string-match-p regexp (symbol-name this-command)))
+                   layout-bindings-read-char-command-regexps))
+    :char)
+   (t nil)))
+
+(defun layout-bindings--read-char-a (orig &rest args)
+  "Translate characters read by ORIG with ARGS when appropriate."
+  (let* ((context (layout-bindings--read-context-p))
+         (event (apply orig args)))
+    (if (and context
+             (characterp event)
+             (or (eq context :always)
+                 (not (minibufferp))))
+        (layout-bindings--translate-event event)
+      event)))
+
+(defun layout-bindings--read-event-a (orig &rest args)
+  "Translate events read by ORIG with ARGS when appropriate."
+  (let* ((context (layout-bindings--read-context-p))
+         (event (apply orig args)))
+    (if (and context
+             (characterp event)
+             (or (eq context :always)
+                 (not (minibufferp))))
+        (layout-bindings--translate-event event)
+      event)))
+
+(defun layout-bindings--force-translation-a (orig &rest args)
+  "Call ORIG with ARGS and force layout translation."
+  (if (not (bound-and-true-p layout-bindings-mode))
+      (apply orig args)
+    (let ((layout-bindings--force-translate t)
+          (layout-bindings--read-context :always))
+      (apply orig args))))
+
+(defconst layout-bindings--force-functions
+  '(y-or-n-p yes-or-no-p read-answer map-y-or-n-p)
+  "Functions that read short answers with forced translation.")
+
+(defun layout-bindings--install-advice ()
+  "Install layout translation advice."
+  (advice-add 'read-char :around #'layout-bindings--read-char-a)
+  (advice-add 'read-char-exclusive :around #'layout-bindings--read-char-a)
+  (advice-add 'read-event :around #'layout-bindings--read-event-a)
+  (dolist (fn layout-bindings--force-functions)
+    (when (fboundp fn)
+      (advice-add fn :around #'layout-bindings--force-translation-a))))
+
+(defun layout-bindings--uninstall-advice ()
+  "Remove layout translation advice."
+  (advice-remove 'read-char #'layout-bindings--read-char-a)
+  (advice-remove 'read-char-exclusive #'layout-bindings--read-char-a)
+  (advice-remove 'read-event #'layout-bindings--read-event-a)
+  (dolist (fn layout-bindings--force-functions)
+    (when (fboundp fn)
+      (advice-remove fn #'layout-bindings--force-translation-a))))
 
 (defun layout-bindings--modifier-combinations (modifiers)
   "Return all combinations of MODIFIERS, including the empty one."
@@ -251,10 +349,12 @@
   "Enable layout-aware command bindings."
   (layout-bindings--build-translation-tables)
   (layout-bindings--install-function-key-map)
-  (layout-bindings--install-key-translation-map))
+  (layout-bindings--install-key-translation-map)
+  (layout-bindings--install-advice))
 
 (defun layout-bindings--disable ()
   "Disable layout-aware command bindings."
+  (layout-bindings--uninstall-advice)
   (layout-bindings--uninstall-key-translation-map)
   (layout-bindings--uninstall-function-key-map))
 
