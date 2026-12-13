@@ -1,0 +1,494 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+readonly PROG="${0##*/}"
+readonly DEFAULT_PROVIDERS=(dpaste hastebin xipe)
+readonly KNOWN_PROVIDERS=(dpaste hastebin xipe termbin)
+
+usage() {
+	cat <<EOF
+Usage: $PROG [OPTION]... [FILE]
+
+Upload FILE or standard input to a pastebin and print the resulting URL.
+
+Options:
+  -p, --provider NAME   use only NAME (dpaste, hastebin, xipe, termbin)
+  -s, --syntax LANG     request syntax highlighting
+  -e, --expire TIME     expire after TIME: never, 30min, 1h, 1d, 1w, 1m, 1y
+  -t, --title TITLE     set the paste title
+  -c, --copy            copy the URL to the clipboard
+      --no-copy         do not copy the URL to the clipboard
+      --list            list providers and their capabilities
+      --check           check provider availability without uploading
+      --dry-run         print the selected providers and exit
+  -h, --help            show this help
+
+Environment:
+  PASTEBIN_PROVIDERS    space-separated provider order
+                        (default: ${DEFAULT_PROVIDERS[*]})
+
+Examples:
+  command | $PROG
+  $PROG -s bash script.sh
+  $PROG -e 1d -t 'Build log' build.log
+  $PROG -p termbin notes.txt
+EOF
+}
+
+die() {
+	printf '%s: %s\n' "$PROG" "$1" >&2
+	exit "${2:-1}"
+}
+
+warn() {
+	printf '%s: %s\n' "$PROG" "$1" >&2
+}
+
+provider_caps() {
+	case "$1" in
+	dpaste) printf 'syntax expire title\n' ;;
+	hastebin) printf 'syntax\n' ;;
+	xipe) printf 'syntax expire\n' ;;
+	termbin) printf '\n' ;;
+	*) return 1 ;;
+	esac
+}
+
+provider_description() {
+	case "$1" in
+	dpaste) printf 'anonymous; syntax, expiration, title' ;;
+	hastebin) printf 'anonymous; automatic syntax highlighting' ;;
+	xipe) printf 'anonymous; syntax, expiration up to 7 days' ;;
+	termbin) printf 'plain text over TCP; no TLS, syntax or expiration' ;;
+	*) return 1 ;;
+	esac
+}
+
+provider_known() {
+	local provider
+	for provider in "${KNOWN_PROVIDERS[@]}"; do
+		[[ "$1" == "$provider" ]] && return 0
+	done
+	return 1
+}
+
+provider_supports() {
+	local capability=$1 provider=$2 caps
+	caps=" $(provider_caps "$provider") "
+	[[ "$caps" == *" $capability "* ]]
+}
+
+provider_available() {
+	case "$1" in
+	dpaste | hastebin | xipe)
+		command -v curl >/dev/null 2>&1 || {
+			warn "$1: curl is not installed"
+			return 1
+		}
+		if [[ "$1" == hastebin || ("$1" == xipe && -n "$opt_syntax") ]]; then
+			command -v jq >/dev/null 2>&1 || {
+				warn "$1: jq is not installed"
+				return 1
+			}
+		fi
+		;;
+	termbin)
+		command -v nc >/dev/null 2>&1 || {
+			warn "termbin: nc is not installed"
+			return 1
+		}
+		command -v timeout >/dev/null 2>&1 || {
+			warn "termbin: timeout is not installed"
+			return 1
+		}
+		;;
+	*) return 1 ;;
+	esac
+}
+
+provider_check() {
+	local provider=$1
+	case "$provider" in
+	dpaste)
+		curl -fsS -o /dev/null --connect-timeout 5 --max-time 10 \
+			"https://dpaste.org/" >/dev/null 2>&1
+		;;
+	hastebin)
+		curl -fsS -o /dev/null --connect-timeout 5 --max-time 10 \
+			"https://hastebin.dev/" >/dev/null 2>&1
+		;;
+	xipe)
+		curl -fsS -o /dev/null --connect-timeout 5 --max-time 10 \
+			"https://xi.pe/" >/dev/null 2>&1
+		;;
+	termbin)
+		provider_available termbin || return 1
+		nc -z -w 5 termbin.com 9999 >/dev/null 2>&1
+		;;
+	*) return 1 ;;
+	esac
+}
+
+normalize_expire() {
+	local value=$1 number
+	case "$value" in
+	never)
+		printf 'never\n'
+		return 0
+		;;
+	*min)
+		number=${value%min}
+		[[ "$number" =~ ^[0-9]+$ ]] || return 1
+		printf '%s\n' "$((number * 60))"
+		;;
+	*h)
+		number=${value%h}
+		[[ "$number" =~ ^[0-9]+$ ]] || return 1
+		printf '%s\n' "$((number * 3600))"
+		;;
+	*d)
+		number=${value%d}
+		[[ "$number" =~ ^[0-9]+$ ]] || return 1
+		printf '%s\n' "$((number * 86400))"
+		;;
+	*w)
+		number=${value%w}
+		[[ "$number" =~ ^[0-9]+$ ]] || return 1
+		printf '%s\n' "$((number * 604800))"
+		;;
+	*m)
+		number=${value%m}
+		[[ "$number" =~ ^[0-9]+$ ]] || return 1
+		printf '%s\n' "$((number * 2592000))"
+		;;
+	*y)
+		number=${value%y}
+		[[ "$number" =~ ^[0-9]+$ ]] || return 1
+		printf '%s\n' "$((number * 31536000))"
+		;;
+	*)
+		[[ "$value" =~ ^[0-9]+$ ]] || return 1
+		printf '%s\n' "$value"
+		;;
+	esac
+}
+
+valid_url() {
+	[[ "$1" =~ ^https?://[^[:space:]]+$ ]]
+}
+
+http_post() {
+	local url=$1
+	shift
+	local body status
+	body=$(mktemp -p "$tmpdir" pb-body.XXXXXX) || return 1
+	status=$(curl -sS -o "$body" -w '%{http_code}' \
+		--connect-timeout 5 --max-time 30 "$@" "$url") || {
+		rm -f -- "$body"
+		return 1
+	}
+	if [[ "$status" != 2?? ]]; then
+		warn "$url: HTTP $status"
+		rm -f -- "$body"
+		return 1
+	fi
+	REPLY=$(cat -- "$body")
+	REPLY=${REPLY%$'\r'}
+	rm -f -- "$body"
+	[[ -n "$REPLY" ]]
+}
+
+upload_dpaste() {
+	local lexer=${opt_syntax:-_text}
+	case "$lexer" in
+	text | txt | plain) lexer=_text ;;
+	esac
+	local args=(--data-urlencode "content@$input_tmp" --data-urlencode "lexer=$lexer")
+	[[ -z "$opt_expire_seconds" ]] || args+=(--data-urlencode "expires=$opt_expire_seconds")
+	[[ -z "$opt_title" ]] || args+=(--data-urlencode "title=$opt_title")
+	http_post "https://dpaste.org/api/" "${args[@]}" || return 1
+	REPLY=${REPLY#\"}
+	REPLY=${REPLY%\"}
+	valid_url "$REPLY" || {
+		warn "dpaste: invalid response"
+		return 1
+	}
+}
+
+upload_hastebin() {
+	local key
+	http_post "https://hastebin.dev/documents" \
+		--data-binary "@$input_tmp" \
+		--header "Content-Type: text/plain; charset=utf-8" || return 1
+	key=$(jq -er '.key // empty' <<<"$REPLY" 2>/dev/null) || {
+		warn "hastebin: invalid JSON response"
+		return 1
+	}
+	[[ "$key" =~ ^[A-Za-z0-9_-]+$ ]] || {
+		warn "hastebin: invalid paste key"
+		return 1
+	}
+	REPLY="https://hastebin.dev/$key"
+}
+
+xipe_ttl() {
+	local seconds=$1
+	[[ "$seconds" =~ ^[0-9]+$ ]] || return 1
+	((seconds > 0 && seconds <= 604800)) || return 1
+
+	if ((seconds % 86400 == 0)); then
+		printf '%sd\n' "$((seconds / 86400))"
+	elif ((seconds % 3600 == 0)); then
+		printf '%sh\n' "$((seconds / 3600))"
+	elif ((seconds % 60 == 0)); then
+		printf '%sm\n' "$((seconds / 60))"
+	else
+		return 1
+	fi
+}
+
+upload_xipe() {
+	local url="https://xi.pe/"
+	local ttl encoded
+
+	if [[ -n "$opt_expire_seconds" ]]; then
+		ttl=$(xipe_ttl "$opt_expire_seconds") || {
+			warn "xi.pe: expiration must be a whole number of minutes, hours, or days, up to 7 days"
+			return 1
+		}
+		url="${url}?ttl=$ttl"
+	fi
+
+	http_post "$url" \
+		--data-binary "@$input_tmp" \
+		--header "Content-Type: text/plain; charset=utf-8" || return 1
+	valid_url "$REPLY" || {
+		warn "xi.pe: invalid response"
+		return 1
+	}
+
+	if [[ -n "$opt_syntax" ]]; then
+		encoded=$(jq -rn --arg value "$opt_syntax" '$value | @uri') || return 1
+		REPLY="${REPLY}?h=$encoded"
+	fi
+}
+
+upload_termbin() {
+	REPLY=$(timeout 15 nc termbin.com 9999 <"$input_tmp") || return 1
+	REPLY=${REPLY%%$'\n'*}
+	REPLY=${REPLY%$'\r'}
+	valid_url "$REPLY" || {
+		warn "termbin: invalid response"
+		return 1
+	}
+}
+
+copy_url() {
+	local url=$1
+	[[ "$opt_copy" == no ]] && return 0
+	[[ "$opt_copy" == yes || -t 1 ]] || return 0
+
+	if command -v wl-copy >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+		printf '%s' "$url" | wl-copy >/dev/null 2>&1 &
+	elif command -v xclip >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
+		printf '%s' "$url" | xclip -selection clipboard >/dev/null 2>&1 &
+	elif [[ "$opt_copy" == yes ]]; then
+		warn "no clipboard tool available"
+	fi
+}
+
+try_provider() {
+	local provider=$1
+	provider_known "$provider" || {
+		warn "unknown provider: $provider"
+		return 1
+	}
+	provider_available "$provider" || return 1
+
+	if [[ -n "$opt_syntax" ]] && ! provider_supports syntax "$provider"; then
+		warn "$provider: syntax selection is not supported"
+		return 1
+	fi
+	if [[ -n "$opt_expire_seconds" ]] && ! provider_supports expire "$provider"; then
+		warn "$provider: expiration is not supported"
+		return 1
+	fi
+	if [[ -n "$opt_title" ]] && ! provider_supports title "$provider"; then
+		warn "$provider: titles are not supported"
+		return 1
+	fi
+
+	"upload_$provider" || return 1
+	printf '%s\n' "$REPLY"
+	copy_url "$REPLY"
+}
+
+opt_provider=
+opt_syntax=
+opt_expire=
+opt_expire_seconds=
+opt_title=
+opt_copy=auto
+opt_list=0
+opt_check=0
+opt_dry_run=0
+input_file=
+tmpdir=
+input_tmp=
+REPLY=
+
+while (($#)); do
+	case "$1" in
+	-p | --provider)
+		[[ $# -ge 2 ]] || die "option requires an argument: $1" 2
+		opt_provider=$2
+		shift 2
+		;;
+	-s | --syntax)
+		[[ $# -ge 2 ]] || die "option requires an argument: $1" 2
+		opt_syntax=$2
+		shift 2
+		;;
+	-e | --expire)
+		[[ $# -ge 2 ]] || die "option requires an argument: $1" 2
+		opt_expire=$2
+		shift 2
+		;;
+	-t | --title)
+		[[ $# -ge 2 ]] || die "option requires an argument: $1" 2
+		opt_title=$2
+		shift 2
+		;;
+	-c | --copy)
+		opt_copy=yes
+		shift
+		;;
+	--no-copy)
+		opt_copy=no
+		shift
+		;;
+	--list)
+		opt_list=1
+		shift
+		;;
+	--check)
+		opt_check=1
+		shift
+		;;
+	--dry-run)
+		opt_dry_run=1
+		shift
+		;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	--)
+		shift
+		break
+		;;
+	-*)
+		die "unknown option: $1" 2
+		;;
+	*)
+		[[ -z "$input_file" ]] || die "only one input file is supported" 2
+		input_file=$1
+		shift
+		;;
+	esac
+done
+
+if (($# > 1)); then
+	die "only one input file is supported" 2
+elif (($# == 1)); then
+	[[ -z "$input_file" ]] || die "only one input file is supported" 2
+	input_file=$1
+fi
+
+if [[ -n "$opt_expire" ]]; then
+	opt_expire_seconds=$(normalize_expire "$opt_expire") ||
+		die "invalid expiration: $opt_expire" 2
+fi
+
+providers=()
+if [[ -n "$opt_provider" ]]; then
+	provider_known "$opt_provider" || die "unknown provider: $opt_provider" 2
+	providers=("$opt_provider")
+elif [[ -n "${PASTEBIN_PROVIDERS:-}" ]]; then
+	read -r -a providers <<<"$PASTEBIN_PROVIDERS"
+else
+	providers=("${DEFAULT_PROVIDERS[@]}")
+fi
+
+for provider in "${providers[@]}"; do
+	provider_known "$provider" || die "unknown provider: $provider" 2
+done
+
+((${#providers[@]})) || die "no providers configured" 2
+
+if ((opt_list)); then
+	for provider in "${KNOWN_PROVIDERS[@]}"; do
+		printf '%-10s %s\n' "$provider" "$(provider_description "$provider")"
+	done
+	exit 0
+fi
+
+if ((opt_check)); then
+	status=0
+	for provider in "${providers[@]}"; do
+		if provider_available "$provider" && provider_check "$provider"; then
+			printf '%-10s ok\n' "$provider"
+		else
+			printf '%-10s unavailable\n' "$provider"
+			status=1
+		fi
+	done
+	exit "$status"
+fi
+
+if ((opt_dry_run)); then
+	printf 'providers: %s\n' "${providers[*]}"
+	exit 0
+fi
+
+if [[ -n "$input_file" && "$input_file" != - ]]; then
+	[[ -r "$input_file" ]] || die "cannot read: $input_file"
+elif [[ -t 0 ]]; then
+	die "no input; pass a file or pipe data" 2
+else
+	input_file=-
+fi
+
+ensure_capability() {
+	local capability=$1 requested=$2 provider
+	[[ -n "$requested" ]] || return 0
+	for provider in "${providers[@]}"; do
+		provider_supports "$capability" "$provider" && return 0
+	done
+	die "no selected provider supports $capability" 2
+}
+
+ensure_capability syntax "$opt_syntax"
+ensure_capability expire "$opt_expire_seconds"
+ensure_capability title "$opt_title"
+
+tmpdir=$(mktemp -d) || die "cannot create temporary directory"
+trap 'rm -rf -- "$tmpdir"' EXIT
+input_tmp="$tmpdir/input"
+
+if [[ "$input_file" == - ]]; then
+	cat >"$input_tmp"
+else
+	cat -- "$input_file" >"$input_tmp"
+fi
+
+[[ -s "$input_tmp" ]] || die "refusing to upload empty input" 2
+
+for provider in "${providers[@]}"; do
+	if try_provider "$provider"; then
+		exit 0
+	fi
+done
+
+die "all providers failed"

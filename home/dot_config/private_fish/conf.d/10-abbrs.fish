@@ -21,8 +21,13 @@ if type -q trans
     abbr -a -- ttl trans :en --shell --brief
 end
 
-# File sharing
-abbr -a -- tb nc termbin.com 9999
+# Pastebin
+if type -q pb
+    abbr -a -- pbd 'pb --provider dpaste'
+    abbr -a -- pbh 'pb --provider hastebin'
+    abbr -a -- pbx 'pb --provider xipe'
+    abbr -a -- pbt 'pb --provider termbin'
+end
 
 # Fastfetch
 if type -q fastfetch
