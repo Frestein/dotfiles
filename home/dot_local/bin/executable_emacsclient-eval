@@ -1,7 +1,8 @@
 #!/bin/sh
 # Evaluate an Emacs Lisp expression in the live Emacs server with a timeout.
-# Interactive prompts inside the evaluation fail instead of blocking Emacs;
-# on timeout, notify the user without signalling the Emacs daemon.
+# By default interactive prompts inside the evaluation fail instead of blocking
+# Emacs. With EMACSCLIENT_EVAL_ALLOW_PROMPTS=1 they are passed to the user; on
+# timeout, notify the user without signalling the Emacs daemon.
 set -u
 
 if [ "$#" -lt 1 ]; then
@@ -9,7 +10,20 @@ if [ "$#" -lt 1 ]; then
 	exit 2
 fi
 
-timeout_s="${EMACSCLIENT_EVAL_TIMEOUT:-10}"
+allow_prompts=0
+case "${EMACSCLIENT_EVAL_ALLOW_PROMPTS:-0}" in
+1 | yes | true)
+	allow_prompts=1
+	;;
+esac
+
+if [ -n "${EMACSCLIENT_EVAL_TIMEOUT:-}" ]; then
+	timeout_s="$EMACSCLIENT_EVAL_TIMEOUT"
+elif [ "$allow_prompts" -eq 1 ]; then
+	timeout_s=0
+else
+	timeout_s=10
+fi
 case "$timeout_s" in
 '' | *[!0-9]*)
 	printf 'invalid timeout: %s\n' "$timeout_s" >&2
@@ -17,6 +31,12 @@ case "$timeout_s" in
 	;;
 esac
 emacs_timeout_s=$((timeout_s > 1 ? timeout_s - 1 : 1))
+
+if [ "$allow_prompts" -eq 1 ]; then
+	allow_prompts_lisp=true
+else
+	allow_prompts_lisp=false
+fi
 
 expr_b64=$(printf '%s' "$1" | base64 | tr -d '\n')
 
@@ -28,40 +48,46 @@ form=$(
                     (decode-coding-string
                      (base64-decode-string "$expr_b64")
                      'utf-8)))))
-    (cl-letf (((symbol-function 'read-from-minibuffer)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'read-string)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'read-passwd)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'completing-read)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'y-or-n-p)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'yes-or-no-p)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'read-char)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'read-event)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked")))
-              ((symbol-function 'read-key)
-               (lambda (&rest _)
-                 (user-error "emacsclient-eval: interactive prompt blocked"))))
-      (with-timeout ($emacs_timeout_s
-                     (error "emacsclient-eval timed out inside Emacs"))
-        (eval expr t)))))
+    (if $allow_prompts_lisp
+        (eval expr t)
+      (cl-letf (((symbol-function 'read-from-minibuffer)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'read-string)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'read-passwd)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'completing-read)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'y-or-n-p)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'yes-or-no-p)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'read-char)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'read-event)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked")))
+                ((symbol-function 'read-key)
+                 (lambda (&rest _)
+                   (user-error "emacsclient-eval: interactive prompt blocked"))))
+        (with-timeout ($emacs_timeout_s
+                       (error "emacsclient-eval timed out inside Emacs"))
+          (eval expr t))))))
 EOF
 )
 
-timeout "$timeout_s" emacsclient --eval "$form"
+if [ "$timeout_s" -eq 0 ]; then
+	emacsclient --eval "$form"
+else
+	timeout "$timeout_s" emacsclient --eval "$form"
+fi
 status=$?
 
 if [ "$status" -eq 124 ]; then
