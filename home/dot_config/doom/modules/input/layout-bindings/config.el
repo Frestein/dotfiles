@@ -7,7 +7,7 @@
 
 (load! "autoload/layout-bindings")
 
-(setopt layout-bindings-layout 'ru-jcuken
+(setopt layout-bindings-input-method "russian-computer"
         layout-bindings-modifiers '(control meta super))
 
 (layout-bindings-mode 1)
