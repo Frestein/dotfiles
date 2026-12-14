@@ -30,7 +30,11 @@
   "Translate text in both directions."
   (layout-bindings-test-with-tables
     (should (equal (layout-bindings--translate-string "ghbdtn") "привет"))
-    (should (equal (layout-bindings--translate-string "привет") "ghbdtn"))))
+    (should (equal (layout-bindings--translate-string "привет") "ghbdtn"))
+    (should (equal (layout-bindings--translate-string "hello?") "руддщ,"))
+    (should (equal (layout-bindings--translate-string "руддщ,") "hello?"))
+    (should (equal (layout-bindings--translate-string "hello.") "руддщю"))
+    (should (equal (layout-bindings--translate-string "руддщю") "hello."))))
 
 (ert-deftest layout-bindings-test-translate-region ()
   "Translate a region between layouts."
