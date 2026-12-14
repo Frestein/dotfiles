@@ -27,6 +27,10 @@ Bindings live under ~SPC a~ and in a local leader menu after evil-collection.
 - Defines [[fns:fr/agent-shell-goto-prompt]] and binds it to [[kbd:S-RET]].
 - Defines [[fns:fr/agent-shell-ret]] and binds it to [[kbd:RET]]; it submits
   only from the input area and activates links or buttons elsewhere.
+- Sends desktop notifications when an agent needs permission, asks a
+  question, finishes a turn, or fails a request. Notifications are suppressed
+  while the session is visible in a focused frame; clicking one raises the
+  corresponding shell.
 - Advises [[fns:ibuffer-projectile-root]] to group agent-shell buffers by the
   Projectile project of their =default-directory=, since they have no visited
   file. This also covers buffers restored from saved sessions.
@@ -39,12 +43,34 @@ Enable this module in your [[fns:doom!]] block.
 
 This module requires:
 - the ACP agent CLIs you use, e.g. =opencode=.
+- a freedesktop notification daemon, for desktop notifications.
 
 * TODO Usage
 /This module has no usage documentation yet./
 
-* TODO Configuration
-/This module's configuration documentation is incomplete./
+* Configuration
+Desktop notifications use the built-in =notifications= library and the
+freedesktop notification service. Each shell subscribes to permission
+requests, elicitation requests, turn completion, and failed ACP requests.
+Notifications are suppressed while the session is visible in a focused frame.
+Clicking a notification raises Emacs and selects its shell.  On Hyprland,
+the frame is activated through =hyprctl= first, since Wayland clients cannot
+focus themselves from the background.
+
+The user option =fr/agent-shell-notification-reuse-window= controls which
+existing window is reused.  The default, =any-shell=, prefers a window already
+showing the same shell or its viewport, but also reuses a window showing any
+other agent-shell session.  Use =same-shell= to reuse only the same session,
+or =nil= to never reuse a window.
+
+The user option =fr/agent-shell-notification-open-function= controls how the
+shell is opened when no window is reused.  The default is =pop-to-buffer=.
+Set it to =switch-to-buffer= to use the selected window:
+
+#+begin_src emacs-lisp
+(setopt fr/agent-shell-notification-reuse-window 'any-shell)
+(setopt fr/agent-shell-notification-open-function 'switch-to-buffer)
+#+end_src
 
 * Troubleshooting
 /There are no known problems with this module./
