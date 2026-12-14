@@ -7,6 +7,23 @@
   agent-shell in Emacs), ask in plain text at the end of the answer without
   repeating the answer, then end the turn and wait for the user's next prompt.
 
+# Emacs daemon
+
+- Never send signals to, kill, stop, or restart the Emacs daemon or server:
+  no `kill`, `pkill`, `killall`, `systemctl --user stop/restart emacs*`,
+  `emacs --kill`, or equivalent. The daemon owns the user's live buffers and
+  is the agent's own host environment.
+- Keep live `emacsclient --eval` calls short, local, and non-interactive.
+  Never run potentially blocking TRAMP, remote-process, formatter, checker,
+  or prompt-requiring operations in the live daemon without explicit user
+  approval.
+- Run live evaluations through `emacsclient-eval`, which wraps
+  `emacsclient --eval` in a timeout; on timeout it sends a critical desktop
+  notification and kills only the client.
+- If an evaluation hangs or times out, do not emulate `C-g` or touch the
+  daemon. Stop, report the hung call, and wait for the user to press `C-g`
+  or recover Emacs themselves.
+
 # Confidential data
 
 - The rule is about identifying details of the user's environment, not about
