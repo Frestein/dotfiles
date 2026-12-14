@@ -13,15 +13,17 @@
 (defmacro layout-bindings-test-with-tables (&rest body)
   "Run BODY with fresh layout translation tables."
   (declare (indent 0))
-  `(let ((layout-bindings-layout 'ru-jcuken)
-         (layout-bindings-custom-pairs nil)
+  `(let ((layout-bindings-input-method "russian-computer")
+         (saved-pairs layout-bindings--pairs)
          (saved-ru layout-bindings--ru-en)
          (saved-en layout-bindings--en-ru))
      (unwind-protect
          (progn
+           (layout-bindings--refresh-pairs)
            (layout-bindings--build-translation-tables)
            ,@body)
-       (setq layout-bindings--ru-en saved-ru
+       (setq layout-bindings--pairs saved-pairs
+             layout-bindings--ru-en saved-ru
              layout-bindings--en-ru saved-en))))
 
 (ert-deftest layout-bindings-test-translate-string ()
@@ -49,14 +51,32 @@
 
 (ert-deftest layout-bindings-test-char-fold-pairs ()
   "Produce valid char-fold entries."
-  (let ((layout-bindings-layout 'ru-jcuken)
-        (layout-bindings-custom-pairs nil))
+  (layout-bindings-test-with-tables
     (let ((pairs (layout-bindings--char-fold-pairs)))
       (should (member '(?q "й") pairs))
       (should (cl-every (lambda (entry)
                           (and (integerp (car entry))
                                (cl-every #'stringp (cdr entry))))
                         pairs)))))
+
+(ert-deftest layout-bindings-test-quail-pairs ()
+  "Derive layout pairs from the configured Quail input method."
+  (layout-bindings-test-with-tables
+    (should (member '(?q . ?й) layout-bindings--pairs))
+    (should (member (cons (string-to-char "#") (string-to-char "№"))
+                    layout-bindings--pairs))
+    (should (member '(?& . ??) layout-bindings--pairs))
+    (should (member '(?^ . ?:) layout-bindings--pairs))
+    (should (member (cons ?$ (string-to-char ";"))
+                    layout-bindings--pairs))
+    (should (member (cons ?@ (string-to-char "\""))
+                    layout-bindings--pairs))
+    (should (member (cons (string-to-char "|") ?/) layout-bindings--pairs))
+    (should (member '(?/ . ?.) layout-bindings--pairs))
+    (should (member '(?? . ?,) layout-bindings--pairs))
+    (should-not (cl-some (lambda (pair)
+                           (= (car pair) (cdr pair)))
+                         layout-bindings--pairs))))
 
 (ert-deftest layout-bindings-test-should-translate-key ()
   "Translate only soft bindings into hard command bindings."
@@ -129,6 +149,11 @@
   (layout-bindings-test-with-tables
     (should (eq (layout-bindings--translate-event ?н) ?y))
     (should (eq (layout-bindings--translate-event ?Й) ?Q))
+    (should (eq (layout-bindings--translate-event ??) ?&))
+    (should (eq (layout-bindings--translate-event (string-to-char "№"))
+                (string-to-char "#")))
+    (should (eq (layout-bindings--translate-event ?/)
+                (string-to-char "|")))
     (should (eq (layout-bindings--translate-event
                  (event-convert-list (list 'control ?н)))
                 (event-convert-list (list 'control ?y))))))

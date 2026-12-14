@@ -10,11 +10,13 @@
 
 ;; Keep command bindings usable with a non-Latin keyboard layout.
 ;;
-;; This file currently provides the layout data and the baseline
-;; `function-key-map' translation for modified keys and key prefixes.
+;; This file derives layout pairs from a Quail input method and provides
+;; the baseline `function-key-map' translation for modified keys and key
+;; prefixes.
 
 ;;; Code:
 
+(require 'quail)
 (require 'seq)
 
 (defgroup layout-bindings nil
@@ -22,15 +24,9 @@
   :group 'i18n
   :prefix "layout-bindings-")
 
-(defcustom layout-bindings-layout 'ru-jcuken
-  "Keyboard layout used for command translation."
-  :type '(choice (const :tag "Russian ЙЦУКЕН" ru-jcuken)
-                 (const :tag "Custom pairs" custom))
-  :group 'layout-bindings)
-
-(defcustom layout-bindings-custom-pairs nil
-  "Alist of (ENGLISH . RUSSIAN) character pairs for a custom layout."
-  :type '(alist :key-type character :value-type character)
+(defcustom layout-bindings-input-method "russian-computer"
+  "Quail input method used to derive layout pairs."
+  :type 'mule-input-method-string
   :group 'layout-bindings)
 
 (defcustom layout-bindings-modifiers '(control meta super)
@@ -82,26 +78,9 @@
   :type 'boolean
   :group 'layout-bindings)
 
-(defconst layout-bindings--ru-jcuken-pairs
-  '((?` . ?ё) (?q . ?й) (?w . ?ц) (?e . ?у)
-    (?r . ?к) (?t . ?е) (?y . ?н) (?u . ?г)
-    (?i . ?ш) (?o . ?щ) (?p . ?з) (?[ . ?х)
-    (?] . ?ъ) (?a . ?ф) (?s . ?ы) (?d . ?в)
-    (?f . ?а) (?g . ?п) (?h . ?р) (?j . ?о)
-    (?k . ?л) (?l . ?д) (?\; . ?ж) (?' . ?э)
-    (?z . ?я) (?x . ?ч) (?c . ?с) (?v . ?м)
-    (?b . ?и) (?n . ?т) (?m . ?ь) (?, . ?б)
-    (?. . ?ю) (?/ . ?.) (?\\ . ?/) (?~ . ?Ё)
-    (?Q . ?Й) (?W . ?Ц) (?E . ?У) (?R . ?К)
-    (?T . ?Е) (?Y . ?Н) (?U . ?Г) (?I . ?Ш)
-    (?O . ?Щ) (?P . ?З) (?{ . ?Х) (?} . ?Ъ)
-    (?A . ?Ф) (?S . ?Ы) (?D . ?В) (?F . ?А)
-    (?G . ?П) (?H . ?Р) (?J . ?О) (?K . ?Л)
-    (?L . ?Д) (?: . ?Ж) (?\" . ?Э) (?Z . ?Я)
-    (?X . ?Ч) (?C . ?С) (?V . ?М) (?B . ?И)
-    (?N . ?Т) (?M . ?Ь) (?< . ?Б) (?> . ?Ю)
-    (?? . ?,))
-  "Alist of (ENGLISH . RUSSIAN) character pairs for ЙЦУКЕН.")
+
+(defvar layout-bindings--pairs nil
+  "Alist of (ENGLISH . RUSSIAN) pairs derived from Quail.")
 
 (defvar layout-bindings--saved-function-key-parent nil
   "Parent of `function-key-map' before enabling the mode.")
@@ -129,32 +108,80 @@
 
 (defvar current-key-remap-sequence)
 
-(defun layout-bindings--pairs ()
-  "Return the configured list of (ENGLISH . RUSSIAN) pairs."
-  (pcase layout-bindings-layout
-    ('ru-jcuken layout-bindings--ru-jcuken-pairs)
-    ('custom layout-bindings-custom-pairs)
-    (_ layout-bindings--ru-jcuken-pairs)))
+(defun layout-bindings--to-char (object)
+  "Convert OBJECT to a character when possible."
+  (cond
+   ((characterp object) object)
+   ((stringp object) (string-to-char object))
+   (t nil)))
+
+(defun layout-bindings--quail-map (input-method)
+  "Return Quail map entries for INPUT-METHOD."
+  (with-temp-buffer
+    (activate-input-method input-method)
+    (when (bufferp quail-completion-buf)
+      (kill-buffer quail-completion-buf))
+    (unless (and current-input-method
+                 (fboundp 'quail-map)
+                 (quail-map))
+      (error "No Quail map for input method %s" input-method))
+    (cdr (quail-map))))
+
+(defun layout-bindings--quail-entry-pairs (entry)
+  "Return normalized pairs for Quail map ENTRY."
+  (let ((key (car entry))
+        (definition (cdr entry)))
+    (unless (functionp definition)
+      (let ((translated (quail-get-translation
+                         (car definition)
+                         (char-to-string key)
+                         1)))
+        (cond
+         ((characterp translated)
+          (list (cons key translated)))
+         ((consp translated)
+          (delq nil
+                (mapcar (lambda (item)
+                          (let ((char (layout-bindings--to-char item)))
+                            (and char (cons key char))))
+                        (cdr translated))))
+         (t nil))))))
+
+(defun layout-bindings--quail-pairs (input-method)
+  "Return normalized (ENGLISH . RUSSIAN) pairs for INPUT-METHOD."
+  (let ((pairs (seq-mapcat #'layout-bindings--quail-entry-pairs
+                           (layout-bindings--quail-map input-method))))
+    (delete-dups
+     (seq-remove (lambda (pair)
+                   (or (not (characterp (car pair)))
+                       (not (characterp (cdr pair)))
+                       (= (car pair) (cdr pair))))
+                 pairs))))
+
+(defun layout-bindings--refresh-pairs ()
+  "Refresh layout pairs from `layout-bindings-input-method'."
+  (setq layout-bindings--pairs
+        (layout-bindings--quail-pairs layout-bindings-input-method)))
 
 (defun layout-bindings--build-translation-tables ()
   "Build Russian-to-English and English-to-Russian tables."
   (setq layout-bindings--ru-en
         (mapcar (lambda (pair)
                   (cons (cdr pair) (car pair)))
-                (layout-bindings--pairs))
+                layout-bindings--pairs)
         layout-bindings--en-ru
         (mapcar (lambda (pair)
                   (cons (car pair) (cdr pair)))
-                (layout-bindings--pairs))))
+                layout-bindings--pairs)))
 
 (defun layout-bindings--char-fold-pairs ()
-  "Return char-fold equivalence classes for the configured layout."
+  "Return char-fold equivalence classes for the configured input method."
   (mapcar (lambda (pair)
             (list (car pair) (char-to-string (cdr pair))))
-          (layout-bindings--pairs)))
+          layout-bindings--pairs))
 
 (defun layout-bindings--translate-key-char (char)
-  "Translate CHAR from the configured layout to English."
+  "Translate CHAR from the configured input method to English."
   (or (cdr (assq char layout-bindings--ru-en)) char))
 
 (defun layout-bindings--soft-binding-p (binding)
@@ -209,7 +236,7 @@
                   (layout-bindings--hard-binding-p translated-binding))))))
 
 (defun layout-bindings--translate-key-prompt (_prompt)
-  "Translate a key sequence from the configured layout."
+  "Translate a key sequence from the configured input method."
   (let ((key-sequence current-key-remap-sequence))
     (if (or (not (bound-and-true-p layout-bindings-mode))
             (not (vectorp key-sequence))
@@ -224,7 +251,7 @@
           (vector translated))))))
 
 (defun layout-bindings--translate-event (event)
-  "Translate EVENT from the configured layout to English."
+  "Translate EVENT from the configured input method to English."
   (let* ((basic (event-basic-type event))
          (modifiers (event-modifiers event))
          (translated (and (characterp basic)
@@ -311,9 +338,9 @@
                       rest)))))
 
 (defun layout-bindings--build-function-key-map ()
-  "Build a `function-key-map' parent for the configured layout."
+  "Build a `function-key-map' parent for the configured input method."
   (let ((map (make-sparse-keymap)))
-    (dolist (pair (layout-bindings--pairs))
+    (dolist (pair layout-bindings--pairs)
       (let ((english (car pair))
             (russian (cdr pair)))
         (dolist (modifiers (layout-bindings--modifier-combinations
@@ -340,7 +367,7 @@
 (defun layout-bindings--build-key-translation-map ()
   "Build a `key-translation-map' for unmodified layout keys."
   (let ((map (make-sparse-keymap)))
-    (dolist (pair (layout-bindings--pairs))
+    (dolist (pair layout-bindings--pairs)
       (define-key map (vector (cdr pair))
                   #'layout-bindings--translate-key-prompt))
     map))
@@ -377,15 +404,18 @@
           layout-bindings--char-fold-installed nil)))
 
 (defun layout-bindings--translate-string (string)
-  "Translate STRING between English and the configured layout."
-  (let* ((to-english (string-match-p "[а-яА-ЯёЁ]" string))
+  "Translate STRING between English and the configured input method."
+  (let* ((chars (string-to-list string))
+         (to-english (seq-some (lambda (char)
+                                 (assq char layout-bindings--ru-en))
+                               chars))
          (table (if to-english
                     layout-bindings--ru-en
                   layout-bindings--en-ru)))
     (apply #'string
            (mapcar (lambda (char)
                      (or (cdr (assq char table)) char))
-                   (string-to-list string)))))
+                   chars))))
 
 ;;;###autoload
 (defun layout-bindings-translate-region (start end)
@@ -413,6 +443,7 @@
 
 (defun layout-bindings--enable ()
   "Enable layout-aware command bindings."
+  (layout-bindings--refresh-pairs)
   (layout-bindings--build-translation-tables)
   (layout-bindings--install-function-key-map)
   (layout-bindings--install-key-translation-map)
