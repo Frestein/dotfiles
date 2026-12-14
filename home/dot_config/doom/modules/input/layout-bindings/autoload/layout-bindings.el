@@ -132,10 +132,12 @@ This guards repeated enables and failure rollback, unlike the public
 
 (defun layout-bindings--quail-entries (input-method)
   "Return Quail map entries for INPUT-METHOD.
-Signal an error if INPUT-METHOD has no Quail map."
+Signal an error if INPUT-METHOD has no Quail map.  Keep the default
+Quail package unchanged."
   (with-temp-buffer
     (let ((quail-completion-buf
-           (generate-new-buffer " *layout-bindings-quail-completion*")))
+           (generate-new-buffer " *layout-bindings-quail-completion*"))
+          (saved-package (default-value 'quail-current-package)))
       (unwind-protect
           (progn
             (activate-input-method input-method)
@@ -143,6 +145,7 @@ Signal an error if INPUT-METHOD has no Quail map."
               (unless (and current-input-method map)
                 (error "No Quail map for input method %s" input-method))
               (cdr map)))
+        (setq-default quail-current-package saved-package)
         (when (buffer-live-p quail-completion-buf)
           (kill-buffer quail-completion-buf))))))
 

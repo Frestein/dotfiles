@@ -92,6 +92,20 @@
           (should (> (length layout-bindings--pairs) 0)))
       (setq layout-bindings--pairs saved-pairs))))
 
+(ert-deftest layout-bindings-test-quail-package-state ()
+  "Keep the default Quail package when deriving layout pairs."
+  (let ((saved-pairs layout-bindings--pairs)
+        (saved-package (default-value 'quail-current-package))
+        (layout-bindings-input-method "ukrainian-computer"))
+    (unwind-protect
+        (progn
+          (layout-bindings--refresh-pairs)
+          (should (> (length layout-bindings--pairs) 0))
+          (should (eq (default-value 'quail-current-package)
+                      saved-package)))
+      (setq layout-bindings--pairs saved-pairs)
+      (setq-default quail-current-package saved-package))))
+
 (ert-deftest layout-bindings-test-should-translate-key ()
   "Translate only soft bindings into hard command bindings."
   (let ((layout-bindings--force-translate nil))
