@@ -8,6 +8,7 @@
   (setopt agent-shell-session-restore-verbosity 'full)
   (setopt agent-shell-header-style 'text)
   (setopt agent-shell-show-welcome-message nil)
+  (setopt fr/agent-shell-notification-open-function 'switch-to-buffer)
   (setopt agent-shell-screenshot-command
           '("grimblast" "save" "area"))
 
@@ -58,3 +59,4 @@
 
 (add-hook! doom-after-modules-config :append #'fr/agent--init-map-h)
 (add-hook! 'agent-shell-mode-hook :append #'fr/agent--init-map-h)
+(add-hook! 'agent-shell-mode-hook :append #'fr/agent-shell--notifications-setup)
