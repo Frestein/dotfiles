@@ -166,6 +166,7 @@ so a stray RET in the transcript cannot send a prompt."
 
   (map! :map agent-shell-mode-map
         :desc "Submit from input" :n "RET" #'fr/agent-shell-ret
+        :desc "Go to prompt" :n "G" #'fr/agent-shell-goto-prompt
         :desc "Go to prompt" :n "S-RET" #'fr/agent-shell-goto-prompt
         :n "S-<return>" #'fr/agent-shell-goto-prompt)
 
