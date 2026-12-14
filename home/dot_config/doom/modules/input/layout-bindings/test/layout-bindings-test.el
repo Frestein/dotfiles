@@ -179,7 +179,7 @@
       (should (layout-bindings-default-command-context-p)))))
 
 (ert-deftest layout-bindings-test-mode-lifecycle ()
-  "Restore keymaps and advice when the mode is disabled."
+  "Restore keymaps and advice across repeated mode toggles."
   (let ((was-enabled (bound-and-true-p layout-bindings-mode)))
     (when was-enabled
       (layout-bindings-mode -1))
@@ -190,6 +190,7 @@
           (progn
             (setq layout-bindings-char-fold nil)
             (layout-bindings-mode 1)
+            (layout-bindings-mode 1)
             (should layout-bindings-mode)
             (should (advice-member-p #'layout-bindings--read-char-a 'read-char))
             (layout-bindings-mode -1)
@@ -197,7 +198,10 @@
             (should (equal (default-value 'key-translation-map) saved-ktm))
             (should (equal (keymap-parent function-key-map) saved-fkp))
             (should-not (advice-member-p #'layout-bindings--read-char-a
-                                         'read-char)))
+                                         'read-char))
+            (layout-bindings-mode -1)
+            (should (equal (default-value 'key-translation-map) saved-ktm))
+            (should (equal (keymap-parent function-key-map) saved-fkp)))
         (when layout-bindings-mode
           (layout-bindings-mode -1))
         (setq layout-bindings-char-fold saved-char-fold)

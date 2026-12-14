@@ -10,6 +10,6 @@
 (setopt layout-bindings-input-method "russian-computer"
         layout-bindings-modifiers '(control meta super))
 
-(layout-bindings-mode 1)
+(layout-bindings-restart)
 
 (global-set-key (kbd "M-W") #'layout-bindings-translate-word)
