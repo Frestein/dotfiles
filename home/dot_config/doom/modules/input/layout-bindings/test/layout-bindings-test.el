@@ -260,6 +260,24 @@
         (when was-enabled
           (layout-bindings-mode 1))))))
 
+(ert-deftest layout-bindings-test-restart ()
+  "Reapply configuration without duplicating installed bindings."
+  (let ((was-enabled (bound-and-true-p layout-bindings-mode))
+        (saved-char-fold layout-bindings-char-fold))
+    (unwind-protect
+        (progn
+          (setq layout-bindings-char-fold nil)
+          (layout-bindings-restart)
+          (should layout-bindings-mode)
+          (should layout-bindings--active)
+          (should (= (length layout-bindings--pairs) 74))
+          (should (advice-member-p #'layout-bindings--read-char-a 'read-char)))
+      (when (bound-and-true-p layout-bindings-mode)
+        (layout-bindings-mode -1))
+      (setq layout-bindings-char-fold saved-char-fold)
+      (when was-enabled
+        (layout-bindings-mode 1)))))
+
 (provide 'layout-bindings-test)
 
 ;;; layout-bindings-test.el ends here
