@@ -26,6 +26,8 @@ and terminal modes keep the original layout.
   parents and advice.
 - Defines [[fns:layout-bindings-restart]] to reapply configuration
   changes.
+- Defines [[fns:layout-bindings--query-replace-map]] and advises
+  =map-y-or-n-p= so only its answer keys follow the layout.
 - Defines [[fns:layout-bindings--quail-pairs]] to derive normalized
   layout pairs from a Quail input method.
 - Defines [[fns:layout-bindings-translate-word]] and
@@ -97,8 +99,10 @@ char folding.
 
 If a command reads single keys and does not translate them, add its
 command name to [[var:layout-bindings-read-char-command-regexps]].
-Prompts such as =y-or-n-p= and =read-answer= are handled separately and
-do not need a regexp.
+Prompts such as =y-or-n-p=, =yes-or-no-p=, and =read-answer= are
+handled separately and do not need a regexp.  Answer keys of
+=map-y-or-n-p= are translated through a temporary
+=query-replace-map=.
 
 If keymaps look wrong after changing settings, run
 =layout-bindings-restart=.  It disables and re-enables the mode,
