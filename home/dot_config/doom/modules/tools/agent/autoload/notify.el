@@ -41,6 +41,17 @@ Both shell buffers and their viewport buffers count."
   "Return non-nil when WINDOW displays SHELL-BUFFER or its viewport."
   (eq (fr/agent-shell--window-shell-buffer window) shell-buffer))
 
+(defun fr/agent-shell--session-window (shell-buffer &optional frame)
+  "Return a window displaying SHELL-BUFFER or its viewport.
+
+When FRAME is non-nil, search only that frame."
+  (catch 'found
+    (dolist (candidate (if frame (list frame) (frame-list)))
+      (dolist (window (window-list candidate 'no-minibuf))
+        (when (fr/agent-shell--window-displays-session-p window shell-buffer)
+          (throw 'found window))))
+    nil))
+
 (defun fr/agent-shell--any-session-window (&optional frame)
   "Return a window displaying any agent shell or viewport.
 
