@@ -17,9 +17,14 @@
   Never run potentially blocking TRAMP, remote-process, formatter, checker,
   or prompt-requiring operations in the live daemon without explicit user
   approval.
+- Use live evaluation only for short read-only or pure checks. Never create,
+  visit, modify, or kill buffers, and never start formatters, checkers, or
+  asynchronous processes there; test such behaviour in a disposable local
+  environment or ask the user to run it.
 - Run live evaluations through `emacsclient-eval`, which wraps
-  `emacsclient --eval` in a timeout; on timeout it sends a critical desktop
-  notification and kills only the client.
+  `emacsclient --eval` in a timeout and blocks interactive prompts inside
+  Emacs; on timeout it sends a critical desktop notification and kills only
+  the client.
 - If an evaluation hangs or times out, do not emulate `C-g` or touch the
   daemon. Stop, report the hung call, and wait for the user to press `C-g`
   or recover Emacs themselves.
