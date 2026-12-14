@@ -183,10 +183,11 @@ module shadows an official one with the same name.
 ## Live Emacs safety
 
 Follow `AGENTS.md` for live Emacs safety. Never signal the Emacs daemon,
-keep `emacsclient --eval` calls short and local, restrict them to read-only
-or pure checks without visiting, modifying, or killing buffers or starting
-formatters, checkers, or asynchronous processes, run evaluations through
-`emacsclient-eval`, and stop after a timeout.
+keep `emacsclient --eval` calls short and local, run evaluations through
+`emacsclient-eval`, and stop after a timeout. Potentially blocking or
+side-effecting evaluations require explicit approval via `ask`; after
+approval for an interactive evaluation, set
+`EMACSCLIENT_EVAL_ALLOW_PROMPTS=1`.
 
 ## Verification
 
