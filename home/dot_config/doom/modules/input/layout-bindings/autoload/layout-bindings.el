@@ -4,15 +4,17 @@
 ;; Version: 0.1.0
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: i18n, convenience
-;; URL: https://codeberg.org/Frestein/layout-bindings.el
 
 ;;; Commentary:
 
 ;; Keep command bindings usable with a non-Latin keyboard layout.
 ;;
-;; This file derives layout pairs from a Quail input method and provides
-;; the baseline `function-key-map' translation for modified keys and key
-;; prefixes.
+;; This file derives layout pairs from a Quail input method and installs
+;; a baseline `function-key-map' translation for modified keys and key
+;; prefixes, a context-aware `key-translation-map' for unmodified command
+;; keys, read advice for single-key prompts and `map-y-or-n-p', and
+;; layout-aware `char-fold' pairs.  It also provides commands to translate
+;; text typed in the wrong layout.
 
 ;;; Code:
 
@@ -25,7 +27,9 @@
   :prefix "layout-bindings-")
 
 (defcustom layout-bindings-input-method "russian-computer"
-  "Quail input method used to derive layout pairs."
+  "Quail input method used to derive layout pairs.
+Use a keyboard-layout input method; after changing this value run
+`layout-bindings-restart'."
   :type 'mule-input-method-string
   :group 'layout-bindings)
 
@@ -78,7 +82,6 @@
   :type 'boolean
   :group 'layout-bindings)
 
-
 (defvar layout-bindings--pairs nil
   "Alist of (ENGLISH . TRANSLATED) pairs derived from Quail.")
 
@@ -88,17 +91,17 @@
 (defvar layout-bindings--saved-key-translation-map nil
   "Default value of `key-translation-map' before enabling the mode.")
 
-(defvar layout-bindings--ru-en nil
-  "Alist of target-to-English character translations.")
-
-(defvar layout-bindings--en-ru nil
-  "Alist of English-to-target character translations.")
+(defvar layout-bindings--translated-to-english nil
+  "Alist of (TRANSLATED . ENGLISH) character pairs.")
 
 (defvar layout-bindings--force-translate nil
   "Non-nil to translate keys regardless of context.")
 
 (defvar layout-bindings--read-context nil
-  "Read translation context for the current command.")
+  "Read translation context for the current command.
+Values are nil (no additional context), `:char' (translate direct
+single-key reads outside the minibuffer), or `:always' (translate all
+single-key reads, including inside the minibuffer).")
 
 (defvar layout-bindings--saved-char-fold-include nil
   "Value of `char-fold-include' before enabling the mode.")
@@ -107,7 +110,9 @@
   "Non-nil when layout pairs are present in `char-fold-include'.")
 
 (defvar layout-bindings--active nil
-  "Non-nil while layout bindings are active.")
+  "Non-nil while `layout-bindings-mode' has started installing bindings.
+This guards repeated enables and failure rollback, unlike the public
+`layout-bindings-mode' variable.")
 
 (defvar layout-bindings--function-key-map-installed nil
   "Non-nil while the `function-key-map' parent is installed.")
@@ -125,8 +130,9 @@
     (string-to-char object))
    (t nil)))
 
-(defun layout-bindings--quail-map (input-method)
-  "Return Quail map entries for INPUT-METHOD."
+(defun layout-bindings--quail-entries (input-method)
+  "Return Quail map entries for INPUT-METHOD.
+Signal an error if INPUT-METHOD has no Quail map."
   (with-temp-buffer
     (let ((quail-completion-buf
            (generate-new-buffer " *layout-bindings-quail-completion*")))
@@ -166,7 +172,7 @@
          (t nil))))))
 
 (defun layout-bindings--dedup-pairs (pairs)
-  "Return PAIRS with duplicate keys removed, keeping the first."
+  "Return PAIRS with duplicate English keys removed, keeping the first."
   (let ((seen (make-hash-table :test 'eql))
         (result nil))
     (dolist (pair pairs (nreverse result))
@@ -177,7 +183,7 @@
 (defun layout-bindings--quail-pairs (input-method)
   "Return normalized (ENGLISH . TRANSLATED) pairs for INPUT-METHOD."
   (let ((pairs (seq-mapcat #'layout-bindings--quail-entry-pairs
-                           (layout-bindings--quail-map input-method))))
+                           (layout-bindings--quail-entries input-method))))
     (layout-bindings--dedup-pairs
      (seq-remove (lambda (pair)
                    (or (not (characterp (car pair)))
@@ -190,15 +196,11 @@
   (setq layout-bindings--pairs
         (layout-bindings--quail-pairs layout-bindings-input-method)))
 
-(defun layout-bindings--build-translation-tables ()
-  "Build target-to-English and English-to-target tables."
-  (setq layout-bindings--ru-en
+(defun layout-bindings--build-translated-to-english ()
+  "Build the translated-to-English table from `layout-bindings--pairs'."
+  (setq layout-bindings--translated-to-english
         (mapcar (lambda (pair)
                   (cons (cdr pair) (car pair)))
-                layout-bindings--pairs)
-        layout-bindings--en-ru
-        (mapcar (lambda (pair)
-                  (cons (car pair) (cdr pair)))
                 layout-bindings--pairs)))
 
 (defun layout-bindings--char-fold-pairs ()
@@ -209,10 +211,12 @@
 
 (defun layout-bindings--translate-key-char (char)
   "Translate CHAR from the configured input method to English."
-  (or (cdr (assq char layout-bindings--ru-en)) char))
+  (or (cdr (assq char layout-bindings--translated-to-english)) char))
 
 (defun layout-bindings--soft-binding-p (binding)
-  "Return non-nil if BINDING should yield to layout translation."
+  "Return non-nil if BINDING should yield to layout translation.
+Bindings are soft when they are nil, `self-insert-command',
+`undefined', or `ignore'."
   (or (null binding)
       (memq binding '(self-insert-command undefined ignore))))
 
@@ -337,9 +341,11 @@
   "Functions that read short answers with forced translation.")
 
 (defun layout-bindings--query-replace-map ()
-  "Return a copy of `query-replace-map' with translated keys."
+  "Return a copy of `query-replace-map' with translated answer keys.
+Only answer keys bound in `query-replace-map' are translated; the
+original map is left unchanged."
   (let ((map (copy-keymap query-replace-map)))
-    (dolist (pair layout-bindings--en-ru)
+    (dolist (pair layout-bindings--pairs)
       (let ((binding (lookup-key query-replace-map (vector (car pair)))))
         (when (and binding (not (numberp binding)))
           (define-key map (vector (cdr pair)) binding))))
@@ -353,7 +359,9 @@
       (apply orig args))))
 
 (defun layout-bindings--install-advice ()
-  "Install layout translation advice."
+  "Install layout translation advice.
+Replace any obsolete forced-translation advice on `map-y-or-n-p' with
+an advice that only translates answer keys."
   (advice-add 'read-char :around #'layout-bindings--read-char-a)
   (advice-add 'read-char-exclusive :around #'layout-bindings--read-char-a)
   (advice-add 'read-event :around #'layout-bindings--read-event-a)
@@ -365,7 +373,8 @@
     (advice-add 'map-y-or-n-p :around #'layout-bindings--map-y-or-n-p-a)))
 
 (defun layout-bindings--uninstall-advice ()
-  "Remove layout translation advice."
+  "Remove layout translation advice.
+Also remove obsolete forced-translation advice on `map-y-or-n-p'."
   (advice-remove 'read-char #'layout-bindings--read-char-a)
   (advice-remove 'read-char-exclusive #'layout-bindings--read-char-a)
   (advice-remove 'read-event #'layout-bindings--read-event-a)
@@ -481,15 +490,18 @@
          (string-prefix-p "L" (symbol-name category)))))
 
 (defun layout-bindings--translate-string (string)
-  "Translate STRING between English and the configured input method."
+  "Translate STRING between English and the configured input method.
+Choose the direction from the letter characters of STRING; punctuation
+is translated in both directions."
   (let* ((chars (string-to-list string))
-         (to-english (seq-some (lambda (char)
-                                 (and (layout-bindings--letter-p char)
-                                      (assq char layout-bindings--ru-en)))
-                               chars))
+         (to-english
+          (seq-some (lambda (char)
+                      (and (layout-bindings--letter-p char)
+                           (assq char layout-bindings--translated-to-english)))
+                    chars))
          (table (if to-english
-                    layout-bindings--ru-en
-                  layout-bindings--en-ru)))
+                    layout-bindings--translated-to-english
+                  layout-bindings--pairs)))
     (apply #'string
            (mapcar (lambda (char)
                      (or (cdr (assq char table)) char))
@@ -526,7 +538,7 @@
     (condition-case err
         (progn
           (layout-bindings--refresh-pairs)
-          (layout-bindings--build-translation-tables)
+          (layout-bindings--build-translated-to-english)
           (layout-bindings--install-function-key-map)
           (layout-bindings--install-key-translation-map)
           (layout-bindings--install-char-fold)

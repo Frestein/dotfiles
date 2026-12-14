@@ -15,16 +15,14 @@
   (declare (indent 0))
   `(let ((layout-bindings-input-method "russian-computer")
          (saved-pairs layout-bindings--pairs)
-         (saved-ru layout-bindings--ru-en)
-         (saved-en layout-bindings--en-ru))
+         (saved-table layout-bindings--translated-to-english))
      (unwind-protect
          (progn
            (layout-bindings--refresh-pairs)
-           (layout-bindings--build-translation-tables)
+           (layout-bindings--build-translated-to-english)
            ,@body)
        (setq layout-bindings--pairs saved-pairs
-             layout-bindings--ru-en saved-ru
-             layout-bindings--en-ru saved-en))))
+             layout-bindings--translated-to-english saved-table))))
 
 (ert-deftest layout-bindings-test-translate-string ()
   "Translate text in both directions."
@@ -176,7 +174,8 @@
                            (map-y-or-n-p "Act? "
                                          (lambda (_)
                                            (setq actor-result
-                                                 (read-from-minibuffer "Text: ")))
+                                                 (read-from-minibuffer
+                                                  "Text: ")))
                                          '(foo))))
                         1))
             (should (equal actor-result "нуы"))))
