@@ -1101,7 +1101,13 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
         "Call FN with ARGS only in non-remote buffers."
         :around #'eglot-ensure
         (unless (file-remote-p default-directory)
-          (apply fn args))))))
+          (apply fn args)))))
+
+  ;; Format remote buffers with formatters installed on the remote host.
+  ;; TRAMP makes these formatter runs synchronous.
+  (when (modulep! :editor format)
+    (after! apheleia
+      (setopt apheleia-remote-algorithm 'remote))))
 
 (setopt image-auto-resize 'fit-window)
 (setopt image-use-external-converter t)
