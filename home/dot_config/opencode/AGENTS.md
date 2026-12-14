@@ -13,18 +13,20 @@
   no `kill`, `pkill`, `killall`, `systemctl --user stop/restart emacs*`,
   `emacs --kill`, or equivalent. The daemon owns the user's live buffers and
   is the agent's own host environment.
-- Keep live `emacsclient --eval` calls short, local, and non-interactive.
-  Never run potentially blocking TRAMP, remote-process, formatter, checker,
-  or prompt-requiring operations in the live daemon without explicit user
-  approval.
-- Use live evaluation only for short read-only or pure checks. Never create,
-  visit, modify, or kill buffers, and never start formatters, checkers, or
-  asynchronous processes there; test such behaviour in a disposable local
-  environment or ask the user to run it.
-- Run live evaluations through `emacsclient-eval`, which wraps
-  `emacsclient --eval` in a timeout and blocks interactive prompts inside
-  Emacs; on timeout it sends a critical desktop notification and kills only
-  the client.
+- Keep live `emacsclient --eval` calls short and local by default. Avoid
+  potentially blocking TRAMP, remote-process, formatter, checker, or
+  prompt-requiring operations unless the user explicitly approves them via
+  `ask`; agent-shell notifications already surface `ask` requests.
+- Use live evaluation for short read-only or pure checks. Creating, visiting,
+  modifying, or killing buffers and starting formatters, checkers, or
+  asynchronous processes needs the same explicit approval; otherwise test in a
+  disposable local environment or ask the user to run it.
+- Run live evaluations through `emacsclient-eval`. By default it times out and
+  blocks interactive prompts inside Emacs; on timeout it sends a critical
+  desktop notification and kills only the client. After user approval for an
+  interactive evaluation, set `EMACSCLIENT_EVAL_ALLOW_PROMPTS=1` (and
+  `EMACSCLIENT_EVAL_TIMEOUT=0` if waiting for input should not time out) to pass
+  prompts to the user.
 - If an evaluation hangs or times out, do not emulate `C-g` or touch the
   daemon. Stop, report the hung call, and wait for the user to press `C-g`
   or recover Emacs themselves.
