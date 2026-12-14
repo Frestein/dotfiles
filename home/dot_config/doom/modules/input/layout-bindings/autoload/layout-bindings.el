@@ -474,11 +474,18 @@
     (setq layout-bindings--saved-char-fold-include nil
           layout-bindings--char-fold-installed nil)))
 
+(defun layout-bindings--letter-p (char)
+  "Return non-nil if CHAR is a Unicode letter."
+  (let ((category (get-char-code-property char 'general-category)))
+    (and category
+         (string-prefix-p "L" (symbol-name category)))))
+
 (defun layout-bindings--translate-string (string)
   "Translate STRING between English and the configured input method."
   (let* ((chars (string-to-list string))
          (to-english (seq-some (lambda (char)
-                                 (assq char layout-bindings--ru-en))
+                                 (and (layout-bindings--letter-p char)
+                                      (assq char layout-bindings--ru-en)))
                                chars))
          (table (if to-english
                     layout-bindings--ru-en
