@@ -56,7 +56,19 @@
 
     // Doom: sync requires confirmation, upgrades are forbidden.
     { "action": "shell", "resource": "*doom sync *", "effect": "ask" },
-    { "action": "shell", "resource": "*doom upgrade *", "effect": "deny" }
+    { "action": "shell", "resource": "*doom upgrade *", "effect": "deny" },
+
+    // Ask before terminating other processes; agent-shell notifies on ask.
+    { "action": "shell", "resource": "kill *", "effect": "ask" },
+    { "action": "shell", "resource": "pkill *", "effect": "ask" },
+    { "action": "shell", "resource": "killall *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo kill *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo pkill *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo killall *", "effect": "ask" },
+
+    // Interactive live Emacs evaluations need approval; agent-shell notifies.
+    { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_PROMPTS=*", "effect": "ask" },
+    { "action": "shell", "resource": "*emacsclient --eval*", "effect": "ask" }
   ],
   "policies": [
     { "action": "tool.use", "resource": "shell:*chezmoi apply*", "effect": "deny" },
@@ -68,13 +80,7 @@
     { "action": "tool.use", "resource": "shell:*chezmoi re-add*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*execute-template*", "effect": "deny" },
 
-    // Ask before terminating other processes; deny stopping the Emacs daemon.
-    { "action": "tool.use", "resource": "shell:kill *", "effect": "ask" },
-    { "action": "tool.use", "resource": "shell:pkill *", "effect": "ask" },
-    { "action": "tool.use", "resource": "shell:killall *", "effect": "ask" },
-    { "action": "tool.use", "resource": "shell:sudo kill *", "effect": "ask" },
-    { "action": "tool.use", "resource": "shell:sudo pkill *", "effect": "ask" },
-    { "action": "tool.use", "resource": "shell:sudo killall *", "effect": "ask" },
+    // Never stop or restart the user's Emacs daemon.
     { "action": "tool.use", "resource": "shell:systemctl --user*stop*emacs*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:systemctl --user*restart*emacs*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:systemctl --user*kill*emacs*", "effect": "deny" },
