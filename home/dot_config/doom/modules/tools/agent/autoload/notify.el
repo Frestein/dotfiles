@@ -253,7 +253,7 @@ raises the shell."
          (summary (or (alist-get :title tool-call)
                       (alist-get :kind tool-call)
                       "The agent is waiting for permission.")))
-    (fr/agent-shell--notify shell-buffer "Permission required" summary 'normal)))
+    (fr/agent-shell--notify shell-buffer "Permission required" summary 'critical)))
 
 (defun fr/agent-shell--on-elicitation-request (shell-buffer event)
   "Notify about an elicitation EVENT for SHELL-BUFFER."
@@ -262,7 +262,7 @@ raises the shell."
     (fr/agent-shell--notify
      shell-buffer "Input required"
      (or message "The agent is waiting for an answer.")
-     'normal)))
+     'critical)))
 
 (defun fr/agent-shell--on-turn-complete (shell-buffer event)
   "Notify about a turn-complete EVENT for SHELL-BUFFER."
