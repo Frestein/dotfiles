@@ -144,6 +144,29 @@
                      (layout-bindings--read-char-a #'read-char)))
                   ?y)))))
 
+(ert-deftest layout-bindings-test-map-y-or-n-p-actor ()
+  "Keep forced translation out of map-y-or-n-p actor input."
+  (let ((was-enabled (bound-and-true-p layout-bindings-mode)))
+    (when was-enabled
+      (layout-bindings-mode -1))
+    (layout-bindings--uninstall-advice)
+    (unwind-protect
+        (layout-bindings-test-with-tables
+          (let ((layout-bindings-mode t)
+                (actor-result nil)
+                (unread-command-events (list ?н ?н ?у ?ы ?\r)))
+            (should (eq (layout-bindings--map-y-or-n-p-a
+                         (lambda (&rest _)
+                           (map-y-or-n-p "Act? "
+                                         (lambda (_)
+                                           (setq actor-result
+                                                 (read-from-minibuffer "Text: ")))
+                                         '(foo))))
+                        1))
+            (should (equal actor-result "нуы"))))
+      (when was-enabled
+        (layout-bindings-mode 1)))))
+
 (ert-deftest layout-bindings-test-translate-event ()
   "Translate character events with modifiers."
   (layout-bindings-test-with-tables

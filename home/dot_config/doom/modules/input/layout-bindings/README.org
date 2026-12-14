@@ -104,6 +104,10 @@ No.  Unmodified keys are translated only in command contexts or scoped
 prompt dispatchers.  Insert state, minibuffer input, isearch, and
 terminal input keep the original layout.
 
+** Does =map-y-or-n-p= translate text read by its actor?
+No.  Only the answer keys are translated through a temporary
+=query-replace-map=.  Text read by the actor keeps the original layout.
+
 ** Does this replace =reverse-im=?
 Yes.  The module is intended to replace =reverse-im= while keeping its
 useful char-fold and word-translation behavior.  The old module can

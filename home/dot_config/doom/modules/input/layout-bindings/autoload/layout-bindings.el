@@ -315,8 +315,24 @@
       (apply orig args))))
 
 (defconst layout-bindings--force-functions
-  '(y-or-n-p yes-or-no-p read-answer map-y-or-n-p)
+  '(y-or-n-p yes-or-no-p read-answer)
   "Functions that read short answers with forced translation.")
+
+(defun layout-bindings--query-replace-map ()
+  "Return a copy of `query-replace-map' with translated keys."
+  (let ((map (copy-keymap query-replace-map)))
+    (dolist (pair layout-bindings--en-ru)
+      (let ((binding (lookup-key query-replace-map (vector (car pair)))))
+        (when (and binding (not (numberp binding)))
+          (define-key map (vector (cdr pair)) binding))))
+    map))
+
+(defun layout-bindings--map-y-or-n-p-a (orig &rest args)
+  "Call ORIG with ARGS using a layout-aware `query-replace-map'."
+  (if (not (bound-and-true-p layout-bindings-mode))
+      (apply orig args)
+    (let ((query-replace-map (layout-bindings--query-replace-map)))
+      (apply orig args))))
 
 (defun layout-bindings--install-advice ()
   "Install layout translation advice."
@@ -325,7 +341,10 @@
   (advice-add 'read-event :around #'layout-bindings--read-event-a)
   (dolist (fn layout-bindings--force-functions)
     (when (fboundp fn)
-      (advice-add fn :around #'layout-bindings--force-translation-a))))
+      (advice-add fn :around #'layout-bindings--force-translation-a)))
+  (when (fboundp 'map-y-or-n-p)
+    (advice-remove 'map-y-or-n-p #'layout-bindings--force-translation-a)
+    (advice-add 'map-y-or-n-p :around #'layout-bindings--map-y-or-n-p-a)))
 
 (defun layout-bindings--uninstall-advice ()
   "Remove layout translation advice."
@@ -334,7 +353,10 @@
   (advice-remove 'read-event #'layout-bindings--read-event-a)
   (dolist (fn layout-bindings--force-functions)
     (when (fboundp fn)
-      (advice-remove fn #'layout-bindings--force-translation-a))))
+      (advice-remove fn #'layout-bindings--force-translation-a)))
+  (when (fboundp 'map-y-or-n-p)
+    (advice-remove 'map-y-or-n-p #'layout-bindings--map-y-or-n-p-a)
+    (advice-remove 'map-y-or-n-p #'layout-bindings--force-translation-a)))
 
 (defun layout-bindings--modifier-combinations (modifiers)
   "Return all combinations of MODIFIERS, including the empty one."
