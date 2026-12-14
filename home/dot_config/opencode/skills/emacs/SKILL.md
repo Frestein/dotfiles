@@ -180,6 +180,12 @@ module shadows an official one with the same name.
 - Verify the effective binding in a real mode buffer with `key-binding`, not
   only in the mode's auxiliary keymap.
 
+## Live Emacs safety
+
+Follow `AGENTS.md` for live Emacs safety. Never signal the Emacs daemon,
+keep `emacsclient --eval` calls short and local, run potentially blocking
+evaluations through `emacsclient-eval`, and stop after a timeout.
+
 ## Verification
 
 1. Tangle with `emacsclient` from the repository root, overriding the
