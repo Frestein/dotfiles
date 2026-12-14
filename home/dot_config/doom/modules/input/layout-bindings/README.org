@@ -24,6 +24,8 @@ and terminal modes keep the original layout.
 ** Hacks
 - Defines [[fns:layout-bindings-mode]] to install and restore keymap
   parents and advice.
+- Defines [[fns:layout-bindings-restart]] to reapply configuration
+  changes.
 - Defines [[fns:layout-bindings--quail-pairs]] to derive normalized
   layout pairs from a Quail input method.
 - Defines [[fns:layout-bindings-translate-word]] and
@@ -57,7 +59,7 @@ layout.
 * Configuration
 - [[var:layout-bindings-input-method]] selects the Quail input method
   used to derive layout pairs.  The default is =russian-computer=.
-  Re-enable the mode after changing it.
+  Run [[fns:layout-bindings-restart]] after changing it.
 - [[var:layout-bindings-modifiers]] lists modifiers translated through
   =function-key-map=.
 - [[var:layout-bindings-command-context-function]] overrides the command
@@ -91,9 +93,10 @@ command name to [[var:layout-bindings-read-char-command-regexps]].
 Prompts such as =y-or-n-p= and =read-answer= are handled separately and
 do not need a regexp.
 
-If keymaps look wrong after toggling the mode, call
-=layout-bindings-mode= twice.  The mode saves and restores the previous
-=function-key-map= parent and =key-translation-map= default.
+If keymaps look wrong after changing settings, run
+=layout-bindings-restart=.  It disables and re-enables the mode,
+restoring the previous =function-key-map= parent and
+=key-translation-map= default first.
 
 * Frequently asked questions
 ** Does this translate normal text input?

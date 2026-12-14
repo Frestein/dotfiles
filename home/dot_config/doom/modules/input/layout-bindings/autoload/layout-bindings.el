@@ -106,6 +106,15 @@
 (defvar layout-bindings--char-fold-installed nil
   "Non-nil when layout pairs are present in `char-fold-include'.")
 
+(defvar layout-bindings--active nil
+  "Non-nil while layout bindings are active.")
+
+(defvar layout-bindings--function-key-map-installed nil
+  "Non-nil while the `function-key-map' parent is installed.")
+
+(defvar layout-bindings--key-translation-map-installed nil
+  "Non-nil while the `key-translation-map' default is installed.")
+
 (defvar current-key-remap-sequence)
 
 (defun layout-bindings--to-char (object)
@@ -352,17 +361,25 @@
 
 (defun layout-bindings--install-function-key-map ()
   "Install the layout translation map into `function-key-map'."
-  (setq layout-bindings--saved-function-key-parent
-        (keymap-parent function-key-map))
-  (let ((map (layout-bindings--build-function-key-map)))
-    (set-keymap-parent map layout-bindings--saved-function-key-parent)
-    (set-keymap-parent function-key-map map)))
+  (unless layout-bindings--function-key-map-installed
+    (setq layout-bindings--saved-function-key-parent
+          (keymap-parent function-key-map))
+    (setq layout-bindings--function-key-map-installed t)
+    (condition-case err
+        (let ((map (layout-bindings--build-function-key-map)))
+          (set-keymap-parent map layout-bindings--saved-function-key-parent)
+          (set-keymap-parent function-key-map map))
+      (error
+       (layout-bindings--uninstall-function-key-map)
+       (signal (car err) (cdr err))))))
 
 (defun layout-bindings--uninstall-function-key-map ()
   "Restore `function-key-map' to its previous parent."
-  (set-keymap-parent function-key-map
-                     layout-bindings--saved-function-key-parent)
-  (setq layout-bindings--saved-function-key-parent nil))
+  (when layout-bindings--function-key-map-installed
+    (set-keymap-parent function-key-map
+                       layout-bindings--saved-function-key-parent)
+    (setq layout-bindings--saved-function-key-parent nil
+          layout-bindings--function-key-map-installed nil)))
 
 (defun layout-bindings--build-key-translation-map ()
   "Build a `key-translation-map' for unmodified layout keys."
@@ -374,17 +391,25 @@
 
 (defun layout-bindings--install-key-translation-map ()
   "Install the layout translation map as the default."
-  (setq layout-bindings--saved-key-translation-map
-        (default-value 'key-translation-map))
-  (let ((map (layout-bindings--build-key-translation-map)))
-    (set-keymap-parent map layout-bindings--saved-key-translation-map)
-    (set-default 'key-translation-map map)))
+  (unless layout-bindings--key-translation-map-installed
+    (setq layout-bindings--saved-key-translation-map
+          (default-value 'key-translation-map))
+    (setq layout-bindings--key-translation-map-installed t)
+    (condition-case err
+        (let ((map (layout-bindings--build-key-translation-map)))
+          (set-keymap-parent map layout-bindings--saved-key-translation-map)
+          (set-default 'key-translation-map map))
+      (error
+       (layout-bindings--uninstall-key-translation-map)
+       (signal (car err) (cdr err))))))
 
 (defun layout-bindings--uninstall-key-translation-map ()
   "Restore the default `key-translation-map'."
-  (set-default 'key-translation-map
-               layout-bindings--saved-key-translation-map)
-  (setq layout-bindings--saved-key-translation-map nil))
+  (when layout-bindings--key-translation-map-installed
+    (set-default 'key-translation-map
+                 layout-bindings--saved-key-translation-map)
+    (setq layout-bindings--saved-key-translation-map nil
+          layout-bindings--key-translation-map-installed nil)))
 
 (defun layout-bindings--install-char-fold ()
   "Add layout pairs to `char-fold-include'."
@@ -392,9 +417,15 @@
              (not layout-bindings--char-fold-installed)
              (require 'char-fold nil t))
     (setq layout-bindings--saved-char-fold-include char-fold-include)
-    (setopt char-fold-include
-            (append char-fold-include (layout-bindings--char-fold-pairs)))
-    (setq layout-bindings--char-fold-installed t)))
+    (setq layout-bindings--char-fold-installed t)
+    (condition-case err
+        (setopt char-fold-include
+                (append char-fold-include (layout-bindings--char-fold-pairs)))
+      (error
+       (setq layout-bindings--char-fold-installed nil)
+       (setopt char-fold-include layout-bindings--saved-char-fold-include)
+       (setq layout-bindings--saved-char-fold-include nil)
+       (signal (car err) (cdr err))))))
 
 (defun layout-bindings--uninstall-char-fold ()
   "Restore `char-fold-include'."
@@ -443,19 +474,35 @@
 
 (defun layout-bindings--enable ()
   "Enable layout-aware command bindings."
-  (layout-bindings--refresh-pairs)
-  (layout-bindings--build-translation-tables)
-  (layout-bindings--install-function-key-map)
-  (layout-bindings--install-key-translation-map)
-  (layout-bindings--install-char-fold)
-  (layout-bindings--install-advice))
+  (unless layout-bindings--active
+    (setq layout-bindings--active t)
+    (condition-case err
+        (progn
+          (layout-bindings--refresh-pairs)
+          (layout-bindings--build-translation-tables)
+          (layout-bindings--install-function-key-map)
+          (layout-bindings--install-key-translation-map)
+          (layout-bindings--install-char-fold)
+          (layout-bindings--install-advice))
+      (error
+       (layout-bindings--disable)
+       (signal (car err) (cdr err))))))
 
 (defun layout-bindings--disable ()
   "Disable layout-aware command bindings."
-  (layout-bindings--uninstall-advice)
-  (layout-bindings--uninstall-char-fold)
-  (layout-bindings--uninstall-key-translation-map)
-  (layout-bindings--uninstall-function-key-map))
+  (when layout-bindings--active
+    (setq layout-bindings--active nil)
+    (layout-bindings--uninstall-advice)
+    (layout-bindings--uninstall-char-fold)
+    (layout-bindings--uninstall-key-translation-map)
+    (layout-bindings--uninstall-function-key-map)))
+
+;;;###autoload
+(defun layout-bindings-restart ()
+  "Restart layout bindings to apply configuration changes."
+  (interactive)
+  (layout-bindings-mode -1)
+  (layout-bindings-mode 1))
 
 ;;;###autoload
 (define-minor-mode layout-bindings-mode
@@ -463,7 +510,14 @@
   :global t
   :group 'layout-bindings
   (if layout-bindings-mode
-      (layout-bindings--enable)
+      (condition-case err
+          (layout-bindings--enable)
+        (error
+         (setq-default layout-bindings-mode nil)
+         (when (boundp 'global-minor-modes)
+           (setq global-minor-modes
+                 (delq 'layout-bindings-mode global-minor-modes)))
+         (signal (car err) (cdr err))))
     (layout-bindings--disable)))
 
 (provide 'layout-bindings)
