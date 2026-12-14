@@ -119,10 +119,5 @@ terminal input keep the original layout.
 No.  Only the answer keys are translated through a temporary
 =query-replace-map=.  Text read by the actor keeps the original layout.
 
-** Does this replace =reverse-im=?
-Yes.  The module is intended to replace =reverse-im= while keeping its
-useful char-fold and word-translation behavior.  The old module can
-remain installed during migration.
-
 * TODO Appendix
 /This module has no appendix yet./
