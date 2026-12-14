@@ -73,6 +73,11 @@ Set it to =switch-to-buffer= to use the selected window:
 (setopt fr/agent-shell-notification-open-function 'switch-to-buffer)
 #+end_src
 
+When Emacs itself is blocked by a hung evaluation, the agent sends a
+critical notification through the external =emacsclient-eval= shell helper
+and =notify-send=, since in-Emacs handlers cannot run while Emacs is
+blocked.
+
 * Troubleshooting
 /There are no known problems with this module./
 
