@@ -1640,7 +1640,14 @@ of the em dash abbrev."
     (let ((win (get-buffer-window flycheck-error-list-buffer)))
       (if win
           (delete-window win)
-        (flycheck-list-errors)))))
+        (flycheck-list-errors))))
+
+  (after! flycheck
+    (defadvice! fr/flycheck--skip-remote-a (fn &rest args)
+      "Call FN with ARGS only in non-remote buffers."
+      :around #'flycheck-buffer
+      (unless (file-remote-p default-directory)
+        (apply fn args)))))
 
 (when (and (modulep! :checkers syntax -flymake)
            (executable-find "typos"))
