@@ -1,0 +1,25 @@
+#!/bin/sh
+# Evaluate an Emacs Lisp expression in the live Emacs server with a timeout.
+# On timeout, notify the user instead of signalling the Emacs daemon.
+set -u
+
+if [ "$#" -lt 1 ]; then
+	printf 'usage: %s EXPR\n' "$0" >&2
+	exit 2
+fi
+
+timeout_s="${EMACSCLIENT_EVAL_TIMEOUT:-10}"
+
+timeout "$timeout_s" emacsclient --eval "$1"
+status=$?
+
+if [ "$status" -eq 124 ]; then
+	timeout 5 notify-send \
+		--app-name=agent-shell \
+		--urgency=critical \
+		'agent-shell — Emacs blocked' \
+		'An emacsclient evaluation hung; press C-g in Emacs.' || true
+	printf '%s\n' 'emacsclient evaluation timed out; notification sent.' >&2
+fi
+
+exit "$status"
