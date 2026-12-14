@@ -5,11 +5,12 @@
 
 * Description :unfold:
 Keeps command bindings usable with a non-Latin keyboard layout.  The
-module combines a =function-key-map= baseline for modified keys and key
-prefixes with a context-aware =key-translation-map= for unmodified
-command keys.  Short-answer prompts and Org/mu4e dispatchers receive
-scoped =read-char=/=read-event= translation.  Text input, minibuffer,
-isearch, and terminal modes keep the original layout.
+module derives layout pairs from a Quail input method and combines a
+=function-key-map= baseline for modified keys and key prefixes with a
+context-aware =key-translation-map= for unmodified command keys.
+Short-answer prompts and Org/mu4e dispatchers receive scoped
+=read-char=/=read-event= translation.  Text input, minibuffer, isearch,
+and terminal modes keep the original layout.
 
 ** Maintainers
 - [[codeberg:Frestein]]
@@ -23,6 +24,8 @@ isearch, and terminal modes keep the original layout.
 ** Hacks
 - Defines [[fns:layout-bindings-mode]] to install and restore keymap
   parents and advice.
+- Defines [[fns:layout-bindings--quail-pairs]] to derive normalized
+  layout pairs from a Quail input method.
 - Defines [[fns:layout-bindings-translate-word]] and
   [[fns:layout-bindings-translate-region]] for fixing text typed in the
   wrong layout.
@@ -35,25 +38,26 @@ isearch, and terminal modes keep the original layout.
 * Installation
 Enable this module in your [[fns:doom!]] block.
 
-This module has no external requirements.  It uses the built-in
-=char-fold= library when [[var:layout-bindings-char-fold]] is non-nil.
+This module has no external requirements.  It uses the built-in Quail
+input method selected by [[var:layout-bindings-input-method]] and the
+built-in =char-fold= library when [[var:layout-bindings-char-fold]] is
+non-nil.
 
 * Usage
 The mode is enabled globally when the module loads.  Command keys work
-with the Russian ЙЦУКЕН layout in Evil command states, read-only and
-special buffers, and the agent-shell transcript.  Text entry in insert
-state, the minibuffer, isearch, and terminal modes remains unchanged.
+with the configured Quail input method in Evil command states, read-only
+and special buffers, and the agent-shell transcript.  Text entry in
+insert state, the minibuffer, isearch, and terminal modes remains
+unchanged.
 
 Use =layout-bindings-translate-word= or
 =layout-bindings-translate-region= to convert text typed with the wrong
 layout.
 
 * Configuration
-- [[var:layout-bindings-layout]] selects the layout.  The default is
-  =ru-jcuken=; set it to =custom= to use
-  [[var:layout-bindings-custom-pairs]].
-- [[var:layout-bindings-custom-pairs]] is an alist of
-  =(ENGLISH . RUSSIAN)= character pairs.
+- [[var:layout-bindings-input-method]] selects the Quail input method
+  used to derive layout pairs.  The default is =russian-computer=.
+  Re-enable the mode after changing it.
 - [[var:layout-bindings-modifiers]] lists modifiers translated through
   =function-key-map=.
 - [[var:layout-bindings-command-context-function]] overrides the command
@@ -72,6 +76,10 @@ layout.
 * Troubleshooting
 If a mode should keep Cyrillic input for unmodified keys, add its major
 mode to [[var:layout-bindings-inhibit-modes]].
+
+The module follows the selected Quail input method, not the operating
+system layout.  If they disagree, choose a matching input method with
+=list-input-methods= and set [[var:layout-bindings-input-method]].
 
 Buttons and links may bind printable characters to =ignore=.  The module
 treats =ignore= as a soft binding, so a Cyrillic key follows the same
@@ -96,7 +104,7 @@ terminal input keep the original layout.
 ** Does this replace =reverse-im=?
 Yes.  The module is intended to replace =reverse-im= while keeping its
 useful char-fold and word-translation behavior.  The old module can
-remain installed as a fallback during migration.
+remain installed during migration.
 
 * TODO Appendix
 /This module has no appendix yet./
