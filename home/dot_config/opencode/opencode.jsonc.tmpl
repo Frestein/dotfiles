@@ -68,6 +68,19 @@
     { "action": "tool.use", "resource": "shell:*chezmoi re-add*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*execute-template*", "effect": "deny" },
 
+    // Ask before terminating other processes; deny stopping the Emacs daemon.
+    { "action": "tool.use", "resource": "shell:kill *", "effect": "ask" },
+    { "action": "tool.use", "resource": "shell:pkill *", "effect": "ask" },
+    { "action": "tool.use", "resource": "shell:killall *", "effect": "ask" },
+    { "action": "tool.use", "resource": "shell:sudo kill *", "effect": "ask" },
+    { "action": "tool.use", "resource": "shell:sudo pkill *", "effect": "ask" },
+    { "action": "tool.use", "resource": "shell:sudo killall *", "effect": "ask" },
+    { "action": "tool.use", "resource": "shell:systemctl --user*stop*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:systemctl --user*restart*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:systemctl --user*kill*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:systemctl --user*--now*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:emacs --kill*", "effect": "deny" },
+
     // Close everything outside the Location and the worktree.
     { "action": "tool.use", "resource": "external_directory:*", "effect": "deny" },
     { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/.local/share/chezmoi*", "effect": "allow" },
