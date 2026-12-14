@@ -80,7 +80,7 @@
 
 
 (defvar layout-bindings--pairs nil
-  "Alist of (ENGLISH . RUSSIAN) pairs derived from Quail.")
+  "Alist of (ENGLISH . TRANSLATED) pairs derived from Quail.")
 
 (defvar layout-bindings--saved-function-key-parent nil
   "Parent of `function-key-map' before enabling the mode.")
@@ -89,10 +89,10 @@
   "Default value of `key-translation-map' before enabling the mode.")
 
 (defvar layout-bindings--ru-en nil
-  "Alist of Russian to English character translations.")
+  "Alist of target-to-English character translations.")
 
 (defvar layout-bindings--en-ru nil
-  "Alist of English to Russian character translations.")
+  "Alist of English-to-target character translations.")
 
 (defvar layout-bindings--force-translate nil
   "Non-nil to translate keys regardless of context.")
@@ -121,33 +121,42 @@
   "Convert OBJECT to a character when possible."
   (cond
    ((characterp object) object)
-   ((stringp object) (string-to-char object))
+   ((and (stringp object) (= (length object) 1))
+    (string-to-char object))
    (t nil)))
 
 (defun layout-bindings--quail-map (input-method)
   "Return Quail map entries for INPUT-METHOD."
   (with-temp-buffer
-    (activate-input-method input-method)
-    (when (bufferp quail-completion-buf)
-      (kill-buffer quail-completion-buf))
-    (unless (and current-input-method
-                 (fboundp 'quail-map)
-                 (quail-map))
-      (error "No Quail map for input method %s" input-method))
-    (cdr (quail-map))))
+    (let ((quail-completion-buf
+           (generate-new-buffer " *layout-bindings-quail-completion*")))
+      (unwind-protect
+          (progn
+            (activate-input-method input-method)
+            (let ((map (and (fboundp 'quail-map) (quail-map))))
+              (unless (and current-input-method map)
+                (error "No Quail map for input method %s" input-method))
+              (cdr map)))
+        (when (buffer-live-p quail-completion-buf)
+          (kill-buffer quail-completion-buf))))))
 
 (defun layout-bindings--quail-entry-pairs (entry)
   "Return normalized pairs for Quail map ENTRY."
   (let ((key (car entry))
         (definition (cdr entry)))
-    (unless (functionp definition)
-      (let ((translated (quail-get-translation
-                         (car definition)
-                         (char-to-string key)
-                         1)))
+    (when (and (characterp key)
+               (consp definition)
+               (not (functionp definition)))
+      (let ((translated (ignore-errors
+                          (quail-get-translation
+                           (car definition)
+                           (char-to-string key)
+                           1))))
         (cond
          ((characterp translated)
           (list (cons key translated)))
+         ((and (stringp translated) (= (length translated) 1))
+          (list (cons key (string-to-char translated))))
          ((consp translated)
           (delq nil
                 (mapcar (lambda (item)
@@ -156,11 +165,20 @@
                         (cdr translated))))
          (t nil))))))
 
+(defun layout-bindings--dedup-pairs (pairs)
+  "Return PAIRS with duplicate keys removed, keeping the first."
+  (let ((seen (make-hash-table :test 'eql))
+        (result nil))
+    (dolist (pair pairs (nreverse result))
+      (unless (gethash (car pair) seen)
+        (puthash (car pair) t seen)
+        (push pair result)))))
+
 (defun layout-bindings--quail-pairs (input-method)
-  "Return normalized (ENGLISH . RUSSIAN) pairs for INPUT-METHOD."
+  "Return normalized (ENGLISH . TRANSLATED) pairs for INPUT-METHOD."
   (let ((pairs (seq-mapcat #'layout-bindings--quail-entry-pairs
                            (layout-bindings--quail-map input-method))))
-    (delete-dups
+    (layout-bindings--dedup-pairs
      (seq-remove (lambda (pair)
                    (or (not (characterp (car pair)))
                        (not (characterp (cdr pair)))
@@ -173,7 +191,7 @@
         (layout-bindings--quail-pairs layout-bindings-input-method)))
 
 (defun layout-bindings--build-translation-tables ()
-  "Build Russian-to-English and English-to-Russian tables."
+  "Build target-to-English and English-to-target tables."
   (setq layout-bindings--ru-en
         (mapcar (lambda (pair)
                   (cons (cdr pair) (car pair)))

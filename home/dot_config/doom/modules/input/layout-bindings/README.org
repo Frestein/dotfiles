@@ -82,11 +82,18 @@ mode to [[var:layout-bindings-inhibit-modes]].
 The module follows the selected Quail input method, not the operating
 system layout.  If they disagree, choose a matching input method with
 =list-input-methods= and set [[var:layout-bindings-input-method]].
+Keyboard-layout input methods such as =russian-computer= and
+=ukrainian-computer= work; prefix/postfix input methods may produce no
+pairs because their Quail map has a different structure.
 
 Buttons and links may bind printable characters to =ignore=.  The module
 treats =ignore= as a soft binding, so a Cyrillic key follows the same
 command as its Latin counterpart when one exists.  If both keys are
 ignored, behavior stays unchanged.
+
+Char-fold includes punctuation pairs, which can make search more lax.
+Set [[var:layout-bindings-char-fold]] to nil to disable layout-aware
+char folding.
 
 If a command reads single keys and does not translate them, add its
 command name to [[var:layout-bindings-read-char-command-regexps]].
