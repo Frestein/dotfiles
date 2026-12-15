@@ -73,6 +73,8 @@
 - Always load the `chezmoi` skill before reading or editing any dotfile in
   the chezmoi repository.
 - Always load the `commit` skill before drafting a commit message.
+- Always load the `git-workflow` skill before committing changes or rewriting
+  history.
 - Always load the `skill-authoring` skill when creating or editing a skill in
   `home/dot_config/opencode/skills/`, `.agents/skills/` or `docs/externals.org`.
 - Prefer unified cross-agent conventions: keep project skills in
