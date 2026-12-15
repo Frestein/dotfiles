@@ -1816,6 +1816,42 @@ of the em dash abbrev."
 
 (when (modulep! :tools magit)
   (after! magit
+    (defun fr/magit--worktree-for-current-revision ()
+      "Return the worktree directory matching the current revision buffer.
+Return nil when no worktree has the revision's branch or commit checked out."
+      (when (derived-mode-p 'magit-revision-mode)
+        (let ((rev (bound-and-true-p magit-buffer-revision))
+              (oid (bound-and-true-p magit-buffer-revision-oid)))
+          (when (stringp rev)
+            (let ((branch-rev (if (string-prefix-p "refs/heads/" rev)
+                                  (substring rev (length "refs/heads/"))
+                                rev)))
+              (or (cl-loop
+                   for wt in (magit-list-worktrees)
+                   for branch = (nth 2 wt)
+                   when (and branch (equal branch branch-rev))
+                   return (nth 0 wt))
+                  (and (stringp oid)
+                       (cl-loop
+                        for wt in (magit-list-worktrees)
+                        for commit = (nth 1 wt)
+                        when (and commit
+                                  (equal (downcase commit) (downcase oid)))
+                        return (nth 0 wt)))))))))
+
+    (defadvice! fr/magit--visit-worktree-file-in-own-worktree-a
+        (fn force-worktree &optional display)
+      "Call FN with FORCE-WORKTREE and DISPLAY in the matching worktree."
+      :around #'magit-diff-visit-file--internal
+      (let ((worktree (and force-worktree
+                           (fr/magit--worktree-for-current-revision))))
+        (if worktree
+            (let ((default-directory worktree))
+              (funcall fn force-worktree display))
+          (funcall fn force-worktree display))))))
+
+(when (modulep! :tools magit)
+  (after! magit
     (defgroup fr/git-commit nil
       "Conventional Commit completion in Git commit buffers."
       :group 'magit)
