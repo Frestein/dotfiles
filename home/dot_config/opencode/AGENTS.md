@@ -27,6 +27,10 @@
   interactive evaluation, set `EMACSCLIENT_EVAL_ALLOW_PROMPTS=1` (and
   `EMACSCLIENT_EVAL_TIMEOUT=0` if waiting for input should not time out) to pass
   prompts to the user.
+- Never use TRAMP in live evaluations without explicit approval via `ask`.
+  `emacsclient-eval` rejects remote prefixes and disables `auth-sources` and
+  TRAMP handlers by default; after approval run it with
+  `EMACSCLIENT_EVAL_ALLOW_REMOTE=1`. Never read `authinfo` content directly.
 - If an evaluation hangs or times out, do not emulate `C-g` or touch the
   daemon. Stop, report the hung call, and wait for the user to press `C-g`
   or recover Emacs themselves.

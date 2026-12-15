@@ -187,7 +187,8 @@ keep `emacsclient --eval` calls short and local, run evaluations through
 `emacsclient-eval`, and stop after a timeout. Potentially blocking or
 side-effecting evaluations require explicit approval via `ask`; after
 approval for an interactive evaluation, set
-`EMACSCLIENT_EVAL_ALLOW_PROMPTS=1`.
+`EMACSCLIENT_EVAL_ALLOW_PROMPTS=1`. TRAMP operations require explicit
+approval via `ask` and `EMACSCLIENT_EVAL_ALLOW_REMOTE=1`.
 
 ## Verification
 
