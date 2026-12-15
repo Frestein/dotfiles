@@ -20,6 +20,11 @@
   potentially blocking TRAMP, remote-process, formatter, checker, or
   prompt-requiring operations unless the user explicitly approves them via
   `ask`; agent-shell notifications already surface `ask` requests.
+- Never switch the selected window during live evaluations: use
+  `find-file-noselect` with `with-current-buffer` (wrapped in
+  `save-selected-window` where needed) instead of `find-file`, `pop-to-buffer`
+  or other commands that display buffers. Otherwise the user's active buffer
+  changes.
 - Use live evaluation for short read-only or pure checks. Creating, visiting,
   modifying, or killing buffers and starting formatters, checkers, or
   asynchronous processes needs the same explicit approval; otherwise test in a
@@ -84,8 +89,8 @@
 - Always load the `chezmoi` skill before reading or editing any dotfile in
   the chezmoi repository.
 - Always load the `commit` skill before drafting a commit message.
-- Always load the `git-workflow` skill before committing changes or rewriting
-  history.
+- Always load the `git-workflow` skill before modifying repository files,
+  committing changes or rewriting history.
 - Always load the `skill-authoring` skill when creating or editing a skill in
   `home/dot_config/opencode/skills/`, `.agents/skills/` or `docs/externals.org`.
 - Prefer unified cross-agent conventions: keep project skills in
