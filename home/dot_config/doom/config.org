@@ -2033,6 +2033,19 @@ of the em dash abbrev."
   (add-hook! '+format-with-lsp-mode-hook #'+format-with-lsp--disable-on-enable))
 #+end_src
 
+#+begin_src elisp
+(when (modulep! :editor format)
+  ;; `apheleia-npx` markers fail to resolve executables on TRAMP hosts;
+  ;; strip them for prettier so the direct executable is invoked.
+  (after! apheleia
+    (dolist (entry apheleia-formatters)
+      (when (and (consp entry)
+                 (consp (cdr entry))
+                 (equal (nth 1 entry) "apheleia-npx")
+                 (equal (nth 2 entry) "prettier"))
+        (setcdr entry (cddr entry))))))
+#+end_src
+
 ** Flycheck
 
 *** Config
