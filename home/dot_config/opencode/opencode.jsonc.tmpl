@@ -68,6 +68,7 @@
 
     // Interactive live Emacs evaluations need approval; agent-shell notifies.
     { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_PROMPTS=*", "effect": "ask" },
+    { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_REMOTE=*", "effect": "ask" },
     { "action": "shell", "resource": "*emacsclient --eval*", "effect": "ask" }
   ],
   "policies": [
