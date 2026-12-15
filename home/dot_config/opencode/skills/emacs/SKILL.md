@@ -11,7 +11,9 @@ description: >-
 
 The config lives in `~/.config/doom/` and `~/.config/emacs/`. Follow the
 `chezmoi` skill for source-state rules and ask the user to apply changes. Use
-the `emacsclient` skill for all Emacs evaluation — never `emacs --batch`.
+the `emacsclient` skill for live Emacs evaluation. Isolated repository checks
+may use `emacs-batch-eval`; this exception overrides the `emacsclient` skill's
+blanket `emacs --batch` prohibition because it never touches the live daemon.
 
 ## Path map
 
@@ -180,6 +182,21 @@ module shadows an official one with the same name.
 - Verify the effective binding in a real mode buffer with `key-binding`, not
   only in the mode's auxiliary keymap.
 
+## Isolated eval
+
+Use `emacs-batch-eval` for repository checks that do not need the live Emacs
+daemon. It starts `emacs -Q --batch`, skips user init and config files,
+disables auth sources and TRAMP, and needs no approval:
+
+```sh
+emacs-batch-eval -L . --eval '(+ 1 2)'
+emacs-batch-eval -L path/to/module --ert path/to/test.el '^example-'
+```
+
+Use it for pure functions, module tests and ERT runs. It cannot reproduce the
+full Doom environment; for live hooks, keybindings or loaded package state,
+use live evaluation with approval as described below.
+
 ## Live Emacs safety
 
 Follow `AGENTS.md` for live Emacs safety. Never signal the Emacs daemon,
@@ -208,14 +225,11 @@ definitions or state afterwards unless asked to keep them.
            (org-babel-tangle)))))
    ```
 
-2. Check parentheses and byte-compile changed elisp with `emacsclient` as
-   described in the `emacsclient` skill. Byte-compilation warnings are normal
-   in module code: autoloaded commands, functions or variables defined in
-   another module, and `modulep!` macro expansions commonly produce
-   `not known to be defined`, `reference to free variable`, and
-   `value from call to doom-module is unused`. Ignore those warnings; only
-   fix actual errors or warnings that name a real typo in the changed code.
-   Do not add `declare-function` or `defvar` stubs solely to silence them.
+2. Check parentheses and exercise changed Elisp in the isolated sandbox or
+   with targeted ERT tests. Do not byte-compile Doom configuration or module
+   files: they are loaded fragments, not standalone packages, and isolated
+   byte-compilation produces false warnings. Byte-compile only standalone
+   Emacs packages in their dependency environment, such as an Eldev project.
    For every `add-hook!` form, confirm the function landed in the intended
    hook: `(memq #'fn (symbol-value 'hook))`.
 3. Show `git diff` and ask the user to apply, run `doom sync` when
