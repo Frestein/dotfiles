@@ -2,7 +2,7 @@
 #   Global   #
 ##############
 
-format=%s\n%b
+format=<b>%s</b>\n<span size="xx-small"> </span>\n%b
 default-timeout=5000
 max-history=20
 layer=overlay
@@ -49,5 +49,12 @@ default-timeout=0
 invisible=1
 default-timeout=0
 ignore-timeout=1
+
+##############
+#  Criteria  #
+##############
+
+[app-name=agent-shell]
+width=440
 
 # vim:ft=dosini
