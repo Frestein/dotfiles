@@ -1760,7 +1760,13 @@ of the em dash abbrev."
   (after! magit
     ;; HACK: Override magit-log defaults
     (put 'magit-log-mode 'magit-log-default-arguments
-         '("--graph" "-n256" "--decorate" "--color" "--show-signature")))
+         '("--graph" "-n256" "--decorate" "--color" "--show-signature"))
+
+    ;; New worktree branches have no upstream, so Magit shows "Recent commits"
+    ;; using the `unpushed' section type; show it instead of folding it.
+    (setopt magit-section-initial-visibility-alist
+            '((stashes . hide)
+              (unpushed . show))))
 
   (defvar fr/magit-dedicated--frame nil
     "Frame used by the dedicated Magit session.")
