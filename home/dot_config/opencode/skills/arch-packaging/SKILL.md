@@ -41,6 +41,10 @@ the packaged software.
 - Layout per package: `LICENSE` with the exact Arch 0BSD text,
   `LICENSES/0BSD.txt` as a symlink to `../LICENSE`, and `REUSE.toml`
   annotating every tracked file.
+- `reuse lint` and `pkgctl license check` resolve the project root from the
+  enclosing VCS checkout. In a monorepo, validate each package on an isolated
+  copy (or its published repository), not from the monorepo root; otherwise
+  the per-package `LICENSES/` directory is not found.
 - `pkgctl license check` compares `LICENSE` with the Arch text ("Copyright
   Arch Linux Contributors") and fails on a personal copyright line, even
   though `reuse lint` passes. Choose deliberately: Arch 0BSD keeps the package
