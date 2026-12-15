@@ -1,8 +1,9 @@
 #!/bin/sh
 # Evaluate an Emacs Lisp expression in the live Emacs server with a timeout.
 # By default interactive prompts inside the evaluation fail instead of blocking
-# Emacs. With EMACSCLIENT_EVAL_ALLOW_PROMPTS=1 they are passed to the user; on
-# timeout, notify the user without signalling the Emacs daemon.
+# Emacs, and TRAMP operations are rejected without auth-source access. Opt in
+# with EMACSCLIENT_EVAL_ALLOW_PROMPTS=1 or EMACSCLIENT_EVAL_ALLOW_REMOTE=1.
+# On timeout, notify the user without signalling the Emacs daemon.
 set -u
 
 if [ "$#" -lt 1 ]; then
@@ -16,6 +17,20 @@ case "${EMACSCLIENT_EVAL_ALLOW_PROMPTS:-0}" in
 	allow_prompts=1
 	;;
 esac
+
+allow_remote=0
+case "${EMACSCLIENT_EVAL_ALLOW_REMOTE:-0}" in
+1 | yes | true)
+	allow_remote=1
+	;;
+esac
+
+if [ "$allow_remote" -eq 0 ]; then
+	if printf '%s' "$1" | grep -Eiq '/(sudo|sudoedit|su|doas|ssh|scp|rsync|sftp|docker|podman|adb|plink|telnet|ftp|smb|dav|davs|afp|kubectl|kube):|tramp'; then
+		printf '%s\n' 'emacsclient-eval: remote TRAMP evaluation requires approval; set EMACSCLIENT_EVAL_ALLOW_REMOTE=1 after user confirmation' >&2
+		exit 3
+	fi
+fi
 
 if [ -n "${EMACSCLIENT_EVAL_TIMEOUT:-}" ]; then
 	timeout_s="$EMACSCLIENT_EVAL_TIMEOUT"
@@ -38,6 +53,12 @@ else
 	allow_prompts_lisp=nil
 fi
 
+if [ "$allow_remote" -eq 1 ]; then
+	allow_remote_lisp=t
+else
+	allow_remote_lisp=nil
+fi
+
 expr_b64=$(printf '%s' "$1" | base64 | tr -d '\n')
 
 form=$(
@@ -47,7 +68,17 @@ form=$(
   (let ((expr (car (read-from-string
                     (decode-coding-string
                      (base64-decode-string "$expr_b64")
-                     'utf-8)))))
+                     'utf-8))))
+        (auth-sources (if $allow_remote_lisp
+                          (and (boundp 'auth-sources) auth-sources)
+                        nil))
+        (file-name-handler-alist
+         (if $allow_remote_lisp
+             file-name-handler-alist
+           (cl-remove-if
+            (lambda (entry)
+              (string-match-p "tramp" (format "%S" entry)))
+            file-name-handler-alist))))
     (if $allow_prompts_lisp
         (eval expr t)
       (cl-letf (((symbol-function 'read-from-minibuffer)
