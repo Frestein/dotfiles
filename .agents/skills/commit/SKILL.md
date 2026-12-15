@@ -7,15 +7,11 @@ description: 'Use when the user asks to write or create a commit in Russian or E
 
 ## Iron rule
 
-Read `docs/commit-conventions.org` before drafting any commit message.
-Resolve the root with `git rev-parse --show-toplevel`. It is the single
-source of truth; never rely on memory or on another repository's
-conventions.
+Read `docs/commit-conventions.org` before drafting any commit message. It is
+the project-specific source of truth; never rely on memory. Follow the global
+`git-workflow` skill for general commit workflow and history rules.
 
-"напиши коммит", "пиши коммит", and "write a commit" mean create the
-commit, not only draft its message.
-
-## Draft
+## Project rules
 
 - Use one of the seven types listed in the document.
 - A scope is optional. When present, use exactly one canonical scope from the
@@ -36,24 +32,16 @@ commit, not only draft its message.
 
 - Keep the subject within 50 characters when possible; 72 is the hard limit.
 - Separate the subject from the body with a blank line; wrap the body at 72.
-- Write the body with explicit line breaks: embed newlines in the `-m` argument
-  or use `git commit -F <file>`. A line that is only a URL may exceed 72; the
-  `check-commit-body` hook enforces the rest.
+- Follow `docs/commit-conventions.org` for message formatting and hooks; the
+  `check-commit-body` hook enforces the limits.
 - The description is lowercase and has no trailing period.
 
-## Workflow
+## Verification
 
-1. Read the document.
-2. Run `git status` and `git diff` to see the changes.
-3. Draft the message.
-4. When the user asked to write a commit, stage only the intended files and
-   create the commit with the drafted message. Show only the message when
-   the user explicitly asks for the message alone, or when the changes are
-   not ready to commit.
-5. Verify with `git show --stat --oneline HEAD` and confirm protected files
-   were not staged.
-6. Check the message width with
-   `python3 scripts/check-commit-body.py .git/COMMIT_EDITMSG`.
+- Confirm protected files were not staged; check them with
+  `git ls-files -v | grep '^S'` before committing.
+- Check the message width with
+  `python3 scripts/check-commit-body.py .git/COMMIT_EDITMSG`.
 
 ## History
 
