@@ -59,6 +59,21 @@ integration.
   never edit or stage them in any worktree. The watcher updates only the main
   source state.
 
+### Integrating session branches
+
+Integrate session branches without merge commits or their default
+`Merge branch ...` messages. Keep main linear:
+
+1. Before integrating, rebase the session branch onto current `main` from its
+   worktree (`git rebase main`) and rerun the relevant checks.
+2. From main, integrate with `git merge --ff-only <branch>`. Never use a plain
+   `git merge`, `--no-ff` or a hand-written merge commit. If `--ff-only` fails,
+   rebase the session branch onto main first and retry.
+3. Do not overwrite, stash or commit unrelated uncommitted main changes. If
+   they block the fast-forward, report the conflict and ask the user.
+4. After a fast-forward, verify linear history and remove the merged worktree
+   and branch.
+
 ## Vibe config
 
 `~/.vibe/config.toml` is machine-managed by the Vibe CLI: every saved
