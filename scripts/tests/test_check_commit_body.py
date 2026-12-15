@@ -121,15 +121,19 @@ class GitBufferTests(unittest.TestCase):
             root = Path(directory)
             repo = root / "repo"
             repo.mkdir()
-            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-            (repo / "file").write_text("content\n", encoding="utf-8")
-            subprocess.run(["git", "add", "file"], cwd=repo, check=True)
-            env = dict(
-                os.environ,
+            env = {
+                key: value
+                for key, value in os.environ.items()
+                if not key.startswith("GIT_")
+            }
+            env.update(
                 GIT_CONFIG_NOSYSTEM="1",
                 HOME=str(root),
                 GIT_EDITOR="true",
             )
+            subprocess.run(["git", "init", "-q"], cwd=repo, env=env, check=True)
+            (repo / "file").write_text("content\n", encoding="utf-8")
+            subprocess.run(["git", "add", "file"], cwd=repo, env=env, check=True)
             subprocess.run(
                 [
                     "git",
