@@ -7,6 +7,22 @@ description: >-
 
 # Git workflow
 
+## Before committing
+
+- Resolve the repository root with `git rev-parse --show-toplevel` and read
+  the repository's commit conventions before drafting a message; never rely
+  on memory or another repository's conventions.
+- Run `git status` and `git diff` to inspect the changes.
+- When the user says "write a commit", "напиши коммит", or "пиши коммит",
+  create the commit, not only draft its message. Show only the message when
+  the user asks for the message alone or when the changes are not ready to
+  commit.
+- Stage only the files intended for the commit; leave unrelated modifications
+  unstaged.
+- Put explicit line breaks in the commit body with multiple `-m` arguments or
+  `git commit -F <file>`.
+- After committing, verify with `git show --stat --oneline HEAD`.
+
 ## Commits
 
 - Commit logical changes as work progresses; split unrelated changes into
