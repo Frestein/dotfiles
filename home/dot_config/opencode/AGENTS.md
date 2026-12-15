@@ -34,6 +34,14 @@
   `emacsclient-eval` rejects remote prefixes and disables `auth-sources` and
   TRAMP handlers by default; after approval run it with
   `EMACSCLIENT_EVAL_ALLOW_REMOTE=1`. Never read `authinfo` content directly.
+- After editing configuration or Elisp, do not automatically load or
+  evaluate the changed code in the live Emacs daemon. Ask the user first
+  whether to evaluate it in the live runtime and, if so, whether to revert
+  the runtime state after testing. Static checks, tangling, and byte
+  compilation inside the repository do not require this approval. When a
+  debugging eval changes live definitions or state with approval, restore
+  the previous definitions or state afterwards unless the user asks to keep
+  it loaded.
 - If an evaluation hangs or times out, do not emulate `C-g` or touch the
   daemon. Stop, report the hung call, and wait for the user to press `C-g`
   or recover Emacs themselves.
