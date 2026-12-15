@@ -1852,6 +1852,45 @@ Return nil when no worktree has the revision's branch or commit checked out."
 
 (when (modulep! :tools magit)
   (after! magit
+    (defun fr/magit-refs-status-at-point ()
+      "Open Magit status for the branch or worktree at point."
+      (interactive)
+      (let* ((branch (magit-section-value-if 'branch))
+             (branch (and (stringp branch)
+                          (if (string-prefix-p "refs/heads/" branch)
+                              (substring branch (length "refs/heads/"))
+                            branch)))
+             (worktree (and branch
+                            (cl-loop
+                             for wt in (magit-list-worktrees)
+                             for wt-branch = (nth 2 wt)
+                             when (equal wt-branch branch)
+                             return (nth 0 wt)))))
+        (cond
+         ((not branch)
+          (call-interactively #'magit-show-commit))
+         (worktree
+          (if (file-equal-p worktree (magit-toplevel))
+              (magit-status worktree)
+            (magit-worktree-status worktree)))
+         ((magit-local-branch-p branch)
+          (when (y-or-n-p (format "Branch %s has no worktree; create one? "
+                                  branch))
+            (magit-worktree-checkout
+             (magit--read-worktree-directory branch)
+             branch)))
+         (t
+          (magit-show-commit branch)))))
+
+    (define-key magit-status-mode-map (kbd "w") #'magit-worktree-status)
+    (define-key magit-status-mode-map (kbd "W") #'magit-worktree)
+    (define-key magit-refs-mode-map (kbd "S-<return>")
+                #'fr/magit-refs-status-at-point)
+    (define-key magit-refs-mode-map (kbd "S-RET")
+                #'fr/magit-refs-status-at-point)))
+
+(when (modulep! :tools magit)
+  (after! magit
     (defgroup fr/git-commit nil
       "Conventional Commit completion in Git commit buffers."
       :group 'magit)
