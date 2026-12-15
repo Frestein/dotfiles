@@ -15,6 +15,11 @@
 ;; keys, read advice for single-key prompts and `map-y-or-n-p', and
 ;; layout-aware `char-fold' pairs.  It also provides commands to translate
 ;; text typed in the wrong layout.
+;;
+;; Runtime key translation skips translated characters that are also part
+;; of `quail-keyboard-layout' (such as ASCII punctuation), because Emacs
+;; cannot tell which layout produced them.  Text translation and
+;; `char-fold' keep all pairs, including punctuation.
 
 ;;; Code:
 
@@ -83,7 +88,12 @@ Use a keyboard-layout input method; after changing this value run
   :group 'layout-bindings)
 
 (defvar layout-bindings--pairs nil
-  "Alist of (ENGLISH . TRANSLATED) pairs derived from Quail.")
+  "Alist of all (ENGLISH . TRANSLATED) pairs derived from Quail.")
+
+(defvar layout-bindings--key-pairs nil
+  "Alist of (ENGLISH . TRANSLATED) pairs for runtime key translation.
+Pairs whose translated character is also in `quail-keyboard-layout' are
+excluded because that character cannot identify which layout produced it.")
 
 (defvar layout-bindings--saved-function-key-parent nil
   "Parent of `function-key-map' before enabling the mode.")
@@ -93,6 +103,9 @@ Use a keyboard-layout input method; after changing this value run
 
 (defvar layout-bindings--translated-to-english nil
   "Alist of (TRANSLATED . ENGLISH) character pairs.")
+
+(defvar layout-bindings--key-translated-to-english nil
+  "Alist of (TRANSLATED . ENGLISH) pairs for runtime key translation.")
 
 (defvar layout-bindings--force-translate nil
   "Non-nil to translate keys regardless of context.")
@@ -194,27 +207,41 @@ Quail package unchanged."
                        (= (car pair) (cdr pair))))
                  pairs))))
 
+(defun layout-bindings--key-pair-p (pair)
+  "Return non-nil if PAIR can be translated unambiguously as a key.
+A translated character that also exists in `quail-keyboard-layout' is
+ambiguous, because the same character may come from the default layout."
+  (not (memq (cdr pair)
+             (string-to-list quail-keyboard-layout))))
+
 (defun layout-bindings--refresh-pairs ()
   "Refresh layout pairs from `layout-bindings-input-method'."
   (setq layout-bindings--pairs
-        (layout-bindings--quail-pairs layout-bindings-input-method)))
+        (layout-bindings--quail-pairs layout-bindings-input-method))
+  (setq layout-bindings--key-pairs
+        (seq-filter #'layout-bindings--key-pair-p layout-bindings--pairs)))
 
-(defun layout-bindings--build-translated-to-english ()
-  "Build the translated-to-English table from `layout-bindings--pairs'."
+(defun layout-bindings--build-lookup-tables ()
+  "Build full and runtime reverse lookup tables from layout pairs."
   (setq layout-bindings--translated-to-english
         (mapcar (lambda (pair)
                   (cons (cdr pair) (car pair)))
-                layout-bindings--pairs)))
+                layout-bindings--pairs)
+        layout-bindings--key-translated-to-english
+        (mapcar (lambda (pair)
+                  (cons (cdr pair) (car pair)))
+                layout-bindings--key-pairs)))
 
 (defun layout-bindings--char-fold-pairs ()
-  "Return char-fold equivalence classes for the configured input method."
+  "Return char-fold equivalence classes from all layout pairs."
   (mapcar (lambda (pair)
             (list (car pair) (char-to-string (cdr pair))))
           layout-bindings--pairs))
 
 (defun layout-bindings--translate-key-char (char)
-  "Translate CHAR from the configured input method to English."
-  (or (cdr (assq char layout-bindings--translated-to-english)) char))
+  "Translate CHAR from the configured input method to English for keys.
+Ambiguous characters from the default layout are returned unchanged."
+  (or (cdr (assq char layout-bindings--key-translated-to-english)) char))
 
 (defun layout-bindings--soft-binding-p (binding)
   "Return non-nil if BINDING should yield to layout translation.
@@ -345,10 +372,10 @@ Bindings are soft when they are nil, `self-insert-command',
 
 (defun layout-bindings--query-replace-map ()
   "Return a copy of `query-replace-map' with translated answer keys.
-Only answer keys bound in `query-replace-map' are translated; the
-original map is left unchanged."
+Only answer keys bound in `query-replace-map' are translated, using the
+runtime key pairs; the original map is left unchanged."
   (let ((map (copy-keymap query-replace-map)))
-    (dolist (pair layout-bindings--pairs)
+    (dolist (pair layout-bindings--key-pairs)
       (let ((binding (lookup-key query-replace-map (vector (car pair)))))
         (when (and binding (not (numberp binding)))
           (define-key map (vector (cdr pair)) binding))))
@@ -399,9 +426,10 @@ Also remove obsolete forced-translation advice on `map-y-or-n-p'."
                       rest)))))
 
 (defun layout-bindings--build-function-key-map ()
-  "Build a `function-key-map' parent for the configured input method."
+  "Build a `function-key-map' parent for the configured input method.
+Only runtime key pairs are used."
   (let ((map (make-sparse-keymap)))
-    (dolist (pair layout-bindings--pairs)
+    (dolist (pair layout-bindings--key-pairs)
       (let ((english (car pair))
             (russian (cdr pair)))
         (dolist (modifiers (layout-bindings--modifier-combinations
@@ -436,7 +464,7 @@ Also remove obsolete forced-translation advice on `map-y-or-n-p'."
 (defun layout-bindings--build-key-translation-map ()
   "Build a `key-translation-map' for unmodified layout keys."
   (let ((map (make-sparse-keymap)))
-    (dolist (pair layout-bindings--pairs)
+    (dolist (pair layout-bindings--key-pairs)
       (define-key map (vector (cdr pair))
                   #'layout-bindings--translate-key-prompt))
     map))
@@ -541,7 +569,7 @@ is translated in both directions."
     (condition-case err
         (progn
           (layout-bindings--refresh-pairs)
-          (layout-bindings--build-translated-to-english)
+          (layout-bindings--build-lookup-tables)
           (layout-bindings--install-function-key-map)
           (layout-bindings--install-key-translation-map)
           (layout-bindings--install-char-fold)

@@ -15,14 +15,18 @@
   (declare (indent 0))
   `(let ((layout-bindings-input-method "russian-computer")
          (saved-pairs layout-bindings--pairs)
-         (saved-table layout-bindings--translated-to-english))
+         (saved-key-pairs layout-bindings--key-pairs)
+         (saved-table layout-bindings--translated-to-english)
+         (saved-key-table layout-bindings--key-translated-to-english))
      (unwind-protect
          (progn
            (layout-bindings--refresh-pairs)
-           (layout-bindings--build-translated-to-english)
+           (layout-bindings--build-lookup-tables)
            ,@body)
        (setq layout-bindings--pairs saved-pairs
-             layout-bindings--translated-to-english saved-table))))
+             layout-bindings--key-pairs saved-key-pairs
+             layout-bindings--translated-to-english saved-table
+             layout-bindings--key-translated-to-english saved-key-table))))
 
 (ert-deftest layout-bindings-test-translate-string ()
   "Translate text in both directions."
@@ -56,6 +60,7 @@
   (layout-bindings-test-with-tables
     (let ((pairs (layout-bindings--char-fold-pairs)))
       (should (member '(?q "й") pairs))
+      (should (member '(?? ",") pairs))
       (should (cl-every (lambda (entry)
                           (and (integerp (car entry))
                                (cl-every #'stringp (cdr entry))))
@@ -82,19 +87,81 @@
     (should (= (length layout-bindings--pairs)
                (length (seq-uniq (mapcar #'car layout-bindings--pairs)))))))
 
+(ert-deftest layout-bindings-test-key-pairs ()
+  "Exclude pairs that cannot be translated unambiguously as keys."
+  (layout-bindings-test-with-tables
+    (let ((ambiguous
+           (list (cons ?& ??)
+                 (cons ?^ ?:)
+                 (cons ?$ (string-to-char ";"))
+                 (cons ?@ (string-to-char "\""))
+                 (cons ?/ ?.)
+                 (cons ?? ?,)
+                 (cons (string-to-char "|") ?/))))
+      (dolist (pair ambiguous)
+        (should (member pair layout-bindings--pairs))
+        (should-not (member pair layout-bindings--key-pairs)))
+      (should (member '(?q . ?й) layout-bindings--key-pairs))
+      (should (= (length layout-bindings--pairs) 74))
+      (should (= (length layout-bindings--key-pairs) 67))
+      (should (eq (layout-bindings--translate-key-char ?н) ?y))
+      (should (eq (layout-bindings--translate-key-char ?,) ?,))
+      (should (eq (layout-bindings--translate-key-char ?/) ?/)))))
+
+(ert-deftest layout-bindings-test-key-maps-skip-ambiguous-punctuation ()
+  "Do not translate ambiguous punctuation in keymaps."
+  (layout-bindings-test-with-tables
+    (let ((ambiguous
+           (list (cons ?& ??)
+                 (cons ?^ ?:)
+                 (cons ?$ (string-to-char ";"))
+                 (cons ?@ (string-to-char "\""))
+                 (cons ?/ ?.)
+                 (cons ?? ?,)
+                 (cons (string-to-char "|") ?/)))
+          (fkp (layout-bindings--build-function-key-map))
+          (ktm (layout-bindings--build-key-translation-map)))
+      (dolist (pair ambiguous)
+        (dolist (modifiers '(nil (control) (meta) (super)))
+          (let ((event (event-convert-list
+                        (append modifiers (list (cdr pair))))))
+            (should-not (lookup-key fkp (vector event)))))
+        (should-not (lookup-key ktm (vector (cdr pair)))))
+      (should (equal (lookup-key fkp (vector (event-convert-list
+                                              (list 'control ?н))))
+                     (vector (event-convert-list (list 'control ?y)))))
+      (should (eq (lookup-key ktm (vector ?н))
+                  #'layout-bindings--translate-key-prompt)))))
+
+(ert-deftest layout-bindings-test-query-replace-map ()
+  "Translate only unambiguous answer keys in `query-replace-map'."
+  (layout-bindings-test-with-tables
+    (let ((map (layout-bindings--query-replace-map)))
+      (should (eq (lookup-key map (vector ?н)) 'act))
+      (should (eq (lookup-key map (vector ?т)) 'skip))
+      (should (eq (lookup-key map (vector ?ю)) 'act-and-exit))
+      (should (eq (lookup-key map (vector ?,)) 'act-and-show))
+      (should (eq (lookup-key map (vector ??)) 'help))
+      (should (eq (lookup-key map (vector ?.)) 'act-and-exit))
+      (should (eq (lookup-key map (vector ?\s)) 'act))
+      (should (eq (lookup-key map (vector ?!)) 'automatic)))))
+
 (ert-deftest layout-bindings-test-quail-input-method ()
   "Derive pairs for another keyboard-layout input method."
   (let ((saved-pairs layout-bindings--pairs)
+        (saved-key-pairs layout-bindings--key-pairs)
         (layout-bindings-input-method "ukrainian-computer"))
     (unwind-protect
         (progn
           (layout-bindings--refresh-pairs)
           (should (> (length layout-bindings--pairs) 0)))
-      (setq layout-bindings--pairs saved-pairs))))
+      (setq layout-bindings--pairs saved-pairs
+            layout-bindings--key-pairs saved-key-pairs))))
 
 (ert-deftest layout-bindings-test-quail-package-state ()
   "Keep the default Quail package when deriving layout pairs."
   (let ((saved-pairs layout-bindings--pairs)
+        (saved-key-pairs layout-bindings--key-pairs)
         (saved-package (default-value 'quail-current-package))
         (layout-bindings-input-method "ukrainian-computer"))
     (unwind-protect
@@ -103,7 +170,8 @@
           (should (> (length layout-bindings--pairs) 0))
           (should (eq (default-value 'quail-current-package)
                       saved-package)))
-      (setq layout-bindings--pairs saved-pairs)
+      (setq layout-bindings--pairs saved-pairs
+            layout-bindings--key-pairs saved-key-pairs)
       (setq-default quail-current-package saved-package))))
 
 (ert-deftest layout-bindings-test-should-translate-key ()
@@ -197,15 +265,15 @@
         (layout-bindings-mode 1)))))
 
 (ert-deftest layout-bindings-test-translate-event ()
-  "Translate character events with modifiers."
+  "Translate unambiguous character events."
   (layout-bindings-test-with-tables
     (should (eq (layout-bindings--translate-event ?н) ?y))
     (should (eq (layout-bindings--translate-event ?Й) ?Q))
-    (should (eq (layout-bindings--translate-event ??) ?&))
     (should (eq (layout-bindings--translate-event (string-to-char "№"))
                 (string-to-char "#")))
-    (should (eq (layout-bindings--translate-event ?/)
-                (string-to-char "|")))
+    (should (eq (layout-bindings--translate-event ??) ??))
+    (should (eq (layout-bindings--translate-event ?/) ?/))
+    (should (eq (layout-bindings--translate-event ?,) ?,))
     (should (eq (layout-bindings--translate-event
                  (event-convert-list (list 'control ?н)))
                 (event-convert-list (list 'control ?y))))))

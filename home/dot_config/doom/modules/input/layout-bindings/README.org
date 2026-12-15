@@ -30,6 +30,8 @@ and terminal modes keep the original layout.
   =map-y-or-n-p= so only its answer keys follow the layout.
 - Defines [[fns:layout-bindings--quail-pairs]] to derive normalized
   layout pairs from a Quail input method.
+- Defines [[fns:layout-bindings--key-pairs]] to exclude ambiguous
+  punctuation from runtime key translation.
 - Defines [[fns:layout-bindings-translate-word]] and
   [[fns:layout-bindings-translate-region]] for fixing text typed in the
   wrong layout.
@@ -87,6 +89,15 @@ system layout.  If they disagree, choose a matching input method with
 Keyboard-layout input methods such as =russian-computer= and
 =ukrainian-computer= work; prefix/postfix input methods may produce no
 pairs because their Quail map has a different structure.
+
+Runtime key translation skips characters that are also produced
+directly by the default keyboard layout, such as ASCII punctuation.
+Emacs cannot tell which layout produced such a character, and
+translating it would break default-layout bindings (for example =C-,=
+becoming =C-?=).  Text translation and =char-fold= still use all Quail
+pairs, including punctuation.  In the configured layout punctuation
+commands therefore follow the actual character typed, not the US key
+position.
 
 Buttons and links may bind printable characters to =ignore=.  The module
 treats =ignore= as a soft binding, so a Cyrillic key follows the same
