@@ -1,0 +1,164 @@
+#!/bin/sh
+# Evaluate Emacs Lisp in an isolated batch Emacs with a timeout.
+# This skips user init files and never connects to the live Emacs daemon.
+set -u
+
+prog=${0##*/}
+timeout_s=${EMACS_BATCH_EVAL_TIMEOUT:-60}
+paths=''
+loads=''
+mode='expr'
+expr=''
+expr_set=0
+ert_file=''
+ert_pattern=''
+
+usage() {
+	cat >&2 <<EOF
+usage: $prog [OPTION...] EXPR
+       $prog [OPTION...] --eval EXPR
+       $prog [OPTION...] --ert FILE [PATTERN]
+
+Options:
+  -L, --path DIR       Add DIR to load-path (repeatable)
+  -l, --load FILE      Load FILE before evaluation (repeatable)
+  -e, --eval EXPR      Evaluate EXPR
+  --ert FILE [PATTERN] Load FILE and run ERT tests matching PATTERN
+  --timeout SECONDS    Kill Emacs after SECONDS (default: 60, 0 disables)
+  -h, --help           Show this help
+EOF
+}
+
+die() {
+	printf '%s: %s\n' "$prog" "$1" >&2
+	exit "${2:-2}"
+}
+
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+	-L | --path)
+		[ "$#" -ge 2 ] || die "missing directory after $1"
+		paths="$paths$2
+"
+		shift 2
+		;;
+	-l | --load)
+		[ "$#" -ge 2 ] || die "missing file after $1"
+		loads="$loads$2
+"
+		shift 2
+		;;
+	-e | --eval)
+		[ "$#" -ge 2 ] || die "missing expression after $1"
+		mode='expr'
+		expr=$2
+		expr_set=1
+		shift 2
+		;;
+	--ert)
+		[ "$#" -ge 2 ] || die "missing test file after $1"
+		mode=ert
+		ert_file=$2
+		shift 2
+		if [ "$#" -gt 0 ]; then
+			case "$1" in
+			-*) ;;
+			*)
+				ert_pattern=$1
+				shift
+				;;
+			esac
+		fi
+		;;
+	--timeout)
+		[ "$#" -ge 2 ] || die "missing seconds after $1"
+		timeout_s=$2
+		shift 2
+		;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	--)
+		shift
+		break
+		;;
+	-*)
+		die "unknown option: $1"
+		;;
+	*)
+		break
+		;;
+	esac
+done
+
+case "$timeout_s" in
+'' | *[!0-9]*)
+	die "invalid timeout: $timeout_s"
+	;;
+esac
+
+if [ "$mode" = ert ]; then
+	[ "$#" -eq 0 ] || die "unexpected argument: $1"
+	loads="$loads$ert_file
+"
+	if [ -n "$ert_pattern" ]; then
+		EMACS_BATCH_EVAL_ERT_PATTERN=$ert_pattern
+		export EMACS_BATCH_EVAL_ERT_PATTERN
+		expr='(progn (require '\''ert) (ert-run-tests-batch-and-exit (getenv "EMACS_BATCH_EVAL_ERT_PATTERN")))'
+	else
+		expr='(progn (require '\''ert) (ert-run-tests-batch-and-exit t))'
+	fi
+elif [ "$expr_set" -eq 1 ]; then
+	[ "$#" -eq 0 ] || die "unexpected argument: $1"
+else
+	[ "$#" -eq 1 ] || die "expected one Elisp expression"
+	expr=$1
+fi
+
+expr_b64=$(printf '%s' "$expr" | base64 | tr -d '\n')
+form=$(
+	cat <<EOF
+(progn
+  (require 'cl-lib)
+  (let ((expr (car (read-from-string
+                    (decode-coding-string
+                     (base64-decode-string "$expr_b64")
+                     'utf-8))))
+        (auth-sources nil)
+        (file-name-handler-alist
+         (cl-remove-if
+          (lambda (entry)
+            (string-match-p "tramp" (format "%S" entry)))
+          file-name-handler-alist)))
+    (let ((value (eval expr t)))
+      (prin1 value)
+      (terpri)
+      value)))
+EOF
+)
+
+emacs_bin=${EMACS:-emacs}
+set -- "$emacs_bin" -Q --batch --eval "(setq load-prefer-newer t)"
+while IFS= read -r dir; do
+	[ -n "$dir" ] && set -- "$@" -L "$dir"
+done <<EOF
+$paths
+EOF
+while IFS= read -r file; do
+	[ -n "$file" ] && set -- "$@" -l "$file"
+done <<EOF
+$loads
+EOF
+set -- "$@" --eval "$form"
+
+status=0
+if [ "$timeout_s" -eq 0 ]; then
+	"$@" </dev/null || status=$?
+else
+	timeout "$timeout_s" "$@" </dev/null || status=$?
+fi
+if [ "$status" -eq 124 ]; then
+	printf '%s: evaluation timed out after %s seconds\n' "$prog" "$timeout_s" >&2
+fi
+exit "$status"
