@@ -89,7 +89,7 @@ scopes = [
 #+end_src
 
 #+name: scope-list
-#+begin_src emacs-lisp :results raw :exports none
+#+begin_src emacs-lisp :tangle no :results raw :exports none
 (let ((file (or buffer-file-name
                 (error "Tangle this block from the Org file"))))
   (with-temp-buffer
@@ -194,7 +194,7 @@ files = "^(home/dot_config/opencode/skills|\\.agents/skills)/.*\\.md$"
 
 Tangle this file from the repository root:
 
-#+begin_src sh :eval no
+#+begin_src sh :tangle no :eval no
 emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate nil) (org-babel-tangle-file \"docs/tooling.org\"))"
 #+end_src
 
