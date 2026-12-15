@@ -24,7 +24,7 @@ output must preserve them.
 |--------------+--------+-------|
 | CSS / JSON   | tabs   | 2     |
 | Lua          | tabs   | 4     |
-| Shell / Fish | tabs   | 4     |
+| Shell / Fish | tabs   | 2     |
 | Typst        | spaces | 2     |
 | Python       | spaces | 4     |
 

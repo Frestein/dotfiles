@@ -3964,7 +3964,9 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp
 ;; Use tabs for indentation
-(setq-hook! 'sh-mode-hook indent-tabs-mode t)
+(setq-hook! 'sh-mode-hook
+  indent-tabs-mode t
+  tab-width 2)
 #+end_src
 
 ** Fish
@@ -3986,7 +3988,9 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
     (+fish-common-config 'fish-mode))
 
   ;; Use tabs for indentation
-  (setq-hook! 'fish-mode-hook indent-tabs-mode t))
+  (setq-hook! 'fish-mode-hook
+    indent-tabs-mode t
+    tab-width 2))
 #+end_src
 
 ** Vimrc
