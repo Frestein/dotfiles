@@ -25,6 +25,11 @@
   `save-selected-window` where needed) instead of `find-file`, `pop-to-buffer`
   or other commands that display buffers. Otherwise the user's active buffer
   changes.
+- Use `emacs-batch-eval` (or `emacs -Q --batch` directly) for isolated
+  evaluation, ERT tests and repository experiments. It skips user init and
+  config files, never connects to the live daemon and needs no approval. This
+  local exception overrides the `emacsclient` skill's blanket ban on
+  `emacs --batch`; never use batch mode to load the deployed user config.
 - Use live evaluation for short read-only or pure checks. Creating, visiting,
   modifying, or killing buffers and starting formatters, checkers, or
   asynchronous processes needs the same explicit approval; otherwise test in a
@@ -42,11 +47,13 @@
 - After editing configuration or Elisp, do not automatically load or
   evaluate the changed code in the live Emacs daemon. Ask the user first
   whether to evaluate it in the live runtime and, if so, whether to revert
-  the runtime state after testing. Static checks, tangling, and byte
-  compilation inside the repository do not require this approval. When a
-  debugging eval changes live definitions or state with approval, restore
-  the previous definitions or state afterwards unless the user asks to keep
-  it loaded.
+  the runtime state after testing. Static checks, tangling, and isolated
+  `emacs -Q --batch` evaluation through `emacs-batch-eval` do not require this
+  approval. Byte-compile only standalone Emacs packages in their dependency
+  environment; never byte-compile Emacs configuration or module fragments.
+  When a debugging eval changes live definitions or state with approval,
+  restore the previous definitions or state afterwards unless the user asks
+  to keep it loaded.
 - If an evaluation hangs or times out, do not emulate `C-g` or touch the
   daemon. Stop, report the hung call, and wait for the user to press `C-g`
   or recover Emacs themselves.
