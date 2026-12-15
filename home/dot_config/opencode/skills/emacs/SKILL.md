@@ -199,12 +199,13 @@ definitions or state afterwards unless asked to keep them.
    default `:tangle no`, then inspect the generated file:
 
    ```elisp
-   (progn
-     (find-file "home/dot_config/doom/config.org")
-     (let ((org-babel-default-header-args
-            (cons (cons :tangle "yes")
-                  (assq-delete-all :tangle org-babel-default-header-args))))
-       (org-babel-tangle)))
+   (let ((buf (find-file-noselect "home/dot_config/doom/config.org")))
+     (with-current-buffer buf
+       (save-excursion
+         (let ((org-babel-default-header-args
+                (cons (cons :tangle "yes")
+                      (assq-delete-all :tangle org-babel-default-header-args))))
+           (org-babel-tangle)))))
    ```
 
 2. Check parentheses and byte-compile changed elisp with `emacsclient` as

@@ -41,10 +41,11 @@ see the Vibe config section below.
 
 ## Git worktrees
 
-When several agents or tasks edit the repository concurrently, use one git
-worktree and branch per session: one worktree, one branch, one agent. Create
-it in a directory allowed by the OpenCode external path policy and move the
-session working directory into it. Keep the main worktree clean for
+Before modifying any file in the repository, use a separate git worktree and
+branch for the session: one worktree, one branch, one session. Create it with
+`worktree_create` in a directory allowed by the OpenCode external path policy
+and move the session working directory into it before editing, testing or
+tangling. Never edit the main worktree directly; keep it clean for
 integration.
 
 - Never run `chezmoi apply` from a worktree; deploying source state is the
