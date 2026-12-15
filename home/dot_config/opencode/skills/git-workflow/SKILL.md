@@ -2,7 +2,8 @@
 name: Git workflow
 description: >-
   Use when committing changes, preparing commits, or deciding between a new
-  commit, amend, fixup, squash, or history rewrite in any repository.
+  commit, amend, fixup, squash, or history rewrite, or when managing git
+  worktrees in any repository.
 ---
 
 # Git workflow
@@ -53,6 +54,10 @@ description: >-
 - Do not copy local index metadata such as `skip-worktree` flags into new
   worktrees unless the project requires it. Never edit or stage protected
   state files in any worktree.
+- After merging a worktree branch into main, verify that the branch is fully
+  merged and the worktree is clean, then remove the worktree and delete the
+  merged branch. Do not remove unmerged, dirty, or other sessions' worktrees
+  and branches; leave them in place and report.
 
 ## History
 
