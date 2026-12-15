@@ -9,8 +9,8 @@ A script's name depends on how it is invoked.
 
 Executables in =~/.local/bin= have no extension: they are called by bare name
 through =PATH=, and the shebang selects the interpreter. Examples: =sessionctl=,
-=jamesdspctl=, =volctl=. An extension would have to be typed on every
-invocation.
+=jamesdspctl=, =volctl=, =singboxctl=. An extension would have to be typed on
+every invocation.
 
 ** Explicitly invoked helpers
 
