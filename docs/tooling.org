@@ -61,6 +61,7 @@ scopes = [
   "satty",
   "scripts",
   "shell",
+  "sing-box",
   "ssh",
   "sudo",
   "swayimg",
