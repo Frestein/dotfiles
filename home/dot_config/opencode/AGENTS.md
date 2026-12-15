@@ -6,6 +6,9 @@
 - If the current client does not provide the ask/question tool (for example
   agent-shell in Emacs), ask in plain text at the end of the answer without
   repeating the answer, then end the turn and wait for the user's next prompt.
+- Always end every turn with a non-empty final answer as normal assistant
+  text. Never leave the answer only in internal reasoning/thinking: the
+  user does not see it and the turn looks interrupted after tool calls.
 
 # Emacs daemon
 
