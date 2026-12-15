@@ -36,6 +36,24 @@ description: >-
 - Do not amend, create `fixup!`, or run `rebase --autosquash` without that
   confirmation.
 
+## Worktrees
+
+- Use a separate git worktree and branch for each agent session or task that
+  modifies files: one worktree, one branch, one session. Never let two agents
+  share a worktree.
+- Keep the main worktree clean for integration. Integrate a session branch
+  only after review, usually by merging or cherry-picking it into main.
+- Create worktrees only in directories allowed by the environment's external
+  path policy and move the session working directory into the worktree.
+- Run isolated tests, linters, static checks, and builds inside the worktree.
+  Operations that need deployed or shared state are coordinated with the user
+  instead of being run from the worktree.
+- Do not apply dotfile or system deployments from a worktree; merge first or
+  ask the user to preview the worktree with the project's own mechanism.
+- Do not copy local index metadata such as `skip-worktree` flags into new
+  worktrees unless the project requires it. Never edit or stage protected
+  state files in any worktree.
+
 ## History
 
 - Never rewrite published history without explicit user approval.

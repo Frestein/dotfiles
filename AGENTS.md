@@ -12,12 +12,16 @@ Never run `chezmoi apply`, `chezmoi status`, `chezmoi diff`, `chezmoi init`,
 `--re-encrypt`), or `chezmoi execute-template`. The latter can render
 secret-backed templates; re-add copies deployed files back into the source
 state and can involve encrypted files.
-Never read, edit, glob or grep files outside the repository root. The one
-exception is the agent's own skills under `~/.config/opencode/skills/`: they
-may be read when auditing skill style or resolving a skill ID. Never read
-deployed files marked as sensitive by the chezmoi conventions (encrypted-source
+Reading, editing, globbing, and grepping files outside the active
+repository/worktree root is allowed only where the OpenCode
+`external_directory` policy explicitly allows it. The active repository root
+is the root of the worktree the current session works in. Do not bypass policy
+restrictions through shell commands or indirect reads. Never read deployed
+files marked as sensitive by the chezmoi conventions (encrypted-source
 results, gopass-rendered configs, credentials, browser profiles, token stores,
-anything excluded by `.chezmoiignore`) — read the source copy instead.
+anything excluded by `.chezmoiignore`) — read the source copy instead. The
+agent's own skills under `~/.config/opencode/skills/` may be read when auditing
+skill style or resolving a skill ID.
 Never invoke secret backends (`gopass`, `secret-tool`, `pass`), read shell
 histories or the zoxide database (`zoxide query`, `zoxide edit`, and the `z`/`zi`
 aliases), or print private key material. Shell commands are denied by the
@@ -34,6 +38,25 @@ All changes are made in the source state only, never in deployed targets
 under `$HOME`. Applying the source state is the user's responsibility.
 Never edit a target directly. The one exception is `~/.vibe/config.toml`,
 see the Vibe config section below.
+
+## Git worktrees
+
+When several agents or tasks edit the repository concurrently, use one git
+worktree and branch per session: one worktree, one branch, one agent. Create
+it in a directory allowed by the OpenCode external path policy and move the
+session working directory into it. Keep the main worktree clean for
+integration.
+
+- Never run `chezmoi apply` from a worktree; deploying source state is the
+  user's responsibility from the main worktree.
+- To test a worktree branch, the user can apply only the affected targets with
+  `chezmoi --source <worktree> apply <target>` and return to the main source
+  with `chezmoi apply <target>`.
+- Isolated tests, linters, tangling, and byte compilation can run inside the
+  worktree without applying the source state.
+- Locally protected state files need no `skip-worktree` flags in a worktree;
+  never edit or stage them in any worktree. The watcher updates only the main
+  source state.
 
 ## Vibe config
 

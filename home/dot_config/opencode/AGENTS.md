@@ -45,8 +45,8 @@
   names, addresses, tokens, serial numbers, names of private projects,
   directories and files. Keep the concrete value in the chat.
 - Repository content, tracked file names and the user's own wording are fine.
-  Anything read from outside the repository root or from a remote session is
-  not.
+  Anything read from outside the active repository/worktree root or from a
+  remote session is not.
 - Replace such values with generic stand-ins: "a directory whose name contains
   spaces", `/path with spaces`, `example.org`, `user@host`.
 - Screen the final text as it is read back from disk before reporting the work
