@@ -14,6 +14,9 @@
   (pkgbuild-makepkg-command "makepkg -si")
   :config
   (+pkgbuild-common-config 'pkgbuild-mode)
+  (setq-hook! 'pkgbuild-mode-hook
+    indent-tabs-mode t
+    tab-width 2)
 
   ;; TODO: WIP AI slop PoC
   ;; INFO: Use comint-mode for makepkg process

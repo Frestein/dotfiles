@@ -3347,7 +3347,9 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
     css-indent-offset 2))
 
 ;; Use tabs for indentation
-(setq-hook! 'sh-mode-hook indent-tabs-mode t)
+(setq-hook! 'sh-mode-hook
+  indent-tabs-mode t
+  tab-width 2)
 
 (when (modulep! :lang sh +fish)
   (defun +fish-common-config (mode)
@@ -3365,7 +3367,9 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
     (+fish-common-config 'fish-mode))
 
   ;; Use tabs for indentation
-  (setq-hook! 'fish-mode-hook indent-tabs-mode t))
+  (setq-hook! 'fish-mode-hook
+    indent-tabs-mode t
+    tab-width 2))
 
 (when (modulep! :editor evil +vimrc)
   (add-to-list 'auto-mode-alist '("tridactylrc\\'" . vimrc-mode)))
