@@ -1,7 +1,6 @@
 return {
 	"Frestein/seasonal-headers.nvim",
 	url = "https://codeberg.org/Frestein/seasonal-headers.nvim.git",
-	version = "v0.3.1",
 	opts = {
 		themes = {
 			{ theme = "birthday", month = 2, day = 22 },
