@@ -218,7 +218,7 @@ Flatten TEXT to one line and truncate it to 240 characters."
   (let* ((text (format "%s" (or text "")))
          (text (string-trim
                 (replace-regexp-in-string "[[:space:]]+" " " text))))
-    (format "%s\n%s"
+    (format "%s\n<span size=\"xx-small\"> </span>\n%s"
             (buffer-name shell-buffer)
             (if (> (length text) 240)
                 (concat (substring text 0 237) "...")
