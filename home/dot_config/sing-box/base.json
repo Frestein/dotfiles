@@ -1,0 +1,49 @@
+{
+	"log": {
+		"level": "info",
+		"timestamp": true
+	},
+	"dns": {
+		"servers": [
+			{
+				"type": "udp",
+				"tag": "dnscrypt",
+				"server": "127.0.0.1",
+				"server_port": 53
+			}
+		],
+		"final": "dnscrypt",
+		"strategy": "ipv4_only"
+	},
+	"inbounds": [
+		{
+			"type": "tun",
+			"tag": "tun-in",
+			"interface_name": "sing-box",
+			"mtu": 9000,
+			"address": "172.19.0.1/30",
+			"dns_mode": "disabled",
+			"auto_route": true,
+			"stack": "gvisor"
+		}
+	],
+	"outbounds": [
+		{
+			"type": "direct",
+			"tag": "direct"
+		},
+		{
+			"type": "socks",
+			"tag": "tor",
+			"server": "127.0.0.1",
+			"server_port": 9050,
+			"version": "5",
+			"network": "tcp"
+		}
+	],
+	"route": {
+		"final": "direct",
+		"auto_detect_interface": true,
+		"default_domain_resolver": "dnscrypt"
+	}
+}
