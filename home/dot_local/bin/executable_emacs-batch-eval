@@ -117,10 +117,12 @@ else
 fi
 
 expr_b64=$(printf '%s' "$expr" | base64 | tr -d '\n')
+loads_b64=$(printf '%s' "$loads" | base64 | tr -d '\n')
 form=$(
 	cat <<EOF
 (progn
   (require 'cl-lib)
+  (require 'auth-source nil t)
   (let ((expr (car (read-from-string
                     (decode-coding-string
                      (base64-decode-string "$expr_b64")
@@ -131,6 +133,12 @@ form=$(
           (lambda (entry)
             (string-match-p "tramp" (format "%S" entry)))
           file-name-handler-alist)))
+    (dolist (file (split-string
+                   (decode-coding-string
+                    (base64-decode-string "$loads_b64")
+                    'utf-8)
+                   "\n" t))
+      (load (expand-file-name file) nil t))
     (let ((value (eval expr t)))
       (prin1 value)
       (terpri)
@@ -144,11 +152,6 @@ while IFS= read -r dir; do
 	[ -n "$dir" ] && set -- "$@" -L "$dir"
 done <<EOF
 $paths
-EOF
-while IFS= read -r file; do
-	[ -n "$file" ] && set -- "$@" -l "$file"
-done <<EOF
-$loads
 EOF
 set -- "$@" --eval "$form"
 
