@@ -2125,6 +2125,11 @@ Disable ws-butler in Org Mode.
 (when (modulep! :ui smooth-scroll)
   ;; Disable ultra-scroll
   (remove-hook! '(doom-first-input-hook doom-first-file-hook) #'ultra-scroll-mode))
+
+;; Disable good-scroll in so-long buffers.
+(when (modulep! :ui smooth-scroll +interpolate)
+  (after! so-long
+    (add-to-list 'so-long-variable-overrides '(good-scroll-mode . nil))))
 #+end_src
 
 ** Zen Mode

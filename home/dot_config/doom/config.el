@@ -1701,6 +1701,11 @@ of the em dash abbrev."
   ;; Disable ultra-scroll
   (remove-hook! '(doom-first-input-hook doom-first-file-hook) #'ultra-scroll-mode))
 
+;; Disable good-scroll in so-long buffers.
+(when (modulep! :ui smooth-scroll +interpolate)
+  (after! so-long
+    (add-to-list 'so-long-variable-overrides '(good-scroll-mode . nil))))
+
 (when (modulep! :ui zen)
   (setopt +zen-text-scale 0.0)
   (setopt +zen-mixed-pitch-modes nil)
