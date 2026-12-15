@@ -243,6 +243,7 @@ hl.define_submap("applets", function()
 	hl.bind("Q", reset_then(hl.dsp.exec_cmd(with_en_layout "sessionctl --dmenu")))
 	hl.bind("B", reset_then(hl.dsp.exec_cmd "brightnessctl --dmenu"))
 	hl.bind("T", reset_then(hl.dsp.exec_cmd(with_en_layout "timerctl --menu")))
+	hl.bind("P", reset_then(hl.dsp.exec_cmd(with_en_layout "singboxctl menu")))
 	hl.bind(
 		"S",
 		reset_then(
