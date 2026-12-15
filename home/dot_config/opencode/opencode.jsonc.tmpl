@@ -16,7 +16,15 @@
             "tools": true,
             "input": ["text"],
             "output": ["text"],
-            "temperature": true
+            "temperature": true,
+            "reasoning": {
+              "supported": true,
+              "toggle": true,
+              "effort": ["low", "medium", "high", "max"]
+            }
+          },
+          "body": {
+            "reasoning": { "effort": "high" }
           },
           "limit": {
             "context": 1048576,
