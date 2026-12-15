@@ -1,0 +1,903 @@
+#!/usr/bin/env python3
+"""Manage sing-box domain routing rules and render/install the system config."""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import ipaddress
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlsplit
+
+HOME = Path.home()
+SERVICE_NAME = "sing-box"
+DESTINATION = Path("/etc/sing-box/config.json")
+RULES_ACTIONS = ("tor", "direct")
+SNIFF_RULE = {"action": "sniff", "sniffer": ["tls", "http", "quic"]}
+DOMAIN_PATTERN = re.compile(
+    r"^[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?(?:\.[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?)+$"
+)
+RULES_HEADER = (
+    "# sing-box routing rules. Order matters: first match wins.\n"
+    "# Format: <tor|direct> <domain|ip/cidr>\n"
+    "# A domain matches itself and all subdomains.\n"
+)
+
+
+@dataclass(frozen=True)
+class Rule:
+    action: str
+    target: str
+    is_ip: bool
+
+
+def config_home() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config").expanduser()
+
+
+def rules_path() -> Path:
+    override = os.environ.get("SINGBOXCTL_RULES")
+    if override:
+        return Path(override).expanduser()
+    return config_home() / "sing-box" / "rules.txt"
+
+
+def base_path() -> Path:
+    override = os.environ.get("SINGBOXCTL_BASE")
+    if override:
+        return Path(override).expanduser()
+    return config_home() / "sing-box" / "base.json"
+
+
+def destination_path() -> Path:
+    override = os.environ.get("SINGBOXCTL_DEST")
+    if override:
+        return Path(override).expanduser()
+    return DESTINATION
+
+
+def normalize_target(value: str) -> tuple[str, bool]:
+    raw = value.strip()
+    if not raw:
+        raise ValueError("empty rule target")
+    if "://" in raw:
+        parsed = urlsplit(raw)
+        if not parsed.hostname:
+            raise ValueError(f"cannot extract hostname from {value!r}")
+        raw = parsed.hostname
+    raw = raw.lower().strip().rstrip(".")
+    raw = raw.removeprefix("*.")
+    if not raw:
+        raise ValueError(f"invalid rule target {value!r}")
+    try:
+        if "/" in raw:
+            network = ipaddress.ip_network(raw, strict=False)
+            return str(network), True
+        address = ipaddress.ip_address(raw)
+        prefix = 32 if address.version == 4 else 128
+        return f"{address}/{prefix}", True
+    except ValueError:
+        pass
+    if not DOMAIN_PATTERN.fullmatch(raw):
+        raise ValueError(f"invalid domain or IP/CIDR {value!r}")
+    return raw, False
+
+
+def parse_rules(text: str) -> list[Rule]:
+    rules: list[Rule] = []
+    for lineno, raw_line in enumerate(text.splitlines(), start=1):
+        line = raw_line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = line.split()
+        if len(parts) != 2:
+            raise ValueError(f"line {lineno}: expected '<tor|direct> <target>'")
+        action, raw_target = parts
+        if action not in RULES_ACTIONS:
+            raise ValueError(f"line {lineno}: unknown action {action!r}")
+        try:
+            target, is_ip = normalize_target(raw_target)
+        except ValueError as error:
+            raise ValueError(f"line {lineno}: {error}") from error
+        rules.append(Rule(action=action, target=target, is_ip=is_ip))
+    return rules
+
+
+def read_rules(path: Path | None = None) -> list[Rule]:
+    path = path or rules_path()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    except OSError as error:
+        raise OSError(f"cannot read {path}: {error}") from error
+    return parse_rules(text)
+
+
+def rules_to_text(rules: list[Rule]) -> str:
+    body = "".join(f"{rule.action} {rule.target}\n" for rule in rules)
+    return RULES_HEADER + "\n" + body
+
+
+def write_rules(rules: list[Rule], path: Path | None = None) -> None:
+    path = path or rules_path()
+    write_text_atomic(path, rules_to_text(rules))
+
+
+def write_text_atomic(path: Path, text: str, mode: int = 0o644) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", dir=path.parent
+    )
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(text)
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def load_base(path: Path | None = None) -> dict:
+    path = path or base_path()
+    try:
+        base = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise OSError(f"cannot read {path}: {error}") from error
+    except json.JSONDecodeError as error:
+        raise ValueError(f"cannot parse {path}: {error}") from error
+    if not isinstance(base, dict):
+        raise TypeError(f"{path}: top-level JSON value must be an object")
+    return base
+
+
+def render_config(base: dict, rules: list[Rule]) -> dict:
+    config = copy.deepcopy(base)
+    outbound_tags = {
+        outbound.get("tag")
+        for outbound in config.get("outbounds", [])
+        if isinstance(outbound, dict)
+    }
+    for required in ("direct", "tor"):
+        if required not in outbound_tags:
+            raise ValueError(f"base config has no {required!r} outbound")
+
+    route = config.setdefault("route", {})
+    if not isinstance(route, dict):
+        raise TypeError("base config route must be an object")
+
+    generated_rules = [copy.deepcopy(SNIFF_RULE)]
+    for rule in rules:
+        field = "ip_cidr" if rule.is_ip else "domain_suffix"
+        if rule.action == "tor":
+            generated_rules.append(
+                {"network": "udp", field: rule.target, "action": "reject"}
+            )
+            route_rule = {"outbound": "tor", field: rule.target}
+            if rule.is_ip:
+                route_rule["network"] = "tcp"
+            generated_rules.append(route_rule)
+        else:
+            generated_rules.append({"outbound": "direct", field: rule.target})
+
+    route["rules"] = generated_rules
+    route.setdefault("final", "direct")
+    return config
+
+
+def dump_config(config: dict) -> str:
+    return json.dumps(config, indent="\t", ensure_ascii=False) + "\n"
+
+
+def run_checked(
+    command: list[str], *, capture_output: bool = False
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command,
+        check=False,
+        text=True,
+        capture_output=capture_output,
+    )
+
+
+def stdin_is_tty() -> bool:
+    try:
+        return sys.stdin.isatty()
+    except (AttributeError, OSError, ValueError):
+        return False
+
+
+def askpass_available() -> bool:
+    if os.environ.get("SUDO_ASKPASS"):
+        return True
+    askpass = HOME / ".local" / "libexec" / "askpass"
+    return askpass.is_file() and os.access(askpass, os.X_OK)
+
+
+def privileged(command: list[str]) -> list[str]:
+    if os.geteuid() == 0:
+        return command
+    if stdin_is_tty() or not askpass_available():
+        return ["sudo", *command]
+    return ["sudo", "-A", *command]
+
+
+def check_config_text(text: str, description: str) -> None:
+    with tempfile.TemporaryDirectory(prefix="singboxctl-") as directory:
+        candidate = Path(directory) / "config.json"
+        candidate.write_text(text, encoding="utf-8")
+        result = run_checked(
+            ["sing-box", "check", "-c", str(candidate)], capture_output=True
+        )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise ValueError(f"sing-box check failed for {description}: {detail}")
+
+
+def install_config(text: str, destination: Path, *, restart: bool = True) -> None:
+    check_config_text(text, "generated config")
+    existed_before = destination.exists()
+    previous: bytes | None = None
+    try:
+        previous = destination.read_bytes()
+    except OSError:
+        previous = None
+
+    with tempfile.TemporaryDirectory(prefix="singboxctl-") as directory:
+        candidate = Path(directory) / "config.json"
+        candidate.write_text(text, encoding="utf-8")
+        result = run_checked(
+            privileged(["install", "-m", "0644", str(candidate), str(destination)]),
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip()
+            raise ValueError(f"cannot install {destination}: {detail}")
+
+    result = run_checked(
+        ["sing-box", "check", "-c", str(destination)], capture_output=True
+    )
+    if result.returncode != 0:
+        restore_config(destination, previous, existed_before)
+        detail = (result.stderr or result.stdout).strip()
+        raise ValueError(f"sing-box check failed for {destination}: {detail}")
+
+    if not restart:
+        return
+
+    result = run_checked(
+        privileged(["systemctl", "restart", SERVICE_NAME]), capture_output=True
+    )
+    if result.returncode != 0:
+        restore_config(destination, previous, existed_before)
+        detail = (result.stderr or result.stdout).strip()
+        raise ValueError(f"cannot restart {SERVICE_NAME}: {detail}")
+
+    for _ in range(10):
+        if (
+            run_checked(
+                ["systemctl", "is-active", "--quiet", SERVICE_NAME], capture_output=True
+            ).returncode
+            == 0
+        ):
+            return
+        time.sleep(0.3)
+    restore_config(destination, previous, existed_before)
+    raise ValueError(f"{SERVICE_NAME} is not active after restart")
+
+
+def restore_config(
+    destination: Path, previous: bytes | None, existed_before: bool
+) -> None:
+    if previous is None:
+        if not existed_before:
+            run_checked(privileged(["rm", "-f", str(destination)]), capture_output=True)
+        return
+    with tempfile.TemporaryDirectory(prefix="singboxctl-") as directory:
+        backup = Path(directory) / "config.json"
+        backup.write_bytes(previous)
+        run_checked(
+            privileged(["install", "-m", "0644", str(backup), str(destination)]),
+            capture_output=True,
+        )
+    run_checked(privileged(["systemctl", "restart", SERVICE_NAME]), capture_output=True)
+
+
+def find_rule(rules: list[Rule], target: str) -> int | None:
+    for index, rule in enumerate(rules):
+        if rule.target == target:
+            return index
+    return None
+
+
+class MenuClosed(Exception):
+    """The user closed the fuzzel menu."""
+
+
+def notify(
+    summary: str,
+    body: str = "",
+    urgency: str = "normal",
+    timeout: int = 4000,
+) -> None:
+    if shutil.which("notify-send") is None:
+        return
+    command = [
+        "notify-send",
+        "-a",
+        "singboxctl",
+        "-u",
+        urgency,
+        "-t",
+        str(timeout),
+        "-h",
+        "string:x-dunst-stack-tag:singboxctl",
+        summary,
+    ]
+    if body:
+        command.append(body)
+    subprocess.run(
+        command,
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def fuzzel_select(
+    items: list[str],
+    *,
+    prompt: str,
+    placeholder: str = "Search...",
+) -> str:
+    result = subprocess.run(
+        [
+            "fuzzel",
+            "--dmenu",
+            "--minimal-lines",
+            "--no-sort",
+            "--prompt",
+            prompt,
+            "--placeholder",
+            placeholder,
+        ],
+        input="\n".join(items) + "\n",
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise MenuClosed
+    selection = result.stdout.rstrip("\n")
+    if not selection:
+        raise MenuClosed
+    return selection
+
+
+def fuzzel_input(*, prompt: str, placeholder: str) -> str | None:
+    result = subprocess.run(
+        [
+            "fuzzel",
+            "--dmenu",
+            "--prompt-only",
+            prompt,
+            "--placeholder",
+            placeholder,
+            "--width",
+            "60",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    value = result.stdout.rstrip("\n")
+    return value or None
+
+
+def normalize_many(raw_targets: list[str]) -> list[tuple[str, bool]]:
+    normalized: list[tuple[str, bool]] = []
+    seen: set[str] = set()
+    for raw_target in raw_targets:
+        target, is_ip = normalize_target(raw_target)
+        if target in seen:
+            continue
+        seen.add(target)
+        normalized.append((target, is_ip))
+    return normalized
+
+
+def config_is_applied() -> bool:
+    try:
+        desired = render_config(load_base(), read_rules())
+        current = json.loads(destination_path().read_text(encoding="utf-8"))
+    except (OSError, TypeError, ValueError, json.JSONDecodeError):
+        return False
+    return desired == current
+
+
+def terminal_command_prefixes() -> list[list[str]]:
+    prefixes: list[list[str]] = []
+    seen: set[tuple[str, ...]] = set()
+    terminal_env = os.environ.get("TERMINAL")
+    if terminal_env:
+        try:
+            parts = shlex.split(terminal_env)
+        except ValueError:
+            parts = []
+        if parts:
+            prefixes.append(parts)
+            seen.add(tuple(parts))
+    for name in ("footclient", "foot"):
+        path = shutil.which(name)
+        if path is None:
+            continue
+        parts = [path]
+        if tuple(parts) in seen:
+            continue
+        prefixes.append(parts)
+        seen.add(tuple(parts))
+    return prefixes
+
+
+def open_terminal(title: str, command: list[str]) -> bool:
+    for prefix in terminal_command_prefixes():
+        result = subprocess.run(
+            [*prefix, "-T", title, *command],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if result.returncode == 0:
+            return True
+    notify("sing-box", "Cannot open terminal", "critical")
+    return False
+
+
+def menu_view_config() -> None:
+    script = str(Path(__file__).resolve())
+    if shutil.which("bat") is not None:
+        viewer = (
+            '"$1" render | bat --language=json '
+            "--file-name=config.json --style=numbers,header --paging=always"
+        )
+    else:
+        viewer = '"$1" render | less -R'
+    open_terminal(
+        "sing-box config",
+        ["sh", "-c", viewer, "singboxctl", script],
+    )
+
+
+def menu_show_diff() -> None:
+    if config_is_applied():
+        notify("sing-box", "No changes", "low", 3000)
+        return
+    script = str(Path(__file__).resolve())
+    open_terminal("sing-box diff", [script, "apply", "--dry-run"])
+
+
+def menu_apply() -> None:
+    if config_is_applied():
+        notify("sing-box", "Already applied", "low", 3000)
+        return
+    try:
+        rules = read_rules()
+        text = dump_config(render_config(load_base(), rules))
+        install_config(text, destination_path(), restart=True)
+    except (OSError, TypeError, ValueError) as error:
+        notify("sing-box apply failed", str(error), "critical", 6000)
+        return
+    notify("sing-box config applied", f"{len(rules)} rules")
+
+
+def offer_apply() -> str:
+    try:
+        choice = fuzzel_select(
+            ["Apply now", "Back"], prompt="sing-box ", placeholder="Apply changes?"
+        )
+    except MenuClosed:
+        notify("sing-box", "Rules changed, config not applied", "low", 3000)
+        raise
+    if choice == "Apply now":
+        menu_apply()
+        return "exit"
+    notify("sing-box", "Rules changed, config not applied", "low", 3000)
+    return "back"
+
+
+def prompt_add_targets() -> list[tuple[str, bool]] | None:
+    while True:
+        raw_value = fuzzel_input(
+            prompt="sing-box target ", placeholder="domain, URL or IP/CIDR"
+        )
+        if raw_value is None:
+            return None
+        try:
+            return normalize_many(raw_value.split())
+        except ValueError as error:
+            notify("sing-box invalid rule", str(error), "critical", 6000)
+
+
+def menu_add_flow() -> str:
+    while True:
+        action = fuzzel_select(
+            ["tor", "direct", "Back"],
+            prompt="sing-box rule ",
+            placeholder="Proxy action",
+        )
+        if action == "Back":
+            return "back"
+        targets = prompt_add_targets()
+        if targets is not None:
+            break
+
+    path = rules_path()
+    rules = read_rules(path)
+    new_rules: list[Rule] = []
+    changed = False
+    for target, is_ip in targets:
+        index = find_rule(rules, target)
+        if index is None:
+            new_rules.append(Rule(action=action, target=target, is_ip=is_ip))
+            continue
+        existing = rules[index]
+        if existing.action == action:
+            continue
+        replacement = fuzzel_select(
+            [f"Switch to {action}", "Back"],
+            prompt="sing-box ",
+            placeholder=f"{target} already {existing.action}",
+        )
+        if replacement == "Back":
+            return "back"
+        rules[index] = Rule(action=action, target=target, is_ip=is_ip)
+        changed = True
+    if new_rules:
+        rules = new_rules + rules
+        changed = True
+    if not changed:
+        notify("sing-box", "No rule changes", "low", 3000)
+        return "back"
+    write_rules(rules, path)
+    return offer_apply()
+
+
+def menu_edit_flow() -> str:
+    path = rules_path()
+    while True:
+        rules = read_rules(path)
+        if not rules:
+            notify("sing-box", "No rules configured", "low", 3000)
+            return "back"
+        labels = [
+            f"{index + 1:03d}  {rule.action}  {rule.target}"
+            for index, rule in enumerate(rules)
+        ]
+        selection = fuzzel_select(
+            ["Back", *labels],
+            prompt="sing-box rules ",
+            placeholder="Search rules",
+        )
+        if selection == "Back":
+            return "back"
+        index = int(selection.split(maxsplit=1)[0]) - 1
+        rule = rules[index]
+        switch_label = "Switch to direct" if rule.action == "tor" else "Switch to tor"
+        action = fuzzel_select(
+            [switch_label, "Remove rule", "Move to top", "Back"],
+            prompt="sing-box rule ",
+            placeholder=rule.target,
+        )
+        if action == "Back":
+            continue
+        if action == switch_label:
+            new_action = "direct" if rule.action == "tor" else "tor"
+            rules[index] = Rule(action=new_action, target=rule.target, is_ip=rule.is_ip)
+        elif action == "Remove rule":
+            rules.pop(index)
+        elif action == "Move to top":
+            rules.insert(0, rules.pop(index))
+        else:
+            continue
+        write_rules(rules, path)
+        return offer_apply()
+
+
+def command_menu(_args: argparse.Namespace) -> int:
+    if shutil.which("fuzzel") is None:
+        raise ValueError("fuzzel not found")
+    askpass = HOME / ".local" / "libexec" / "askpass"
+    if askpass.is_file() and os.access(askpass, os.X_OK):
+        os.environ.setdefault("SUDO_ASKPASS", str(askpass))
+    try:
+        while True:
+            choice = fuzzel_select(
+                [
+                    "Add rule",
+                    "Edit rule",
+                    "Show diff",
+                    "Apply changes",
+                    "View config",
+                ],
+                prompt="sing-box ",
+                placeholder="Choose action",
+            )
+            if choice == "Add rule":
+                result = menu_add_flow()
+            elif choice == "Edit rule":
+                result = menu_edit_flow()
+            elif choice == "Apply changes":
+                menu_apply()
+                return 0
+            elif choice == "View config":
+                menu_view_config()
+                return 0
+            elif choice == "Show diff":
+                menu_show_diff()
+                return 0
+            else:
+                return 0
+            if result == "exit":
+                return 0
+    except MenuClosed:
+        return 0
+
+
+def command_list(_args: argparse.Namespace) -> int:
+    for rule in read_rules():
+        print(f"{rule.action} {rule.target}")
+    return 0
+
+
+def command_add(args: argparse.Namespace) -> int:
+    path = rules_path()
+    rules = read_rules(path)
+    new_rules: list[Rule] = []
+    seen: set[str] = set()
+    for raw_target in args.targets:
+        target, is_ip = normalize_target(raw_target)
+        if target in seen:
+            continue
+        seen.add(target)
+        index = find_rule(rules, target)
+        if index is not None:
+            existing = rules[index]
+            if existing.action == args.action:
+                print(f"already present: {existing.action} {existing.target}")
+                continue
+            raise ValueError(f"{target} already routed to {existing.action}; use 'set'")
+        new_rules.append(Rule(action=args.action, target=target, is_ip=is_ip))
+
+    if not new_rules:
+        return 0
+    if args.bottom:
+        rules.extend(new_rules)
+    else:
+        rules = new_rules + rules
+    write_rules(rules, path)
+    for rule in new_rules:
+        print(f"added: {rule.action} {rule.target}")
+    print("Run 'singboxctl apply' to install the generated config.")
+    return 0
+
+
+def command_set(args: argparse.Namespace) -> int:
+    path = rules_path()
+    rules = read_rules(path)
+    added: list[Rule] = []
+    seen: set[str] = set()
+    for raw_target in args.targets:
+        target, is_ip = normalize_target(raw_target)
+        if target in seen:
+            continue
+        seen.add(target)
+        index = find_rule(rules, target)
+        if index is not None:
+            old = rules[index]
+            rules[index] = Rule(action=args.action, target=target, is_ip=is_ip)
+            if old.action != args.action:
+                print(f"changed: {target}: {old.action} -> {args.action}")
+        else:
+            added.append(Rule(action=args.action, target=target, is_ip=is_ip))
+    if added:
+        rules = added + rules
+        for rule in added:
+            print(f"added: {rule.action} {rule.target}")
+    write_rules(rules, path)
+    print("Run 'singboxctl apply' to install the generated config.")
+    return 0
+
+
+def command_remove(args: argparse.Namespace) -> int:
+    path = rules_path()
+    rules = read_rules(path)
+    targets = []
+    missing = []
+    for raw_target in args.targets:
+        target, _is_ip = normalize_target(raw_target)
+        if target not in targets:
+            targets.append(target)
+    for target in targets:
+        if find_rule(rules, target) is None:
+            missing.append(target)
+    if missing:
+        raise ValueError("rule not found: " + ", ".join(missing))
+    kept = [rule for rule in rules if rule.target not in targets]
+    write_rules(kept, path)
+    for target in targets:
+        print(f"removed: {target}")
+    print("Run 'singboxctl apply' to install the generated config.")
+    return 0
+
+
+def command_render(_args: argparse.Namespace) -> int:
+    config = render_config(load_base(), read_rules())
+    check_config_text(dump_config(config), "generated config")
+    sys.stdout.write(dump_config(config))
+    return 0
+
+
+def diff_command(
+    *, no_pager: bool, pager: str | None, is_tty: bool
+) -> tuple[list[str], dict[str, str] | None]:
+    command = ["git"]
+    env_override: dict[str, str] | None = None
+    if no_pager:
+        command.append("--no-pager")
+    elif pager is not None:
+        command.append("--paginate")
+        env_override = {"GIT_PAGER": pager}
+    elif is_tty:
+        command.append("--paginate")
+    else:
+        command.append("--no-pager")
+    command.extend(
+        [
+            "diff",
+            "--no-index",
+            "--",
+            "current/config.json",
+            "generated/config.json",
+        ]
+    )
+    return command, env_override
+
+
+def show_config_diff(
+    previous_text: str,
+    new_text: str,
+    *,
+    no_pager: bool = False,
+    pager: str | None = None,
+) -> int:
+    if previous_text == new_text:
+        print("No changes.")
+        return 0
+    if no_pager and pager is not None:
+        raise ValueError("--no-pager and --pager are mutually exclusive")
+    command, env_override = diff_command(
+        no_pager=no_pager, pager=pager, is_tty=sys.stdout.isatty()
+    )
+    env = os.environ.copy()
+    if env_override:
+        env.update(env_override)
+    with tempfile.TemporaryDirectory(prefix="singboxctl-") as directory:
+        root = Path(directory)
+        current = root / "current" / "config.json"
+        generated = root / "generated" / "config.json"
+        current.parent.mkdir()
+        generated.parent.mkdir()
+        current.write_text(previous_text, encoding="utf-8")
+        generated.write_text(new_text, encoding="utf-8")
+        result = subprocess.run(command, cwd=root, env=env, check=False)
+    if result.returncode not in (0, 1, -13, 141):
+        raise ValueError(f"git diff failed with exit code {result.returncode}")
+    return 0
+
+
+def command_apply(args: argparse.Namespace) -> int:
+    rules = read_rules()
+    text = dump_config(render_config(load_base(), rules))
+    destination = destination_path()
+    if args.dry_run:
+        check_config_text(text, "generated config")
+        try:
+            previous = destination.read_text(encoding="utf-8")
+        except OSError:
+            previous = ""
+        return show_config_diff(
+            previous, text, no_pager=args.no_pager, pager=args.pager
+        )
+    install_config(text, destination, restart=not args.no_restart)
+    print(f"installed {destination} ({len(rules)} rules)")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="singboxctl",
+        description="Manage sing-box routing rules and install the generated config.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    list_parser = subparsers.add_parser("list", help="print routing rules")
+    list_parser.set_defaults(func=command_list)
+
+    add_parser = subparsers.add_parser("add", help="add routing rules")
+    add_parser.add_argument("action", choices=RULES_ACTIONS)
+    add_parser.add_argument("targets", nargs="+", metavar="DOMAIN|IP/CIDR")
+    add_parser.add_argument(
+        "--bottom", action="store_true", help="append rules instead of prepending"
+    )
+    add_parser.set_defaults(func=command_add)
+
+    set_parser = subparsers.add_parser("set", help="change or add routing rules")
+    set_parser.add_argument("action", choices=RULES_ACTIONS)
+    set_parser.add_argument("targets", nargs="+", metavar="DOMAIN|IP/CIDR")
+    set_parser.set_defaults(func=command_set)
+
+    remove_parser = subparsers.add_parser("rm", help="remove routing rules")
+    remove_parser.add_argument("targets", nargs="+", metavar="DOMAIN|IP/CIDR")
+    remove_parser.set_defaults(func=command_remove)
+
+    menu_parser = subparsers.add_parser(
+        "menu", help="manage rules interactively with fuzzel"
+    )
+    menu_parser.set_defaults(func=command_menu)
+
+    render_parser = subparsers.add_parser("render", help="print generated config")
+    render_parser.set_defaults(func=command_render)
+
+    apply_parser = subparsers.add_parser(
+        "apply", help="validate, install and restart sing-box"
+    )
+    apply_parser.add_argument(
+        "--dry-run", action="store_true", help="show config diff without installing"
+    )
+    apply_parser.add_argument(
+        "--no-restart",
+        action="store_true",
+        help="install without restarting the service",
+    )
+    pager_group = apply_parser.add_mutually_exclusive_group()
+    pager_group.add_argument(
+        "--no-pager",
+        action="store_true",
+        help="do not pipe the dry-run diff through a pager",
+    )
+    pager_group.add_argument(
+        "--pager",
+        metavar="COMMAND",
+        help="use COMMAND as the diff pager (for example cat or delta)",
+    )
+    apply_parser.set_defaults(func=command_apply)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except (OSError, TypeError, ValueError, json.JSONDecodeError) as error:
+        print(f"singboxctl: error: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
