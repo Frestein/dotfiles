@@ -94,3 +94,17 @@
   `stylua` for Lua, `shfmt` for shell, `ruff format` for Python.
 - Verify with `prettier --check` (or the equivalent formatter check) and
   `git diff --check` before finishing.
+
+# Review before finishing
+
+Before reporting a code or file change as complete:
+
+- review the final diff, including untracked files, for bugs, regressions,
+  missing edge cases, leaked secrets or private values, and deviations from
+  repository conventions;
+- run the repository's required tests, linters, and formatters;
+- report completed work separately from review findings and optional
+  follow-up suggestions.
+
+Keep the review concise and proportional to the change. Skip it for pure
+questions or answers with no file changes.
