@@ -77,7 +77,19 @@
     // Interactive live Emacs evaluations need approval; agent-shell notifies.
     { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_PROMPTS=*", "effect": "ask" },
     { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_REMOTE=*", "effect": "ask" },
-    { "action": "shell", "resource": "*emacsclient --eval*", "effect": "ask" }
+    { "action": "shell", "resource": "*emacsclient --eval*", "effect": "ask" },
+
+    // Package installation and other system-changing package manager actions
+    // need approval; the agent must say what is missing and wait for a decision.
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "pacman -S*", "effect": "ask" },
+    { "action": "shell", "resource": "pacman -R*", "effect": "ask" },
+    { "action": "shell", "resource": "pacman -U*", "effect": "ask" },
+    { "action": "shell", "resource": "yay -S*", "effect": "ask" },
+    { "action": "shell", "resource": "yay -R*", "effect": "ask" },
+    { "action": "shell", "resource": "yay -U*", "effect": "ask" },
+    { "action": "shell", "resource": "pkgctl build*", "effect": "ask" },
+    { "action": "shell", "resource": "makepkg *--syncdeps*", "effect": "ask" }
   ],
   "policies": [
     { "action": "tool.use", "resource": "shell:*chezmoi apply*", "effect": "deny" },
