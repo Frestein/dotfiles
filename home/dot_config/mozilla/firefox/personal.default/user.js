@@ -247,6 +247,9 @@ user_pref("browser.privatebrowsing.vpnpromourl", "");
 user_pref("browser.menu.showViewImageInfo", true);
 user_pref("layout.word_select.eat_space_to_next_word", false);
 user_pref("ui.key.menuAccessKey", 0);
+user_pref("browser.nova.enabled", false);
+user_pref("browser.display.background_color", "#1d2021");
+user_pref("browser.display.use_system_colors", false);
 
 /** SCROLLING ***/
 user_pref("general.smoothScroll", true);

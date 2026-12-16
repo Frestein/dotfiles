@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Generated from {{ .chezmoi.sourceFile }} - do not edit directly.
+
+{{- if eq .chezmoi.osRelease.id "arch" }}
+set -euo pipefail
+
+firefox_dir="/usr/lib/firefox"
+pref_dir="$firefox_dir/defaults/pref"
+pref_file="$pref_dir/qute-firefox.js"
+cfg_file="$firefox_dir/qute-firefox.cfg"
+
+{{- if .firefox.theme }}
+
+echo "Installing qute Firefox AutoConfig..."
+
+sudo install -d -m 755 "$pref_dir"
+
+sudo tee "$pref_file" >/dev/null <<'EOF'
+pref("general.config.obscure_value", 0);
+pref("general.config.filename", "qute-firefox.cfg");
+pref("general.config.sandbox_enabled", false);
+EOF
+sudo chmod 644 "$pref_file"
+
+sudo tee "$cfg_file" >/dev/null <<'EOF'
+// skip first line
+try {
+  const dir = Services.dirsvc.get("Home", Ci.nsIFile).clone();
+  dir.append(".config");
+  dir.append("firefox-autoconfig");
+  if (dir.exists()) {
+    const res = Services.io
+      .getProtocolHandler("resource")
+      .QueryInterface(Ci.nsIResProtocolHandler);
+    res.setSubstitution("qute-firefox", Services.io.newFileURI(dir));
+    Services.scriptloader.loadSubScript(
+      "resource://qute-firefox/bootstrap.js",
+      globalThis
+    );
+  }
+} catch (error) {
+  console.error("qute-firefox: autoconfig failed", error);
+}
+EOF
+sudo chmod 644 "$cfg_file"
+
+# Cascade is no longer used; remove its old archive contents if present.
+rm -rf "$HOME/.config/mozilla/firefox/personal.default/chrome/includes"
+
+{{- else }}
+
+if [ -e "$pref_file" ] || [ -e "$cfg_file" ]; then
+	echo "Removing qute Firefox AutoConfig..."
+	sudo rm -f "$pref_file" "$cfg_file"
+fi
+
+echo "Removing qute Firefox theme files..."
+rm -f "$HOME/.config/mozilla/firefox/personal.default/chrome/userChrome.css"
+rm -f "$HOME/.config/mozilla/firefox/personal.default/chrome/userContent.css"
+rm -f "$HOME/.config/mozilla/firefox/personal.default/chrome/icons/bookmarks-toolbar.svg"
+rmdir "$HOME/.config/mozilla/firefox/personal.default/chrome/icons" 2>/dev/null || true
+rm -f "$HOME/.config/firefox-autoconfig/bootstrap.js"
+rm -f "$HOME/.config/firefox-autoconfig/window.js"
+rm -f "$HOME/.config/firefox-autoconfig/icons/bookmarks-toolbar.svg"
+rm -f "$HOME/.config/firefox-autoconfig/icons/extensions-toggle-open.svg"
+rm -f "$HOME/.config/firefox-autoconfig/icons/extensions-toggle-closed.svg"
+rmdir "$HOME/.config/firefox-autoconfig/icons" 2>/dev/null || true
+rmdir "$HOME/.config/firefox-autoconfig" 2>/dev/null || true
+
+{{- end }}
+
+{{- end }}
