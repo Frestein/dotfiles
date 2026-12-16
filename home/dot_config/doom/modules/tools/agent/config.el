@@ -11,6 +11,9 @@
   (setopt fr/agent-shell-notification-open-function 'switch-to-buffer)
   (setopt agent-shell-screenshot-command
           '("grimblast" "save" "area"))
+  ;; Opt in to ACP elicitation forms so agents expose their question/ask tools.
+  ;; This is a defvar rather than a defcustom, so setq is required.
+  (setq agent-shell-elicitation--experimental-feature-enabled t)
 
   (defun fr/agent-shell-mistral-vibe-make-config ()
     "Create Mistral Vibe config using `vibe-acp' with CLI auth."
