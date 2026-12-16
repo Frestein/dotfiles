@@ -1,0 +1,501 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Report installed AUR package status."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from html import escape
+from pathlib import Path
+
+AUR_RPC_URL = "https://aur.archlinux.org/rpc/"
+BATCH_SIZE = 50
+HTTP_TIMEOUT = 20
+NOTIFY_TAG = "aur-status"
+STATUS_ORDER = ("flagged", "orphan", "missing")
+STATUS_COLORS = {
+    "flagged": "#fabd2f",
+    "orphan": "#fb4934",
+    "missing": "#d3869b",
+}
+CACHE_DIR = (
+    Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "aur-status"
+)
+CACHE_FILE = CACHE_DIR / "installed.json"
+
+
+class StatusError(RuntimeError):
+    """A failure while collecting package status."""
+
+
+@dataclass(frozen=True)
+class PackageStatus:
+    name: str
+    installed: str
+    maintainer: str | None = None
+    out_of_date: str | None = None
+    statuses: tuple[str, ...] = ()
+
+    @property
+    def is_problem(self) -> bool:
+        return bool(self.statuses)
+
+
+def run_command(
+    args: list[str], *, timeout: int = 60
+) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            args,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except FileNotFoundError as error:
+        raise StatusError(f"{args[0]} not found") from error
+    except subprocess.TimeoutExpired as error:
+        raise StatusError(f"{args[0]} timed out") from error
+
+
+def installed_foreign_packages() -> dict[str, str]:
+    names_result = run_command(["pacman", "-Qmq"])
+    if names_result.returncode != 0 and names_result.stdout.strip():
+        detail = names_result.stderr.strip() or "pacman -Qmq failed"
+        raise StatusError(detail)
+    names = sorted({line.strip() for line in names_result.stdout.splitlines() if line})
+
+    versions_result = run_command(["pacman", "-Q"])
+    if versions_result.returncode != 0:
+        detail = versions_result.stderr.strip() or "pacman -Q failed"
+        raise StatusError(detail)
+
+    versions: dict[str, str] = {}
+    for line in versions_result.stdout.splitlines():
+        parts = line.split(None, 1)
+        if len(parts) == 2:
+            versions[parts[0]] = parts[1]
+    return {name: versions.get(name, "?") for name in names}
+
+
+def fetch_aur_info(names: list[str]) -> dict[str, dict[str, object]]:
+    results: dict[str, dict[str, object]] = {}
+    for start in range(0, len(names), BATCH_SIZE):
+        batch = names[start : start + BATCH_SIZE]
+        params = [("v", "5"), ("type", "info")]
+        params.extend(("arg[]", name) for name in batch)
+        url = f"{AUR_RPC_URL}?{urllib.parse.urlencode(params)}"
+        request = urllib.request.Request(url, headers={"User-Agent": "aur-status/1.0"})
+        try:
+            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+                payload = json.load(response)
+        except (OSError, ValueError) as error:
+            raise StatusError(f"AUR request failed: {error}") from error
+        if not isinstance(payload, dict) or payload.get("type") == "error":
+            detail = (
+                payload.get("error")
+                if isinstance(payload, dict)
+                else "invalid AUR RPC response"
+            )
+            raise StatusError(f"AUR RPC error: {detail or 'invalid AUR RPC response'}")
+        if not isinstance(payload.get("results"), list):
+            raise StatusError("AUR RPC error: invalid AUR RPC response")
+        for result in payload["results"]:
+            name = result.get("Name")
+            if isinstance(name, str):
+                results[name] = result
+    return results
+
+
+def save_cache(names: list[str], results: dict[str, dict[str, object]]) -> None:
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        temporary = CACHE_FILE.with_suffix(f".json.{os.getpid()}.tmp")
+        temporary.write_text(
+            json.dumps(
+                {
+                    "fetched_at": int(time.time()),
+                    "names": names,
+                    "results": list(results.values()),
+                },
+                ensure_ascii=False,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(CACHE_FILE)
+    except OSError:
+        pass
+
+
+def load_cache(
+    names: list[str],
+) -> tuple[dict[str, dict[str, object]], int] | None:
+    try:
+        payload = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if payload.get("names") != names:
+        return None
+    fetched_at = payload.get("fetched_at")
+    results = payload.get("results")
+    if not isinstance(fetched_at, int) or not isinstance(results, list):
+        return None
+    cache: dict[str, dict[str, object]] = {}
+    for result in results:
+        if isinstance(result, dict) and isinstance(result.get("Name"), str):
+            cache[result["Name"]] = result
+    return cache, fetched_at
+
+
+def fetch_aur_with_cache(
+    names: list[str],
+) -> tuple[dict[str, dict[str, object]], int | None]:
+    try:
+        results = fetch_aur_info(names)
+    except StatusError:
+        cached = load_cache(names)
+        if cached is None:
+            raise
+        results, fetched_at = cached
+        return results, fetched_at
+    save_cache(names, results)
+    return results, None
+
+
+def format_timestamp(value: object) -> str | None:
+    if not value:
+        return None
+    if isinstance(value, (int, float)):
+        return datetime.fromtimestamp(value, tz=UTC).strftime("%Y-%m-%d")
+    return str(value)
+
+
+def format_cache_time(value: int) -> str:
+    return datetime.fromtimestamp(value).strftime("%Y-%m-%d %H:%M")
+
+
+def build_aur_statuses(
+    installed: dict[str, str], results: dict[str, dict[str, object]]
+) -> list[PackageStatus]:
+    packages: list[PackageStatus] = []
+    for name, installed_version in sorted(installed.items()):
+        info = results.get(name)
+        if info is None:
+            packages.append(
+                PackageStatus(
+                    name=name,
+                    installed=installed_version,
+                    statuses=("missing",),
+                )
+            )
+            continue
+        maintainer_value = info.get("Maintainer")
+        maintainer = (
+            str(maintainer_value) if isinstance(maintainer_value, str) else None
+        )
+        out_of_date = format_timestamp(info.get("OutOfDate"))
+        statuses: list[str] = []
+        if out_of_date is not None:
+            statuses.append("flagged")
+        if maintainer is None:
+            statuses.append("orphan")
+        packages.append(
+            PackageStatus(
+                name=name,
+                installed=installed_version,
+                maintainer=maintainer,
+                out_of_date=out_of_date,
+                statuses=tuple(statuses),
+            )
+        )
+    return packages
+
+
+def status_priority(statuses: tuple[str, ...]) -> int:
+    for index, status in enumerate(STATUS_ORDER):
+        if status in statuses:
+            return index
+    return len(STATUS_ORDER)
+
+
+def select_packages(
+    packages: list[PackageStatus], include_all: bool
+) -> list[PackageStatus]:
+    selected = packages if include_all else [p for p in packages if p.is_problem]
+    return sorted(selected, key=lambda p: (status_priority(p.statuses), p.name))
+
+
+def package_details(package: PackageStatus) -> str:
+    details: list[str] = []
+    if package.out_of_date is not None:
+        details.append(f"out-of-date since {package.out_of_date}")
+    if "orphan" in package.statuses:
+        details.append("no maintainer")
+    if "missing" in package.statuses:
+        details.append("not found in AUR")
+    return "; ".join(details)
+
+
+def print_table(packages: list[PackageStatus]) -> None:
+    if not packages:
+        print("No AUR package issues.")
+        return
+    rows = []
+    for package in packages:
+        rows.append(
+            (
+                ", ".join(package.statuses) if package.statuses else "ok",
+                package.name,
+                package.installed,
+                package_details(package),
+            )
+        )
+    headers = ("STATUS", "PACKAGE", "INSTALLED", "DETAILS")
+    widths = [
+        max(len(headers[index]), *(len(row[index]) for row in rows))
+        for index in range(len(headers))
+    ]
+    print(
+        "  ".join(
+            header.ljust(widths[index]) for index, header in enumerate(headers)
+        ).rstrip()
+    )
+    for row in rows:
+        print(
+            "  ".join(
+                value.ljust(widths[index]) for index, value in enumerate(row)
+            ).rstrip()
+        )
+
+
+def json_packages(packages: list[PackageStatus]) -> dict[str, object]:
+    return {
+        "packages": [
+            {
+                "name": package.name,
+                "installed": package.installed,
+                "maintainer": package.maintainer,
+                "out_of_date": package.out_of_date,
+                "statuses": list(package.statuses),
+            }
+            for package in packages
+        ]
+    }
+
+
+def colorize(text: str, color: str, *, markup: bool, bold: bool = False) -> str:
+    if not markup:
+        return text
+    result = f'<span foreground="{color}">{escape(text)}</span>'
+    return f"<b>{result}</b>" if bold else result
+
+
+def build_summary(
+    packages: list[PackageStatus],
+    *,
+    stale_at: int | None = None,
+    markup: bool = False,
+) -> tuple[int, str, str]:
+    problems = select_packages(packages, False)
+    count = len(problems)
+    stale_line = (
+        f"Showing cached data from {format_cache_time(stale_at)}"
+        if stale_at is not None
+        else None
+    )
+    if count == 0:
+        tooltip = "AUR: no issues"
+        if stale_line is not None:
+            tooltip += "\n\n" + (escape(stale_line) if markup else stale_line)
+        return 0, "", tooltip
+
+    noun = "package" if count == 1 else "packages"
+    verb = "needs" if count == 1 else "need"
+    header = f"AUR: {count} {noun} {verb} attention"
+    lines = [f"<b>{header}</b>" if markup else header, ""]
+    for status, title in (
+        ("flagged", "Flagged"),
+        ("orphan", "Orphaned"),
+        ("missing", "Missing from AUR"),
+    ):
+        entries: list[str] = []
+        color = STATUS_COLORS[status]
+        for package in problems:
+            if status not in package.statuses:
+                continue
+            if status == "flagged":
+                suffix = f" ({package.out_of_date})" if package.out_of_date else ""
+                text = f"  {package.name}{suffix}"
+            else:
+                text = f"  {package.name} ({package.installed})"
+            entries.append(escape(text) if markup else text)
+        if entries:
+            lines.append(colorize(f"{title}:", color, markup=markup, bold=True))
+            lines.extend(entries)
+            lines.append("")
+
+    statuses = [status for package in problems for status in package.statuses]
+    package_class = "clean"
+    for status in STATUS_ORDER:
+        if status in statuses:
+            package_class = status
+            break
+    if stale_line is not None:
+        package_class = "stale"
+        lines.append(escape(stale_line) if markup else stale_line)
+    return count, "\n".join(lines).rstrip(), package_class
+
+
+def print_waybar(packages: list[PackageStatus], stale_at: int | None) -> None:
+    count, tooltip, package_class = build_summary(
+        packages, stale_at=stale_at, markup=True
+    )
+    print(
+        json.dumps(
+            {
+                "text": str(count) if count else "",
+                "tooltip": tooltip,
+                "class": package_class,
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
+def emit_error_waybar() -> None:
+    print(
+        json.dumps(
+            {
+                "text": "?",
+                "tooltip": "AUR: request failed and no cached data",
+                "class": "error",
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
+def send_notify(urgency: str, title: str, body: str) -> None:
+    if shutil.which("notify-send") is None:
+        raise StatusError("notify-send not found")
+    result = run_command(
+        [
+            "notify-send",
+            "-u",
+            urgency,
+            "-h",
+            f"string:x-dunst-stack-tag:{NOTIFY_TAG}",
+            title,
+            body,
+        ],
+        timeout=10,
+    )
+    if result.returncode != 0:
+        detail = result.stderr.strip() or "notify-send failed"
+        raise StatusError(detail)
+
+
+def print_notify(packages: list[PackageStatus], stale_at: int | None) -> int:
+    count, tooltip, _ = build_summary(packages, stale_at=stale_at)
+    if count == 0:
+        body = tooltip if stale_at is not None else "No issues"
+        send_notify("low", "AUR status", body)
+        return 0
+    noun = "package" if count == 1 else "packages"
+    verb = "needs" if count == 1 else "need"
+    body = tooltip.split("\n\n", 1)[1] if "\n\n" in tooltip else tooltip
+    send_notify("normal", f"AUR: {count} {noun} {verb} attention", body)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="print JSON output")
+    output.add_argument(
+        "--waybar", action="store_true", help="print Waybar custom-module JSON"
+    )
+    output.add_argument(
+        "--notify", action="store_true", help="send a desktop notification"
+    )
+    parser.add_argument(
+        "--all", action="store_true", help="include packages with no issues"
+    )
+    args = parser.parse_args(argv)
+
+    mode = (
+        "waybar"
+        if args.waybar
+        else "notify"
+        if args.notify
+        else "json"
+        if args.json
+        else "list"
+    )
+
+    try:
+        installed = installed_foreign_packages()
+        results, stale_at = fetch_aur_with_cache(sorted(installed))
+        packages = build_aur_statuses(installed, results)
+    except StatusError as error:
+        if mode == "waybar":
+            emit_error_waybar()
+            return 0
+        if mode == "notify":
+            try:
+                send_notify(
+                    "critical",
+                    "AUR status",
+                    f"Request failed and no cached data: {error}",
+                )
+            except StatusError as notify_error:
+                print(f"aur-status: {notify_error}", file=sys.stderr)
+            return 1
+        print(f"aur-status: {error}", file=sys.stderr)
+        return 1
+
+    if mode == "waybar":
+        print_waybar(packages, stale_at)
+        return 0
+    if mode == "notify":
+        try:
+            return print_notify(packages, stale_at)
+        except StatusError as error:
+            print(f"aur-status: {error}", file=sys.stderr)
+            return 1
+    if mode == "json":
+        if stale_at is not None:
+            print(
+                f"aur-status: showing cached data from {format_cache_time(stale_at)}",
+                file=sys.stderr,
+            )
+        payload = json_packages(select_packages(packages, args.all))
+        if stale_at is not None:
+            payload["stale"] = True
+            payload["cached_at"] = stale_at
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    if stale_at is not None:
+        print(
+            f"aur-status: showing cached data from {format_cache_time(stale_at)}",
+            file=sys.stderr,
+        )
+    print_table(select_packages(packages, args.all))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

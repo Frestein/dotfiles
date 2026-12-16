@@ -16,7 +16,7 @@
 		"custom/auto-hide-lock",
 		"custom/notifications",
 		"custom/chezmoi",
-		"custom/aur-flagged",
+		"custom/aur-status",
 		"group/tray-collapsible",
 		"custom/hyprland-layout",
 		"hyprland/submap"
@@ -351,10 +351,10 @@
 		"on-click-right": "pkill -SIGRTMIN+12 waybar",
 		"tooltip": true
 	},
-	"custom/aur-flagged": {
+	"custom/aur-status": {
 		"format": " {text}",
 		"hide-empty-text": true,
-		"exec": "aur-flagged --waybar",
+		"exec": "aur-status --waybar",
 		"return-type": "json",
 		"interval": 1800,
 		"signal": 13,
