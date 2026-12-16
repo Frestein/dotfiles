@@ -36,7 +36,9 @@
     (should (equal (layout-bindings--translate-string "hello?") "руддщ,"))
     (should (equal (layout-bindings--translate-string "руддщ,") "hello?"))
     (should (equal (layout-bindings--translate-string "hello.") "руддщю"))
-    (should (equal (layout-bindings--translate-string "руддщю") "hello."))))
+    (should (equal (layout-bindings--translate-string "руддщю") "hello."))
+    (should (equal (layout-bindings--translate-string ",?.") ",?."))
+    (should (equal (layout-bindings--translate-string "123 !?") "123 !?"))))
 
 (ert-deftest layout-bindings-test-translate-region ()
   "Translate a region between layouts."
@@ -45,6 +47,21 @@
       (insert "ghbdtn")
       (layout-bindings-translate-region (point-min) (point-max))
       (should (equal (buffer-string) "привет")))))
+
+(ert-deftest layout-bindings-test-translate-region-properties ()
+  "Preserve text properties and boundary markers in a region."
+  (layout-bindings-test-with-tables
+    (with-temp-buffer
+      (insert (propertize "ghbdtn" 'face 'bold) "x")
+      (let ((end-marker (copy-marker 7))
+            (after-marker (copy-marker 8)))
+        (layout-bindings-translate-region (point-min) 7)
+        (should (equal (buffer-substring-no-properties (point-min) (point-max))
+                       "приветx"))
+        (should (eq (get-text-property (point-min) 'face) 'bold))
+        (should (eq (get-text-property 3 'face) 'bold))
+        (should (= (marker-position end-marker) 7))
+        (should (= (marker-position after-marker) 8))))))
 
 (ert-deftest layout-bindings-test-translate-word ()
   "Translate the word before point."
@@ -133,6 +150,17 @@
       (should (eq (lookup-key ktm (vector ?н))
                   #'layout-bindings--translate-key-prompt)))))
 
+(ert-deftest layout-bindings-test-function-key-map-modified-only ()
+  "Keep unmodified keys out of `function-key-map'."
+  (layout-bindings-test-with-tables
+    (let ((map (layout-bindings--build-function-key-map)))
+      (dolist (pair layout-bindings--key-pairs)
+        (should-not (lookup-key map (vector (cdr pair)))))
+      (should (equal (lookup-key map (vector (event-convert-list (list 'control ?н))))
+                     (vector (event-convert-list (list 'control ?y)))))
+      (should (equal (lookup-key map (vector (event-convert-list (list 'meta ?н))))
+                     (vector (event-convert-list (list 'meta ?y))))))))
+
 (ert-deftest layout-bindings-test-query-replace-map ()
   "Translate only unambiguous answer keys in `query-replace-map'."
   (layout-bindings-test-with-tables
@@ -174,44 +202,87 @@
             layout-bindings--key-pairs saved-key-pairs)
       (setq-default quail-current-package saved-package))))
 
+(ert-deftest layout-bindings-test-quail-hooks ()
+  "Do not run input method activation hooks while reading Quail maps."
+  (let ((ran nil)
+        (input-method-activate-hook (list (lambda () (setq ran t))))
+        (quail-activate-hook (list (lambda () (setq ran t)))))
+    (should (consp (layout-bindings--quail-entries "russian-computer")))
+    (should-not ran)))
+
 (ert-deftest layout-bindings-test-should-translate-key ()
-  "Translate only soft bindings into hard command bindings."
-  (let ((layout-bindings--force-translate nil))
+  "Translate soft keys in command contexts."
+  (let ((layout-bindings--force-translate nil)
+        (bindings '((?й . nil)
+                    (?ф . self-insert-command)
+                    (?л . ignore)
+                    (?с . undefined)
+                    (?ц . evil-forward-word)
+                    (?w . evil-forward-word))))
     (cl-letf (((symbol-function 'layout-bindings--command-context-p)
                (lambda () t))
               ((symbol-function 'key-binding)
                (lambda (key &rest _)
-                 (pcase (aref key 0)
-                   (?й 'undefined)
-                   (?q 'evil-record-macro)
-                   (?ф 'self-insert-command)
-                   (?a 'self-insert-command)
-                   (?л 'ignore)
-                   (?k 'evil-previous-line)
-                   (?с 'ignore)
-                   (?c 'evil-change)
-                   (?а 'ignore)
-                   (?f 'evil-snipe-f)
-                   (?ы 'ignore)
-                   (?s 'ignore)
-                   (_ nil)))))
-      (should (layout-bindings--should-translate-key-p ?й ?q))
-      (should (layout-bindings--should-translate-key-p ?л ?k))
-      (should (layout-bindings--should-translate-key-p ?с ?c))
-      (should (layout-bindings--should-translate-key-p ?а ?f))
-      (should-not (layout-bindings--should-translate-key-p ?ф ?a))
-      (should-not (layout-bindings--should-translate-key-p ?ы ?s)))))
+                 (cdr (assq (aref key 0) bindings)))))
+      (dolist (key '(?й ?ф ?л ?с))
+        (should (layout-bindings--should-translate-key-p key)))
+      (dolist (key '(?ц ?w))
+        (should-not (layout-bindings--should-translate-key-p key))))
+    (cl-letf (((symbol-function 'layout-bindings--command-context-p)
+               (lambda () nil)))
+      (should-not (layout-bindings--should-translate-key-p ?й)))
+    (let ((layout-bindings--force-translate t))
+      (cl-letf (((symbol-function 'layout-bindings--command-context-p)
+                 (lambda () nil)))
+        (should (layout-bindings--should-translate-key-p ?ц))))))
 
 (ert-deftest layout-bindings-test-key-prompt ()
-  "Translate a key sequence when force translation is active."
+  "Translate a key sequence by force and command context."
   (layout-bindings-test-with-tables
     (let ((layout-bindings-mode t)
-          (layout-bindings--force-translate t)
           (current-key-remap-sequence (vector ?н)))
-      (cl-letf (((symbol-function 'this-command-keys-vector)
-                 (lambda (&rest _) (vector ?н))))
+      (let ((layout-bindings--force-translate t))
         (should (equal (layout-bindings--translate-key-prompt nil)
-                       (vector ?y)))))))
+                       (vector ?y))))
+      (let ((layout-bindings--force-translate nil))
+        (with-temp-buffer
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector ?н))))
+        (with-temp-buffer
+          (special-mode)
+          (let ((layout-bindings-inhibit-modes '(special-mode)))
+            (should (equal (layout-bindings--translate-key-prompt nil)
+                           (vector ?н)))))
+        (with-temp-buffer
+          (special-mode)
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector ?y))))))))
+
+(ert-deftest layout-bindings-test-key-prompt-prefix ()
+  "Translate the last key of a prefix sequence in command contexts."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--force-translate nil)
+          (current-key-remap-sequence (vector ?н)))
+      (cl-letf (((symbol-function 'layout-bindings--command-context-p)
+                 (lambda () t))
+                ((symbol-function 'key-binding)
+                 (lambda (key &rest _)
+                   (should (equal key (vector ?н)))
+                   nil))
+                ;; The translation map receives only the last event, so
+                ;; the full key sequence must not be required to match.
+                ((symbol-function 'this-command-keys-vector)
+                 (lambda (&rest _) (vector ?\C-x ?н))))
+        (should (equal (layout-bindings--translate-key-prompt nil)
+                       (vector ?y)))
+        (let ((layout-bindings--force-translate t))
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector ?y)))))
+      (cl-letf (((symbol-function 'layout-bindings--command-context-p)
+                 (lambda () nil)))
+        (should (equal (layout-bindings--translate-key-prompt nil)
+                       (vector ?н)))))))
 
 (ert-deftest layout-bindings-test-read-char-advice ()
   "Translate direct character reads in a read context."
@@ -242,6 +313,7 @@
 
 (ert-deftest layout-bindings-test-map-y-or-n-p-actor ()
   "Keep forced translation out of map-y-or-n-p actor input."
+  (skip-unless (not noninteractive))
   (let ((was-enabled (bound-and-true-p layout-bindings-mode)))
     (when was-enabled
       (layout-bindings-mode -1))

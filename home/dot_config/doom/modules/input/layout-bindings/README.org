@@ -6,11 +6,11 @@
 * Description :unfold:
 Keeps command bindings usable with a non-Latin keyboard layout.  The
 module derives layout pairs from a Quail input method and combines a
-=function-key-map= baseline for modified keys and key prefixes with a
-context-aware =key-translation-map= for unmodified command keys.
-Short-answer prompts and Org/mu4e dispatchers receive scoped
-=read-char=/=read-event= translation.  Text input, minibuffer, isearch,
-and terminal modes keep the original layout.
+=function-key-map= baseline for modified keys with a context-aware
+=key-translation-map= for unmodified command keys.  Short-answer
+prompts force translation, and Org/mu4e dispatchers receive scoped
+=read-char=/=read-event= translation.  Ordinary text input, the
+minibuffer, isearch, and terminal modes keep the original layout.
 
 ** Maintainers
 - [[codeberg:Frestein]]
@@ -30,7 +30,7 @@ and terminal modes keep the original layout.
   =map-y-or-n-p= so only its answer keys follow the layout.
 - Defines [[fns:layout-bindings--quail-pairs]] to derive normalized
   layout pairs from a Quail input method.
-- Defines [[fns:layout-bindings--key-pairs]] to exclude ambiguous
+- Defines [[var:layout-bindings--key-pairs]] to exclude ambiguous
   punctuation from runtime key translation.
 - Defines [[fns:layout-bindings-translate-word]] and
   [[fns:layout-bindings-translate-region]] for fixing text typed in the
@@ -44,17 +44,19 @@ and terminal modes keep the original layout.
 * Installation
 Enable this module in your [[fns:doom!]] block.
 
-This module has no external requirements.  It uses the built-in Quail
-input method selected by [[var:layout-bindings-input-method]] and the
-built-in =char-fold= library when [[var:layout-bindings-char-fold]] is
-non-nil.
+This module has no external package requirements.  It uses the built-in
+Quail input method selected by [[var:layout-bindings-input-method]] and
+the built-in =char-fold= library when
+[[var:layout-bindings-char-fold]] is non-nil.  It requires Emacs 30.1 or
+newer.
 
 * Usage
 The mode is enabled globally when the module loads.  Command keys work
 with the configured Quail input method in Evil command states, read-only
 and special buffers, and the agent-shell transcript.  Text entry in
-insert state, the minibuffer, isearch, and terminal modes remains
-unchanged.
+insert state, ordinary minibuffer input, isearch, and terminal modes
+remains unchanged.  Short-answer prompts are translated even when they
+read through the minibuffer.
 
 Use =layout-bindings-translate-word= or
 =layout-bindings-translate-region= to convert text typed with the wrong
@@ -81,7 +83,8 @@ layout.
 
 * Troubleshooting
 If a mode should keep Cyrillic input for unmodified keys, add its major
-mode to [[var:layout-bindings-inhibit-modes]].
+mode to [[var:layout-bindings-inhibit-modes]].  The setting also applies
+to functions that read decoded keys, such as =read-key=.
 
 The module follows the selected Quail input method, not the operating
 system layout.  If they disagree, choose a matching input method with
@@ -95,9 +98,10 @@ directly by the default keyboard layout, such as ASCII punctuation.
 Emacs cannot tell which layout produced such a character, and
 translating it would break default-layout bindings (for example =C-,=
 becoming =C-?=).  Text translation and =char-fold= still use all Quail
-pairs, including punctuation.  In the configured layout punctuation
-commands therefore follow the actual character typed, not the US key
-position.
+pairs, including punctuation.  Text translation leaves a string without
+letters from either layout unchanged, because punctuation alone cannot
+show the direction.  In the configured layout punctuation commands
+therefore follow the actual character typed, not the US key position.
 
 Buttons and links may bind printable characters to =ignore=.  The module
 treats =ignore= as a soft binding, so a Cyrillic key follows the same
@@ -108,12 +112,21 @@ Char-fold includes punctuation pairs, which can make search more lax.
 Set [[var:layout-bindings-char-fold]] to nil to disable layout-aware
 char folding.
 
-If a command reads single keys and does not translate them, add its
-command name to [[var:layout-bindings-read-char-command-regexps]].
-Prompts such as =y-or-n-p=, =yes-or-no-p=, and =read-answer= are
-handled separately and do not need a regexp.  Answer keys of
-=map-y-or-n-p= are translated through a temporary
-=query-replace-map=.
+If a command reads single keys with =read-char= or =read-event= and
+does not translate them, add its command name to
+[[var:layout-bindings-read-char-command-regexps]].
+Prompts that read a short answer are handled separately and do not need
+a regexp: =y-or-n-p=, =yes-or-no-p=, =read-answer=, =read-char-choice=,
+and =read-char-from-minibuffer= force translation even inside the
+minibuffer.  Answer keys of =map-y-or-n-p= are translated through a
+temporary =query-replace-map=.
+
+Functions that read decoded keys, such as =read-key= and
+=read-key-sequence=, use the same context-aware
+=key-translation-map=.  They translate in command contexts and in the
+forced prompts above, and keep the original layout in ordinary text
+buffers.  Add the major mode to [[var:layout-bindings-inhibit-modes]] to
+disable translation there.
 
 If keymaps look wrong after changing settings, run
 =layout-bindings-restart=.  It disables and re-enables the mode,
@@ -122,9 +135,9 @@ restoring the previous =function-key-map= parent and
 
 * Frequently asked questions
 ** Does this translate normal text input?
-No.  Unmodified keys are translated only in command contexts or scoped
-prompt dispatchers.  Insert state, minibuffer input, isearch, and
-terminal input keep the original layout.
+No.  Unmodified keys are translated only in command contexts or forced
+short-answer prompts.  Insert state, ordinary minibuffer input,
+isearch, and terminal input keep the original layout.
 
 ** Does =map-y-or-n-p= translate text read by its actor?
 No.  Only the answer keys are translated through a temporary
