@@ -1,53 +1,986 @@
-/*==============================================================================================*
-
-  +-----+-----+-----+-----+-----+-----+-----+
-  | █▀▀ | ▄▀█ | █▀▀ | █▀▀ | ▄▀█ | █▀▄ | █▀▀ |
-  | █▄▄ | █▀█ | ▄▄█ | █▄▄ | █▀█ | █▄▀ | ██▄ |
-  +-----+-----+-----+-----+-----+-----+-----+
-
-  Description:    Cascade is a minimalistic and keyboard centered custom theme removing a lot of the
-                  subjective clutter default Firefox comes with. This theme is highly inspired by the
-                  stylistic choices of SimpleFox by Miguel Ávila. 🦊
-                  https://github.com/migueravila/SimpleFox
-
-  Author:         Andreas Grafen
-                  (https://andreas.grafen.info)
-
-  Repository:     https://github.com/andreasgrafen/cascade
-                  Thank you Nick, Abdallah, Benyamin and Wael for all the great suggestions for improvements! ♡
-
-                  Nick:     https://github.com/nicksundermeyer
-                  Abdallah: https://github.com/HeiWiper
-                  Benyamin: https://github.com/benyaminl
-                  Wael:     https://github.com/wael444
-
-                  If you're looking for a **mouse-friendly** clone please check out Waterfall.
-                  https://github.com/crambaud/waterfall
-
-*==============================================================================================*/
-
-@import "includes/cascade-config.css";
-@import "includes/cascade-colours.css";
-
-@import "includes/cascade-layout.css";
-@import "includes/cascade-responsive.css";
-@import "includes/cascade-floating-panel.css";
-
-@import "includes/cascade-nav-bar.css";
-@import "includes/cascade-tabs.css";
-
-@import "includes/gruvbox.css";
+/* qutebrowser-inspired Firefox chrome theme.
+ * Palette matches ~/.config/qutebrowser/gruvbox.py (gruvbox dark medium).
+ * Self-contained: no external imports, no font-family overrides.
+ */
 
 :root {
-	--tab-toolbar-navbar-overlap: 0px !important; /* fix for full screen mode */
-	--tab-min-height: 28px !important;
+	--qute-bg0-hard: #1d2021;
+	--qute-bg0-soft: #32302f;
+	--qute-bg0: #282828;
+	--qute-bg1: #3c3836;
+	--qute-bg2: #504945;
+	--qute-bg3: #665c54;
+	--qute-bg4: #7c6f64;
+	--qute-fg0: #fbf1c7;
+	--qute-fg1: #ebdbb2;
+	--qute-fg2: #d5c4a1;
+	--qute-fg3: #bdae93;
+	--qute-fg4: #a89984;
+	--qute-gray: #928374;
+	--qute-red: #fb4934;
+	--qute-green: #b8bb26;
+	--qute-yellow: #fabd2f;
+	--qute-blue: #83a598;
+	--qute-purple: #d3869b;
+	--qute-aqua: #8ec07c;
+	--qute-orange: #fe8019;
+	--qute-dark-red: #cc241d;
+	--qute-dark-green: #98971a;
+	--qute-dark-yellow: #d79921;
+	--qute-dark-blue: #458588;
+	--qute-dark-purple: #b16286;
+	--qute-dark-aqua: #689d6a;
+	--qute-dark-orange: #d65d0e;
+
+	--tab-min-height: 24px !important;
+	--tab-margin-block: 0px !important;
+	--tab-border-radius: 0px !important;
+	--tab-border-color: transparent !important;
+	--tab-border-color-hover: transparent !important;
+	--tab-border-color-selected: transparent !important;
+	--tab-box-shadow-selected: none !important;
+	--tab-icon-fill-loading: var(--qute-blue) !important;
+	--tab-background-color: transparent !important;
+	--tab-background-color-hover: transparent !important;
+	--tab-background-color-selected: transparent !important;
+	--tab-text-color: var(--qute-fg2) !important;
+	--tab-text-color-hover: var(--qute-fg1) !important;
+	--tab-text-color-selected: var(--qute-fg2) !important;
+
+	--toolbarbutton-border-radius: 0px !important;
+	--panel-item-border-radius: 0px !important;
+	--panel-border-radius: 0px !important;
+	--arrowpanel-border-radius: 0px !important;
+	--urlbar-border-radius: 0px !important;
+	--urlbarview-border-radius: 0px !important;
+	--toolbar-field-border-radius: 0px !important;
+	--chrome-block-radius: 0px !important;
+
+	--arrowpanel-background: var(--qute-bg0) !important;
+	--arrowpanel-color: var(--qute-fg2) !important;
+	--arrowpanel-border-color: var(--qute-gray) !important;
+	--panel-background: var(--qute-bg0) !important;
+	--panel-color: var(--qute-fg2) !important;
+	--panel-border-color: var(--qute-gray) !important;
+	--panel-separator-color: var(--qute-bg1) !important;
+	--panel-item-hover-bgcolor: var(--qute-bg2) !important;
+	--panel-item-active-bgcolor: var(--qute-bg3) !important;
+	--toolbarbutton-hover-background: var(--qute-bg2) !important;
+	--toolbarbutton-active-background: var(--qute-bg3) !important;
+	--autocomplete-popup-background: var(--qute-bg0) !important;
+	--autocomplete-popup-color: var(--qute-fg2) !important;
+	--autocomplete-popup-highlight-background: var(--qute-bg4) !important;
+	--autocomplete-popup-highlight-color: var(--qute-fg0) !important;
+	--urlbarView-highlight-background: var(--qute-bg4) !important;
+	--urlbarView-highlight-color: var(--qute-fg0) !important;
+	--urlbarView-highlight-foreground-color: var(--qute-fg0) !important;
+	--urlbarView-action-color: var(--qute-orange) !important;
+	--urlbarView-url-color: var(--qute-aqua) !important;
+	--urlbarView-separator-color: var(--qute-bg1) !important;
 }
 
-:root #tabbrowser-tabs {
-	--tab-min-height: 28px !important;
-}
+/* Toolbox and tabs */
 
-#nav-bar {
+#navigator-toolbox {
+	background: var(--qute-bg0) !important;
+	border: none !important;
 	box-shadow: none !important;
-	margin: -3px !important;
+}
+
+#TabsToolbar {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+	min-height: 24px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: none !important;
+}
+
+#TabsToolbar-customization-target {
+	background: transparent !important;
+}
+
+#tabbrowser-tabs::before {
+	display: none !important;
+}
+
+#TabsToolbar .titlebar-spacer,
+#toolbar-menubar,
+#nav-bar,
+#new-tab-button,
+#alltabs-button {
+	display: none !important;
+}
+
+#tabbrowser-tabs {
+	border: none !important;
+}
+
+.tabbrowser-tab {
+	appearance: none !important;
+	color: var(--qute-fg2) !important;
+	padding-inline: 0 !important;
+	margin-inline: 0 !important;
+}
+
+.tabbrowser-tab::before,
+.tabbrowser-tab::after {
+	display: none !important;
+}
+
+.tabbrowser-tab .tab-background {
+	background: var(--qute-bg0) !important;
+	border: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	outline: none !important;
+}
+
+.tabbrowser-tab[selected] > .tab-stack > .tab-background {
+	background: var(--qute-bg2) !important;
+}
+
+.tabbrowser-tab:hover:not([selected]) > .tab-stack > .tab-background {
+	background: var(--qute-bg1) !important;
+}
+
+.tabbrowser-tab[pinned] > .tab-stack > .tab-background {
+	background: var(--qute-green) !important;
+}
+
+.tabbrowser-tab[pinned][selected] > .tab-stack > .tab-background {
+	background: var(--qute-bg2) !important;
+}
+
+.tabbrowser-tab .tab-content {
+	color: var(--qute-fg2) !important;
+}
+
+.tabbrowser-tab[pinned]:not([selected]) .tab-content {
+	color: var(--qute-bg2) !important;
+}
+
+.tabbrowser-tab[selected] .tab-content {
+	color: var(--qute-fg2) !important;
+}
+
+.tab-label {
+	color: inherit !important;
+}
+
+.tab-close-button {
+	display: none !important;
+}
+
+.tab-throbber,
+.tab-throbber-fallback {
+	fill: var(--qute-blue) !important;
+}
+
+/* Tab state indicators: left accent stripe + state glyphs (variant 4E). */
+
+.tabbrowser-tab[busy] > .tab-stack > .tab-background {
+	box-shadow: inset 2px 0 0 var(--qute-blue) !important;
+}
+
+.tabbrowser-tab[soundplaying]:not([muted]) > .tab-stack > .tab-background {
+	box-shadow: inset 2px 0 0 var(--qute-fg3) !important;
+}
+
+.tabbrowser-tab[muted] > .tab-stack > .tab-background {
+	box-shadow: inset 2px 0 0 var(--qute-fg4) !important;
+}
+
+.tabbrowser-tab[crashed] > .tab-stack > .tab-background {
+	box-shadow: inset 2px 0 0 var(--qute-red) !important;
+}
+
+.tab-throbber[busy]::before,
+.tab-throbber-fallback[busy]::before {
+	fill: var(--qute-blue) !important;
+}
+
+.tab-icon-overlay[crashed] {
+	color: var(--qute-red) !important;
+	-moz-context-properties: fill;
+	fill: currentColor !important;
+}
+
+#tabs-newtab-button {
+	--icon-size: 14px !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 24px !important;
+	min-width: 24px !important;
+	height: 24px !important;
+	min-height: 24px !important;
+	max-height: 24px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	appearance: none !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 0 !important;
+	color: var(--qute-fg3) !important;
+}
+
+#tabs-newtab-button:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg1) !important;
+}
+
+#tabs-newtab-button:active {
+	background: var(--qute-bg3) !important;
+}
+
+#tabs-newtab-button > .toolbarbutton-badge-stack,
+#tabs-newtab-button > .toolbarbutton-icon {
+	padding: 0 !important;
+	margin: 0 !important;
+	width: 14px !important;
+	height: 14px !important;
+	min-width: 14px !important;
+	min-height: 14px !important;
+}
+
+/* Single-row right side: pinned extensions, actions, bookmarks toggle, window buttons */
+
+#qute-tabs-row-right {
+	display: flex !important;
+	align-items: center !important;
+	flex: 0 0 auto !important;
+	height: 24px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: transparent !important;
+}
+
+#qute-tabs-row-right [hidden] {
+	display: none !important;
+}
+
+#qute-pinned-extensions,
+#qute-tabs-row-actions {
+	display: flex !important;
+	align-items: center !important;
+	flex: 0 0 auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+#qute-pinned-extensions {
+	overflow: hidden !important;
+	max-width: 600px;
+	opacity: 1;
+	transition:
+		max-width 140ms ease,
+		opacity 120ms ease,
+		margin 140ms ease;
+}
+
+#qute-pinned-extensions[qute-collapsed] {
+	max-width: 0 !important;
+	min-width: 0 !important;
+	opacity: 0 !important;
+	margin-inline-end: 0 !important;
+	pointer-events: none !important;
+}
+
+#qute-pinned-extensions .unified-extensions-item {
+	display: flex !important;
+	align-items: center !important;
+	width: 22px !important;
+	min-width: 22px !important;
+	max-width: 22px !important;
+	height: 22px !important;
+	min-height: 22px !important;
+	max-height: 22px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	appearance: none !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 0 !important;
+}
+
+#qute-pinned-extensions .unified-extensions-item-row-wrapper {
+	display: flex !important;
+	align-items: center !important;
+	flex: 0 0 auto !important;
+}
+
+#qute-pinned-extensions .unified-extensions-item-contents,
+#qute-pinned-extensions .unified-extensions-item-menu-button,
+#qute-pinned-extensions .unified-extensions-item-messagebar-wrapper {
+	display: none !important;
+}
+
+#qute-pinned-extensions .unified-extensions-item-action-button {
+	width: 22px !important;
+	min-width: 22px !important;
+	max-width: 22px !important;
+	height: 22px !important;
+	min-height: 22px !important;
+	max-height: 22px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	appearance: none !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 0 !important;
+	justify-content: center !important;
+	align-items: center !important;
+}
+
+#qute-pinned-extensions
+	.unified-extensions-item-action-button
+	> .toolbarbutton-badge-stack {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+#qute-pinned-extensions
+	.unified-extensions-item-action-button
+	> .toolbarbutton-badge-stack
+	> .toolbarbutton-icon {
+	width: 14px !important;
+	height: 14px !important;
+}
+
+#qute-pinned-extensions .unified-extensions-item:hover,
+#qute-pinned-extensions .unified-extensions-item-action-button:hover {
+	background: var(--qute-bg2) !important;
+}
+
+#qute-pinned-extensions .unified-extensions-item:active,
+#qute-pinned-extensions .unified-extensions-item-action-button:hover:active {
+	background: var(--qute-bg3) !important;
+}
+
+#qute-bookmarks-toggle,
+#qute-extensions-toggle,
+#qute-tabs-row-right #downloads-button,
+#qute-tabs-row-right #unified-extensions-button,
+#qute-tabs-row-right #sidebar-button {
+	--icon-size: 14px !important;
+	-moz-context-properties: fill, fill-opacity;
+	fill: currentColor;
+	color: var(--qute-fg3) !important;
+	width: 20px !important;
+	min-width: 20px !important;
+	max-width: 20px !important;
+	height: 20px !important;
+	min-height: 20px !important;
+	max-height: 20px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	appearance: none !important;
+	background: transparent !important;
+	border: none !important;
+	border-radius: 0 !important;
+}
+
+#qute-bookmarks-toggle,
+#qute-extensions-toggle,
+#qute-tabs-row-right #downloads-button,
+#qute-tabs-row-right #unified-extensions-button,
+#qute-tabs-row-right #sidebar-button {
+	justify-content: center !important;
+	align-items: center !important;
+}
+
+#qute-tabs-row-right #qute-bookmarks-toggle > .toolbarbutton-icon,
+#qute-tabs-row-right #qute-extensions-toggle > .toolbarbutton-icon,
+#qute-tabs-row-right
+	#downloads-button
+	> .toolbarbutton-badge-stack
+	> .toolbarbutton-icon,
+#qute-tabs-row-right
+	#unified-extensions-button
+	> .toolbarbutton-badge-stack
+	> .toolbarbutton-icon {
+	width: 14px !important;
+	height: 14px !important;
+	min-width: 14px !important;
+	min-height: 14px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+#qute-tabs-row-right #qute-bookmarks-toggle > .toolbarbutton-badge-stack,
+#qute-tabs-row-right #qute-extensions-toggle > .toolbarbutton-badge-stack,
+#qute-tabs-row-right #downloads-button > .toolbarbutton-badge-stack,
+#qute-tabs-row-right #unified-extensions-button > .toolbarbutton-badge-stack,
+#qute-tabs-row-right #sidebar-button > .toolbarbutton-badge-stack {
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+#qute-bookmarks-toggle {
+	list-style-image: url("resource://qute-firefox/icons/bookmarks-toolbar.svg");
+}
+
+#qute-extensions-toggle {
+	list-style-image: url("resource://qute-firefox/icons/extensions-toggle-closed.svg");
+}
+
+#qute-extensions-toggle[qute-collapsed="true"] {
+	list-style-image: url("resource://qute-firefox/icons/extensions-toggle-open.svg");
+}
+
+#qute-tabs-row-right #downloads-button {
+	--toolbarbutton-icon-fill: var(--qute-green) !important;
+	--toolbarbutton-icon-fill-attention: var(--qute-green) !important;
+	--button-icon-fill: var(--qute-green) !important;
+	color: var(--qute-green) !important;
+	fill: var(--qute-green) !important;
+}
+
+#qute-tabs-row-right #downloads-button #downloads-indicator-anchor {
+	fill: var(--qute-green) !important;
+	-moz-context-properties: fill, fill-opacity;
+}
+
+#qute-tabs-row-right #downloads-button #downloads-indicator-progress-outer,
+#qute-tabs-row-right #downloads-button #downloads-indicator-start-image,
+#qute-tabs-row-right #downloads-button #downloads-indicator-finish-image {
+	fill: var(--qute-green) !important;
+	stroke: var(--qute-green) !important;
+}
+
+#qute-bookmarks-toggle:hover,
+#qute-extensions-toggle:hover,
+#qute-tabs-row-right #unified-extensions-button:hover,
+#qute-tabs-row-right #sidebar-button:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg1) !important;
+}
+
+#qute-tabs-row-right #downloads-button:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-green) !important;
+}
+
+#qute-bookmarks-toggle:hover:active,
+#qute-extensions-toggle:hover:active,
+#qute-tabs-row-right #downloads-button:hover:active,
+#qute-tabs-row-right #unified-extensions-button:hover:active,
+#qute-tabs-row-right #sidebar-button:hover:active {
+	background: var(--qute-bg3) !important;
+}
+
+#qute-bookmarks-toggle[qute-visible="true"] {
+	background: var(--qute-bg3) !important;
+	color: var(--qute-green) !important;
+}
+
+.titlebar-buttonbox-container {
+	align-items: center !important;
+	height: 24px !important;
+}
+
+.titlebar-button {
+	appearance: none !important;
+	background: transparent !important;
+	color: var(--qute-fg4) !important;
+	border-radius: 0 !important;
+	min-height: 24px !important;
+	max-height: 24px !important;
+	padding-inline: 8px !important;
+}
+
+.titlebar-button:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg0) !important;
+}
+
+.titlebar-close:hover {
+	background: var(--qute-red) !important;
+	color: var(--qute-bg0) !important;
+}
+
+/* Bookmarks toolbar */
+
+#PersonalToolbar {
+	--bookmark-block-padding: 1px;
+	background: var(--qute-bg0-hard) !important;
+	color: var(--qute-fg2) !important;
+	padding: 0 4px !important;
+	font-size: 90% !important;
+	border: none !important;
+	border-bottom: 1px solid var(--qute-gray) !important;
+	box-shadow: none !important;
+}
+
+#PersonalToolbar #PlacesToolbarItems {
+	min-height: 24px !important;
+	align-items: center !important;
+}
+
+#PersonalToolbar[collapsed] {
+	border-bottom-color: transparent !important;
+}
+
+:root[inFullscreen]:not([macOSNativeFullscreen])
+	#PersonalToolbar:not([collapsed], [hidden]) {
+	visibility: visible !important;
+}
+
+#PersonalToolbar #PlacesToolbarItems {
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+#PersonalToolbar .bookmark-item {
+	color: var(--qute-fg2) !important;
+	padding: 1px 4px !important;
+	margin: 0 1px !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+
+#PersonalToolbar .bookmark-item > .toolbarbutton-icon {
+	width: 14px !important;
+	height: 14px !important;
+}
+
+#PersonalToolbar .bookmark-item:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg1) !important;
+}
+
+#PersonalToolbar .bookmark-item:active {
+	background: var(--qute-bg3) !important;
+}
+
+#PlacesChevron {
+	border-radius: 0 !important;
+}
+
+#PlacesChevron:hover {
+	background: var(--qute-bg2) !important;
+}
+
+/* Status panel (link hover) */
+
+#statuspanel {
+	position: fixed !important;
+	left: 0 !important;
+	bottom: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	max-width: 100% !important;
+	z-index: 10 !important;
+}
+
+#statuspanel-label {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg1) !important;
+	border: none !important;
+	border-top: 1px solid var(--qute-bg1) !important;
+	border-right: 1px solid var(--qute-bg1) !important;
+	border-radius: 0 !important;
+	margin: 0 !important;
+	padding: 2px 8px !important;
+	box-shadow: none !important;
+	min-width: 0 !important;
+	max-width: 100vw !important;
+}
+
+/* Find bar */
+
+findbar {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg1) !important;
+	border: none !important;
+	border-top: 1px solid var(--qute-bg1) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	padding: 2px 6px !important;
+}
+
+.findbar-textbox {
+	appearance: none !important;
+	background: var(--qute-bg1) !important;
+	color: var(--qute-fg1) !important;
+	border: 1px solid var(--qute-bg2) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+.findbar-textbox:focus {
+	border-color: var(--qute-blue) !important;
+	outline: none !important;
+}
+
+findbar .findbar-button,
+findbar toolbarbutton {
+	border-radius: 0 !important;
+}
+
+findbar .findbar-button:hover,
+findbar toolbarbutton:hover {
+	background: var(--qute-bg2) !important;
+}
+
+/* Menus, panels, popups */
+
+panel,
+menupopup,
+#appMenu-popup,
+#unified-extensions-panel,
+#downloadsPanel,
+#customizationui-widget-panel,
+#widget-overflow,
+#placesContext,
+#contentAreaContextMenu,
+.toolbar-menupopup {
+	--panel-background: var(--qute-bg0) !important;
+	--panel-background-color: var(--qute-bg0) !important;
+	--panel-color: var(--qute-fg2) !important;
+	--panel-text-color: var(--qute-fg2) !important;
+	--panel-icon-fill: var(--qute-fg3) !important;
+	--panel-border-color: var(--qute-gray) !important;
+	--panel-border-radius: 0px !important;
+	--panel-box-shadow: none !important;
+	--panel-box-shadow-margin: 0px !important;
+	--panel-separator-color: var(--qute-bg1) !important;
+	--panel-item-hover-bgcolor: var(--qute-bg2) !important;
+	--panel-item-active-bgcolor: var(--qute-bg3) !important;
+	--arrowpanel-background: var(--qute-bg0) !important;
+	--arrowpanel-color: var(--qute-fg2) !important;
+	--arrowpanel-border-color: var(--qute-gray) !important;
+	--arrowpanel-border-radius: 0px !important;
+	--menu-background-color: var(--qute-bg0) !important;
+	--menu-color: var(--qute-fg2) !important;
+	--menu-border-color: var(--qute-gray) !important;
+	--menuitem-hover-background-color: var(--qute-bg2) !important;
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+panelview,
+.panel-subview-body,
+.panel-arrowcontent,
+.panel-header,
+.downloadsPanelFooter,
+#unified-extensions-view,
+#unified-extensions-view .panel-subview-body {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+menuitem,
+menu,
+.subviewbutton,
+.panel-banner-item,
+toolbarbutton.subviewbutton {
+	border-radius: 0 !important;
+}
+
+menuitem:hover,
+menu:hover,
+menuitem[_moz-menuactive="true"],
+menu[_moz-menuactive="true"],
+.subviewbutton:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg0) !important;
+}
+
+menu[_moz-menuactive="true"],
+menuitem[_moz-menuactive="true"] {
+	background: var(--qute-bg2) !important;
+}
+
+menupopup::part(content),
+panel::part(content) {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+	border: 1px solid var(--qute-gray) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+/* Tab hover preview */
+
+#tab-preview-panel {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+	border: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	--panel-background: var(--qute-bg0) !important;
+	--panel-color: var(--qute-fg2) !important;
+	--panel-border-color: var(--qute-gray) !important;
+	--panel-border-radius: 0px !important;
+	--text-color-deemphasized: var(--qute-fg4) !important;
+	--border-color-deemphasized: var(--qute-gray) !important;
+}
+
+#tab-preview-panel .tab-preview-content-main,
+#tab-preview-panel .tab-preview-content-interactive,
+#tab-preview-panel .tab-preview-text-container,
+#tab-preview-panel .tab-preview-thumbnail-container {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+}
+
+#tab-preview-panel .tab-preview-title {
+	color: var(--qute-fg1) !important;
+}
+
+#tab-preview-panel .tab-preview-uri {
+	color: var(--qute-fg4) !important;
+}
+
+#tab-preview-panel .tab-preview-thumbnail-container > canvas {
+	border: 1px solid var(--qute-gray) !important;
+	border-radius: 0 !important;
+}
+
+#tab-note-preview-panel {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+	border-color: var(--qute-gray) !important;
+	--panel-border-color: var(--qute-gray) !important;
+	--tab-note-text-background: var(--qute-bg1) !important;
+	--tab-note-text-border-color: var(--qute-gray) !important;
+}
+
+.tab-note-preview-container {
+	background-color: var(--qute-bg1) !important;
+	border-color: var(--qute-gray) !important;
+	border-radius: 0 !important;
+}
+
+/* Sidebar chrome */
+
+#sidebar-container,
+#sidebar-box,
+#sidebar,
+#sidebar-header,
+#sidebar-panel-header,
+sidebar-main {
+	--sidebar-background-color: var(--qute-bg0) !important;
+	--sidebar-text-color: var(--qute-fg2) !important;
+	--sidebar-border-color: var(--qute-gray) !important;
+	--sidebar-content-separator-color: var(--qute-bg2) !important;
+	--sidebar-box-border-color: var(--qute-gray) !important;
+	--sidebar-box-background: var(--qute-bg1) !important;
+	--sidebar-box-color: var(--qute-fg2) !important;
+	--toolbarbutton-background-color-hover: var(--qute-bg2) !important;
+	--toolbarbutton-background-color-active: var(--qute-bg3) !important;
+	--toolbarbutton-icon-fill: var(--qute-fg3) !important;
+	--button-background-color: transparent !important;
+	--button-background-color-hover: var(--qute-bg2) !important;
+	--button-background-color-active: var(--qute-bg3) !important;
+	--button-background-color-ghost: transparent !important;
+	--button-background-color-ghost-hover: var(--qute-bg2) !important;
+	--button-background-color-ghost-active: var(--qute-bg3) !important;
+	--button-text-color: var(--qute-fg2) !important;
+	--button-icon-fill: var(--qute-fg3) !important;
+	--button-border-radius: 0px !important;
+	--button-border-color: transparent !important;
+	--focus-outline-color: var(--qute-blue) !important;
+	background-color: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+}
+
+#sidebar {
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	outline: 1px solid var(--qute-gray) !important;
+}
+
+#sidebar-header,
+#sidebar-panel-header {
+	background-color: var(--qute-bg0) !important;
+	border-color: var(--qute-gray) !important;
+	color: var(--qute-fg2) !important;
+}
+
+#sidebar-switcher-target:hover {
+	background-color: var(--qute-bg2) !important;
+}
+
+#sidebar-splitter,
+#sidebar-launcher-splitter,
+.sidebar-splitter {
+	appearance: none !important;
+	border: none !important;
+	background-color: transparent !important;
+	background-image: linear-gradient(
+		var(--qute-gray),
+		var(--qute-gray)
+	) !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 1px 100% !important;
+}
+
+#sidebar-splitter:hover,
+#sidebar-splitter:active,
+#sidebar-launcher-splitter:hover,
+#sidebar-launcher-splitter:active,
+.sidebar-splitter:hover,
+.sidebar-splitter:active {
+	background-color: transparent !important;
+	background-image: linear-gradient(
+		var(--qute-blue),
+		var(--qute-blue)
+	) !important;
+	background-size: 2px 100% !important;
+}
+
+/* Customize toolbar */
+
+#customization-container,
+#customization-panel-container,
+#customization-palette-container,
+#customization-palette {
+	background: var(--qute-bg0-hard) !important;
+	color: var(--qute-fg2) !important;
+	color-scheme: dark !important;
+}
+
+#customization-header {
+	color: var(--qute-fg1) !important;
+}
+
+#customization-footer {
+	background: var(--qute-bg0) !important;
+	border-top: 1px solid var(--qute-gray) !important;
+	color: var(--qute-fg2) !important;
+}
+
+#customization-palette .toolbarbutton-1,
+#customization-palette toolbarpaletteitem,
+#customization-panelWrapper toolbox,
+#customization-panelWrapper .panel-subview-body {
+	color: var(--qute-fg2) !important;
+}
+
+#customization-palette .toolbarbutton-1:hover,
+#customization-palette toolbarpaletteitem:hover {
+	background: var(--qute-bg2) !important;
+}
+
+#customization-palette .toolbarbutton-1 {
+	border-radius: 0 !important;
+	background: transparent !important;
+}
+
+#customization-container moz-button,
+#customization-container .footer-button,
+#customization-container .customization-link,
+#customization-container .customization-checkbox,
+#customization-footer button {
+	background: var(--qute-bg1) !important;
+	color: var(--qute-fg2) !important;
+	border: 1px solid var(--qute-gray) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+#customization-container moz-button:hover,
+#customization-container .footer-button:hover,
+#customization-footer button:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg0) !important;
+}
+
+#customization-footer button.footer-button,
+#customization-footer button,
+#customization-footer moz-button {
+	appearance: none !important;
+	background: var(--qute-bg1) !important;
+	color: var(--qute-fg2) !important;
+	border: 1px solid var(--qute-gray) !important;
+	border-radius: 0 !important;
+	padding: 3px 8px !important;
+	box-shadow: none !important;
+}
+
+#customization-footer button.footer-button:hover,
+#customization-footer button:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg0) !important;
+}
+
+#customization-footer .customization-link,
+#customization-footer .customization-checkbox {
+	color: var(--qute-fg2) !important;
+}
+
+#customization-panelWrapper .panel-arrowcontent {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+	border: 1px solid var(--qute-gray) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+#customization-panelHolder {
+	background: var(--qute-bg0) !important;
+	color: var(--qute-fg2) !important;
+}
+
+#customization-toolbar-visibility-button,
+#customization-uidensity-button,
+#customization-undo-reset-button,
+#customization-reset-button,
+#customization-done-button {
+	appearance: none !important;
+	background: var(--qute-bg1) !important;
+	color: var(--qute-fg2) !important;
+	border: 1px solid var(--qute-gray) !important;
+	border-radius: 0 !important;
+	padding: 3px 8px !important;
+	margin: 2px !important;
+	box-shadow: none !important;
+}
+
+#customization-toolbar-visibility-button:hover,
+#customization-uidensity-button:hover,
+#customization-undo-reset-button:hover,
+#customization-reset-button:hover,
+#customization-done-button:hover {
+	background: var(--qute-bg2) !important;
+	color: var(--qute-fg0) !important;
+}
+
+#customization-lwtheme-link,
+#customization-uidensity-link {
+	background: transparent !important;
+	border: none !important;
+	color: var(--qute-blue) !important;
+	padding: 3px 4px !important;
+}
+
+#customization-titlebar-visibility-checkbox {
+	background: transparent !important;
+	border: none !important;
+	color: var(--qute-fg2) !important;
+}
+
+/* Private browsing accent */
+
+:root[privatebrowsingmode="temporary"] #TabsToolbar,
+:root[privatebrowsingmode="temporary"] #navigator-toolbox {
+	background: var(--qute-bg0) !important;
+}
+
+:root[privatebrowsingmode="temporary"]
+	#qute-bookmarks-toggle[qute-visible="true"] {
+	color: var(--qute-purple) !important;
+}
+
+.private-browsing-indicator-with-label,
+.private-browsing-indicator-button {
+	color: var(--qute-purple) !important;
 }

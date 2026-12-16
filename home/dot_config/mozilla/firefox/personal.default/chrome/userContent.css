@@ -1,0 +1,623 @@
+/* Gruvbox styling for Firefox internal about: pages. */
+
+@-moz-document url-prefix("about:") {
+	:root {
+		color-scheme: dark !important;
+
+		--qute-bg0-hard: #1d2021;
+		--qute-bg0: #282828;
+		--qute-bg1: #3c3836;
+		--qute-bg2: #504945;
+		--qute-bg3: #665c54;
+		--qute-bg4: #7c6f64;
+		--qute-fg0: #fbf1c7;
+		--qute-fg1: #ebdbb2;
+		--qute-fg2: #d5c4a1;
+		--qute-fg3: #bdae93;
+		--qute-fg4: #a89984;
+		--qute-red: #fb4934;
+		--qute-green: #b8bb26;
+		--qute-yellow: #fabd2f;
+		--qute-blue: #83a598;
+		--qute-purple: #d3869b;
+		--qute-aqua: #8ec07c;
+		--qute-orange: #fe8019;
+
+		--in-content-page-background: var(--qute-bg0-hard) !important;
+		--in-content-page-color: var(--qute-fg2) !important;
+		--in-content-box-background: var(--qute-bg0) !important;
+		--in-content-box-background-odd: var(--qute-bg1) !important;
+		--in-content-box-info-background: var(--qute-bg1) !important;
+		--in-content-box-border-color: var(--qute-bg2) !important;
+		--in-content-border-color: var(--qute-bg2) !important;
+		--in-content-border-hover: var(--qute-blue) !important;
+		--in-content-border-active: var(--qute-blue) !important;
+		--in-content-link-color: var(--qute-blue) !important;
+		--in-content-link-color-hover: var(--qute-yellow) !important;
+		--in-content-link-color-active: var(--qute-orange) !important;
+		--in-content-primary-button-background: var(--qute-blue) !important;
+		--in-content-primary-button-text-color: var(--qute-bg0) !important;
+		--in-content-primary-button-background-hover: var(--qute-aqua) !important;
+		--in-content-primary-button-background-active: var(--qute-green) !important;
+		--in-content-button-background: var(--qute-bg1) !important;
+		--in-content-button-background-hover: var(--qute-bg2) !important;
+		--in-content-button-background-active: var(--qute-bg3) !important;
+		--in-content-focus-outline-color: var(--qute-blue) !important;
+		--in-content-table-background: var(--qute-bg0) !important;
+		--in-content-table-header-background: var(--qute-bg1) !important;
+		--in-content-item-hover: var(--qute-bg2) !important;
+		--in-content-item-selected: var(--qute-bg4) !important;
+		--in-content-item-selected-text: var(--qute-fg0) !important;
+		--in-content-deemphasized-text: var(--qute-fg4) !important;
+
+		--background-color-canvas: var(--qute-bg0-hard) !important;
+		--background-color-box: var(--qute-bg0) !important;
+		--background-color-box-info: var(--qute-bg1) !important;
+		--card-background-color: var(--qute-bg0) !important;
+		--card-border-color: var(--qute-bg2) !important;
+		--text-color: var(--qute-fg2) !important;
+		--text-color-deemphasized: var(--qute-fg4) !important;
+		--border-color: var(--qute-bg2) !important;
+		--border-color-deemphasized: var(--qute-bg1) !important;
+		--link-color: var(--qute-blue) !important;
+		--link-color-hover: var(--qute-yellow) !important;
+		--button-background-color: var(--qute-bg1) !important;
+		--button-background-color-hover: var(--qute-bg2) !important;
+		--button-background-color-active: var(--qute-bg3) !important;
+		--button-text-color: var(--qute-fg2) !important;
+		--color-accent-primary: var(--qute-blue) !important;
+		--color-accent-primary-hover: var(--qute-aqua) !important;
+		--color-accent-primary-active: var(--qute-green) !important;
+		--color-gray-70: var(--qute-bg2) !important;
+		--color-gray-80: var(--qute-bg0) !important;
+		--color-gray-90: var(--qute-bg0-hard) !important;
+		--focus-outline-color: var(--qute-blue) !important;
+		--input-background-color: var(--qute-bg1) !important;
+		--input-border-color: var(--qute-bg2) !important;
+		--input-text-color: var(--qute-fg1) !important;
+		--panel-background: var(--qute-bg0) !important;
+		--panel-color: var(--qute-fg2) !important;
+		--panel-border-color: var(--qute-bg1) !important;
+		--sidebar-background-color: var(--qute-bg0) !important;
+		--sidebar-text-color: var(--qute-fg2) !important;
+		--sidebar-item-background-color-hover: var(--qute-bg2) !important;
+		--sidebar-item-background-color-selected: var(--qute-bg3) !important;
+		--sidebar-item-text-color-selected: var(--qute-fg0) !important;
+
+		--border-color-interactive: var(--qute-gray) !important;
+		--border-color-interactive-hover: var(--qute-blue) !important;
+		--border-color-interactive-active: var(--qute-blue) !important;
+		--border-radius-small: 0px !important;
+		--border-radius-medium: 0px !important;
+		--border-radius-large: 0px !important;
+		--border-radius-circle: 0px !important;
+		--border-radius-half: 0px !important;
+		--border-radius-round: 0px !important;
+		--button-border-radius: 0px !important;
+		--card-border-radius: 0px !important;
+		--input-border-radius: 0px !important;
+		--panel-border-radius: 0px !important;
+
+		--toggle-background-color: var(--qute-bg1) !important;
+		--toggle-background-color-hover: var(--qute-bg2) !important;
+		--toggle-background-color-active: var(--qute-bg3) !important;
+		--toggle-border-color: var(--qute-gray) !important;
+		--toggle-border-color-hover: var(--qute-blue) !important;
+		--toggle-border-color-active: var(--qute-blue) !important;
+		--toggle-border-radius: 0px !important;
+		--toggle-dot-background-color: var(--qute-fg4) !important;
+		--toggle-dot-background-color-hover: var(--qute-fg2) !important;
+		--toggle-dot-background-color-active: var(--qute-fg0) !important;
+		--toggle-background-color-pressed: var(--qute-blue) !important;
+		--toggle-background-color-pressed-hover: var(--qute-aqua) !important;
+		--toggle-background-color-pressed-active: var(--qute-green) !important;
+		--toggle-dot-background-color-on-pressed: var(--qute-bg0) !important;
+
+		--input-border: none !important;
+		--input-border-color: transparent !important;
+
+		--background-color-information: #458588 !important;
+		--background-color-warning: #d65d0e !important;
+		--background-color-critical: #cc241d !important;
+		--background-color-success: #98971a !important;
+		--icon-color-information: #83a598 !important;
+		--icon-color-warning: #fabd2f !important;
+		--icon-color-critical: #fb4934 !important;
+		--icon-color-success: #b8bb26 !important;
+	}
+
+	*,
+	*::before,
+	*::after {
+		border-radius: 0 !important;
+	}
+
+	moz-toggle::part(button) {
+		box-sizing: border-box !important;
+		border-radius: 0px !important;
+		box-shadow: none !important;
+	}
+
+	moz-toggle::part(button)[aria-pressed="true"] {
+		border-color: var(--qute-blue) !important;
+	}
+
+	moz-toggle::part(button)[aria-pressed="true"]:hover {
+		border-color: var(--qute-aqua) !important;
+	}
+
+	moz-toggle::part(button)[aria-pressed="true"]:hover:active {
+		border-color: var(--qute-green) !important;
+	}
+
+	moz-toggle {
+		--toggle-width: 36px !important;
+		--toggle-height: 18px !important;
+		--toggle-dot-width: 12px !important;
+		--toggle-dot-height: 12px !important;
+		--toggle-dot-margin: 2px !important;
+		--toggle-dot-transform-x: 18px !important;
+		--toggle-background-color: var(--qute-bg1) !important;
+		--toggle-background-color-hover: var(--qute-bg2) !important;
+		--toggle-background-color-active: var(--qute-bg3) !important;
+		--toggle-border-color: var(--qute-gray) !important;
+		--toggle-border-color-hover: var(--qute-blue) !important;
+		--toggle-border-color-active: var(--qute-blue) !important;
+		--toggle-border-width: 1px !important;
+		--toggle-border-radius: 0px !important;
+		--toggle-dot-background-color: var(--qute-fg4) !important;
+		--toggle-dot-background-color-hover: var(--qute-fg2) !important;
+		--toggle-dot-background-color-active: var(--qute-fg0) !important;
+		--toggle-dot-background-color-on-pressed: var(--qute-bg0) !important;
+		--toggle-background-color-pressed: var(--qute-blue) !important;
+		--toggle-background-color-pressed-hover: var(--qute-aqua) !important;
+		--toggle-background-color-pressed-active: var(--qute-green) !important;
+	}
+
+	moz-input-search {
+		--input-border: none !important;
+		--input-border-color: transparent !important;
+		--input-background-color: var(--qute-bg1) !important;
+		--input-text-color: var(--qute-fg1) !important;
+		box-shadow: none !important;
+	}
+
+	moz-message-bar {
+		--message-bar-background-color: #458588 !important;
+		--message-bar-border-color: var(--qute-gray) !important;
+		--message-bar-border-radius: 0px !important;
+		--message-bar-text-color: var(--qute-fg0) !important;
+		--message-bar-icon-background-color: #458588 !important;
+		--message-bar-icon-color: var(--qute-fg0) !important;
+	}
+
+	moz-message-bar[type="info"],
+	moz-message-bar:not([type]) {
+		--message-bar-background-color: #458588 !important;
+		--message-bar-text-color: var(--qute-fg0) !important;
+		--message-bar-icon-background-color: #458588 !important;
+		--message-bar-icon-color: #83a598 !important;
+	}
+
+	moz-message-bar[type="warning"] {
+		--message-bar-background-color: #d65d0e !important;
+		--message-bar-text-color: var(--qute-fg0) !important;
+		--message-bar-icon-background-color: #d65d0e !important;
+		--message-bar-icon-color: #fabd2f !important;
+	}
+
+	moz-message-bar[type="error"],
+	moz-message-bar[type="critical"] {
+		--message-bar-background-color: #cc241d !important;
+		--message-bar-text-color: var(--qute-fg0) !important;
+		--message-bar-icon-background-color: #cc241d !important;
+		--message-bar-icon-color: #fb4934 !important;
+	}
+
+	moz-message-bar[type="success"] {
+		--message-bar-background-color: #98971a !important;
+		--message-bar-text-color: var(--qute-fg0) !important;
+		--message-bar-icon-background-color: #98971a !important;
+		--message-bar-icon-color: #b8bb26 !important;
+	}
+
+	html,
+	body {
+		background-color: var(--qute-bg0-hard) !important;
+		color: var(--qute-fg2) !important;
+	}
+
+	a,
+	a:link {
+		color: var(--qute-blue) !important;
+	}
+
+	a:hover {
+		color: var(--qute-yellow) !important;
+	}
+
+	input,
+	textarea,
+	select,
+	menulist,
+	search-textbox {
+		background-color: var(--qute-bg1) !important;
+		color: var(--qute-fg1) !important;
+		border-color: var(--qute-bg2) !important;
+		border-radius: 0 !important;
+	}
+
+	input:focus,
+	textarea:focus,
+	select:focus {
+		border-color: var(--qute-blue) !important;
+		outline-color: var(--qute-blue) !important;
+	}
+
+	button,
+	.button,
+	.subviewbutton,
+	.toggle-button {
+		border-radius: 0 !important;
+	}
+
+	button:hover,
+	.button:hover {
+		background-color: var(--qute-bg2) !important;
+	}
+
+	.card,
+	addon-card,
+	.addon,
+	.addon-card,
+	.recommendation {
+		background-color: var(--qute-bg0) !important;
+		border-color: var(--qute-bg2) !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
+	}
+
+	#categories > .category {
+		color: var(--qute-fg2) !important;
+		border-radius: 0 !important;
+	}
+
+	#categories > .category:hover {
+		background-color: var(--qute-bg2) !important;
+	}
+
+	#categories > .category[selected] {
+		background-color: var(--qute-bg3) !important;
+		color: var(--qute-fg0) !important;
+	}
+
+	#prefs-table tr:nth-child(2n) {
+		background-color: var(--qute-bg0) !important;
+	}
+
+	#prefs-table tr:hover {
+		background-color: var(--qute-bg2) !important;
+	}
+
+	#prefs-table td,
+	#prefs-table th {
+		border-color: var(--qute-bg1) !important;
+	}
+
+	.panel-subview-body,
+	.sticky-container,
+	.main-content {
+		background-color: var(--qute-bg0) !important;
+	}
+}
+
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+	:root {
+		--newtab-background-color: #1d2021 !important;
+		--newtab-background-color-secondary: #282828 !important;
+		--newtab-text-primary-color: #d5c4a1 !important;
+		--newtab-text-secondary-color: #a89984 !important;
+		--newtab-primary-action-background: #83a598 !important;
+		--newtab-primary-element-text-color: #282828 !important;
+		--newtab-border-color: #3c3836 !important;
+		--newtab-element-hover-color: #3c3836 !important;
+		--newtab-element-active-color: #504945 !important;
+		--newtab-textbox-background-color: #282828 !important;
+		--newtab-textbox-border-color: #504945 !important;
+		--newtab-search-border-color: #504945 !important;
+		--newtab-search-icon-color: #bdae93 !important;
+		--newtab-topsites-background-color: #282828 !important;
+		--newtab-topsites-label-color: #d5c4a1 !important;
+	}
+}
+
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings") {
+	setting-group[groupid="defaultBrowser"],
+	setting-group[groupid="defaultBrowserHome"],
+	setting-group[groupid="defaultBrowserSync"] {
+		display: none !important;
+	}
+
+	moz-toggle {
+		padding-inline: var(--space-small) !important;
+	}
+
+	moz-toggle[inputlayout="inline-end"] {
+		padding-inline: calc(2 * var(--space-small)) var(--space-small) !important;
+	}
+
+	#search-container {
+		padding-block: 6px !important;
+		margin-block-end: 0 !important;
+		gap: 0 !important;
+	}
+
+	#searchInput {
+		margin: 0 !important;
+	}
+
+	.main-content {
+		padding-block-start: 0 !important;
+	}
+}
+
+@-moz-document url-prefix("about:") {
+	toolbar,
+	.toolbar,
+	#toolbar,
+	.main-toolbar,
+	.toolbar-container,
+	.search-container {
+		background-color: var(--qute-bg0) !important;
+		color: var(--qute-fg2) !important;
+		border-color: var(--qute-gray) !important;
+		box-shadow: none !important;
+	}
+}
+
+@-moz-document url-prefix("about:addons") {
+	.addon.card,
+	addon-card,
+	.addon,
+	.addon-card {
+		margin-bottom: 6px !important;
+	}
+
+	.section {
+		margin-bottom: var(--space-medium) !important;
+	}
+}
+
+@-moz-document url-prefix("moz-extension://")
+{
+	:root {
+		color-scheme: dark !important;
+		--background-color-canvas: #1d2021 !important;
+		--background-color-box: #282828 !important;
+		--background-color-box-info: #3c3836 !important;
+		--text-color: #d5c4a1 !important;
+		--text-color-deemphasized: #a89984 !important;
+		--border-color: #928374 !important;
+		--border-color-deemphasized: #3c3836 !important;
+		--link-color: #83a598 !important;
+		--link-color-hover: #fabd2f !important;
+		--button-background-color: #3c3836 !important;
+		--button-background-color-hover: #504945 !important;
+		--button-background-color-active: #665c54 !important;
+		--button-text-color: #d5c4a1 !important;
+		--color-accent-primary: #83a598 !important;
+		--input-background-color: #282828 !important;
+		--input-border: none !important;
+		--input-border-color: transparent !important;
+		--input-text-color: #ebdbb2 !important;
+		--in-content-page-background: #1d2021 !important;
+		--in-content-page-color: #d5c4a1 !important;
+		--in-content-box-background: #282828 !important;
+		--in-content-border-color: #928374 !important;
+		--in-content-link-color: #83a598 !important;
+		--in-content-button-background: #3c3836 !important;
+		--in-content-button-background-hover: #504945 !important;
+		--in-content-primary-button-background: #83a598 !important;
+		--in-content-primary-button-text-color: #282828 !important;
+	}
+
+	html:not(:has(#command-line-holder)) body {
+		background-color: #1d2021 !important;
+		color: #d5c4a1 !important;
+	}
+
+	html:not(:has(#command-line-holder)) a {
+		color: #83a598 !important;
+	}
+
+	html:not(:has(#command-line-holder)) body input,
+	html:not(:has(#command-line-holder)) body textarea,
+	html:not(:has(#command-line-holder)) body select {
+		background-color: #282828 !important;
+		color: #ebdbb2 !important;
+		border-color: #928374 !important;
+		border-radius: 0 !important;
+	}
+
+	html:not(:has(#command-line-holder)) button {
+		border-radius: 0 !important;
+	}
+
+	/* Tab Stash sidebar and options page variables. */
+	html[data-view],
+	html[data-theme] {
+		--modal-bg: rgba(29, 32, 33, 0.65) !important;
+		--page-bg: #1d2021 !important;
+		--page-fg: #d5c4a1 !important;
+		--disabled-fg: #a89984 !important;
+		--userlink-fg: #83a598 !important;
+		--userlink-hover-fg: #fabd2f !important;
+		--userlink-active-fg: #fe8019 !important;
+		--selected-bg: #3c3836 !important;
+		--selected-hover-bg: #504945 !important;
+		--ctrl-bg: #282828 !important;
+		--ctrl-border-clr: #928374 !important;
+		--ctrl-border-radius: 0px !important;
+		--button-bg: #3c3836 !important;
+		--button-hover-bg: #504945 !important;
+		--button-active-bg: #665c54 !important;
+		--menu-bg: #282828 !important;
+		--menu-item-hover-bg: #504945 !important;
+		--menu-item-active-bg: #665c54 !important;
+		--ephemeral-hover-shadow-clr: rgba(146, 131, 116, 0.2) !important;
+		--group-bg: #282828 !important;
+		--group-border-clr: #928374 !important;
+		--indent-guide-border-clr: rgba(146, 131, 116, 0.45) !important;
+		--active-tab-bg: #3c3836 !important;
+		--active-tab-shadow: none !important;
+		--group-border-radius: 0px !important;
+		--input-text-border-radius: 0px !important;
+		--userlink-hover-bg: #3c3836 !important;
+		--userlink-active-bg: #504945 !important;
+		--shadow: none !important;
+		--shadow-heavy: none !important;
+		--focus-shadow: 0 0 0 1px #83a598 !important;
+		--action-bg-alpha: 50%;
+		--action-hover-bg-alpha: 75%;
+		--action-active-bg-alpha: 100%;
+		--create-bg: rgba(131, 165, 152, 0.5) !important;
+		--create-hover-bg: rgba(131, 165, 152, 0.75) !important;
+		--create-active-bg: #83a598 !important;
+		--delete-bg: rgba(251, 73, 52, 0.45) !important;
+		--delete-hover-bg: rgba(251, 73, 52, 0.7) !important;
+		--delete-active-bg: #fb4934 !important;
+		--read-bg: rgba(142, 192, 124, 0.45) !important;
+		--read-hover-bg: rgba(142, 192, 124, 0.7) !important;
+		--read-active-bg: #8ec07c !important;
+		--update-bg: rgba(250, 189, 47, 0.45) !important;
+		--update-hover-bg: rgba(250, 189, 47, 0.7) !important;
+		--update-active-bg: #fabd2f !important;
+		--advanced-bg: rgba(251, 73, 52, 0.15) !important;
+		--spinner-gradient: conic-gradient(
+			#fb4934,
+			#fabd2f,
+			#b8bb26,
+			#83a598,
+			#fb4934
+		) !important;
+	}
+
+	html[data-view] *,
+	html[data-view] *::before,
+	html[data-view] *::after,
+	html[data-theme] *,
+	html[data-theme] *::before,
+	html[data-theme] *::after {
+		border-radius: 0 !important;
+	}
+}
+
+@-moz-document url-prefix("chrome://browser/content/sidebar/")
+{
+	:root {
+		color-scheme: dark !important;
+		--sidebar-background-color: #282828 !important;
+		--sidebar-text-color: #d5c4a1 !important;
+		--sidebar-border-color: #928374 !important;
+		--sidebar-content-separator-color: #3c3836 !important;
+		--sidebar-box-background: #3c3836 !important;
+		--sidebar-box-color: #d5c4a1 !important;
+		--sidebar-box-border-color: #928374 !important;
+		--background-color-canvas: #282828 !important;
+		--background-color-box: #3c3836 !important;
+		--text-color: #d5c4a1 !important;
+		--text-color-deemphasized: #a89984 !important;
+		--border-color: #928374 !important;
+		--border-color-deemphasized: #3c3836 !important;
+		--link-color: #83a598 !important;
+		--focus-outline-color: #83a598 !important;
+		--border-radius-medium: 0px !important;
+		--border-radius-large: 0px !important;
+		--border-radius-circle: 0px !important;
+		--card-background-color: #282828 !important;
+		--card-border-color: #928374 !important;
+	}
+
+	*,
+	*::before,
+	*::after {
+		border-radius: 0 !important;
+	}
+
+	html,
+	body,
+	.sidebar-panel,
+	.wrapper {
+		background-color: #282828 !important;
+		color: #d5c4a1 !important;
+	}
+	moz-button::part(button) {
+		border-radius: 0 !important;
+		box-shadow: none !important;
+		background: transparent !important;
+		color: #d5c4a1 !important;
+	}
+
+	moz-button::part(button):hover {
+		background: #3c3836 !important;
+		color: #fbf1c7 !important;
+	}
+
+	.switcher-button {
+		background: #282828 !important;
+		color: #d5c4a1 !important;
+		border: 1px solid #928374 !important;
+		border-radius: 0 !important;
+	}
+
+	.switcher-button:hover {
+		background: #3c3836 !important;
+		color: #fbf1c7 !important;
+	}
+
+	moz-card {
+		background-color: #282828 !important;
+		color: #d5c4a1 !important;
+	}
+}
+
+@-moz-document url("about:blank"), url-prefix("about:blank") {
+	html,
+	body {
+		background-color: #1d2021 !important;
+		color: #d5c4a1 !important;
+	}
+}
+
+@-moz-document url-prefix("about:config") {
+	:root {
+		--table-row-background-color: #282828 !important;
+		--table-row-background-color-alternate: #3c3836 !important;
+		--background-color-list-item-hover: #504945 !important;
+		--text-color-list-item-hover: #fbf1c7 !important;
+	}
+
+	toolbar,
+	#toolbar,
+	#about-config-search {
+		background-color: #282828 !important;
+		color: #d5c4a1 !important;
+		border-color: #928374 !important;
+	}
+
+	#prefs,
+	#prefs > tr {
+		background-color: #282828 !important;
+		color: #d5c4a1 !important;
+		border-color: #928374 !important;
+	}
+
+	#prefs > tr.odd {
+		background-color: #3c3836 !important;
+	}
+
+	#prefs > tr:hover {
+		background-color: #504945 !important;
+		color: #fbf1c7 !important;
+	}
+}

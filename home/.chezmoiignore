@@ -91,3 +91,14 @@
 
 # Local OpenCode service password: keep it out of source state
 .config/opencode/service.json
+
+{{- if not .firefox.theme }}
+
+# Firefox theme disabled in .chezmoidata/firefox.yaml.
+.config/mozilla/firefox/personal.default/chrome/userChrome.css
+.config/mozilla/firefox/personal.default/chrome/userContent.css
+.config/mozilla/firefox/personal.default/chrome/icons/
+.config/mozilla/firefox/personal.default/chrome/icons/**
+.config/firefox-autoconfig/
+.config/firefox-autoconfig/**
+{{- end }}
