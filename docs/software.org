@@ -95,3 +95,26 @@ rules map on the next apply.
 - Elements are hidden with =display: none !important=, not removed from the DOM.
 - Rules live in plaintext in the rendered target (=0600=), but only ciphertext
   is stored in git.
+
+* Firefox
+
+Enabled by =firefox.theme= in
+[[file:../home/.chezmoidata/firefox.yaml][home/.chezmoidata/firefox.yaml]].
+
+** Files
+
+- ~/.config/mozilla/firefox/personal.default/chrome/userChrome.css~ - Firefox window styling.
+- ~/.config/mozilla/firefox/personal.default/chrome/userContent.css~ - about page and extension styling.
+- ~/.config/mozilla/firefox/personal.default/user.js~ - Firefox preferences (including disabling the new UI).
+- ~/.config/firefox-autoconfig/~ - AutoConfig scripts: bookmarks toggle, collapsible pinned extensions, moving buttons into the tab strip.
+- ~/.config/tridactyl/~ - theme, newtab, search engine and quickmark generator, deletion of the selected completion with =Ctrl+D=.
+- /usr/lib/firefox/defaults/pref/qute-firefox.js and /usr/lib/firefox/qute-firefox.cfg - AutoConfig loader.
+
+** Deployment
+
+=firefox.theme = true= installs AutoConfig (requires =sudo=) and deploys the files;
+=firefox.theme = false= removes AutoConfig and the theme files. Restart Firefox after
+changing the flag.
+
+Known limitation: ~Ctrl+L~ can focus the hidden URL bar and steal keys; use ~gc~ or ~:~
+to enter URLs.
