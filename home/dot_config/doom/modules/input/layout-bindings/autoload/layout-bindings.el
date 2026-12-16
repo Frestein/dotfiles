@@ -2,7 +2,7 @@
 
 ;; Author: Frestein
 ;; Version: 0.1.0
-;; Package-Requires: ((emacs "29.1"))
+;; Package-Requires: ((emacs "30.1"))
 ;; Keywords: i18n, convenience
 
 ;;; Commentary:
@@ -10,21 +10,24 @@
 ;; Keep command bindings usable with a non-Latin keyboard layout.
 ;;
 ;; This file derives layout pairs from a Quail input method and installs
-;; a baseline `function-key-map' translation for modified keys and key
-;; prefixes, a context-aware `key-translation-map' for unmodified command
-;; keys, read advice for single-key prompts and `map-y-or-n-p', and
-;; layout-aware `char-fold' pairs.  It also provides commands to translate
-;; text typed in the wrong layout.
+;; a baseline `function-key-map' translation for modified keys, a
+;; context-aware `key-translation-map' for unmodified command keys, read
+;; advice for single-key prompts and `map-y-or-n-p', and layout-aware
+;; `char-fold' pairs.  It also provides commands to translate text typed
+;; in the wrong layout.
 ;;
 ;; Runtime key translation skips translated characters that are also part
 ;; of `quail-keyboard-layout' (such as ASCII punctuation), because Emacs
 ;; cannot tell which layout produced them.  Text translation and
-;; `char-fold' keep all pairs, including punctuation.
+;; `char-fold' keep all pairs, including punctuation; a text string
+;; without letters from either layout is left unchanged because its
+;; direction is unknown.
 
 ;;; Code:
 
 (require 'quail)
 (require 'seq)
+(require 'subr-x)
 
 (defgroup layout-bindings nil
   "Use command bindings with a non-Latin keyboard layout."
@@ -135,6 +138,12 @@ This guards repeated enables and failure rollback, unlike the public
 
 (defvar current-key-remap-sequence)
 
+;; `quail-activate-hook' is run by Quail but not defined there.
+(defvar quail-activate-hook)
+
+;; `char-fold-include' is defined when `char-fold' loads.
+(defvar char-fold-include)
+
 (defun layout-bindings--to-char (object)
   "Convert OBJECT to a character when possible."
   (cond
@@ -146,11 +155,13 @@ This guards repeated enables and failure rollback, unlike the public
 (defun layout-bindings--quail-entries (input-method)
   "Return Quail map entries for INPUT-METHOD.
 Signal an error if INPUT-METHOD has no Quail map.  Keep the default
-Quail package unchanged."
+Quail package unchanged and do not run input method activation hooks."
   (with-temp-buffer
     (let ((quail-completion-buf
            (generate-new-buffer " *layout-bindings-quail-completion*"))
-          (saved-package (default-value 'quail-current-package)))
+          (saved-package (default-value 'quail-current-package))
+          (input-method-activate-hook nil)
+          (quail-activate-hook nil))
       (unwind-protect
           (progn
             (activate-input-method input-method)
@@ -250,10 +261,6 @@ Bindings are soft when they are nil, `self-insert-command',
   (or (null binding)
       (memq binding '(self-insert-command undefined ignore))))
 
-(defun layout-bindings--hard-binding-p (binding)
-  "Return non-nil if BINDING is a real command or prefix."
-  (and binding (not (layout-bindings--soft-binding-p binding))))
-
 (defun layout-bindings--evil-command-state-p ()
   "Return non-nil in Evil states that use command keys."
   (and (bound-and-true-p evil-state)
@@ -287,27 +294,29 @@ Bindings are soft when they are nil, `self-insert-command',
   (and layout-bindings-command-context-function
        (funcall layout-bindings-command-context-function)))
 
-(defun layout-bindings--should-translate-key-p (key translated)
-  "Return non-nil if KEY should be translated to TRANSLATED."
+(defun layout-bindings--should-translate-key-p (key)
+  "Return non-nil if KEY should follow its translated counterpart.
+Translation applies in a command context when KEY has a soft binding,
+as defined by `layout-bindings--soft-binding-p'.  Forced translation
+ignores the context."
   (or layout-bindings--force-translate
       (and (layout-bindings--command-context-p)
-           (let ((original-binding (key-binding (vector key)))
-                 (translated-binding (key-binding (vector translated))))
-             (and (layout-bindings--soft-binding-p original-binding)
-                  (layout-bindings--hard-binding-p translated-binding))))))
+           (layout-bindings--soft-binding-p (key-binding (vector key))))))
 
 (defun layout-bindings--translate-key-prompt (_prompt)
-  "Translate a key sequence from the configured input method."
+  "Translate a key sequence from the configured input method.
+The translation map is consulted for the last event of a sequence, so
+prefix keys and keys read by `read-key-sequence' follow the same
+context rules."
   (let ((key-sequence current-key-remap-sequence))
     (if (or (not (bound-and-true-p layout-bindings-mode))
             (not (vectorp key-sequence))
-            (/= (length key-sequence) 1)
-            (not (equal (this-command-keys-vector) key-sequence)))
+            (/= (length key-sequence) 1))
         key-sequence
       (let* ((key (aref key-sequence 0))
              (translated (layout-bindings--translate-key-char key)))
         (if (or (eq translated key)
-                (not (layout-bindings--should-translate-key-p key translated)))
+                (not (layout-bindings--should-translate-key-p key)))
             key-sequence
           (vector translated))))))
 
@@ -367,7 +376,7 @@ Bindings are soft when they are nil, `self-insert-command',
       (apply orig args))))
 
 (defconst layout-bindings--force-functions
-  '(y-or-n-p yes-or-no-p read-answer)
+  '(y-or-n-p yes-or-no-p read-answer read-char-choice read-char-from-minibuffer)
   "Functions that read short answers with forced translation.")
 
 (defun layout-bindings--query-replace-map ()
@@ -427,16 +436,20 @@ Also remove obsolete forced-translation advice on `map-y-or-n-p'."
 
 (defun layout-bindings--build-function-key-map ()
   "Build a `function-key-map' parent for the configured input method.
-Only runtime key pairs are used."
+Only modified runtime key pairs are used; unmodified keys are
+translated through `key-translation-map' instead."
   (let ((map (make-sparse-keymap)))
     (dolist (pair layout-bindings--key-pairs)
       (let ((english (car pair))
-            (russian (cdr pair)))
+            (translated (cdr pair)))
         (dolist (modifiers (layout-bindings--modifier-combinations
                             layout-bindings-modifiers))
-          (let ((from (event-convert-list (append modifiers (list russian))))
-                (to (event-convert-list (append modifiers (list english)))))
-            (define-key map (vector from) (vector to))))))
+          (when modifiers
+            (let ((from (event-convert-list
+                         (append modifiers (list translated))))
+                  (to (event-convert-list
+                       (append modifiers (list english)))))
+              (define-key map (vector from) (vector to)))))))
     map))
 
 (defun layout-bindings--install-function-key-map ()
@@ -522,33 +535,49 @@ Only runtime key pairs are used."
 
 (defun layout-bindings--translate-string (string)
   "Translate STRING between English and the configured input method.
-Choose the direction from the letter characters of STRING; punctuation
-is translated in both directions."
+Choose the direction from the letter characters of STRING.  Return
+STRING unchanged when it has no letters from either layout, because
+punctuation alone cannot show the direction.  Preserve text
+properties."
   (let* ((chars (string-to-list string))
          (to-english
           (seq-some (lambda (char)
                       (and (layout-bindings--letter-p char)
                            (assq char layout-bindings--translated-to-english)))
                     chars))
-         (table (if to-english
-                    layout-bindings--translated-to-english
-                  layout-bindings--pairs)))
-    (apply #'string
-           (mapcar (lambda (char)
-                     (or (cdr (assq char table)) char))
-                   chars))))
+         (to-russian
+          (seq-some (lambda (char)
+                      (and (layout-bindings--letter-p char)
+                           (assq char layout-bindings--pairs)))
+                    chars))
+         (table (cond (to-english layout-bindings--translated-to-english)
+                      (to-russian layout-bindings--pairs))))
+    (if (null table)
+        string
+      (let ((pieces nil)
+            (index 0))
+        (dolist (char chars)
+          (let ((translated (or (cdr (assq char table)) char)))
+            (push (if (eq char translated)
+                      (substring string index (1+ index))
+                    (apply #'propertize
+                           (char-to-string translated)
+                           (text-properties-at index string)))
+                  pieces))
+          (setq index (1+ index)))
+        (apply #'concat (nreverse pieces))))))
 
 ;;;###autoload
 (defun layout-bindings-translate-region (start end)
-  "Translate the region between START and END."
+  "Translate the region between START and END.
+Preserve text properties and markers outside the changed text."
   (interactive "r")
-  (let* ((original (buffer-substring-no-properties start end))
-         (translated (layout-bindings--translate-string original)))
+  (let* ((original (buffer-substring start end))
+         (translated (layout-bindings--translate-string original))
+         (position (point)))
     (unless (equal original translated)
-      (let ((position (point)))
-        (delete-region start end)
-        (insert translated)
-        (goto-char (min position (point-max)))))))
+      (replace-region-contents start end (lambda () translated))
+      (goto-char (min position (point-max))))))
 
 ;;;###autoload
 (defun layout-bindings-translate-word (arg)
@@ -579,13 +608,17 @@ is translated in both directions."
        (signal (car err) (cdr err))))))
 
 (defun layout-bindings--disable ()
-  "Disable layout-aware command bindings."
+  "Disable layout-aware command bindings.
+Restore every installed resource even when one cleanup step fails."
   (when layout-bindings--active
     (setq layout-bindings--active nil)
-    (layout-bindings--uninstall-advice)
-    (layout-bindings--uninstall-char-fold)
-    (layout-bindings--uninstall-key-translation-map)
-    (layout-bindings--uninstall-function-key-map)))
+    (unwind-protect
+        (layout-bindings--uninstall-advice)
+      (unwind-protect
+          (layout-bindings--uninstall-char-fold)
+        (unwind-protect
+            (layout-bindings--uninstall-key-translation-map)
+          (layout-bindings--uninstall-function-key-map))))))
 
 ;;;###autoload
 (defun layout-bindings-restart ()
