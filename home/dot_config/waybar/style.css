@@ -184,15 +184,23 @@ box.module {
 }
 
 /* AUR */
-#custom-aur-flagged.flagged {
+#custom-aur-status.flagged {
 	color: @bright3;
 }
 
-#custom-aur-flagged.stale {
+#custom-aur-status.orphan {
+	color: @bright1;
+}
+
+#custom-aur-status.missing {
+	color: @bright5;
+}
+
+#custom-aur-status.stale {
 	color: @orange1;
 }
 
-#custom-aur-flagged.error {
+#custom-aur-status.error {
 	color: @bright1;
 }
 
