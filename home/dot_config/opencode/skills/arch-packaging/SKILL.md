@@ -101,6 +101,16 @@ makepkg --printsrcinfo > .SRCINFO
 namcap <pkgname>-<pkgver>-<pkgrel>-<arch>.pkg.tar.zst
 ```
 
+Build the package and smoke-test the built or installed executable; `makepkg`
+success and static metadata checks do not catch embedded build paths or
+missing native libraries. When a built binary loads bundled shared libraries
+or embeds paths at build time, hide the build-tree copy and run a minimal
+command such as `--version` to prove it does not depend on `$srcdir`. For
+SBCL/CFFI images, loading a foreign library during the build records its
+absolute build path in the dumped image; defer loading to runtime from the
+installed directory. Add a `check()` function when the package can detect the
+regression.
+
 ## AUR publishing
 
 - The AUR is git over SSH, `master` only and fast-forward only: never
