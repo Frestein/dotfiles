@@ -215,3 +215,16 @@ searchengines:
       url: https://pinterest.com
     - key: r
       url: https://reddit.com
+
+  # About pages that should only become Tridactyl quickmarks.
+  tridactyl_quickmarks:
+    - key: "."
+      url: about:config
+    - key: "?"
+      url: about:about
+    - key: A
+      url: about:addons
+    - key: D
+      url: about:downloads
+    - key: K
+      url: about:keyboard

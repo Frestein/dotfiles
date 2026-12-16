@@ -1,21 +1,34 @@
 " Generated from {{ .chezmoi.sourceFile }} - do not edit directly.
 
-js tri.config.set("searchurls", {})
-{{- $previousGroup := "" -}}
-{{- range .searchengines.engines }}
-{{- if ne .group $previousGroup }}
+{{- $instances := .searchengines.instances -}}
+{{- $searchurls := dict -}}
+{{- range .searchengines.engines -}}
+{{- $url := .url -}}
+{{- range $name, $host := $instances -}}
+{{- $url = $url | replace (printf "{instance:%s}" $name) $host -}}
+{{- end -}}
+{{- $url = $url | replace "{query}" "%s" -}}
+{{- $_ := set $searchurls .name $url -}}
+{{- end }}
 
-" {{ .group }}
-{{- $previousGroup = .group }}
-{{- end }}
-set searchurls.{{ .name }} {{ template "search-url.tmpl" (dict "url" .url "instances" $.searchengines.instances "placeholder" "%s") }}
-{{- end }}
+" Search engines
+jsb tri.config.set("searchurls", {{ toJson $searchurls }})
 
 set searchengine {{ .searchengines.default }}
 
 " Quickmarks
-{{- range .searchengines.quickmarks }}
-quickmark {{ .key }} {{ template "search-url.tmpl" (dict "url" .url "instances" $.searchengines.instances "placeholder" "%s") }}
+{{- $quickmaps := dict -}}
+{{- range concat .searchengines.quickmarks .searchengines.tridactyl_quickmarks -}}
+{{- $url := .url -}}
+{{- range $name, $host := $instances -}}
+{{- $url = $url | replace (printf "{instance:%s}" $name) $host -}}
+{{- end -}}
+{{- $key := .key -}}
+{{- $_ := set $quickmaps (printf "go%s" $key) (printf "open %s" $url) -}}
+{{- $_ := set $quickmaps (printf "gn%s" $key) (printf "tabopen %s" $url) -}}
+{{- $_ := set $quickmaps (printf "gw%s" $key) (printf "winopen %s" $url) -}}
+{{- $_ := set $quickmaps (printf "gp%s" $key) (printf "winopen -private %s" $url) -}}
 {{- end }}
+jsb tri.config.set("nmaps", {{ toJson $quickmaps }})
 
 " vim:ft=tridactyl

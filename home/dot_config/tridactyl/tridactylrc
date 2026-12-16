@@ -22,22 +22,21 @@ set editorcmd emacsclient -nc "+%l:%c" "%f"
 " Search engines
 " ===========================================================================
 
-source ~/.config/tridactyl/searchengines
-
-" ===========================================================================
-" Quickmarks
-" ===========================================================================
-
-" About
-quickmark . about:config
-quickmark ? about:about
-quickmark A about:addons
-quickmark D about:downloads
-quickmark K about:keyboard
+source_quiet ~/.config/tridactyl/searchengines
 
 " ===========================================================================
 " Aliases
 " ===========================================================================
+
+" ===========================================================================
+" New tab
+" ===========================================================================
+
+" Keep Tridactyl's newtab override page blank; the autocmds replace it with
+" local HTML/CSS loaded through the native messenger.
+set newtab about:newtab
+autocmd DocStart /static/newtab[.]html$ js -r newtab.js
+autocmd DocLoad /static/newtab[.]html$ js -r newtab.js
 
 " ===========================================================================
 " Keybindings
@@ -71,6 +70,7 @@ bind T fillcmdline taball
 bind O fillcmdline tabopen
 bind gc current_url open
 bind gC current_url tabopen
+bind b fillcmdline bmarks
 
 " Scrolling step
 bind j scrollline 2.5
@@ -87,6 +87,8 @@ bind --mode=ex <C-n> ex.next_completion
 bind --mode=ex <C-p> ex.prev_completion
 bind --mode=ex <C-j> ex.next_completion
 bind --mode=ex <C-k> ex.prev_completion
+command delcomp js -r -d@ delete-completion.js@
+bind --mode=ex <C-d> ex.execute_ex_on_completion_args delcomp
 
 " Input
 bind --mode=input <C-n> focusinput -n
@@ -96,9 +98,7 @@ bind --mode=input <C-k> focusinput -N
 
 " Leader
 " Reload config
-bind \rc composite sanitise tridactylconfig; source ~/.config/tridactyl/tridactylrc
-
-fillcmdline_nofocus Config loaded
+bind \rc composite sanitise tridactylconfig; source_quiet ~/.config/tridactyl/tridactylrc
 
 " ===========================================================================
 " Modelines for Emacs and Vim
