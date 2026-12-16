@@ -83,6 +83,15 @@
   Show the target, title, and full content first. A request to "report a bug"
   authorizes drafting only, not publishing.
 
+# Missing dependencies
+
+- When a build or test needs tools that are not installed, name the missing
+  packages explicitly and run the package-manager install command so the
+  client shows an `ask` permission request. Wait for approval or rejection; do
+  not silently skip the build or runtime validation.
+- If the installation request is rejected, report that validation is blocked
+  instead of assuming consent.
+
 # GitHub
 
 - Use `gh-public` for GitHub commands that stay within public repositories:
