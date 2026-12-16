@@ -12,7 +12,7 @@ fi
 
 # ----------------------------Prompt--------------------------- #
 
-SUDO_PROMPT="$(tput setaf 3)[sudo]$(tput sgr0) password for $(tput setaf 10)%p$(tput sgr0): "
+SUDO_PROMPT=$'\e[33m[sudo]\e[0m password for \e[92m%p\e[0m: '
 export SUDO_PROMPT
 
 if [ -n "$FISH__BIND_MODE" ]; then

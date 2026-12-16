@@ -3,14 +3,10 @@
 user=$(whoami 2>/dev/null || echo "$USER")
 
 terminal_prompt() {
-	if command -v tput >/dev/null 2>&1; then
-		yellow=$(tput setaf 3)
-		green=$(tput setaf 10)
-		reset=$(tput sgr0)
-		prompt="${yellow}[askpass]${reset} password for ${green}${user}${reset}:"
-	else
-		prompt="[askpass] password for ${user}:"
-	fi
+	yellow=$(printf '\033[33m')
+	green=$(printf '\033[92m')
+	reset=$(printf '\033[0m')
+	prompt="${yellow}[askpass]${reset} password for ${green}${user}${reset}:"
 	exec systemd-ask-password --emoji no "$prompt" 2>&1
 }
 
