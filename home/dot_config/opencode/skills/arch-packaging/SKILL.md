@@ -102,14 +102,16 @@ namcap <pkgname>-<pkgver>-<pkgrel>-<arch>.pkg.tar.zst
 ```
 
 Build the package and smoke-test the built or installed executable; `makepkg`
-success and static metadata checks do not catch embedded build paths or
-missing native libraries. When a built binary loads bundled shared libraries
-or embeds paths at build time, hide the build-tree copy and run a minimal
-command such as `--version` to prove it does not depend on `$srcdir`. For
-SBCL/CFFI images, loading a foreign library during the build records its
-absolute build path in the dumped image; defer loading to runtime from the
-installed directory. Add a `check()` function when the package can detect the
-regression.
+success and static metadata checks do not catch embedded build paths, missing
+native libraries or missing runtime resources. When a built binary loads
+bundled shared libraries or looks up resources at build time, hide the
+build-tree copy and run a command that exercises that runtime path. `--version`
+may exit before a GUI frontend initializes or loads resources, so start the
+frontend headlessly (for example with a dummy video driver and a staged
+resource directory) or at least call the resource-loading path. For SBCL/CFFI
+images, loading a foreign library during the build records its absolute build
+path in the dumped image; defer loading to runtime from the installed directory.
+Add a `check()` function when the package can detect the regression.
 
 ## AUR publishing
 
