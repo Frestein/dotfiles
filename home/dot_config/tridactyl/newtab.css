@@ -1,0 +1,217 @@
+:root {
+	color-scheme: dark;
+	--qute-bg0-hard: #1d2021;
+	--qute-bg0: #282828;
+	--qute-bg1: #3c3836;
+	--qute-bg2: #504945;
+	--qute-bg3: #665c54;
+	--qute-fg0: #fbf1c7;
+	--qute-fg1: #ebdbb2;
+	--qute-fg2: #d5c4a1;
+	--qute-fg3: #bdae93;
+	--qute-fg4: #a89984;
+	--qute-gray: #928374;
+	--qute-blue: #83a598;
+	--qute-aqua: #8ec07c;
+	--qute-orange: #fe8019;
+	--qute-yellow: #fabd2f;
+	--qute-red: #fb4934;
+	--qute-purple: #d3869b;
+}
+
+html,
+body {
+	height: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	background: var(--qute-bg0-hard);
+	color: var(--qute-fg1);
+	font-family: "Maple Mono NF", "DejaVu Sans Mono", monospace;
+}
+
+#qute-newtab {
+	box-sizing: border-box;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 100%;
+	overflow: hidden;
+}
+
+.qute-newtab-center {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 24px;
+}
+
+.qute-newtab-mark {
+	display: grid;
+	width: 28px;
+	height: 28px;
+	margin-bottom: 46px;
+	place-items: center;
+	border: 1px solid var(--qute-gray);
+	background: var(--qute-bg0);
+}
+
+.qute-newtab-mark span {
+	width: 12px;
+	height: 12px;
+	background: var(--qute-blue);
+}
+
+#qute-newtab-form {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	width: min(700px, calc(100vw - 48px));
+	height: 50px;
+	padding: 0 14px 0 22px;
+	border: 1px solid var(--qute-gray);
+	border-left: 2px solid var(--qute-blue);
+	background: var(--qute-bg0);
+}
+
+#qute-newtab-form:focus-within {
+	border-color: var(--qute-blue);
+	outline: 1px solid var(--qute-blue);
+	outline-offset: -1px;
+}
+
+.qute-newtab-prompt {
+	margin-right: 12px;
+	color: var(--qute-blue);
+	font-size: 23px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+#qute-newtab-input {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: var(--qute-fg1);
+	font: inherit;
+	font-size: 14px;
+}
+
+#qute-newtab-input::placeholder {
+	color: var(--qute-fg4);
+	opacity: 1;
+}
+
+#qute-recently-closed {
+	width: min(760px, calc(100vw - 48px));
+	margin-top: 46px;
+}
+
+#qute-recently-closed h2 {
+	margin: 0 0 12px;
+	color: var(--qute-fg2);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 1.8px;
+	text-align: center;
+}
+
+#qute-recent-list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 10px;
+}
+
+.qute-recent-item {
+	display: inline-flex;
+	align-items: center;
+	max-width: 280px;
+	height: 34px;
+	padding: 0 10px;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--qute-fg2);
+	cursor: pointer;
+	font: inherit;
+	font-size: 12.5px;
+	text-align: left;
+}
+
+.qute-recent-item:first-child {
+	border-color: var(--qute-gray);
+	background: var(--qute-bg0);
+	color: var(--qute-fg0);
+}
+
+.qute-recent-item:hover,
+.qute-recent-item:focus-visible {
+	border-color: var(--qute-blue);
+	outline: none;
+	background: var(--qute-bg1);
+	color: var(--qute-fg0);
+}
+
+.qute-recent-item:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+
+.qute-recent-dot {
+	flex: 0 0 auto;
+	width: 8px;
+	height: 8px;
+	margin-right: 10px;
+	background: var(--qute-orange);
+}
+
+.qute-recent-item:nth-child(6n + 2) .qute-recent-dot {
+	background: var(--qute-blue);
+}
+
+.qute-recent-item:nth-child(6n + 3) .qute-recent-dot {
+	background: var(--qute-red);
+}
+
+.qute-recent-item:nth-child(6n + 4) .qute-recent-dot {
+	background: var(--qute-yellow);
+}
+
+.qute-recent-item:nth-child(6n + 5) .qute-recent-dot {
+	background: var(--qute-aqua);
+}
+
+.qute-recent-item:nth-child(6n + 6) .qute-recent-dot {
+	background: var(--qute-purple);
+}
+
+.qute-recent-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.qute-recent-time {
+	flex: 0 0 auto;
+	margin-left: 8px;
+	color: var(--qute-fg4);
+	font-size: 10px;
+}
+
+.qute-recent-item:hover .qute-recent-time,
+.qute-recent-item:focus-visible .qute-recent-time {
+	color: var(--qute-fg3);
+}
+
+#qute-recent-empty {
+	margin: 0;
+	color: var(--qute-fg4);
+	font-size: 12.5px;
+	text-align: center;
+}
