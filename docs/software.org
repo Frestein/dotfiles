@@ -116,5 +116,64 @@ Enabled by =firefox.theme= in
 =firefox.theme = false= removes AutoConfig and the theme files. Restart Firefox after
 changing the flag.
 
-Known limitation: ~Ctrl+L~ can focus the hidden URL bar and steal keys; use ~gc~ or ~:~
-to enter URLs.
+Known limitation: ~Ctrl+L~ can focus the hidden URL bar and steal keys; use ~gc~ or ~:~ to enter URLs.
+
+* Network stack
+
+Network interfaces are managed by =systemd-networkd=.
+
+DNS, routing and DPI bypass are separate layers:
+
+- =dnscrypt-proxy= - local DNS resolver;
+- =sing-box= - TUN routing; its DNS server points at =dnscrypt-proxy=;
+- =zapret= - DPI bypass.
+
+** dnscrypt-proxy
+
+Configuration is split between the public
+[[file:../home/dot_config/dnscrypt-proxy/base.toml][base.toml]] and private
+blocks in =encrypted_private.toml.asc=. The blocklist sources file is public;
+the allowlist, local block additions and private config are encrypted in the
+source state.
+
+=dnscryptctl= ([[file:../home/dot_local/bin/executable_dnscryptctl][executable_dnscryptctl]])
+works with the deployed plaintext files in =~/.config/dnscrypt-proxy=, renders
+=dnscrypt-proxy.toml=, validates it and installs the managed files to
+=/etc/dnscrypt-proxy=. Applying reloads an active service instead of
+restarting it. The package unit has no =ExecReload=; a small drop-in is
+installed from chezmoi by
+[[file:../home/.chezmoiscripts/linux/arch/run_onchange_after_25-dnscrypt-reload.sh.tmpl][run_onchange_after_25-dnscrypt-reload.sh.tmpl]].
+
+Edits made through the menu update the deployed target files; the chezmoi
+watcher re-encrypts them back into source state. Do not edit encrypted
+=*.asc= files directly.
+
+=check-links= caches link results under =$XDG_CACHE_HOME/dnscryptctl=:
+healthy links for 24 hours, links needing attention for 1 hour. Expired or
+problematic links are rechecked selectively. The generated report uses the
+configured pager only when it does not fit the terminal and prefers =bat=
+when available.
+
+** sing-box
+
+Routing rules live in =~/.config/sing-box/rules.txt=, stored encrypted as
+=encrypted_rules.txt.asc=; [[file:../home/dot_config/sing-box/base.json][base.json]]
+holds the public base configuration.
+
+=singboxctl= ([[file:../home/dot_local/bin/executable_singboxctl][executable_singboxctl]])
+edits the deployed rules file, renders the JSON config and installs it to
+=/etc/sing-box=. Applying skips unchanged active configurations, reloads an
+active service or starts an inactive one. Menu edits are re-encrypted by the
+chezmoi watcher. Rule outbounds are =tor= and =direct=; =View rules= lists
+existing rules with their actions.
+
+** zapret
+
+=zapret.service= performs DPI bypass and is installed and configured outside
+chezmoi; the =zapret-config= and =zapret-utils= aliases point at its installed
+helpers when present. Only the user hostlists in =~/zapret/hostlists= are
+managed from this repository; they are stored encrypted under
+[[file:../home/zapret/hostlists][home/zapret/hostlists]].
+
+The active bypass carries the session's own traffic, so use the =dpi-bypass=
+skill before restarting or reconfiguring it.

@@ -10,6 +10,13 @@ description: >-
 
 # DPI bypass troubleshooting
 
+## Machine stack
+
+On this machine, DNS is handled by `dnscrypt-proxy`, TUN routing by `sing-box`,
+and DPI bypass by `zapret.service`. The configuration and the user hostlists in
+`~/zapret/hostlists` are maintained separately; see `docs/software.org` in the
+chezmoi repository and the `chezmoi` skill before editing them.
+
 ## Diagnose by layer first
 
 - Separate DNS failure, IP blackhole, TCP timeout, TLS/SNI filtering and
