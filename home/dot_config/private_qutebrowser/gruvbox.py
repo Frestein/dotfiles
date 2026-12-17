@@ -18,12 +18,12 @@
 # https://github.com/qutebrowser/qutebrowser/blob/main/doc/help/configuring.asciidoc#avoiding-flake8-errors
 
 # pylint: disable=C0111
-from qutebrowser.config.config import ConfigContainer  # noqa: E402, F401
-from qutebrowser.config.configfiles import ConfigAPI  # noqa: E402, F401
+from qutebrowser.config.config import ConfigContainer
+from qutebrowser.config.configfiles import ConfigAPI
 
-# pylint: disable=C0111
-c: ConfigContainer = c  # noqa: F821 pylint: disable=E0602,C0103
-config: ConfigAPI = config  # noqa: F821 pylint: disable=E0602,C0103
+# pylint: disable=C0111,E0602,C0103
+c: ConfigContainer = c  # type: ignore  # noqa: F821, PLW0127
+config: ConfigAPI = config  # type: ignore  # noqa: F821, PLW0127
 
 ################################################################################
 # Variables
@@ -63,6 +63,10 @@ dark_aqua = "#689d6a"
 dark_gray = "#a89984"
 dark_orange = "#d65d0e"
 
+# Semantic colors outside the gruvbox palette.
+bg_selected = "#222222"
+hint_match = "#873600"
+
 ################################################################################
 # Completion
 ################################################################################
@@ -75,28 +79,28 @@ c.colors.completion.fg = [fg1, bright_aqua, bright_yellow]
 c.colors.completion.odd.bg = bg0
 
 # Background color of the completion widget for even rows.
-c.colors.completion.even.bg = c.colors.completion.odd.bg
+c.colors.completion.even.bg = bg0_soft
 
 # Foreground color of completion widget category headers.
 c.colors.completion.category.fg = bright_blue
 
 # Background color of the completion widget category headers.
-c.colors.completion.category.bg = bg1
+c.colors.completion.category.bg = bg0
 
 # Top border color of the completion widget category headers.
-c.colors.completion.category.border.top = c.colors.completion.category.bg
+c.colors.completion.category.border.top = bg1
 
 # Bottom border color of the completion widget category headers.
 c.colors.completion.category.border.bottom = c.colors.completion.category.bg
 
 # Foreground color of the selected completion item.
-c.colors.completion.item.selected.fg = fg0
+c.colors.completion.item.selected.fg = bright_green
 
 # Background color of the selected completion item.
-c.colors.completion.item.selected.bg = bg4
+c.colors.completion.item.selected.bg = bg_selected
 
 # Top border color of the selected completion item.
-c.colors.completion.item.selected.border.top = bg2
+c.colors.completion.item.selected.border.top = c.colors.completion.item.selected.bg
 
 # Bottom border color of the selected completion item.
 c.colors.completion.item.selected.border.bottom = (
@@ -110,32 +114,42 @@ c.colors.completion.item.selected.match.fg = bright_orange
 c.colors.completion.match.fg = c.colors.completion.item.selected.match.fg
 
 # Color of the scrollbar handle in the completion view.
-c.colors.completion.scrollbar.fg = c.colors.completion.item.selected.fg
+c.colors.completion.scrollbar.fg = fg4
 
 # Color of the scrollbar in the completion view.
-c.colors.completion.scrollbar.bg = c.colors.completion.category.bg
+c.colors.completion.scrollbar.bg = bg0
 
 ################################################################################
 # Context menu
 ################################################################################
 
 # Background color of disabled items in the context menu.
-c.colors.contextmenu.disabled.bg = bg3
+c.colors.contextmenu.disabled.bg = bg0
 
 # Foreground color of disabled items in the context menu.
-c.colors.contextmenu.disabled.fg = fg3
+c.colors.contextmenu.disabled.fg = bg4
 
 # Background color of the context menu. If set to null, the Qt default is used.
 c.colors.contextmenu.menu.bg = bg0
 
 # Foreground color of the context menu. If set to null, the Qt default is used.
-c.colors.contextmenu.menu.fg = fg2
+c.colors.contextmenu.menu.fg = fg3
 
 # Background color of the context menu’s selected item. If set to null, the Qt default is used.
-c.colors.contextmenu.selected.bg = bg2
+c.colors.contextmenu.selected.bg = bg_selected
 
 # Foreground color of the context menu’s selected item. If set to null, the Qt default is used.
-c.colors.contextmenu.selected.fg = c.colors.contextmenu.menu.fg
+c.colors.contextmenu.selected.fg = bright_blue
+
+################################################################################
+# Tooltip
+################################################################################
+
+# Background color of tooltips.
+c.colors.tooltip.bg = bg0
+
+# Foreground color of tooltips.
+c.colors.tooltip.fg = fg3
 
 ################################################################################
 # Downloads
@@ -145,42 +159,45 @@ c.colors.contextmenu.selected.fg = c.colors.contextmenu.menu.fg
 c.colors.downloads.bar.bg = bg0
 
 # Color gradient start for download text.
-c.colors.downloads.start.fg = bg0
+c.colors.downloads.start.fg = fg3
 
 # Color gradient start for download backgrounds.
-c.colors.downloads.start.bg = bright_blue
+c.colors.downloads.start.bg = bg0
 
 # Color gradient end for download text.
-c.colors.downloads.stop.fg = c.colors.downloads.start.fg
+c.colors.downloads.stop.fg = bright_green
 
 # Color gradient stop for download backgrounds.
-c.colors.downloads.stop.bg = bright_aqua
+c.colors.downloads.stop.bg = bg0
 
 # Foreground color for downloads with errors.
 c.colors.downloads.error.fg = bright_red
+
+# Background color for downloads with errors.
+c.colors.downloads.error.bg = bg0
 
 ################################################################################
 # Hints
 ################################################################################
 
 # Font color for hints.
-c.colors.hints.fg = bg0
+c.colors.hints.fg = bg0_hard
 
 # Background color for hints.
-c.colors.hints.bg = "rgba(250, 191, 47, 200)"  # bright_yellow
+c.colors.hints.bg = bright_yellow
 
 # Font color for the matched part of hints.
-c.colors.hints.match.fg = bg4
+c.colors.hints.match.fg = hint_match
 
 ################################################################################
 # Keyhint widget
 ################################################################################
 
 # Text color for the keyhint widget.
-c.colors.keyhint.fg = fg4
+c.colors.keyhint.fg = fg3
 
 # Highlight color for keys to complete the current keychain.
-c.colors.keyhint.suffix.fg = fg0
+c.colors.keyhint.suffix.fg = bright_blue
 
 # Background color of the keyhint widget.
 c.colors.keyhint.bg = bg0
@@ -190,81 +207,84 @@ c.colors.keyhint.bg = bg0
 ################################################################################
 
 # Foreground color of an error message.
-c.colors.messages.error.fg = bg0
+c.colors.messages.error.fg = bright_red
 
 # Background color of an error message.
-c.colors.messages.error.bg = bright_red
+c.colors.messages.error.bg = bg0
 
 # Border color of an error message.
-c.colors.messages.error.border = c.colors.messages.error.bg
+c.colors.messages.error.border = bright_red
 
 # Foreground color of a warning message.
-c.colors.messages.warning.fg = bg0
+c.colors.messages.warning.fg = bright_yellow
 
 # Background color of a warning message.
-c.colors.messages.warning.bg = bright_purple
+c.colors.messages.warning.bg = bg0
 
 # Border color of a warning message.
-c.colors.messages.warning.border = c.colors.messages.warning.bg
+c.colors.messages.warning.border = bright_yellow
 
 # Foreground color of an info message.
-c.colors.messages.info.fg = fg2
+c.colors.messages.info.fg = fg3
 
 # Background color of an info message.
 c.colors.messages.info.bg = bg0
 
 # Border color of an info message.
-c.colors.messages.info.border = c.colors.messages.info.bg
+c.colors.messages.info.border = bg1
 
 ################################################################################
 # Prompts
 ################################################################################
 
 # Foreground color for prompts.
-c.colors.prompts.fg = fg2
+c.colors.prompts.fg = fg3
 
 # Border used around UI elements in prompts.
 c.colors.prompts.border = f"1px solid {bg1}"
 
 # Background color for prompts.
-c.colors.prompts.bg = bg3
+c.colors.prompts.bg = bg0
 
 # Background color for the selected item in filename prompts.
-c.colors.prompts.selected.bg = bg2
+c.colors.prompts.selected.bg = bg_selected
+
+# Foreground color for the selected item in filename prompts.
+c.colors.prompts.selected.fg = bright_blue
 
 ################################################################################
 # Statusbar
 ################################################################################
 
 # Foreground color of the statusbar.
-c.colors.statusbar.normal.fg = fg2
+c.colors.statusbar.normal.fg = fg3
 
 # Background color of the statusbar.
-c.colors.statusbar.normal.bg = bg0
+c.colors.statusbar.normal.bg = bg_selected
 
 # Foreground color of the statusbar in insert mode.
-c.colors.statusbar.insert.fg = bg0
+c.colors.statusbar.insert.fg = bright_green
 
 # Background color of the statusbar in insert mode.
-c.colors.statusbar.insert.bg = dark_aqua
+c.colors.statusbar.insert.bg = bg_selected
 
 # Foreground color of the statusbar in passthrough mode.
-c.colors.statusbar.passthrough.fg = bg0
+c.colors.statusbar.passthrough.fg = bright_yellow
 
 # Background color of the statusbar in passthrough mode.
-c.colors.statusbar.passthrough.bg = dark_blue
+c.colors.statusbar.passthrough.bg = bg_selected
 
 # Foreground color of the statusbar in private browsing mode.
 c.colors.statusbar.private.fg = bright_purple
 
 # Background color of the statusbar in private browsing mode.
-c.colors.statusbar.private.bg = bg0
+c.colors.statusbar.private.bg = bg_selected
 
 # Foreground color of the statusbar in command mode.
-c.colors.statusbar.command.fg = fg3
+c.colors.statusbar.command.fg = c.colors.statusbar.normal.fg
 
 # Background color of the statusbar in command mode.
-c.colors.statusbar.command.bg = bg1
+c.colors.statusbar.command.bg = c.colors.statusbar.normal.bg
 
 # Foreground color of the statusbar in private browsing + command mode.
 c.colors.statusbar.command.private.fg = c.colors.statusbar.private.fg
@@ -273,16 +293,16 @@ c.colors.statusbar.command.private.fg = c.colors.statusbar.private.fg
 c.colors.statusbar.command.private.bg = c.colors.statusbar.command.bg
 
 # Foreground color of the statusbar in caret mode.
-c.colors.statusbar.caret.fg = bg0
+c.colors.statusbar.caret.fg = bright_blue
 
 # Background color of the statusbar in caret mode.
-c.colors.statusbar.caret.bg = dark_purple
+c.colors.statusbar.caret.bg = bg_selected
 
 # Foreground color of the statusbar in caret mode with a selection.
-c.colors.statusbar.caret.selection.fg = c.colors.statusbar.caret.fg
+c.colors.statusbar.caret.selection.fg = fg0
 
 # Background color of the statusbar in caret mode with a selection.
-c.colors.statusbar.caret.selection.bg = bright_purple
+c.colors.statusbar.caret.selection.bg = bg_selected
 
 # Background color of the progress bar.
 c.colors.statusbar.progress.bg = bright_blue
@@ -291,21 +311,21 @@ c.colors.statusbar.progress.bg = bright_blue
 c.colors.statusbar.url.fg = fg4
 
 # Foreground color of the URL in the statusbar on error.
-c.colors.statusbar.url.error.fg = dark_red
+c.colors.statusbar.url.error.fg = bright_red
 
 # Foreground color of the URL in the statusbar for hovered links.
-c.colors.statusbar.url.hover.fg = bright_orange
+c.colors.statusbar.url.hover.fg = bright_blue
 
 # Foreground color of the URL in the statusbar on successful load
 # (http).
-c.colors.statusbar.url.success.http.fg = bright_red
+c.colors.statusbar.url.success.http.fg = fg3
 
 # Foreground color of the URL in the statusbar on successful load
 # (https).
-c.colors.statusbar.url.success.https.fg = fg0
+c.colors.statusbar.url.success.https.fg = fg3
 
 # Foreground color of the URL in the statusbar when there's a warning.
-c.colors.statusbar.url.warn.fg = bright_purple
+c.colors.statusbar.url.warn.fg = bright_yellow
 
 ################################################################################
 # Tabs
@@ -317,56 +337,57 @@ c.colors.tabs.bar.bg = bg0
 # Color gradient start for the tab indicator.
 c.colors.tabs.indicator.start = bright_blue
 
-# Color gradient end for the tab indicator.
-c.colors.tabs.indicator.stop = bright_aqua
+# Color gradient end for the tab indicator. Used as a neutral separator
+# after loading.
+c.colors.tabs.indicator.stop = bg3
 
 # Color for the tab indicator on errors.
 c.colors.tabs.indicator.error = bright_red
 
 # Foreground color of unselected odd tabs.
-c.colors.tabs.odd.fg = fg2
+c.colors.tabs.odd.fg = fg3
 
 # Background color of unselected odd tabs.
-c.colors.tabs.odd.bg = bg2
+c.colors.tabs.odd.bg = bg0
 
 # Foreground color of unselected even tabs.
 c.colors.tabs.even.fg = c.colors.tabs.odd.fg
 
 # Background color of unselected even tabs.
-c.colors.tabs.even.bg = bg3
+c.colors.tabs.even.bg = bg0_soft
 
 # Foreground color of selected odd tabs.
-c.colors.tabs.selected.odd.fg = fg2
+c.colors.tabs.selected.odd.fg = bright_green
 
 # Background color of selected odd tabs.
-c.colors.tabs.selected.odd.bg = bg0
+c.colors.tabs.selected.odd.bg = bg_selected
 
 # Foreground color of selected even tabs.
 c.colors.tabs.selected.even.fg = c.colors.tabs.selected.odd.fg
 
 # Background color of selected even tabs.
-c.colors.tabs.selected.even.bg = bg0
+c.colors.tabs.selected.even.bg = bg_selected
 
 # Background color of pinned unselected even tabs.
-c.colors.tabs.pinned.even.bg = bright_green
+c.colors.tabs.pinned.even.bg = bg0_soft
 
 # Foreground color of pinned unselected even tabs.
-c.colors.tabs.pinned.even.fg = bg2
+c.colors.tabs.pinned.even.fg = bright_yellow
 
 # Background color of pinned unselected odd tabs.
-c.colors.tabs.pinned.odd.bg = bright_green
+c.colors.tabs.pinned.odd.bg = bg0
 
 # Foreground color of pinned unselected odd tabs.
 c.colors.tabs.pinned.odd.fg = c.colors.tabs.pinned.even.fg
 
 # Background color of pinned selected even tabs.
-c.colors.tabs.pinned.selected.even.bg = bg0
+c.colors.tabs.pinned.selected.even.bg = bg_selected
 
 # Foreground color of pinned selected even tabs.
 c.colors.tabs.pinned.selected.even.fg = c.colors.tabs.selected.odd.fg
 
 # Background color of pinned selected odd tabs.
-c.colors.tabs.pinned.selected.odd.bg = c.colors.tabs.pinned.selected.even.bg
+c.colors.tabs.pinned.selected.odd.bg = bg_selected
 
 # Foreground color of pinned selected odd tabs.
 c.colors.tabs.pinned.selected.odd.fg = c.colors.tabs.selected.odd.fg

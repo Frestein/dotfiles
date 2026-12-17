@@ -17,6 +17,23 @@
 import os
 import shlex
 
+from qutebrowser import app as qutebrowser_app
+from qutebrowser.completion import completiondelegate as qute_completiondelegate
+from qutebrowser.config import config as qute_config
+from qutebrowser.config.config import ConfigContainer
+from qutebrowser.config.configfiles import ConfigAPI
+from qutebrowser.mainwindow import mainwindow as qute_mainwindow
+from qutebrowser.mainwindow import prompt as qute_prompt_module
+from qutebrowser.qt.core import QEvent, QObject, QRect, QRectF, Qt
+from qutebrowser.qt.gui import (
+    QAbstractTextDocumentLayout,
+    QColor,
+    QIcon,
+    QPalette,
+)
+from qutebrowser.qt.widgets import QApplication, QMenu, QSizePolicy, QStyle, QTreeView
+from qutebrowser.utils import objreg
+
 # ===========================================================================
 # Avoiding errors
 # ===========================================================================
@@ -27,16 +44,389 @@ import shlex
 
 # Additional info:
 # https://github.com/qutebrowser/qutebrowser/blob/main/doc/help/configuring.asciidoc#avoiding-flake8-errors
-# pylint: disable=C0111
-from qutebrowser.config.config import ConfigContainer  # noqa: E402, F401
-from qutebrowser.config.configfiles import ConfigAPI  # noqa: E402, F401
+# pylint: disable=C0111,E0602,C0103
+c: ConfigContainer = c  # type: ignore  # noqa: F821, PLW0127
+config: ConfigAPI = config  # type: ignore  # noqa: F821, PLW0127
 
-# pylint: disable=C0111
-c: ConfigContainer = c  # noqa: F821 pylint: disable=E0602,C0103
-config: ConfigAPI = config  # noqa: F821 pylint: disable=E0602,C0103
+# ===========================================================================
+# Autoconfig
+# ===========================================================================
 
 # Load autoconfig first so this file takes precedence.
 config.load_autoconfig()
+
+# ===========================================================================
+# Theme
+# ===========================================================================
+
+config.source("gruvbox.py")
+
+# ===========================================================================
+# UI patches
+# ===========================================================================
+
+
+def _blend_color(foreground, background, alpha):
+    fg = QColor(foreground)
+    bg = QColor(background)
+    return QColor(
+        round(fg.red() * alpha + bg.red() * (1 - alpha)),
+        round(fg.green() * alpha + bg.green() * (1 - alpha)),
+        round(fg.blue() * alpha + bg.blue() * (1 - alpha)),
+    ).name()
+
+
+def _qss_border_color():
+    return qute_config.val.colors.completion.category.border.top
+
+
+def _scrollbar_qss():
+    colors = qute_config.val.colors
+    background = colors.prompts.bg
+    base = colors.completion.scrollbar.fg
+    thumb = _blend_color(base, background, 0.45)
+    thumb_hover = _blend_color(base, background, 0.62)
+    return f"""
+        QScrollBar:vertical {{
+            width: 6px;
+            background: transparent;
+            border: none;
+            margin: 0px;
+        }}
+        QScrollBar::handle:vertical {{
+            background: {thumb};
+            border: none;
+            border-radius: 0px;
+            min-height: 20px;
+        }}
+        QScrollBar::handle:vertical:hover {{
+            background: {thumb_hover};
+        }}
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+            height: 0px;
+            background: none;
+            border: none;
+        }}
+        QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{
+            background: transparent;
+        }}
+        QScrollBar:horizontal {{
+            height: 6px;
+            background: transparent;
+            border: none;
+            margin: 0px;
+        }}
+        QScrollBar::handle:horizontal {{
+            background: {thumb};
+            border: none;
+            border-radius: 0px;
+            min-width: 20px;
+        }}
+        QScrollBar::handle:horizontal:hover {{
+            background: {thumb_hover};
+        }}
+        QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{
+            width: 0px;
+            background: none;
+            border: none;
+        }}
+        QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{
+            background: transparent;
+        }}
+    """
+
+
+# Hide icons in Qt menus, and clear them from QMenu actions so Qt does not
+# reserve a left icon column.
+def _clear_menu_icons(menu):
+    for action in menu.actions():
+        submenu = action.menu()
+        if submenu is not None:
+            _clear_menu_icons(submenu)
+        if not action.icon().isNull():
+            action.setIcon(QIcon())
+
+
+def _menu_stylesheet():
+    colors = qute_config.val.colors.contextmenu
+    border = _qss_border_color()
+    return f"""
+        QMenu {{
+            background-color: {colors.menu.bg};
+            color: {colors.menu.fg};
+            border: 1px solid {border};
+            padding: 4px 0px;
+        }}
+        QMenu::item {{
+            padding: 4px 14px 4px 10px;
+            background-color: transparent;
+        }}
+        QMenu::item:selected {{
+            background-color: {colors.selected.bg};
+            color: {colors.selected.fg};
+        }}
+        QMenu::item:disabled {{
+            background-color: {colors.disabled.bg};
+            color: {colors.disabled.fg};
+        }}
+        QMenu::icon {{
+            width: 0px;
+        }}
+        QMenu::separator {{
+            height: 1px;
+            background: {border};
+            margin: 4px 8px;
+        }}
+    """
+
+
+class _MenuIconFilter(QObject):
+    def eventFilter(self, obj, event):
+        if isinstance(obj, QMenu) and event.type() in (
+            QEvent.Type.Polish,
+            QEvent.Type.Show,
+        ):
+            _clear_menu_icons(obj)
+            qss = _menu_stylesheet()
+            if obj.styleSheet() != qss:
+                obj.setStyleSheet(qss)
+        return False
+
+
+class _PromptTreeFilter(QObject):
+    ITEM_QSS = "QTreeView::item { padding: 0px; margin: 0px; border: 0px; }"
+    TREE_HEIGHT = 132
+
+    def eventFilter(self, obj, event):
+        if isinstance(obj, QTreeView) and event.type() in (
+            QEvent.Type.Polish,
+            QEvent.Type.Show,
+        ):
+            parent = obj.parentWidget()
+            in_prompt = False
+            while parent is not None:
+                if parent.objectName() == "PromptContainer":
+                    in_prompt = True
+                    break
+                parent = parent.parentWidget()
+            if not in_prompt:
+                return False
+            if obj.rootIsDecorated() or obj.indentation() != 0:
+                obj.setRootIsDecorated(False)
+                obj.setIndentation(0)
+            if obj.horizontalScrollBarPolicy() != Qt.ScrollBarPolicy.ScrollBarAlwaysOff:
+                obj.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            scrollbar_qss = _scrollbar_qss()
+            qss = self.ITEM_QSS + scrollbar_qss
+            if obj.styleSheet() != qss:
+                obj.setStyleSheet(qss)
+            for scrollbar in (
+                obj.verticalScrollBar(),
+                obj.horizontalScrollBar(),
+            ):
+                if scrollbar is not None and scrollbar.styleSheet() != scrollbar_qss:
+                    scrollbar.setStyleSheet(scrollbar_qss)
+            if obj.height() != self.TREE_HEIGHT:
+                obj.setFixedHeight(self.TREE_HEIGHT)
+        return False
+
+
+def _tooltip_stylesheet():
+    colors = qute_config.val.colors.tooltip
+    border = _qss_border_color()
+    rules = []
+    if colors.bg:
+        rules.append(f"background-color: {colors.bg};")
+    if colors.fg:
+        rules.append(f"color: {colors.fg};")
+    rules.append(f"border: 1px solid {border};")
+    rules.append("border-radius: 0px;")
+    rules.append("padding: 0px 2px;")
+    tooltip_rules = " ".join(rules)
+    return (
+        f"QToolTip {{ {tooltip_rules} }} "
+        f"QWidget#PromptContainer {{ border: 1px solid {border}; }}"
+    )
+
+
+class _TooltipFilter(QObject):
+    def eventFilter(self, obj, event):
+        if obj.metaObject().className() == "QTipLabel" and event.type() in (
+            QEvent.Type.Polish,
+            QEvent.Type.Show,
+        ):
+            colors = qute_config.val.colors.tooltip
+            border = _qss_border_color()
+            qss = (
+                "QLabel { "
+                f"background-color: {colors.bg}; "
+                f"color: {colors.fg}; "
+                f"border: 1px solid {border}; "
+                "border-radius: 0px; "
+                "padding: 0px 2px; "
+                "}"
+            )
+            if obj.styleSheet() != qss:
+                obj.setStyleSheet(qss)
+                obj.adjustSize()
+        return False
+
+
+def _configure_qapp(app):
+    app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, True)
+    app.setStyleSheet(_tooltip_stylesheet())
+    if getattr(qutebrowser_app, "_qute_menu_filter", None) is None:
+        menu_filter = _MenuIconFilter(app)
+        app.installEventFilter(menu_filter)
+        qutebrowser_app._qute_menu_filter = menu_filter  # type: ignore
+    old_prompt_filter = getattr(qutebrowser_app, "_qute_prompt_tree_filter", None)
+    if old_prompt_filter is not None:
+        app.removeEventFilter(old_prompt_filter)
+    prompt_tree_filter = _PromptTreeFilter(app)
+    app.installEventFilter(prompt_tree_filter)
+    qutebrowser_app._qute_prompt_tree_filter = prompt_tree_filter  # type: ignore
+    old_tooltip_filter = getattr(qutebrowser_app, "_qute_tooltip_filter", None)
+    if old_tooltip_filter is not None:
+        app.removeEventFilter(old_tooltip_filter)
+    tooltip_filter = _TooltipFilter(app)
+    app.installEventFilter(tooltip_filter)
+    qutebrowser_app._qute_tooltip_filter = tooltip_filter  # type: ignore
+
+
+if not getattr(qutebrowser_app.Application, "_qute_menu_configured", False):
+    _application_init = qutebrowser_app.Application.__init__
+
+    def _init_application(self, *args, **kwargs):
+        _application_init(self, *args, **kwargs)
+        _configure_qapp(self)
+
+    qutebrowser_app.Application.__init__ = _init_application
+    qutebrowser_app.Application._qute_menu_configured = True  # type: ignore
+
+_qapp = QApplication.instance()
+if _qapp is not None:
+    _configure_qapp(_qapp)
+
+# Prompt overlay: max width 660px, min width 560px for compact prompts,
+# centered both horizontally and vertically.
+_PROMPT_MAX_WIDTH = 660
+_PROMPT_MIN_WIDTH = 560
+
+_orig_update_overlay_geometry = getattr(
+    qute_mainwindow.MainWindow,
+    "_qute_original_update_overlay_geometry",
+    qute_mainwindow.MainWindow._update_overlay_geometry,
+)
+qute_mainwindow.MainWindow._qute_original_update_overlay_geometry = (  # type: ignore
+    _orig_update_overlay_geometry
+)
+
+
+def _update_overlay_geometry(self, widget, centered, padding):
+    if widget.objectName() == "PromptContainer" and widget.isVisible():
+        size_hint = widget.sizeHint()
+        if widget.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Expanding:
+            width = min(_PROMPT_MAX_WIDTH, self.width() - 2 * padding)
+        else:
+            width = min(
+                max(size_hint.width(), _PROMPT_MIN_WIDTH),
+                _PROMPT_MAX_WIDTH,
+                self.width() - 2 * padding,
+            )
+        height = size_hint.height()
+        if widget.hasHeightForWidth():
+            height_for_width = widget.heightForWidth(width)
+            if height_for_width > 0:
+                height = height_for_width
+        height = min(height, self.height() - 2 * padding)
+        left = (self.width() - width) // 2
+        top = (self.height() - height) // 2
+        top = max(padding, min(top, self.height() - padding - height))
+        rect = QRect(left, top, width, height)
+        if rect.isValid():
+            widget.setGeometry(rect)
+        return
+    _orig_update_overlay_geometry(self, widget, centered, padding)
+
+
+qute_mainwindow.MainWindow._update_overlay_geometry = _update_overlay_geometry
+
+# Move key hints to the bottom of filename/download prompts.
+_orig_filename_init_fileview = getattr(
+    qute_prompt_module.FilenamePrompt,
+    "_qute_original_init_fileview",
+    qute_prompt_module.FilenamePrompt._init_fileview,
+)
+qute_prompt_module.FilenamePrompt._qute_original_init_fileview = (  # type: ignore
+    _orig_filename_init_fileview
+)
+
+
+def _filename_init_fileview(self):
+    _orig_filename_init_fileview(self)
+    key_grid = getattr(self, "_key_grid", None)
+    if key_grid is None:
+        return
+    for i in range(self._vbox.count()):
+        item = self._vbox.itemAt(i)
+        if item is not None and item.layout() is key_grid:
+            taken = self._vbox.takeAt(i)
+            self._vbox.addItem(taken)
+            return
+
+
+qute_prompt_module.FilenamePrompt._init_fileview = _filename_init_fileview
+
+for _window in objreg.window_registry.values():
+    _prompt_container = getattr(_window, "_prompt_container", None)
+    if _prompt_container is None:
+        continue
+    old_slot = getattr(_prompt_container, "_qute_geometry_slot", None)
+    if old_slot is not None:
+        try:
+            _prompt_container.update_geometry.disconnect(old_slot)
+        except (TypeError, RuntimeError):
+            pass
+    slot = lambda w=_window: _update_overlay_geometry(w, w._prompt_container, True, 10)
+    _prompt_container.update_geometry.connect(slot)
+    _prompt_container._qute_geometry_slot = slot
+    if _prompt_container.isVisible():
+        _update_overlay_geometry(_window, _prompt_container, True, 10)
+
+
+# Keep column colors for selected completion rows; use the selected color for
+# the second column only.
+def _draw_completion_textdoc(self, rect, col):
+    assert self._painter is not None
+    assert self._doc is not None
+    assert self._opt is not None
+
+    clip = QRectF(0, 0, rect.width(), rect.height())
+    self._painter.save()
+
+    if self._opt.state & QStyle.StateFlag.State_Selected:
+        colors = qute_config.cache["colors.completion.fg"]
+        if col == 1:
+            color = qute_config.cache["colors.completion.item.selected.fg"]
+        else:
+            color = colors[col % len(colors)]
+    elif not self._opt.state & QStyle.StateFlag.State_Enabled:
+        color = qute_config.cache["colors.completion.category.fg"]
+    else:
+        colors = qute_config.cache["colors.completion.fg"]
+        color = colors[col % len(colors)]
+    self._painter.setPen(color)
+
+    ctx = QAbstractTextDocumentLayout.PaintContext()
+    ctx.palette.setColor(QPalette.ColorRole.Text, self._painter.pen().color())
+    if clip.isValid():
+        self._painter.setClipRect(clip)
+        ctx.clip = clip
+    self._doc.documentLayout().draw(self._painter, ctx)
+    self._painter.restore()
+
+
+qute_completiondelegate.CompletionItemDelegate._draw_textdoc = _draw_completion_textdoc
 
 # ---------------------------------------------------------------------------
 # Web-sites errors
@@ -107,6 +497,8 @@ c.content.blocking.adblock.lists = [
     "https://secure.fanboy.co.nz/fanboy-annoyance.txt",
 ]
 
+c.content.user_stylesheets = [str(config.configdir / "user.css")]
+
 # ===========================================================================
 # General settings
 # ===========================================================================
@@ -115,19 +507,28 @@ c.content.blocking.adblock.lists = [
 # UI / Behavior
 # ---------------------------------------------------------------------------
 
-config.source("gruvbox.py")
-
 c.tabs.background = True
+c.tabs.padding = {"top": 0, "bottom": 0, "left": 0, "right": 5}
+c.tabs.indicator.width = 1
+c.tabs.indicator.padding = {"top": 0, "bottom": 0, "left": 0, "right": 6}
+c.tabs.pinned.shrink = False
+c.tabs.title.format_pinned = "{audio}{index}: {current_title}"
+c.statusbar.show = "always"
+c.prompt.radius = 0
 
 c.completion.shrink = True
 c.completion.cmd_history_max_items = 10000
+c.completion.scrollbar.width = 6
+c.completion.scrollbar.padding = 0
 
 c.scrolling.smooth = True
 
 c.downloads.position = "bottom"
-c.downloads.location.prompt = False
 
 c.hints.radius = 0
+c.keyhint.radius = 0
+c.hints.border = f"2px solid {c.colors.hints.fg}"
+c.hints.padding = {"top": 1, "bottom": 1, "left": 4, "right": 4}
 c.hints.selectors["code"] = [
     # Selects all code tags whose direct parent is not a pre tag
     ":not(pre) > code",
