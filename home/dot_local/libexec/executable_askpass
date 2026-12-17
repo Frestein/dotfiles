@@ -11,7 +11,16 @@ terminal_prompt() {
 }
 
 graphical_prompt() {
-	exec fuzzel -d --prompt-only ' ' --placeholder 'Password' --password -P 0 -w 25
+	password=$(fuzzel -d --prompt-only ' ' --placeholder 'Password' --password -P 0 -w 25 2>/dev/null)
+	status=$?
+	if [ "$status" -eq 0 ]; then
+		printf '%s\n' "$password"
+	elif [ "$status" -eq 2 ]; then
+		return 1
+	else
+		# Fuzzel is single-instance; fall back if another prompt is open.
+		exec zenity --password --title='Authentication required'
+	fi
 }
 
 if [ -t 0 ]; then

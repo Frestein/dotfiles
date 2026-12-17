@@ -24,6 +24,7 @@ local popups = {
 	{ match = { title = "^(Please choose a folder)$" } },
 	{ match = { title = "^(Find file.*)$" } },
 	{ match = { title = "^(sing-box (config|diff))$" }, tags = { "float", "center", "three-quarters-size" } },
+	{ match = { title = "^(dnscryptctl (config|diff|links))$" }, tags = { "float", "center", "three-quarters-size" } },
 	{ match = { class = "^(firefox)$", title = "^(Save.*)$" } },
 	{ match = { class = "^(firefox)$", title = "^(Enter name of file.*)$" } },
 	{ match = { class = "^(firefox)$", title = "(^$)" } },
