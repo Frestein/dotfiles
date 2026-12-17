@@ -100,6 +100,16 @@ module shadows an official one with the same name.
 - Narrow tasks belong to the existing Emacs skills (`emacsclient`, `dired`,
   `open`, `highlight`, …); point to them instead of duplicating instructions.
 
+## Hooks
+
+- `run-hooks` calls each hook function with no arguments. A minor-mode command
+  called from a hook therefore receives `nil`, which in `define-minor-mode`
+  enables the mode from Lisp; it does not toggle it. Toggling is interactive
+  or requires an explicit `'toggle` argument. Enable global minor modes once
+  with `:config (some-mode 1)`, not from a major-mode hook.
+- `define-derived-mode` runs the parent mode hook as well as the child mode
+  hook when the child mode is entered.
+
 ## Clipboard
 
 - On PGTK/Wayland, `gui-get-selection` and `x-get-clipboard` can return nil
