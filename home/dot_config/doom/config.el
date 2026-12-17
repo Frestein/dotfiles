@@ -2280,6 +2280,19 @@ Use the current Doom theme palette, falling back to plain orange."
   ;; (setopt org-display-custom-times t)
   ;; (setopt org-timestamp-custom-formats '("%Y-%m-%d %a" . "%Y-%m-%d %a %I:%M %p"))
 
+  ;; Doom opens agenda buffers with `org-inhibit-startup' and restarts them
+  ;; with `org-inhibit-startup-visibility-stuff' when agenda already moved
+  ;; point, so startup folding does not hide the visited entry. That also
+  ;; leaves PROPERTIES/LOGBOOK drawers unfolded, so reapply startup visibility.
+  ;; Doom sets `org-startup-folded' to nil: this only hides drawers and blocks,
+  ;; while respecting per-file startup settings and VISIBILITY properties.
+  (defun fr/org-apply-startup-visibility ()
+    "Apply Org startup visibility after mode initialization and agenda restarts."
+    (when (eq major-mode 'org-mode)
+      (org-cycle-set-startup-visibility)))
+
+  (add-hook! org-mode #'fr/org-apply-startup-visibility)
+
   ;; QoL
   (defun fr/org-done-at-time (time)
     "Mark the current Org entry DONE at TIME."
