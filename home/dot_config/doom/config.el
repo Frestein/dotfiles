@@ -2185,11 +2185,27 @@ Use the current Doom theme palette, falling back to plain orange."
 (use-package! magit-todos
   :when (and (modulep! :tools magit)
              (modulep! :ui hl-todo))
-  :hook (magit-mode . magit-todos-mode)
+  :after magit
   :custom
   (magit-todos-ignored-keywords '("NOTE" "INFO" "MAYBE" "HACK" "TEMP"
                                   "KLUDGE" "DONT" "OKAY" "PROG" "THEM"
-                                  "NEXT" "DONE")))
+                                  "NEXT" "DONE"))
+  (magit-todos-exclude-globs '(".git/"
+                              "home/dot_config/doom/modules/*/*/README.org"))
+  :config
+  (magit-todos-mode 1)
+
+  (defun fr/magit-todos--disable-in-org-dir-h ()
+    "Disable magit-todos in Magit buffers for the org directory repository."
+    (let ((toplevel (magit-toplevel)))
+      (when (and toplevel
+                 (bound-and-true-p org-directory)
+                 (file-in-directory-p toplevel org-directory))
+        (setq-local magit-status-sections-hook
+                    (remove #'magit-todos--insert-todos
+                            magit-status-sections-hook)))))
+
+  (add-hook! 'magit-mode-hook #'fr/magit-todos--disable-in-org-dir-h))
 
 (setopt projectile-project-search-path '(("~/Projects/" . 2)))
 
