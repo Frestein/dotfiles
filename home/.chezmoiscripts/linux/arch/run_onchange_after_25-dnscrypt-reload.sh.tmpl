@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+{{ $dropin := joinPath .chezmoi.sourceDir "dot_config/dnscrypt-proxy/systemd/10-reload.conf" }}
+# Generated from {{ .chezmoi.sourceFile }} - do not edit directly.
+# Drop-in sha256: {{ include $dropin | sha256sum }}
+
+{{ if eq .chezmoi.osRelease.id "arch" }}
+set -euo pipefail
+
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+dropin_source="$config_home/dnscrypt-proxy/systemd/10-reload.conf"
+dropin_dir="/etc/systemd/system/dnscrypt-proxy.service.d"
+dropin_target="$dropin_dir/10-reload.conf"
+
+if [ ! -f "$dropin_source" ]; then
+	echo "Missing $dropin_source" >&2
+	exit 1
+fi
+
+if [ ! -f "$dropin_target" ] || ! cmp -s "$dropin_source" "$dropin_target"; then
+	echo "Installing dnscrypt-proxy reload drop-in..."
+	sudo install -d -m 0755 "$dropin_dir"
+	sudo install -m 0644 "$dropin_source" "$dropin_target"
+	sudo systemctl daemon-reload
+fi
+
+{{ else }}
+echo "This script is only for Arch based systems. Exiting..." >&2
+exit 1
+{{ end }}

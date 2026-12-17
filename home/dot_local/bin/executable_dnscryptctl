@@ -1,0 +1,1913 @@
+#!/usr/bin/env python3
+"""Render, validate and install the dnscrypt-proxy configuration."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlsplit
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python < 3.11
+    tomllib = None
+
+HOME = Path.home()
+SERVICE_NAME = "dnscrypt-proxy"
+DEFAULT_DEST = Path("/etc/dnscrypt-proxy")
+CONFIG_NAME = "dnscrypt-proxy.toml"
+BASE_NAME = "base.toml"
+PRIVATE_NAME = "private.toml"
+# User-managed files copied into /etc/dnscrypt-proxy. Package defaults such as
+# cloaking-rules.txt or blocked-ips.txt are intentionally left untouched.
+SUPPORT_FILES = (
+    "allowed-names.txt",
+    "domains-blocklist.conf",
+    "domains-blocklist-local-additions.txt",
+)
+PLACEHOLDER_RE = re.compile(r"^# @include-private:([A-Za-z0-9_-]+)@\s*$")
+BLOCK_START_RE = re.compile(r"^# @block:([A-Za-z0-9_-]+)@\s*$")
+BLOCK_END_TEMPLATE = "# @end:{name}@"
+LINK_CACHE_VERSION = 3
+LINK_CACHE_TTL = 24 * 60 * 60
+LINK_ERROR_CACHE_TTL = 60 * 60
+ANSI_GREEN = "\x1b[32m"
+ANSI_RED = "\x1b[31m"
+ANSI_YELLOW = "\x1b[33m"
+ANSI_AQUA = "\x1b[36m"
+ANSI_BOLD = "\x1b[1m"
+ANSI_DIM = "\x1b[2m"
+ANSI_RESET = "\x1b[0m"
+ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+@dataclass(frozen=True)
+class LinkEntry:
+    lineno: int
+    section: str
+    url: str
+    comment: str
+
+
+@dataclass(frozen=True)
+class LinkResult:
+    entry: LinkEntry
+    status: str
+    effective_url: str
+    error: str
+    duplicate: bool
+
+
+def config_home() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config").expanduser()
+
+
+def cache_home() -> Path:
+    return Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache").expanduser()
+
+
+def source_dir() -> Path:
+    override = os.environ.get("DNSCRYPTCTL_SOURCE")
+    if override:
+        return Path(override).expanduser()
+    return config_home() / "dnscrypt-proxy"
+
+
+def destination_dir() -> Path:
+    override = os.environ.get("DNSCRYPTCTL_DEST")
+    if override:
+        return Path(override).expanduser()
+    return DEFAULT_DEST
+
+
+def dnscrypt_binary() -> str:
+    return os.environ.get("DNSCRYPTCTL_BIN") or "dnscrypt-proxy"
+
+
+def systemctl_binary() -> str:
+    return os.environ.get("DNSCRYPTCTL_SYSTEMCTL") or "systemctl"
+
+
+def curl_binary() -> str:
+    return os.environ.get("DNSCRYPTCTL_CURL") or "curl"
+
+
+def parse_private_blocks(text: str) -> dict[str, str]:
+    lines = text.splitlines(keepends=True)
+    blocks: dict[str, str] = {}
+    index = 0
+    while index < len(lines):
+        match = BLOCK_START_RE.match(lines[index].rstrip("\r\n"))
+        if not match:
+            index += 1
+            continue
+        name = match.group(1)
+        if name in blocks:
+            raise ValueError(f"private.toml: duplicate block {name!r}")
+        end_marker = BLOCK_END_TEMPLATE.format(name=name)
+        index += 1
+        body: list[str] = []
+        while index < len(lines) and lines[index].rstrip("\r\n") != end_marker:
+            body.append(lines[index])
+            index += 1
+        if index >= len(lines):
+            raise ValueError(f"private.toml: missing {end_marker!r}")
+        blocks[name] = "".join(body)
+        index += 1
+    return blocks
+
+
+def render_config_text(base_text: str, private_text: str) -> str:
+    blocks = parse_private_blocks(private_text)
+    result: list[str] = []
+    for lineno, line in enumerate(base_text.splitlines(keepends=True), start=1):
+        match = PLACEHOLDER_RE.match(line.rstrip("\r\n"))
+        if not match:
+            result.append(line)
+            continue
+        name = match.group(1)
+        try:
+            result.append(blocks.pop(name))
+        except KeyError as error:
+            raise ValueError(
+                f"base.toml:{lineno}: missing private block {name!r}"
+            ) from error
+    if blocks:
+        names = ", ".join(sorted(blocks))
+        raise ValueError(f"private.toml: unused block(s): {names}")
+    rendered = "".join(result)
+    if tomllib is not None:
+        try:
+            tomllib.loads(rendered)
+        except tomllib.TOMLDecodeError as error:
+            raise ValueError(f"rendered config is not valid TOML: {error}") from error
+    return rendered
+
+
+def collect_files(source: Path | None = None) -> dict[str, bytes]:
+    source = source or source_dir()
+    base = (source / BASE_NAME).read_text(encoding="utf-8")
+    private = (source / PRIVATE_NAME).read_text(encoding="utf-8")
+    rendered = render_config_text(base, private)
+    files: dict[str, bytes] = {CONFIG_NAME: rendered.encode("utf-8")}
+    for name in SUPPORT_FILES:
+        path = source / name
+        if path.is_file():
+            files[name] = path.read_bytes()
+    if "allowed-names.txt" not in files:
+        raise ValueError(f"missing {source / 'allowed-names.txt'}")
+    return files
+
+
+def stdin_is_tty() -> bool:
+    try:
+        return sys.stdin.isatty()
+    except (AttributeError, OSError, ValueError):
+        return False
+
+
+def stdout_is_tty() -> bool:
+    try:
+        return sys.stdout.isatty()
+    except (AttributeError, OSError, ValueError):
+        return False
+
+
+def askpass_available() -> bool:
+    if os.environ.get("SUDO_ASKPASS"):
+        return True
+    askpass = HOME / ".local" / "libexec" / "askpass"
+    return askpass.is_file() and os.access(askpass, os.X_OK)
+
+
+def privileged(command: list[str]) -> list[str]:
+    if os.geteuid() == 0:
+        return command
+    if stdin_is_tty() or not askpass_available():
+        return ["sudo", *command]
+    return ["sudo", "-A", *command]
+
+
+def run_checked(
+    command: list[str], *, capture_output: bool = False
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command,
+        check=False,
+        text=True,
+        capture_output=capture_output,
+    )
+
+
+def check_config_text(text: str) -> None:
+    with tempfile.TemporaryDirectory(prefix="dnscryptctl-") as directory:
+        candidate = Path(directory) / CONFIG_NAME
+        candidate.write_text(text, encoding="utf-8")
+        result = run_checked(
+            [dnscrypt_binary(), "-check", "-config", str(candidate)],
+            capture_output=True,
+        )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise ValueError(f"dnscrypt-proxy check failed: {detail}")
+
+
+def validate_pattern_file(name: str, data: bytes) -> None:
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{name}: invalid UTF-8: {error}") from error
+    for lineno, raw in enumerate(text.splitlines(), start=1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if "\x00" in raw:
+            raise ValueError(f"{name}:{lineno}: NUL byte in pattern")
+        if stripped.startswith("regex:"):
+            regex = stripped[len("regex:") :].strip()
+            try:
+                re.compile(regex)
+            except re.error as error:
+                raise ValueError(f"{name}:{lineno}: invalid regex: {error}") from error
+
+
+def validate_support_files(files: dict[str, bytes]) -> None:
+    texts: dict[str, str] = {}
+    for name, data in files.items():
+        if name == CONFIG_NAME:
+            continue
+        try:
+            texts[name] = data.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError(f"{name}: invalid UTF-8: {error}") from error
+    for name in (
+        "allowed-names.txt",
+        "domains-blocklist-local-additions.txt",
+        "blocked-ips.txt",
+        "allowed-ips.txt",
+    ):
+        if name in files:
+            validate_pattern_file(name, files[name])
+    blocklist = texts.get("domains-blocklist.conf")
+    if blocklist is not None:
+        for lineno, raw in enumerate(blocklist.splitlines(), start=1):
+            stripped = raw.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            value = re.split(r"\s+#", stripped, maxsplit=1)[0].strip()
+            if value.startswith("file:"):
+                target = value[len("file:") :].strip()
+                if not target or target not in files:
+                    raise ValueError(
+                        f"domains-blocklist.conf:{lineno}: missing file {target!r}"
+                    )
+            elif value.startswith(("http://", "https://")):
+                parsed = urlsplit(value)
+                if not parsed.netloc:
+                    raise ValueError(
+                        f"domains-blocklist.conf:{lineno}: invalid URL {value!r}"
+                    )
+            else:
+                raise ValueError(
+                    f"domains-blocklist.conf:{lineno}: unsupported entry {value!r}"
+                )
+
+
+def check_source_files(files: dict[str, bytes]) -> None:
+    validate_support_files(files)
+    config_text = files[CONFIG_NAME].decode("utf-8")
+    with tempfile.TemporaryDirectory(prefix="dnscryptctl-") as directory:
+        root = Path(directory)
+        for name, data in files.items():
+            if name == CONFIG_NAME:
+                continue
+            staged = root / name
+            staged.write_bytes(data)
+            config_text = config_text.replace(
+                f"/etc/dnscrypt-proxy/{name}", str(staged)
+            )
+        check_config_text(config_text)
+
+
+def snapshot(target_dir: Path, names: list[str]) -> dict[str, bytes | None]:
+    snapshot_data: dict[str, bytes | None] = {}
+    for name in names:
+        target = target_dir / name
+        try:
+            snapshot_data[name] = target.read_bytes()
+        except OSError:
+            snapshot_data[name] = None
+    return snapshot_data
+
+
+def restore_files(target_dir: Path, previous: dict[str, bytes | None]) -> None:
+    failures: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="dnscryptctl-restore-") as directory:
+        root = Path(directory)
+        for name, content in previous.items():
+            target = target_dir / name
+            if content is None:
+                result = run_checked(
+                    privileged(["rm", "-f", str(target)]), capture_output=True
+                )
+            else:
+                candidate = root / name
+                candidate.write_bytes(content)
+                result = run_checked(
+                    privileged(["install", "-m", "0644", str(candidate), str(target)]),
+                    capture_output=True,
+                )
+            if result.returncode != 0:
+                detail = (result.stderr or result.stdout).strip()
+                failures.append(f"{target}: {detail}")
+    if failures:
+        raise ValueError("cannot restore files: " + "; ".join(failures))
+
+
+def service_is_active() -> bool:
+    return (
+        run_checked(
+            [systemctl_binary(), "is-active", "--quiet", SERVICE_NAME],
+            capture_output=True,
+        ).returncode
+        == 0
+    )
+
+
+def wait_for_active() -> bool:
+    for _ in range(10):
+        if service_is_active():
+            return True
+        time.sleep(0.3)
+    return False
+
+
+def apply_service(was_active: bool) -> None:
+    if was_active:
+        command = [systemctl_binary(), "reload", SERVICE_NAME]
+        action = "reload"
+    else:
+        command = [systemctl_binary(), "start", SERVICE_NAME]
+        action = "start"
+    result = run_checked(privileged(command), capture_output=True)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        hint = " (is ExecReload configured?)" if was_active else ""
+        raise ValueError(f"cannot {action} {SERVICE_NAME}{hint}: {detail}")
+    if not wait_for_active():
+        raise ValueError(f"{SERVICE_NAME} is not active after {action}")
+
+
+def restore_service(was_active: bool) -> None:
+    if not was_active:
+        return
+    result = run_checked(
+        privileged([systemctl_binary(), "reload", SERVICE_NAME]),
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        result = run_checked(
+            privileged([systemctl_binary(), "restart", SERVICE_NAME]),
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip()
+            raise ValueError(f"cannot restore {SERVICE_NAME}: {detail}")
+
+
+def install_files(
+    files: dict[str, bytes], destination: Path, *, reload_service: bool = True
+) -> None:
+    was_active = service_is_active() if reload_service else False
+    previous = snapshot(destination, list(files))
+    with tempfile.TemporaryDirectory(prefix="dnscryptctl-install-") as directory:
+        root = Path(directory)
+        staged: dict[str, Path] = {}
+        for name, content in files.items():
+            candidate = root / name
+            candidate.write_bytes(content)
+            staged[name] = candidate
+        result = run_checked(
+            privileged(["install", "-d", "-m", "0755", str(destination)]),
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip()
+            raise ValueError(f"cannot create {destination}: {detail}")
+        installed: list[str] = []
+        try:
+            for name, candidate in staged.items():
+                target = destination / name
+                result = run_checked(
+                    privileged(["install", "-m", "0644", str(candidate), str(target)]),
+                    capture_output=True,
+                )
+                if result.returncode != 0:
+                    detail = (result.stderr or result.stdout).strip()
+                    raise ValueError(f"cannot install {target}: {detail}")
+                installed.append(name)
+            result = run_checked(
+                [
+                    dnscrypt_binary(),
+                    "-check",
+                    "-config",
+                    str(destination / CONFIG_NAME),
+                ],
+                capture_output=True,
+            )
+            if result.returncode != 0:
+                detail = (result.stderr or result.stdout).strip()
+                raise ValueError(f"installed config failed check: {detail}")
+            if reload_service:
+                apply_service(was_active)
+        except BaseException as error:
+            rollback_errors: list[str] = []
+            try:
+                restore_files(destination, previous)
+            except (OSError, ValueError) as rollback_error:
+                rollback_errors.append(str(rollback_error))
+            if reload_service:
+                try:
+                    restore_service(was_active)
+                except (OSError, ValueError) as rollback_error:
+                    rollback_errors.append(str(rollback_error))
+            if rollback_errors:
+                raise ValueError(
+                    f"{error}; rollback failed: {'; '.join(rollback_errors)}"
+                ) from error
+            raise
+
+
+def all_applied(files: dict[str, bytes], destination: Path) -> bool:
+    for name, content in files.items():
+        try:
+            if (destination / name).read_bytes() != content:
+                return False
+        except OSError:
+            return False
+    return True
+
+
+def diff_command(
+    *, no_pager: bool, pager: str | None, is_tty: bool
+) -> tuple[list[str], dict[str, str] | None]:
+    command = ["git"]
+    env_override: dict[str, str] | None = None
+    if no_pager:
+        command.append("--no-pager")
+    elif pager is not None:
+        command.append("--paginate")
+        env_override = {"GIT_PAGER": pager}
+    elif is_tty:
+        command.append("--paginate")
+    else:
+        command.append("--no-pager")
+    command.extend(["diff", "--no-index", "--", "current", "generated"])
+    return command, env_override
+
+
+def show_diff(
+    files: dict[str, bytes],
+    destination: Path,
+    *,
+    no_pager: bool = False,
+    pager: str | None = None,
+) -> int:
+    changed: dict[str, tuple[bytes, bytes]] = {}
+    for name in sorted(files):
+        target = destination / name
+        try:
+            previous = target.read_bytes()
+        except OSError:
+            previous = b""
+        desired = files[name]
+        if previous != desired:
+            changed[name] = (previous, desired)
+    if not changed:
+        print("No changes.")
+        return 0
+    if no_pager and pager is not None:
+        raise ValueError("--no-pager and --pager are mutually exclusive")
+    command, env_override = diff_command(
+        no_pager=no_pager, pager=pager, is_tty=sys.stdout.isatty()
+    )
+    env = os.environ.copy()
+    if env_override:
+        env.update(env_override)
+    with tempfile.TemporaryDirectory(prefix="dnscryptctl-") as directory:
+        root = Path(directory)
+        current = root / "current"
+        generated = root / "generated"
+        current.mkdir()
+        generated.mkdir()
+        for name, (previous, desired) in changed.items():
+            (current / name).write_bytes(previous)
+            (generated / name).write_bytes(desired)
+        result = subprocess.run(command, cwd=root, env=env, check=False)
+    if result.returncode not in (0, 1, -13, 141):
+        raise ValueError(f"git diff failed with exit code {result.returncode}")
+    return 0
+
+
+def parse_blocklist(text: str) -> list[LinkEntry]:
+    entries: list[LinkEntry] = []
+    section = "General"
+    previous_was_divider = False
+    for lineno, raw_line in enumerate(text.splitlines(), start=1):
+        stripped = raw_line.strip()
+        if not stripped:
+            previous_was_divider = False
+            continue
+        if stripped.startswith("#"):
+            if previous_was_divider:
+                match = re.match(r"^#\s+(.+?)\s+#*\s*$", stripped)
+                if match:
+                    title = match.group(1).strip()
+                    if title and not title.startswith("-"):
+                        section = title
+            previous_was_divider = stripped.startswith("###")
+            continue
+        previous_was_divider = False
+        code, _, comment = stripped.partition("#")
+        value = code.strip()
+        if not value or value.startswith("file:"):
+            continue
+        if value.startswith(("http://", "https://")):
+            entries.append(
+                LinkEntry(
+                    lineno=lineno,
+                    section=section,
+                    url=value,
+                    comment=comment.strip(),
+                )
+            )
+    return entries
+
+
+def check_url(url: str, timeout: int = 20) -> tuple[str, str, str]:
+    base = [
+        curl_binary(),
+        "-L",
+        "-sS",
+        "--connect-timeout",
+        str(min(8, timeout)),
+        "--max-time",
+        str(timeout),
+        "-A",
+        "Mozilla/5.0",
+    ]
+
+    def run(extra: list[str]) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [*base, *extra, url],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    try:
+        result = run(
+            [
+                "--range",
+                "0-1023",
+                "-o",
+                "/dev/null",
+                "-w",
+                "%{http_code}\t%{url_effective}",
+            ]
+        )
+    except FileNotFoundError as error:
+        return "ERR", "", str(error)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        return "ERR", "", detail or f"curl exit {result.returncode}"
+    code, _, effective = result.stdout.partition("\t")
+    code = code.strip() or "000"
+    effective = effective.strip()
+    if code != "416":
+        return code, effective, ""
+    try:
+        head = run(
+            [
+                "--head",
+                "-o",
+                "/dev/null",
+                "-w",
+                "%{http_code}\t%{url_effective}",
+            ]
+        )
+    except FileNotFoundError as error:
+        return "ERR", "", str(error)
+    if head.returncode == 0:
+        head_code, _, head_effective = head.stdout.partition("\t")
+        head_code = head_code.strip() or "000"
+        if head_code.startswith(("2", "3")) or head_code not in (
+            "000",
+            "405",
+            "501",
+        ):
+            return head_code, head_effective.strip(), ""
+    return code, effective, ""
+
+
+def collect_link_results(
+    entries: list[LinkEntry],
+    jobs: int = 8,
+    timeout: int = 20,
+    cached: list[LinkResult | None] | None = None,
+) -> list[LinkResult]:
+    if cached is not None and len(cached) != len(entries):
+        raise ValueError("cached results do not match entries")
+    counts: dict[str, int] = {}
+    for entry in entries:
+        counts[entry.url] = counts.get(entry.url, 0) + 1
+    check_indices = [
+        index
+        for index in range(len(entries))
+        if cached is None or cached[index] is None
+    ]
+    checked: dict[int, tuple[str, str, str]] = {}
+    if check_indices:
+        with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+            values = list(
+                pool.map(
+                    lambda index: check_url(entries[index].url, timeout),
+                    check_indices,
+                )
+            )
+        checked = dict(zip(check_indices, values))
+    results: list[LinkResult] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(entries):
+        duplicate = counts[entry.url] > 1 and entry.url in seen
+        seen.add(entry.url)
+        existing = cached[index] if cached is not None else None
+        if existing is not None:
+            results.append(
+                LinkResult(
+                    entry=entry,
+                    status=existing.status,
+                    effective_url=existing.effective_url,
+                    error=existing.error,
+                    duplicate=duplicate,
+                )
+            )
+            continue
+        code, effective, error = checked[index]
+        if error:
+            status = "ERR"
+        elif code.startswith("2"):
+            status = "OK"
+        elif code.startswith("3"):
+            status = "REDIRECT"
+        else:
+            status = code
+        results.append(
+            LinkResult(
+                entry=entry,
+                status=status,
+                effective_url=effective,
+                error=error,
+                duplicate=duplicate,
+            )
+        )
+    return results
+
+
+def result_needs_attention(result: LinkResult) -> bool:
+    return (
+        result.status != "OK"
+        or result.effective_url not in ("", result.entry.url)
+        or "WARN" in result.entry.comment.upper()
+    )
+
+
+def cached_result_fresh(result: LinkResult, checked_at: float, now: float) -> bool:
+    age = now - checked_at
+    if age < 0:
+        return False
+    ttl = LINK_ERROR_CACHE_TTL if result_needs_attention(result) else LINK_CACHE_TTL
+    return age <= ttl
+
+
+def link_cache_path(source: Path) -> Path:
+    resolved = str(source.resolve())
+    digest = hashlib.sha256(resolved.encode("utf-8")).hexdigest()[:16]
+    return cache_home() / "dnscryptctl" / f"check-links-{digest}.json"
+
+
+def load_link_cache(
+    cache_path: Path,
+    entries: list[LinkEntry],
+    source_hash: str,
+    *,
+    timeout: int,
+) -> list[tuple[LinkResult, float]] | None:
+    try:
+        payload = json.loads(cache_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if payload.get("version") != LINK_CACHE_VERSION:
+        return None
+    if payload.get("source_hash") != source_hash:
+        return None
+    if payload.get("timeout") != timeout:
+        return None
+    raw_results = payload.get("results")
+    if not isinstance(raw_results, list) or len(raw_results) != len(entries):
+        return None
+    results: list[tuple[LinkResult, float]] = []
+    for entry, raw in zip(entries, raw_results):
+        if not isinstance(raw, dict):
+            return None
+        status = raw.get("status")
+        effective_url = raw.get("effective_url")
+        error = raw.get("error")
+        duplicate = raw.get("duplicate")
+        checked_at = raw.get("checked_at")
+        if (
+            not isinstance(status, str)
+            or not isinstance(effective_url, str)
+            or not isinstance(error, str)
+            or not isinstance(duplicate, bool)
+            or isinstance(checked_at, bool)
+            or not isinstance(checked_at, (int, float))
+        ):
+            return None
+        results.append(
+            (
+                LinkResult(
+                    entry=entry,
+                    status=status,
+                    effective_url=effective_url,
+                    error=error,
+                    duplicate=duplicate,
+                ),
+                float(checked_at),
+            )
+        )
+    return results
+
+
+def save_link_cache(
+    cache_path: Path,
+    source_hash: str,
+    results: list[LinkResult],
+    *,
+    timeout: int,
+    checked_at: list[float],
+) -> None:
+    if len(checked_at) != len(results):
+        raise ValueError("cache timestamps do not match results")
+    payload = {
+        "version": LINK_CACHE_VERSION,
+        "source_hash": source_hash,
+        "timeout": timeout,
+        "results": [
+            {
+                "status": result.status,
+                "effective_url": result.effective_url,
+                "error": result.error,
+                "duplicate": result.duplicate,
+                "checked_at": checked_at[index],
+            }
+            for index, result in enumerate(results)
+        ],
+    }
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{cache_path.name}.", dir=cache_path.parent
+    )
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, ensure_ascii=False, separators=(",", ":"))
+            stream.write("\n")
+        os.replace(temporary, cache_path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def format_age(seconds: float) -> str:
+    total = max(0, int(seconds))
+    if total < 60:
+        return f"{total}s"
+    minutes = total // 60
+    if minutes < 60:
+        return f"{minutes}m"
+    hours = minutes // 60
+    if hours < 48:
+        return f"{hours}h"
+    return f"{hours // 24}d"
+
+
+def link_color_enabled(mode: str) -> bool:
+    if mode == "always":
+        return True
+    if mode == "never":
+        return False
+    if "NO_COLOR" in os.environ:
+        return False
+    return stdout_is_tty()
+
+
+def display_line_count(report: str, columns: int) -> int:
+    width = max(1, columns)
+    total = 0
+    for line in report.splitlines():
+        visible = ANSI_ESCAPE_RE.sub("", line).expandtabs(8)
+        if not visible:
+            total += 1
+            continue
+        total += max(1, (len(visible) + width - 1) // width)
+    return total
+
+
+def output_should_page(text: str) -> bool:
+    try:
+        size = shutil.get_terminal_size(fallback=(80, 24))
+    except (OSError, ValueError):
+        return False
+    return display_line_count(text, size.columns) > max(1, size.lines - 1)
+
+
+def link_report_should_page(report: str) -> bool:
+    return output_should_page(report)
+
+
+def write_paged(
+    text: str,
+    *,
+    no_pager: bool = False,
+    pager: str | None = None,
+    bat_language: str | None = None,
+    bat_file_name: str | None = None,
+) -> None:
+    if no_pager:
+        sys.stdout.write(text)
+        return
+    if pager is not None:
+        command = shlex.split(pager)
+        if not command:
+            raise ValueError("pager command is empty")
+        try:
+            subprocess.run(command, input=text, text=True, check=False)
+        except BrokenPipeError:
+            pass
+        return
+    if not stdout_is_tty() or not output_should_page(text):
+        sys.stdout.write(text)
+        return
+    less = shutil.which("less")
+    bat = (
+        shutil.which("bat")
+        if bat_language is not None and bat_file_name is not None
+        else None
+    )
+    if bat is not None:
+        command = [
+            bat,
+            f"--language={bat_language}",
+            f"--file-name={bat_file_name}",
+            "--style=numbers,header",
+            "--wrap=never",
+        ]
+        if less is not None:
+            command.extend(["--paging=always", "--pager", "less -RS -+F"])
+        else:
+            command.append("--paging=never")
+    elif less is not None:
+        command = [less, "-R", "-+F"]
+    else:
+        sys.stdout.write(text)
+        return
+    try:
+        subprocess.run(
+            command,
+            input=text,
+            text=True,
+            check=False,
+        )
+    except BrokenPipeError:
+        pass
+
+
+def style_link_text(value: str, code: str, enabled: bool) -> str:
+    if not enabled:
+        return value
+    return f"{code}{value}{ANSI_RESET}"
+
+
+def colorize_link_status(status: str, enabled: bool, width: int = 0) -> str:
+    text = f"{status:<{width}}" if width else status
+    if status == "OK":
+        return style_link_text(text, ANSI_GREEN, enabled)
+    if status == "REDIRECT":
+        return style_link_text(text, ANSI_YELLOW, enabled)
+    return style_link_text(text, ANSI_RED, enabled)
+
+
+def command_check_links(args: argparse.Namespace) -> int:
+    path = (
+        Path(args.file).expanduser()
+        if args.file
+        else source_dir() / "domains-blocklist.conf"
+    )
+    raw = path.read_bytes()
+    entries = parse_blocklist(raw.decode("utf-8"))
+    if not entries:
+        print(f"No links found in {path}.")
+        return 0
+    source_hash = hashlib.sha256(raw).hexdigest()
+    cache_path = link_cache_path(path)
+    now = time.time()
+    no_cache = getattr(args, "no_cache", None)
+    cached_entries = (
+        None
+        if no_cache == "all"
+        else load_link_cache(
+            cache_path,
+            entries,
+            source_hash,
+            timeout=args.timeout,
+        )
+    )
+    if cached_entries is not None:
+        cached_results: list[LinkResult | None] = []
+        checked_times: list[float] = []
+        recheck_count = 0
+        for result, checked_at in cached_entries:
+            fresh = cached_result_fresh(result, checked_at, now)
+            if no_cache == "errors" and result_needs_attention(result):
+                fresh = False
+            if fresh:
+                cached_results.append(result)
+                checked_times.append(checked_at)
+            else:
+                cached_results.append(None)
+                checked_times.append(now)
+                recheck_count += 1
+        if recheck_count == 0:
+            results = [result for result, _ in cached_entries]
+            oldest = min(checked_at for _, checked_at in cached_entries)
+            cache_state = f"hit (checked {format_age(now - oldest)} ago)"
+        else:
+            results = collect_link_results(
+                entries,
+                jobs=args.jobs,
+                timeout=args.timeout,
+                cached=cached_results,
+            )
+            try:
+                save_link_cache(
+                    cache_path,
+                    source_hash,
+                    results,
+                    timeout=args.timeout,
+                    checked_at=checked_times,
+                )
+            except OSError:
+                pass
+            cache_state = f"refreshed ({recheck_count} rechecked)"
+    else:
+        results = collect_link_results(entries, jobs=args.jobs, timeout=args.timeout)
+        try:
+            save_link_cache(
+                cache_path,
+                source_hash,
+                results,
+                timeout=args.timeout,
+                checked_at=[now] * len(results),
+            )
+        except OSError:
+            pass
+        cache_state = "refreshed"
+    counts: dict[str, int] = {}
+    for entry in entries:
+        counts[entry.url] = counts.get(entry.url, 0) + 1
+    duplicates = {url: count for url, count in counts.items() if count > 1}
+    problems = [result for result in results if result_needs_attention(result)]
+    color = link_color_enabled(args.color)
+    bold = lambda value: style_link_text(value, ANSI_BOLD, color)
+    dim = lambda value: style_link_text(value, ANSI_DIM, color)
+    aqua = lambda value: style_link_text(value, ANSI_AQUA, color)
+    try:
+        columns = shutil.get_terminal_size(fallback=(80, 24)).columns
+    except (OSError, ValueError):
+        columns = 80
+    divider = "─" * max(20, columns - 1)
+    attention_value = style_link_text(
+        str(len(problems)), ANSI_RED, color and bool(problems)
+    )
+    report_lines = [
+        bold(f"Link report for {path}"),
+        dim(divider),
+        f"{dim('Cache:')} {cache_state}",
+        f"{dim('Links:')} {len(results)}",
+        f"{dim('Duplicates:')} {len(duplicates)}",
+        f"{dim('Needs attention:')} {attention_value}",
+    ]
+    if duplicates:
+        report_lines.append("")
+        report_lines.append(bold("Duplicates:"))
+        for result in results:
+            if result.entry.url in duplicates and not result.duplicate:
+                lines = [
+                    str(item.entry.lineno)
+                    for item in results
+                    if item.entry.url == result.entry.url
+                ]
+                report_lines.append(f"{result.entry.url} (lines {', '.join(lines)})")
+    report_lines.append(dim(divider))
+    lineno_width = max(len(str(result.entry.lineno)) for result in results)
+    status_width = max(len(result.status) for result in results)
+    current_section = None
+    for result in results:
+        if result.entry.section != current_section:
+            if current_section is not None:
+                report_lines.append("")
+            current_section = result.entry.section
+            report_lines.append(aqua(f"[{current_section}]"))
+        extra = []
+        if result.status == "OK" and result.effective_url not in (
+            "",
+            result.entry.url,
+        ):
+            extra.append(f"-> {result.effective_url}")
+        if result.error:
+            extra.append(style_link_text(result.error, ANSI_RED, color))
+        if result.duplicate:
+            extra.append("duplicate")
+        if "WARN" in result.entry.comment.upper():
+            extra.append("warning: " + result.entry.comment)
+        suffix = (" " + " ".join(extra)) if extra else ""
+        report_lines.append(
+            f"{dim(f'{result.entry.lineno:>{lineno_width}}')}  "
+            f"{colorize_link_status(result.status, color, status_width)}  "
+            f"{result.entry.url}{suffix}"
+        )
+    report = "\n".join(report_lines) + "\n"
+    write_paged(
+        report,
+        no_pager=getattr(args, "no_pager", False),
+        pager=getattr(args, "pager", None),
+    )
+    return 0
+
+
+def command_render(args: argparse.Namespace) -> int:
+    files = collect_files()
+    text = files[CONFIG_NAME].decode("utf-8")
+    write_paged(
+        text,
+        no_pager=getattr(args, "no_pager", False),
+        pager=getattr(args, "pager", None),
+        bat_language="toml",
+        bat_file_name=CONFIG_NAME,
+    )
+    return 0
+
+
+def command_check(_args: argparse.Namespace) -> int:
+    files = collect_files()
+    check_source_files(files)
+    print("Configuration OK.")
+    return 0
+
+
+def command_diff(args: argparse.Namespace) -> int:
+    files = collect_files()
+    return show_diff(files, destination_dir(), no_pager=args.no_pager, pager=args.pager)
+
+
+def apply_changes(*, no_restart: bool = False) -> str:
+    files = collect_files()
+    destination = destination_dir()
+    if all_applied(files, destination):
+        if not no_restart and not service_is_active():
+            apply_service(was_active=False)
+            return f"Started {SERVICE_NAME}."
+        return f"Already up to date: {destination}."
+    check_source_files(files)
+    install_files(files, destination, reload_service=not no_restart)
+    return f"Installed {destination / CONFIG_NAME}."
+
+
+def command_apply(args: argparse.Namespace) -> int:
+    files = collect_files()
+    destination = destination_dir()
+    if args.dry_run:
+        check_source_files(files)
+        return show_diff(files, destination, no_pager=args.no_pager, pager=args.pager)
+    print(apply_changes(no_restart=args.no_restart))
+    return 0
+
+
+class MenuClosed(Exception):
+    """The user closed the fuzzel menu."""
+
+
+def sentence_case(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def notify(
+    summary: str,
+    body: str = "",
+    urgency: str = "normal",
+    timeout: int = 4000,
+) -> None:
+    if shutil.which("notify-send") is None:
+        return
+    command = [
+        "notify-send",
+        "-a",
+        "dnscrypt-proxy",
+        "-u",
+        urgency,
+        "-t",
+        str(timeout),
+        "-h",
+        "string:x-dunst-stack-tag:dnscrypt-proxy",
+        summary,
+    ]
+    if body:
+        command.append(body)
+    subprocess.run(
+        command,
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def fuzzel_select(
+    items: list[str], *, prompt: str, placeholder: str = "Search..."
+) -> str:
+    result = subprocess.run(
+        [
+            "fuzzel",
+            "--dmenu",
+            "--minimal-lines",
+            "--no-sort",
+            "--only-match",
+            "--prompt",
+            prompt,
+            "--placeholder",
+            placeholder,
+        ],
+        input="\n".join(items) + "\n",
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise MenuClosed
+    selection = result.stdout.rstrip("\n")
+    if not selection:
+        raise MenuClosed
+    return selection
+
+
+def fuzzel_input(*, prompt: str, placeholder: str) -> str | None:
+    result = subprocess.run(
+        [
+            "fuzzel",
+            "--dmenu",
+            "--prompt-only",
+            prompt,
+            "--placeholder",
+            placeholder,
+            "--width",
+            "60",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    value = result.stdout.rstrip("\n")
+    return value or None
+
+
+def terminal_command_prefixes() -> list[list[str]]:
+    prefixes: list[list[str]] = []
+    seen: set[tuple[str, ...]] = set()
+    terminal_env = os.environ.get("TERMINAL")
+    if terminal_env:
+        try:
+            parts = shlex.split(terminal_env)
+        except ValueError:
+            parts = []
+        if parts:
+            prefixes.append(parts)
+            seen.add(tuple(parts))
+    for name in ("footclient", "foot"):
+        path = shutil.which(name)
+        if path is None:
+            continue
+        parts = [path]
+        if tuple(parts) in seen:
+            continue
+        prefixes.append(parts)
+        seen.add(tuple(parts))
+    return prefixes
+
+
+def open_terminal(title: str, command: list[str]) -> bool:
+    for prefix in terminal_command_prefixes():
+        result = subprocess.run(
+            [*prefix, "-T", title, *command],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if result.returncode == 0:
+            return True
+    notify("dnscrypt-proxy", "Cannot open terminal", "critical")
+    return False
+
+
+def menu_show_diff() -> None:
+    try:
+        files = collect_files()
+    except (OSError, TypeError, ValueError) as error:
+        notify(
+            "dnscrypt-proxy diff failed",
+            sentence_case(str(error)),
+            "critical",
+            6000,
+        )
+        return
+    if all_applied(files, destination_dir()):
+        notify("dnscrypt-proxy", "No changes", "low", 3000)
+        return
+    script = str(Path(__file__).resolve())
+    open_terminal(
+        "dnscryptctl diff",
+        ["env", "DELTA_PAGER=less -R -+F", script, "diff"],
+    )
+
+
+def menu_view_config() -> None:
+    script = str(Path(__file__).resolve())
+    if shutil.which("bat") is not None:
+        viewer = (
+            '"$1" render | bat --language=toml '
+            "--file-name=dnscrypt-proxy.toml --style=numbers,header "
+            '--wrap=never --paging=always --pager "less -RS -+F"'
+        )
+    else:
+        viewer = '"$1" render | less -RS -+F'
+    open_terminal(
+        "dnscryptctl config",
+        ["sh", "-c", viewer, "dnscryptctl", script],
+    )
+
+
+def menu_check_links() -> None:
+    script = str(Path(__file__).resolve())
+    open_terminal(
+        "dnscryptctl links",
+        [
+            "sh",
+            "-c",
+            '"$1" check-links --color=always | less -R -+F',
+            "dnscryptctl",
+            script,
+        ],
+    )
+
+
+def menu_apply() -> bool:
+    try:
+        message = apply_changes()
+    except (OSError, TypeError, ValueError) as error:
+        notify(
+            "dnscrypt-proxy apply failed", sentence_case(str(error)), "critical", 6000
+        )
+        return False
+    notify("dnscrypt-proxy", sentence_case(message))
+    return True
+
+
+def offer_apply() -> str:
+    try:
+        choice = fuzzel_select(
+            ["Apply now", "Back"],
+            prompt="dnscrypt-proxy ",
+            placeholder="Apply changes?",
+        )
+    except MenuClosed:
+        notify("dnscrypt-proxy", "Files changed, config not applied", "low", 3000)
+        return "back"
+    if choice == "Apply now":
+        return "exit" if menu_apply() else "back"
+    notify("dnscrypt-proxy", "Files changed, config not applied", "low", 3000)
+    return "back"
+
+
+def source_file(name: str) -> Path:
+    return source_dir() / name
+
+
+def read_source_text(name: str) -> str:
+    try:
+        return source_file(name).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+
+
+def write_source_text(name: str, text: str) -> None:
+    path = source_file(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", dir=path.parent
+    )
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(text)
+        os.chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def normalize_pattern_entry(raw: str) -> str:
+    value = raw.strip()
+    if not value or "\n" in value or "\r" in value:
+        raise ValueError("empty or multiline pattern")
+    if "://" in value:
+        parsed = urlsplit(value)
+        if not parsed.hostname:
+            raise ValueError(f"cannot extract hostname from {raw!r}")
+        value = parsed.hostname
+    if not value.startswith("regex:"):
+        value = value.lower()
+    validate_pattern_file("<entry>", (value + "\n").encode("utf-8"))
+    return value
+
+
+def pattern_entries(text: str) -> list[str]:
+    entries: list[str] = []
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        entries.append(stripped)
+    return entries
+
+
+SCOPE_ORDER = ("exact", "suffix", "subdomains")
+SCOPE_LABELS = {
+    "exact": "Only domain",
+    "suffix": "Domain and subdomains",
+    "subdomains": "Subdomains only",
+}
+
+
+def parse_pattern_scope(value: str) -> tuple[str, str]:
+    if value.startswith("regex:"):
+        raise ValueError("cannot change scope for regex entries")
+    if value.startswith("*."):
+        base = value[2:]
+        if not base or any(char in base for char in "*?["):
+            raise ValueError(f"cannot change scope for {value!r}")
+        return "subdomains", base
+    if value.startswith("="):
+        base = value[1:]
+        if not base or any(char in base for char in "*?["):
+            raise ValueError(f"cannot change scope for {value!r}")
+        return "exact", base
+    if any(char in value for char in "*?["):
+        raise ValueError(f"cannot change scope for {value!r}")
+    return "suffix", value
+
+
+def format_scope_pattern(scope: str, domain: str) -> str:
+    if scope == "exact":
+        return "=" + domain
+    if scope == "suffix":
+        return domain
+    if scope == "subdomains":
+        return "*." + domain
+    raise ValueError(f"unknown scope {scope!r}")
+
+
+def pattern_scope_options(value: str) -> list[tuple[str, str]]:
+    current_scope, domain = parse_pattern_scope(value)
+    options: list[tuple[str, str]] = []
+    for scope in SCOPE_ORDER:
+        if scope == current_scope:
+            continue
+        pattern = format_scope_pattern(scope, domain)
+        options.append((f"{SCOPE_LABELS[scope]}: {pattern}", pattern))
+    return options
+
+
+def replace_pattern_entry(name: str, old_value: str, new_value: str) -> str:
+    text = read_source_text(name)
+    if new_value in pattern_entries(text):
+        raise ValueError(f"{new_value} already present")
+    lines = text.splitlines(keepends=True)
+    for index, raw in enumerate(lines):
+        if raw.strip() == old_value:
+            if raw.endswith("\r\n"):
+                ending = "\r\n"
+            elif raw.endswith("\n"):
+                ending = "\n"
+            else:
+                ending = ""
+            lines[index] = new_value + ending
+            write_source_text(name, "".join(lines))
+            return new_value
+    raise ValueError(f"entry {old_value!r} not found")
+
+
+def add_pattern_entry(name: str, value: str) -> bool:
+    text = read_source_text(name)
+    if value in pattern_entries(text):
+        return False
+    if text and not text.endswith("\n"):
+        text += "\n"
+    write_source_text(name, text + value + "\n")
+    return True
+
+
+def remove_pattern_entry(name: str, value: str) -> bool:
+    lines = read_source_text(name).splitlines(keepends=True)
+    for index, raw in enumerate(lines):
+        if raw.strip() == value:
+            del lines[index]
+            write_source_text(name, "".join(lines))
+            return True
+    return False
+
+
+def menu_add_pattern(name: str, *, prompt: str, placeholder: str) -> str:
+    raw = fuzzel_input(prompt=prompt, placeholder=placeholder)
+    if raw is None:
+        return "back"
+    try:
+        value = normalize_pattern_entry(raw)
+    except ValueError as error:
+        notify(
+            "dnscrypt-proxy invalid entry", sentence_case(str(error)), "critical", 6000
+        )
+        return "back"
+    if not add_pattern_entry(name, value):
+        notify("dnscrypt-proxy", "Entry already present", "low", 3000)
+        return "back"
+    return offer_apply()
+
+
+def menu_change_pattern_scope(name: str, *, prompt: str, placeholder: str) -> str:
+    entries = pattern_entries(read_source_text(name))
+    if not entries:
+        notify("dnscrypt-proxy", "No entries", "low", 3000)
+        return "back"
+    try:
+        selection = fuzzel_select(entries, prompt=prompt, placeholder=placeholder)
+    except MenuClosed:
+        return "back"
+    try:
+        options = pattern_scope_options(selection)
+    except ValueError as error:
+        notify(
+            "dnscrypt-proxy edit failed", sentence_case(str(error)), "critical", 6000
+        )
+        return "back"
+    labels = [label for label, _ in options]
+    try:
+        choice = fuzzel_select(
+            labels,
+            prompt=prompt,
+            placeholder="Select new scope",
+        )
+    except MenuClosed:
+        return "back"
+    new_value = next((value for label, value in options if label == choice), None)
+    if new_value is None:
+        return "back"
+    try:
+        replace_pattern_entry(name, selection, new_value)
+    except ValueError as error:
+        notify(
+            "dnscrypt-proxy edit failed", sentence_case(str(error)), "critical", 6000
+        )
+        return "back"
+    return offer_apply()
+
+
+def menu_edit_pattern(name: str, *, prompt: str, add_placeholder: str) -> str:
+    try:
+        action = fuzzel_select(
+            ["Add entry", "Delete entry", "Change scope"],
+            prompt=prompt,
+            placeholder="Choose action",
+        )
+    except MenuClosed:
+        return "back"
+    if action == "Add entry":
+        return menu_add_pattern(name, prompt=prompt, placeholder=add_placeholder)
+    if action == "Delete entry":
+        return menu_remove_pattern(
+            name, prompt=prompt, placeholder="Select entry to remove"
+        )
+    if action == "Change scope":
+        return menu_change_pattern_scope(
+            name, prompt=prompt, placeholder="Select entry to change scope"
+        )
+    return "back"
+
+
+def menu_remove_pattern(name: str, *, prompt: str, placeholder: str) -> str:
+    entries = pattern_entries(read_source_text(name))
+    if not entries:
+        notify("dnscrypt-proxy", "No entries", "low", 3000)
+        return "back"
+    try:
+        selection = fuzzel_select(entries, prompt=prompt, placeholder=placeholder)
+    except MenuClosed:
+        return "back"
+    remove_pattern_entry(name, selection)
+    return offer_apply()
+
+
+def blocklist_section_ranges(lines: list[str]) -> list[tuple[str, int, int, int]]:
+    ranges: list[tuple[str, int, int, int]] = []
+    index = 0
+    while index < len(lines):
+        if (
+            lines[index].startswith("###")
+            and index + 2 < len(lines)
+            and lines[index + 2].startswith("###")
+            and lines[index + 1].startswith("#")
+        ):
+            title = lines[index + 1].strip("#").strip()
+            body_start = index + 3
+            next_index = body_start
+            while next_index < len(lines):
+                if (
+                    lines[next_index].startswith("###")
+                    and next_index + 2 < len(lines)
+                    and lines[next_index + 2].startswith("###")
+                    and lines[next_index + 1].startswith("#")
+                ):
+                    break
+                next_index += 1
+            ranges.append((title, index, body_start, next_index))
+            index = next_index
+            continue
+        index += 1
+    return ranges
+
+
+def blocklist_section_titles(text: str) -> list[str]:
+    titles = []
+    for title, _, _, _ in blocklist_section_ranges(text.splitlines()):
+        if title != "Local Additions":
+            titles.append(title)
+    return titles
+
+
+def update_blocklist_source(
+    text: str,
+    title: str,
+    *,
+    add: tuple[str, str] | None = None,
+    remove_url: str | None = None,
+) -> str:
+    lines = text.splitlines()
+    ranges = blocklist_section_ranges(lines)
+    target = next((item for item in ranges if item[0] == title), None)
+    if target is None:
+        raise ValueError(f"unknown blocklist section {title!r}")
+    _, _, body_start, body_end = target
+    other: list[str] = []
+    entries: dict[str, str] = {}
+    for raw in lines[body_start:body_end]:
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("#"):
+            other.append(raw.rstrip())
+            continue
+        code, _, comment = stripped.partition("#")
+        url = code.strip()
+        if url.startswith(("http://", "https://")):
+            entries[url] = comment.strip()
+        else:
+            other.append(raw.rstrip())
+    if remove_url is not None:
+        entries.pop(remove_url, None)
+    if add is not None:
+        entries[add[0]] = add[1]
+    new_body = [""]
+    if other:
+        new_body.extend(other)
+        new_body.append("")
+    for url in sorted(entries, key=str.lower):
+        comment = entries[url]
+        new_body.append(url + (f" # {comment}" if comment else ""))
+    new_body.append("")
+    lines[body_start:body_end] = new_body
+    return "\n".join(lines) + "\n"
+
+
+def menu_add_blocklist_source() -> str:
+    text = read_source_text("domains-blocklist.conf")
+    sections = blocklist_section_titles(text)
+    try:
+        section = fuzzel_select(
+            sections,
+            prompt="dnscrypt-proxy section ",
+            placeholder="Choose section",
+        )
+    except MenuClosed:
+        return "back"
+    raw_url = fuzzel_input(
+        prompt="dnscrypt-proxy URL ", placeholder="https://example.org/list.txt"
+    )
+    if raw_url is None:
+        return "back"
+    url = raw_url.strip()
+    try:
+        parsed = urlsplit(url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError(f"invalid URL {url!r}")
+        if any(entry.url == url for entry in parse_blocklist(text)):
+            notify("dnscrypt-proxy", "Source already present", "low", 3000)
+            return "back"
+    except ValueError as error:
+        notify(
+            "dnscrypt-proxy invalid URL", sentence_case(str(error)), "critical", 6000
+        )
+        return "back"
+    raw_comment = fuzzel_input(
+        prompt="dnscrypt-proxy comment ", placeholder="[Source] Purpose"
+    )
+    comment = (
+        raw_comment.strip()
+        if raw_comment and raw_comment.strip()
+        else f"[{parsed.hostname}] blocklist"
+    )
+    write_source_text(
+        "domains-blocklist.conf",
+        update_blocklist_source(text, section, add=(url, comment)),
+    )
+    return offer_apply()
+
+
+def menu_remove_blocklist_source() -> str:
+    text = read_source_text("domains-blocklist.conf")
+    sections = blocklist_section_titles(text)
+    try:
+        section = fuzzel_select(
+            sections,
+            prompt="dnscrypt-proxy section ",
+            placeholder="Choose section",
+        )
+    except MenuClosed:
+        return "back"
+    urls = [entry.url for entry in parse_blocklist(text) if entry.section == section]
+    if not urls:
+        notify("dnscrypt-proxy", "No sources in section", "low", 3000)
+        return "back"
+    try:
+        selection = fuzzel_select(
+            urls,
+            prompt="dnscrypt-proxy source ",
+            placeholder="Search sources",
+        )
+    except MenuClosed:
+        return "back"
+    write_source_text(
+        "domains-blocklist.conf",
+        update_blocklist_source(text, section, remove_url=selection),
+    )
+    return offer_apply()
+
+
+def menu_edit_blocklist_sources() -> str:
+    try:
+        action = fuzzel_select(
+            ["Add source", "Delete source"],
+            prompt="dnscrypt-proxy blocklist ",
+            placeholder="Choose action",
+        )
+    except MenuClosed:
+        return "back"
+    if action == "Add source":
+        return menu_add_blocklist_source()
+    if action == "Delete source":
+        return menu_remove_blocklist_source()
+    return "back"
+
+
+def command_menu(_args: argparse.Namespace) -> int:
+    if shutil.which("fuzzel") is None:
+        raise ValueError("fuzzel not found")
+    askpass = HOME / ".local" / "libexec" / "askpass"
+    if askpass.is_file() and os.access(askpass, os.X_OK):
+        os.environ.setdefault("SUDO_ASKPASS", str(askpass))
+    try:
+        while True:
+            try:
+                choice = fuzzel_select(
+                    [
+                        "Edit allowlist",
+                        "Edit local block",
+                        "Edit blocklist sources",
+                        "Show diff",
+                        "Check links",
+                        "Apply changes",
+                        "View config",
+                    ],
+                    prompt="dnscrypt-proxy ",
+                    placeholder="Choose action",
+                )
+            except MenuClosed:
+                return 0
+            if choice == "Edit allowlist":
+                result = menu_edit_pattern(
+                    "allowed-names.txt",
+                    prompt="dnscrypt-proxy allowlist ",
+                    add_placeholder="domain, *.domain or regex:",
+                )
+            elif choice == "Edit local block":
+                result = menu_edit_pattern(
+                    "domains-blocklist-local-additions.txt",
+                    prompt="dnscrypt-proxy block ",
+                    add_placeholder="domain or wildcard pattern",
+                )
+            elif choice == "Edit blocklist sources":
+                result = menu_edit_blocklist_sources()
+            elif choice == "Show diff":
+                menu_show_diff()
+                continue
+            elif choice == "Apply changes":
+                if menu_apply():
+                    return 0
+                continue
+            elif choice == "Check links":
+                menu_check_links()
+                continue
+            elif choice == "View config":
+                menu_view_config()
+                continue
+            else:
+                return 0
+            if result == "exit":
+                return 0
+    except MenuClosed:
+        return 0
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        for action in self._actions:
+            if action.dest == "help":
+                action.help = "Show this help message and exit"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = ArgumentParser(
+        prog="dnscryptctl",
+        description="Manage dnscrypt-proxy source configuration and install it.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    render_parser = subparsers.add_parser("render", help="Print rendered config")
+    render_pager = render_parser.add_mutually_exclusive_group()
+    render_pager.add_argument(
+        "--no-pager",
+        action="store_true",
+        help="Do not open the output in a pager",
+    )
+    render_pager.add_argument(
+        "--pager",
+        metavar="COMMAND",
+        help="Use COMMAND as the pager (for example bat or less)",
+    )
+    render_parser.set_defaults(func=command_render)
+
+    check_parser = subparsers.add_parser("check", help="Validate rendered config")
+    check_parser.set_defaults(func=command_check)
+
+    diff_parser = subparsers.add_parser(
+        "diff", help="Show changes against /etc/dnscrypt-proxy"
+    )
+    diff_pager = diff_parser.add_mutually_exclusive_group()
+    diff_pager.add_argument(
+        "--no-pager",
+        action="store_true",
+        help="Do not pipe the diff through a pager",
+    )
+    diff_pager.add_argument(
+        "--pager",
+        metavar="COMMAND",
+        help="Use COMMAND as the diff pager (for example cat or delta)",
+    )
+    diff_parser.set_defaults(func=command_diff)
+
+    apply_parser = subparsers.add_parser(
+        "apply", help="Validate, install and reload dnscrypt-proxy"
+    )
+    apply_parser.add_argument(
+        "--dry-run", action="store_true", help="Show diff without installing"
+    )
+    apply_parser.add_argument(
+        "--no-restart",
+        action="store_true",
+        help="Install without reloading or starting dnscrypt-proxy",
+    )
+    apply_pager = apply_parser.add_mutually_exclusive_group()
+    apply_pager.add_argument(
+        "--no-pager",
+        action="store_true",
+        help="Do not pipe the dry-run diff through a pager",
+    )
+    apply_pager.add_argument(
+        "--pager",
+        metavar="COMMAND",
+        help="Use COMMAND as the diff pager (for example cat or delta)",
+    )
+    apply_parser.set_defaults(func=command_apply)
+
+    links_parser = subparsers.add_parser(
+        "check-links", help="Check URLs in domains-blocklist.conf"
+    )
+    links_parser.add_argument("file", nargs="?", help="Path to domains-blocklist.conf")
+    links_parser.add_argument(
+        "--jobs", type=int, default=8, help="Parallel link checks"
+    )
+    links_parser.add_argument(
+        "--timeout", type=int, default=20, help="Timeout per link in seconds"
+    )
+    links_parser.add_argument(
+        "--no-cache",
+        nargs="?",
+        const="all",
+        choices=("all", "errors"),
+        help="Ignore cached results and recheck all URLs or only error links",
+    )
+    links_pager = links_parser.add_mutually_exclusive_group()
+    links_pager.add_argument(
+        "--no-pager",
+        action="store_true",
+        help="Do not open the report in a pager",
+    )
+    links_pager.add_argument(
+        "--pager",
+        metavar="COMMAND",
+        help="Use COMMAND as the report pager (for example less or bat)",
+    )
+    links_parser.add_argument(
+        "--color",
+        choices=("auto", "always", "never"),
+        default="auto",
+        help="Colorize OK/ERR statuses (default: auto)",
+    )
+    links_parser.set_defaults(func=command_check_links)
+
+    menu_parser = subparsers.add_parser(
+        "menu", help="Manage allowlist and blocklist sources interactively"
+    )
+    menu_parser.set_defaults(func=command_menu)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except (OSError, ValueError, TypeError) as error:
+        print(f"dnscryptctl: error: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
