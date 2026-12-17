@@ -17,6 +17,7 @@ the layout and the content blocker data flow.
 
 - `~/.config/qutebrowser/config.py`
 - `~/.config/qutebrowser/gruvbox.py`
+- `~/.config/qutebrowser/user.css`
 - `~/.config/qutebrowser/searchengines.py` (generated)
 - `~/.config/qutebrowser/greasemonkey/<name>.user.js` (or externals)
 - `~/.config/qutebrowser/userscripts/<name>`
@@ -65,7 +66,14 @@ Do not edit generated files. Change their sources instead: the
   `config.unbind(".")` precedes it. Keep both halves in sync.
 - Reload from the browser with `:config-source`, `:greasemonkey-reload`
   and `:adblock-update`. The content blocker picker has its own binding
-  chain in the config.
+  chain in the config. Options removed from the config persist across
+  restarts; use `:config-source --clear` to reset them. Prompt geometry and
+  tree changes apply to newly opened prompts.
+- Theme colors live in `gruvbox.py`; Qt-side QSS and monkeypatches for menus,
+  tooltips, prompts and the completion delegate live in `config.py` under
+  `UI patches` and depend on qutebrowser 3.7.0 internals. Keep them idempotent
+  across `:config-source`. The page scrollbar styles in `user.css` must keep
+  their thumb alphas in sync with `_scrollbar_qss()` in `config.py`.
 
 ## Search engines and quickmarks
 
