@@ -23,6 +23,7 @@ scopes = [
   "cups",
   "discord",
   "dmenu",
+  "dnscrypt-proxy",
   "emacs",
   "enchant",
   "fastfetch",
