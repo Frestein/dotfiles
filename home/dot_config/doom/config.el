@@ -2877,6 +2877,26 @@ PRIORITY may be one of the characters ?A, ?B, or ?C."
   (advice-add #'org-capture-finalize :after (fr/ignore-args #'org-agenda-redo-all))
   (advice-add #'org-agenda-redo :around #'doom-shut-up-a)
 
+  ;; Agenda lines store markers into agenda file buffers. Killing those
+  ;; buffers (e.g. `kill-current-buffer') leaves dead markers, which makes
+  ;; `org-agenda-goto' fail with (wrong-type-argument number-or-marker-p nil).
+  ;; Rebuild the agenda lazily when a command tries to use a dead marker.
+  (defun fr/org-agenda--stale-marker-p ()
+    "Return non-nil if the agenda entry at point has a dead marker."
+    (let ((marker (org-get-at-bol 'org-marker)))
+      (and (markerp marker)
+           (null (marker-buffer marker)))))
+
+  (defun fr/org-agenda-refresh-stale-marker-a (fn &rest args)
+    "Refresh stale agenda markers before calling FN with ARGS."
+    (when (and (derived-mode-p 'org-agenda-mode)
+               (fr/org-agenda--stale-marker-p))
+      (org-agenda-redo))
+    (apply fn args))
+
+  (dolist (cmd '(org-agenda-goto org-agenda-switch-to))
+    (advice-add cmd :around #'fr/org-agenda-refresh-stale-marker-a))
+
   (dolist (hook '(org-after-tags-change-hook
                   org-after-refile-insert-hook
                   org-after-todo-state-change-hook
