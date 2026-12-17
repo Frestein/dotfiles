@@ -189,3 +189,10 @@ managed from this repository; they are stored encrypted under
 
 The active bypass carries the session's own traffic, so use the =dpi-bypass=
 skill before restarting or reconfiguring it.
+
+* Steam
+
+- =xorg-fonts-misc= is a temporary workaround for the Steam updater/bootstrap
+  window showing tofu instead of non-Latin text under Wayland. That window
+  uses X11 core fonts rather than fontconfig. Remove the package once Steam
+  supports rendering the updater properly.
