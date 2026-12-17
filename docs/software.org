@@ -28,9 +28,21 @@ global =hyprland= skill.
 
 - ~config.py~ - Main configuration and keybindings.
 - ~gruvbox.py~ - Color scheme.
+- ~user.css~ - Page scrollbar styling.
 - ~greasemonkey/~ - Greasemonkey userscripts injected into pages.
 - ~userscripts/~ - Non-Greasemonkey userscripts spawned by qutebrowser.
 - External userscripts are declared in [[file:externals.org][externals.org]].
+
+** Theme
+
+- ~gruvbox.py~ holds the gruvbox palette and qutebrowser color options.
+- ~config.py~ adds Qt-side QSS and monkeypatches for UI elements without
+  qutebrowser config options (menus, tooltips, prompts, completion delegate).
+  They target qutebrowser 3.7.0 internals and are guarded to stay idempotent
+  when the config is sourced again.
+- ~user.css~ is loaded through =content.user_stylesheets= and styles the page
+  scrollbar. Its thumb alphas mirror the scrollbar blend in ~config.py~; keep
+  them in sync.
 
 ** Advanced Content Blocker
 
