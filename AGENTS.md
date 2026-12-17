@@ -98,6 +98,8 @@ add both attributes so forges track the Org file instead of the output.
 ## Project-specific notes
 
 - Hyprland config details are in `docs/software.org`.
+- DNS, routing and DPI bypass configuration is documented in
+  `docs/software.org`.
 
 ## Sensitive files and access boundaries
 

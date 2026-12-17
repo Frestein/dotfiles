@@ -25,7 +25,10 @@ description: >-
 3. Never read target files containing secrets or local state:
    - decrypted results of `encrypted_*` sources
      (`~/.config/qutebrowser/quickmarks`, `~/.config/qutebrowser/web_exclude.txt`,
-     `~/.config/YouTube Music/config.json`);
+     `~/.config/YouTube Music/config.json`, `~/.config/dnscrypt-proxy/private.toml`,
+     `~/.config/dnscrypt-proxy/allowed-names.txt`,
+     `~/.config/dnscrypt-proxy/domains-blocklist-local-additions.txt`,
+     `~/.config/sing-box/rules.txt`, `~/zapret/hostlists/*.txt`);
    - rendered results of templates calling `gopass` or other secret backends
      (`~/.config/authinfo`, `~/.config/nvchecker/keyfile.toml`,
      `~/.config/msmtp/config`);
