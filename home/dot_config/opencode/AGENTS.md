@@ -10,6 +10,15 @@
   text. Never leave the answer only in internal reasoning/thinking: the
   user does not see it and the turn looks interrupted after tool calls.
 
+# Execution style
+
+- For non-trivial tasks, state a short plan and start with the smallest useful
+  first step instead of planning the entire task up front.
+- Work in small, verifiable steps. After each completed step, report a brief
+  status and the next step so progress is visible and resumable.
+- Do not spend a long silent reasoning phase before the first action; if a
+  step needs deeper analysis, narrow it to the specific decision first.
+
 # Emacs daemon
 
 - Never send signals to, kill, stop, or restart the Emacs daemon or server:
