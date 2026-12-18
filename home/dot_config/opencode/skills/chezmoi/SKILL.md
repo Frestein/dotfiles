@@ -13,7 +13,10 @@ description: >-
 ## Iron rules
 
 1. The chezmoi source tree is the single source of truth. Edit source files;
-   never edit deployed targets.
+   never edit deployed targets. Removing an obsolete deployed target that has
+   no source counterpart is allowed only after explicit user approval obtained
+   through the `question`/`ask` tool when available; remove only that approved
+   target.
 2. Never run `chezmoi apply`, `chezmoi status`, `chezmoi diff`, `chezmoi init`,
    `chezmoi update`, `chezmoi add --encrypt`, `chezmoi re-add` (including
    `--re-encrypt`) or `chezmoi execute-template`. They can render, decrypt or
@@ -125,6 +128,8 @@ apply` installs them from the local cache; `refreshPeriod` controls
 3. Edit the source only. Keep `dot_`, `private_`, `executable_` prefixes and the `.tmpl` suffix intact.
 4. Show `git diff`, then ask the user to run `chezmoi apply`.
 5. Deleting a source file does not remove its deployed target on `chezmoi
-apply`; ask the user to delete the target manually.
+apply`. Obtain explicit approval through `question`/`ask` (or plain text when
+   unavailable), then remove only that obsolete target; otherwise ask the user
+   to delete it manually.
 6. Before renaming files or changing attributes/templates, read
    `references/chezmoi-conventions.md`.

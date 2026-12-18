@@ -121,5 +121,6 @@ never run `chezmoi execute-template` itself.
   templates when a before/after comparison is needed, and never render
   encrypted sources.
 - Removing a source file leaves its deployed target in place: `chezmoi apply`
-  updates and writes targets but does not delete them. Ask the user to remove
-  the target manually instead of assuming `apply` will clean it up.
+  updates and writes targets but does not delete them. Obtain explicit user
+  approval through `question`/`ask` when available before removing the
+  obsolete target, and remove only that target.
