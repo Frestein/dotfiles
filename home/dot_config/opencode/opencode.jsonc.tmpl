@@ -35,6 +35,10 @@
     }
   },
   "permissions": [
+    // Provider image/video generation is unavailable; use local rendering.
+    { "action": "generate_image", "resource": "*", "effect": "deny" },
+    { "action": "generate_video", "resource": "*", "effect": "deny" },
+
     // GitHub CLI: ask by default; never expose credentials.
     { "action": "shell", "resource": "gh *", "effect": "ask" },
     { "action": "shell", "resource": "gh api *", "effect": "ask" },
