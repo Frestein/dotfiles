@@ -107,3 +107,4 @@ x-scheme-handler/mailto=emacsclient-mail.desktop;emacs-mail.desktop;
 x-scheme-handler/terminal=footclient.desktop;
 x-scheme-handler/tg=emacsclient-telega.desktop;emacs-telega.desktop;userapp-AyuGram Desktop-DL3TG3.desktop;
 x-scheme-handler/tonsite=emacsclient-telega.desktop;emacs-telega.desktop;userapp-AyuGram Desktop-DL3TG3.desktop;
+x-scheme-handler/steam=steam.desktop
