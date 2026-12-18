@@ -125,7 +125,10 @@
   projects.
 - Skills may mention deployed paths such as `~/.config/...` or `~/.ssh/...`.
   Translate those writes into the chezmoi source state; never edit deployed
-  targets or read local configs excluded by `.chezmoiignore`.
+  targets or read local configs excluded by `.chezmoiignore`. Removing an
+  obsolete deployed target that has no source counterpart is allowed only
+  after explicit user approval obtained through the `question`/`ask` tool
+  when available; remove only that approved target.
 
 # Formatting
 

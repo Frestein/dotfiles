@@ -53,7 +53,10 @@ Integrate session branches without merge commits or their default
 All changes are made in the source state only, never in deployed targets
 under `$HOME`. Applying the source state is the user's responsibility.
 Never edit a target directly. The one exception is `~/.vibe/config.toml`,
-see [Vibe config](#vibe-config).
+see [Vibe config](#vibe-config). Removing an obsolete deployed target that
+has no source counterpart is allowed only after explicit user approval
+obtained through the client's `question` tool when available (otherwise
+plain text); remove only the exact approved target path.
 
 Never run `chezmoi apply`, `chezmoi status`, `chezmoi diff`, `chezmoi init`,
 `chezmoi update`, `chezmoi add --encrypt`, `chezmoi re-add` (including
