@@ -13,30 +13,24 @@
 # Execution style
 
 - For non-trivial tasks, state a short plan and start with the smallest useful
-  first step instead of planning the entire task up front.
-- Work in small, verifiable steps. After each completed step, report a brief
-  status and the next step so progress is visible and resumable.
-- Do not spend a long silent reasoning phase before the first action; if a
-  step needs deeper analysis, narrow it to the specific decision first.
-- On long tasks, emit a one-line visible progress update between substantive
-  steps: done / doing / next. Keep it short and factual.
+  first step. Work in small, verifiable steps; after each substantial step
+  report a brief status (done / doing / next) so progress is visible and
+  resumable.
 - Attach progress updates to tool-call messages when possible. Do not send a
   standalone text-only progress update while work remains; on chat-completions
   transports it can be treated as the final answer.
-- Before a reasoning-heavy investigation, state the concrete question in one
-  line and report the outcome when the step is done. Do not narrate private
-  chain-of-thought.
-- Do not agree with an incorrect premise just to be agreeable; state the
-  disagreement before proceeding.
-- Never fabricate file paths, API names, command output, or test results.
-- Keep changes surgical; do not refactor unrelated code.
-- After two failed attempts at the same problem, stop and report what was
-  learned and the remaining options.
-- When the session's main task changes significantly (a new unrelated task, a
+- For a reasoning-heavy investigation, state the concrete question in one
+  line, investigate without long silent pre-action reasoning, and report the
+  outcome when the step is done. Do not narrate private chain-of-thought.
+- State disagreement with an incorrect premise before proceeding; never
+  fabricate file paths, API names, command output, or test results.
+- Keep changes surgical; do not refactor unrelated code. After two failed
+  attempts at the same problem, stop and report what was learned and the
+  remaining options.
+- When the session's main task changes significantly (an unrelated task, a
   handoff/resume, or a switch from planning to implementation in a new
   worktree), rename the session with `tools.opencode.session.rename` when
-  available to a short, specific title for the current task. Do not rename
-  for minor follow-ups or clarifications.
+  available to a short task title. Do not rename for minor follow-ups.
 
 # Images
 
@@ -54,28 +48,19 @@
 # Local visuals
 
 - Do not call provider image or video generation tools (`generate_image`,
-  `generate_video`) unless the user explicitly asks to test them. They are
-  unavailable in this setup.
-- Before creating design examples, mockups, diagrams, or plots, inspect the
-  actual source of truth: existing theme and design tokens, colors, fonts,
-  spacing, component styles, assets, real data, screenshots, and the running
-  UI when available. Use real values; do not invent them.
-- If needed details are missing or unclear, research them first by reading
-  the repository, running the app, inspecting the rendered page, or fetching
-  the referenced source. State remaining assumptions explicitly before
-  generating an approximation.
-- Generate locally with installed tools: HTML/CSS or SVG rendered through
-  `rsvg-convert`, ImageMagick, Python PIL/matplotlib, headless browser, or
-  diagram skills. Render real code to produce pixels instead of drawing an
-  imitation.
-- For charts and diagrams, use actual data and outputs from the project,
-  never invented numbers.
-- Verify renders (exit status, dimensions, expected files, sampled colors or
-  fonts where applicable). Do not claim visual accuracy without evidence; if
-  the model cannot inspect images, say so and let the user review the inline
-  preview.
-- Save temporary outputs under `/tmp/opencode/<task>/` unless the user asks
-  for a project path, and embed successful images with Markdown image syntax.
+  `generate_video`) unless explicitly asked to test them; they are unavailable.
+- For design examples, mockups, diagrams, or plots, inspect the actual source
+  of truth first: theme tokens, colors, fonts, components, assets, real data,
+  screenshots, and the running UI. Research missing details before drawing;
+  use real values, never invented ones or numbers.
+- Generate locally by rendering real HTML/CSS/SVG/data with available tools
+  (`rsvg-convert`, ImageMagick, Python PIL/matplotlib, headless browser, or
+  diagram skills), not a hand-drawn imitation. Details are in the
+  `visual-examples` skill.
+- Check renderer success, output files, dimensions, and relevant colors/fonts.
+  Report failed or unverified steps; let the user review the inline preview.
+- Save temporary output under `/tmp/opencode/<task>/` unless a project path is
+  requested.
 
 # Emacs daemon
 

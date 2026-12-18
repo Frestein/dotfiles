@@ -11,6 +11,7 @@ import {
 const EXCLUDED_AGENTS = new Set(["title", "summary", "compaction"]);
 const MAX_TRACKED_SESSIONS = 500;
 const CATALOG_TTL_MS = 5 * 60 * 1000;
+const MISSING_CATALOG_REFRESH_MS = 30_000;
 const DEBUG = process.env.OPENCODE_SMART_EFFORT_DEBUG === "1";
 
 function debug(...args) {
@@ -52,18 +53,27 @@ export default Plugin.define({
   async setup(ctx) {
     let catalog = new Map();
     let lastCatalogRefresh = 0;
+    let lastMissingRefresh = 0;
+    let refreshPromise = null;
     const stashed = new Map();
 
     const refreshCatalog = async () => {
-      try {
-        catalog = buildCatalog(await ctx.model.list());
-        lastCatalogRefresh = Date.now();
-      } catch (error) {
-        debug(
-          "catalog refresh failed",
-          error instanceof Error ? error.name : "Error",
-        );
-      }
+      if (refreshPromise) return refreshPromise;
+      refreshPromise = (async () => {
+        try {
+          catalog = buildCatalog(await ctx.model.list());
+          lastCatalogRefresh = Date.now();
+        } catch (error) {
+          lastCatalogRefresh = Date.now();
+          debug(
+            "catalog refresh failed",
+            error instanceof Error ? error.name : "Error",
+          );
+        } finally {
+          refreshPromise = null;
+        }
+      })();
+      return refreshPromise;
     };
 
     await refreshCatalog();
@@ -99,9 +109,17 @@ export default Plugin.define({
         }
 
         const key = catalogKey(event.model.providerID, event.model.id);
-        const entry = catalog.get(key);
+        let entry = catalog.get(key);
+        if (
+          !entry &&
+          Date.now() - lastMissingRefresh > MISSING_CATALOG_REFRESH_MS
+        ) {
+          lastMissingRefresh = Date.now();
+          await refreshCatalog();
+          entry = catalog.get(key);
+        }
         if (!entry) {
-          void refreshCatalog();
+          debug(`missing model=${key}`);
           return;
         }
 
