@@ -29,7 +29,6 @@ set -q GNUPGHOME; or set -x GNUPGHOME $XDG_DATA_HOME/gnupg
 set -q SSH_AUTH_SOCK; or set -x SSH_AUTH_SOCK $XDG_RUNTIME_DIR/gcr/ssh
 set -q PASSWORD_STORE_DIR; or set -x PASSWORD_STORE_DIR $XDG_DATA_HOME/gopass/stores/root
 set -q NPM_CONFIG_USERCONFIG; or set -x NPM_CONFIG_USERCONFIG $XDG_CONFIG_HOME/npm/npmrc
-set -q WINEPREFIX; or set -x WINEPREFIX $XDG_DATA_HOME/wine
 set -q PYTHONSTARTUP; or set -x PYTHONSTARTUP $XDG_CONFIG_HOME/python/pythonrc
 set -q RLWRAP_HOME; or set -x RLWRAP_HOME $XDG_DATA_HOME/rlwrap
 set -q CUPS_CONFIG_DIR; or set -x CUPS_CONFIG_DIR $XDG_CONFIG_HOME/cups
