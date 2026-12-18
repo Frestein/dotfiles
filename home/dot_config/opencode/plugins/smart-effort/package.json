@@ -1,0 +1,8 @@
+{
+  "name": "opencode-smart-effort",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  }
+}
