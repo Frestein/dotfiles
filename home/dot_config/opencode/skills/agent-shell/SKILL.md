@@ -52,6 +52,8 @@ numbered options when a choice is needed.
   agents.
 - Session list, resume, fork and system prompts when the agent advertises
   them; image and embedded-context prompt blocks when supported.
+- Inline Markdown images in agent messages: image markup with alt text and
+  a local path or remote URL is rendered in the buffer.
 - Session restore with verbose transcripts, viewport interaction and desktop
   notifications through the Doom module's event subscriptions.
 - Experimental ACP extensions such as server-initiated `session/push`; the
