@@ -113,7 +113,7 @@ hl.window_rule { match = { class = "^(Loading...)$" }, fullscreen = true }
 hl.window_rule { match = { title = "^org-agenda$" }, workspace = "special:agenda silent" }
 
 -- Game Launchers
-hl.window_rule { match = { class = "^(net.lutris.Lutris|steam)$" }, workspace = "6 silent" }
+hl.window_rule { match = { class = "^steam$" }, workspace = "6 silent" }
 
 -- Keep numbered workspaces alive across monitor hotplug. Workspace 1 is
 -- also the default for the only monitor, so reconnect restores focus to it
