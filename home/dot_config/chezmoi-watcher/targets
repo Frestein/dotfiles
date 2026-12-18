@@ -17,3 +17,4 @@ ${XDG_CONFIG_HOME:-$HOME/.config}/dnscrypt-proxy/domains-blocklist.conf
 ${XDG_CONFIG_HOME:-$HOME/.config}/dnscrypt-proxy/domains-blocklist-local-additions.txt
 ${XDG_CONFIG_HOME:-$HOME/.config}/rclone/rclone.conf
 $HOME/.vibe/agents/
+${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list
