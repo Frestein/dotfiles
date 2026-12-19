@@ -38,6 +38,10 @@ set newtab about:newtab
 autocmd DocStart /static/newtab[.]html$ js -r newtab.js
 autocmd DocLoad /static/newtab[.]html$ js -r newtab.js
 
+" Keep the command line within half the viewport and wait for initial
+" completions before revealing it.
+autocmd DocStart .* js -r commandline-layout.js
+
 " ===========================================================================
 " Keybindings
 " ===========================================================================
@@ -83,10 +87,20 @@ bind n findnext 1
 bind N findnext -1
 
 " Completion
-bind --mode=ex <C-n> ex.next_completion
-bind --mode=ex <C-p> ex.prev_completion
-bind --mode=ex <C-j> ex.next_completion
-bind --mode=ex <C-k> ex.prev_completion
+" Cycle the focused completion and preview it in the command line.
+bind --mode=ex <C-n> composite ex.next_completion ; ex.execute_ex_on_completion fillcmdline_nofocus
+bind --mode=ex <C-p> composite ex.prev_completion ; ex.execute_ex_on_completion fillcmdline_nofocus
+bind --mode=ex <C-j> composite ex.next_completion ; ex.execute_ex_on_completion fillcmdline_nofocus
+bind --mode=ex <C-k> composite ex.prev_completion ; ex.execute_ex_on_completion fillcmdline_nofocus
+bind --mode=ex <Tab> composite ex.next_completion ; ex.execute_ex_on_completion fillcmdline_nofocus
+bind --mode=ex <S-Tab> composite ex.prev_completion ; ex.execute_ex_on_completion fillcmdline_nofocus
+" Execute the focused completion with the command already on the command line.
+" Keep tabopen in the background so several completions can be opened in a row
+" without leaving the current tab before its page is loaded.
+command qute-ctrl-return js -r -d@ open-completion.js@
+bind --mode=ex <C-Return> qute-ctrl-return
+" Copy the focused completion's value (URL, command or search engine).
+bind --mode=ex <C-c> ex.execute_ex_on_completion_args yank
 command delcomp js -r -d@ delete-completion.js@
 bind --mode=ex <C-d> ex.execute_ex_on_completion_args delcomp
 
@@ -95,6 +109,11 @@ bind --mode=input <C-n> focusinput -n
 bind --mode=input <C-p> focusinput -N
 bind --mode=input <C-j> focusinput -n
 bind --mode=input <C-k> focusinput -N
+
+" Cancel an in-flight command-line open that raced with Escape before the ex
+" input had focus; the helper clears Tridactyl's delayed fillcmdline.
+command qute-escape js (typeof tri.quteEscape === "function" ? tri.quteEscape() : tri.excmds.hidecmdline())
+bind --mode=normal <Escape> composite mode normal ; qute-escape
 
 " Leader
 " Reload config

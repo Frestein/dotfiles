@@ -9,6 +9,11 @@ pref_dir="$firefox_dir/defaults/pref"
 pref_file="$pref_dir/qute-firefox.js"
 cfg_file="$firefox_dir/qute-firefox.cfg"
 
+# Remove obsolete theme files from earlier revisions.
+rm -f "$HOME/.config/mozilla/firefox/personal.default/chrome/icons/bookmarks-toolbar.svg"
+rmdir "$HOME/.config/mozilla/firefox/personal.default/chrome/icons" 2>/dev/null || true
+rm -f "$HOME/.config/firefox-autoconfig/icons/extensions-toggle-open.svg"
+
 {{- if .firefox.theme }}
 
 echo "Installing qute Firefox AutoConfig..."
@@ -57,12 +62,10 @@ fi
 echo "Removing qute Firefox theme files..."
 rm -f "$HOME/.config/mozilla/firefox/personal.default/chrome/userChrome.css"
 rm -f "$HOME/.config/mozilla/firefox/personal.default/chrome/userContent.css"
-rm -f "$HOME/.config/mozilla/firefox/personal.default/chrome/icons/bookmarks-toolbar.svg"
-rmdir "$HOME/.config/mozilla/firefox/personal.default/chrome/icons" 2>/dev/null || true
 rm -f "$HOME/.config/firefox-autoconfig/bootstrap.js"
 rm -f "$HOME/.config/firefox-autoconfig/window.js"
 rm -f "$HOME/.config/firefox-autoconfig/icons/bookmarks-toolbar.svg"
-rm -f "$HOME/.config/firefox-autoconfig/icons/extensions-toggle-open.svg"
+rm -f "$HOME/.config/firefox-autoconfig/icons/bookmarks-toolbar-active.svg"
 rm -f "$HOME/.config/firefox-autoconfig/icons/extensions-toggle-closed.svg"
 rmdir "$HOME/.config/firefox-autoconfig/icons" 2>/dev/null || true
 rmdir "$HOME/.config/firefox-autoconfig" 2>/dev/null || true

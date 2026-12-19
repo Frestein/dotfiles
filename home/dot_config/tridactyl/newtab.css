@@ -1,7 +1,9 @@
 :root {
 	color-scheme: dark;
 	--qute-bg0-hard: #1d2021;
+	--qute-bg0-soft: #32302f;
 	--qute-bg0: #282828;
+	--qute-bg-selected: #222222;
 	--qute-bg1: #3c3836;
 	--qute-bg2: #504945;
 	--qute-bg3: #665c54;
@@ -26,7 +28,7 @@ body {
 	margin: 0;
 	padding: 0;
 	background: var(--qute-bg0-hard);
-	color: var(--qute-fg1);
+	color: var(--qute-fg3);
 	font-family: "Maple Mono NF", "DejaVu Sans Mono", monospace;
 }
 
@@ -55,8 +57,8 @@ body {
 	height: 28px;
 	margin-bottom: 46px;
 	place-items: center;
-	border: 1px solid var(--qute-gray);
-	background: var(--qute-bg0);
+	border: 1px solid var(--qute-bg1);
+	background: var(--qute-bg0-soft);
 }
 
 .qute-newtab-mark span {
@@ -72,7 +74,7 @@ body {
 	width: min(700px, calc(100vw - 48px));
 	height: 50px;
 	padding: 0 14px 0 22px;
-	border: 1px solid var(--qute-gray);
+	border: 1px solid var(--qute-bg1);
 	border-left: 2px solid var(--qute-blue);
 	background: var(--qute-bg0);
 }
@@ -98,7 +100,7 @@ body {
 	border: none;
 	outline: none;
 	background: transparent;
-	color: var(--qute-fg1);
+	color: var(--qute-fg3);
 	font: inherit;
 	font-size: 14px;
 }
@@ -108,20 +110,27 @@ body {
 	opacity: 1;
 }
 
+#qute-frequent-sites,
 #qute-recently-closed {
 	width: min(760px, calc(100vw - 48px));
 	margin-top: 46px;
 }
 
+#qute-frequent-sites + #qute-recently-closed {
+	margin-top: 32px;
+}
+
+#qute-frequent-sites h2,
 #qute-recently-closed h2 {
 	margin: 0 0 12px;
-	color: var(--qute-fg2);
+	color: var(--qute-fg3);
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: 1.8px;
 	text-align: center;
 }
 
+#qute-frequent-list,
 #qute-recent-list {
 	display: flex;
 	flex-wrap: wrap;
@@ -137,25 +146,20 @@ body {
 	padding: 0 10px;
 	border: 1px solid transparent;
 	background: transparent;
-	color: var(--qute-fg2);
+	color: var(--qute-fg3);
 	cursor: pointer;
 	font: inherit;
 	font-size: 12.5px;
 	text-align: left;
-}
-
-.qute-recent-item:first-child {
-	border-color: var(--qute-gray);
-	background: var(--qute-bg0);
-	color: var(--qute-fg0);
+	text-decoration: none;
 }
 
 .qute-recent-item:hover,
 .qute-recent-item:focus-visible {
 	border-color: var(--qute-blue);
 	outline: none;
-	background: var(--qute-bg1);
-	color: var(--qute-fg0);
+	background: var(--qute-bg-selected);
+	color: var(--qute-blue);
 }
 
 .qute-recent-item:disabled {
@@ -209,9 +213,179 @@ body {
 	color: var(--qute-fg3);
 }
 
+#qute-frequent-empty,
 #qute-recent-empty {
 	margin: 0;
 	color: var(--qute-fg4);
 	font-size: 12.5px;
 	text-align: center;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+/* Settings */
+
+#qute-newtab-settings-toggle {
+	position: fixed;
+	top: 14px;
+	right: 14px;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--qute-fg3);
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 160ms ease,
+		background 120ms ease,
+		border-color 120ms ease,
+		color 120ms ease;
+}
+
+#qute-newtab-settings-toggle.visible,
+#qute-newtab-settings-toggle:focus-visible,
+#qute-newtab-settings-toggle[aria-expanded="true"] {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+#qute-newtab-settings-toggle:hover {
+	border-color: var(--qute-blue);
+	background: var(--qute-bg-selected);
+	color: var(--qute-blue);
+}
+
+#qute-newtab-settings-toggle:focus-visible {
+	outline: 1px solid var(--qute-blue);
+	outline-offset: 1px;
+}
+
+#qute-newtab-settings-toggle svg {
+	display: block;
+	width: 16px;
+	height: 16px;
+}
+
+#qute-newtab-settings-panel {
+	box-sizing: border-box;
+	position: fixed;
+	top: 58px;
+	right: 14px;
+	z-index: 21;
+	width: 300px;
+	max-width: calc(100vw - 28px);
+	padding: 14px 16px 16px;
+	border: 1px solid var(--qute-bg1);
+	background: var(--qute-bg0);
+	color: var(--qute-fg3);
+	font-size: 12.5px;
+}
+
+.qute-newtab-settings-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 8px;
+}
+
+.qute-newtab-settings-header h2 {
+	margin: 0;
+	color: var(--qute-fg3);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 1.8px;
+}
+
+#qute-newtab-settings-close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--qute-fg4);
+	cursor: pointer;
+	font: inherit;
+	font-size: 16px;
+	line-height: 1;
+}
+
+#qute-newtab-settings-close:hover,
+#qute-newtab-settings-close:focus-visible {
+	border-color: var(--qute-blue);
+	outline: none;
+	background: var(--qute-bg-selected);
+	color: var(--qute-blue);
+}
+
+.qute-newtab-setting-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 0;
+	border-top: 1px solid var(--qute-bg1);
+}
+
+.qute-newtab-setting-row label {
+	cursor: pointer;
+}
+
+.qute-newtab-setting-sub {
+	padding-top: 2px;
+	padding-left: 14px;
+	border-top: none;
+}
+
+.qute-newtab-setting-sub label {
+	color: var(--qute-fg4);
+}
+
+.qute-newtab-setting-row input[type="checkbox"] {
+	width: 14px;
+	height: 14px;
+	margin: 0;
+	accent-color: var(--qute-blue);
+}
+
+.qute-newtab-setting-row input[type="checkbox"]:focus-visible {
+	outline: 1px solid var(--qute-blue);
+	outline-offset: 2px;
+}
+
+.qute-newtab-setting-row input[type="number"] {
+	box-sizing: border-box;
+	width: 64px;
+	height: 26px;
+	padding: 0 6px;
+	border: 1px solid var(--qute-bg1);
+	border-radius: 0;
+	outline: none;
+	background: var(--qute-bg0-hard);
+	color: var(--qute-fg3);
+	font: inherit;
+	font-size: 12.5px;
+	text-align: right;
+}
+
+.qute-newtab-setting-row input[type="number"]:focus-visible {
+	border-color: var(--qute-blue);
+	outline: 1px solid var(--qute-blue);
+	outline-offset: -1px;
+}
+
+.qute-newtab-setting-row input:disabled {
+	cursor: default;
+	opacity: 0.4;
 }

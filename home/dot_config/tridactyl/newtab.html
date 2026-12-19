@@ -15,10 +15,80 @@
 			/>
 		</form>
 
+		<section id="qute-frequent-sites" aria-live="polite">
+			<h2>FREQUENT SITES</h2>
+			<div id="qute-frequent-list"></div>
+			<p id="qute-frequent-empty" hidden>No frequent sites</p>
+		</section>
+
 		<section id="qute-recently-closed" aria-live="polite">
 			<h2>RECENTLY CLOSED</h2>
 			<div id="qute-recent-list"></div>
 			<p id="qute-recent-empty" hidden>No recently closed tabs</p>
 		</section>
+	</section>
+
+	<button
+		id="qute-newtab-settings-toggle"
+		type="button"
+		aria-label="New tab settings"
+		title="Settings"
+		aria-expanded="false"
+		aria-controls="qute-newtab-settings-panel"
+	>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<path
+				fill="currentColor"
+				d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.05 7.05 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.12.55-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.66.22l2.39-.96c.5.39 1.04.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.58-.24 1.12-.55 1.62-.94l2.39.96c.24.12.52.02.66-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"
+			/>
+		</svg>
+	</button>
+
+	<section
+		id="qute-newtab-settings-panel"
+		aria-label="New tab settings"
+		hidden
+	>
+		<header class="qute-newtab-settings-header">
+			<h2>NEW TAB SETTINGS</h2>
+			<button
+				id="qute-newtab-settings-close"
+				type="button"
+				aria-label="Close settings"
+				title="Close"
+			>
+				×
+			</button>
+		</header>
+
+		<div class="qute-newtab-setting-row">
+			<label for="qute-newtab-show-frequent">Frequent sites</label>
+			<input id="qute-newtab-show-frequent" type="checkbox" />
+		</div>
+		<div class="qute-newtab-setting-row qute-newtab-setting-sub">
+			<label for="qute-newtab-frequent-limit">Items</label>
+			<input
+				id="qute-newtab-frequent-limit"
+				type="number"
+				min="1"
+				max="30"
+				step="1"
+			/>
+		</div>
+
+		<div class="qute-newtab-setting-row">
+			<label for="qute-newtab-show-recent">Recently closed</label>
+			<input id="qute-newtab-show-recent" type="checkbox" />
+		</div>
+		<div class="qute-newtab-setting-row qute-newtab-setting-sub">
+			<label for="qute-newtab-recent-limit">Items</label>
+			<input
+				id="qute-newtab-recent-limit"
+				type="number"
+				min="1"
+				max="30"
+				step="1"
+			/>
+		</div>
 	</section>
 </main>

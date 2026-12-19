@@ -179,6 +179,7 @@ user_pref("browser.tabs.groups.smart.enabled", false);
 user_pref("browser.ml.linkPreview.enabled", false);
 
 /** FULLSCREEN NOTICE ***/
+user_pref("browser.fullscreen.autohide", false); // Keep tabs and toolbars visible
 user_pref("full-screen-api.transition-duration.enter", "0 0");
 user_pref("full-screen-api.transition-duration.leave", "0 0");
 user_pref("full-screen-api.warning.timeout", 0);
@@ -248,6 +249,14 @@ user_pref("browser.menu.showViewImageInfo", true);
 user_pref("layout.word_select.eat_space_to_next_word", false);
 user_pref("ui.key.menuAccessKey", 0);
 user_pref("browser.nova.enabled", false);
+user_pref("widget.gtk.overlay-scrollbars.enabled", true);
+user_pref("widget.non-native-theme.gtk.scrollbar.round-thumb", false);
+/* Keep overlay thumbs full-width: page rules use scrollbar-width: thin for
+ * the same 3px at-rest / 6px hover footprint, while the Tridactyl completion
+ * uses scrollbar-width: auto for a 6px at-rest thumb matching qutebrowser.
+ * The string value is required because this float pref has no setter here. */
+user_pref("widget.non-native-theme.gtk.scrollbar.thumb-size", "1.0");
+user_pref("layout.testing.overlay-scrollbars.always-visible", true);
 user_pref("browser.display.background_color", "#1d2021");
 user_pref("browser.display.use_system_colors", false);
 
