@@ -45,9 +45,13 @@ do not disable them to "clean up" state.
   `uosc.conf` (UI), `recent.conf` (history/watch-later), `sponsorblock.conf`,
   `thumbfast.conf`, `playlist_view.conf`, `gallery_worker.conf`, `M_x.conf`,
   `autoload.conf` and `auto_save_state.conf`.
-- `delete-current-file.lua` is the only local script in `scripts/`. Everything
-  else comes from externals; change `docs/externals.org`, never the deployed
-  script or font files. Ask the user to refresh them with `chezmoi apply -R`.
+- `delete-current-file.lua` and `shader-profiles.lua` are local scripts in
+  `scripts/`. `shader-profiles.lua` persists manual shader presets per
+  playlist/directory in `~/.local/state/mpv/shader-profiles.json` and sets
+  `user-data/shader-profile`; the `[fsrcnnx]` and `[fsr]` auto profiles apply
+  only while that value is `auto`. Everything else comes from externals;
+  change `docs/externals.org`, never the deployed script or font files. Ask the
+  user to refresh them with `chezmoi apply -R`.
 - Streaming gets cookies from `~/.config/yt-dlp/config`; `ytdl-raw-options`
   only keeps `mark-watched` and restricts subtitle languages with
   `sub-langs=en.*,ru`. A restrictive `ytdl-format` selects the streams. Keep
