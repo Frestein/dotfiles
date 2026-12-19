@@ -9,8 +9,9 @@ description: >-
 
 # Handoff
 
-Create or resume a compact handoff for the current task. Keep the file
-outside the repository and never include secrets or sensitive contents.
+Create or resume a compact handoff for the current task. Store persistent
+handoff notes on disk under `~/.local/state/opencode/handoffs/` and never
+include secrets or sensitive contents.
 
 ## Create a handoff
 
@@ -19,8 +20,9 @@ outside the repository and never include secrets or sensitive contents.
    ```sh
    root=$(git rev-parse --show-toplevel)
    slug=$(printf '%s' "$root" | sha256sum | cut -c1-12)
-   mkdir -p /tmp/opencode/handoff
-   path="/tmp/opencode/handoff/$slug.md"
+   handoff_dir="$HOME/.local/state/opencode/handoffs"
+   install -d -m 700 "$handoff_dir"
+   path="$handoff_dir/$slug.md"
    ```
 
 2. Inspect the current state with `git status --short`, `git branch
@@ -60,9 +62,9 @@ outside the repository and never include secrets or sensitive contents.
 ## Resume from a handoff
 
 1. Locate the file for the current worktree using the same command and hash.
-   If it does not exist, list `/tmp/opencode/handoff/*.md`, read candidate
-   headers, and pick one whose worktree and branch match; ask the user if the
-   match is ambiguous.
+   If it does not exist, list `$HOME/.local/state/opencode/handoffs/*.md`,
+   read candidate headers, and pick one whose worktree and branch match; ask
+   the user if the match is ambiguous.
 
 2. Verify that the current worktree matches the file's `Worktree` and branch.
    If it belongs to another worktree, tell the user which worktree to open and
@@ -74,6 +76,10 @@ outside the repository and never include secrets or sensitive contents.
 4. Rename the current session with `tools.opencode.session.rename` when that
    tool is available, using the handoff's short task title.
 
-5. Summarize what is complete, what remains, and the next step in a few lines.
+5. Delete the handoff file with `rm -f -- "$path"` once the state is verified
+   and accepted: the resumed session now owns the task. Do not delete it when
+   the match was ambiguous, the worktree differs, or verification failed.
+
+6. Summarize what is complete, what remains, and the next step in a few lines.
    Continue from the next unfinished step and do not redo completed work unless
    verification shows it is needed.

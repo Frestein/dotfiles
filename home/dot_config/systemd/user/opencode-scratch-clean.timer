@@ -1,0 +1,10 @@
+[Unit]
+Description=Clean stale OpenCode scratch data every 2 hours
+
+[Timer]
+OnBootSec=5min
+OnCalendar=00/2:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

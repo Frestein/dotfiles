@@ -39,9 +39,11 @@ Choose the simplest reliable renderer available in the environment:
   `matplotlib`, or `gnuplot` when they fit.
 
 For multiple variants, keep shared real tokens/content and vary a small
-number of explicit dimensions (layout, palette, typography, density). Save
-source files and rendered PNGs under `/tmp/opencode/visuals/<task>/` unless
-the user asks for a project path.
+number of explicit dimensions (layout, palette, typography, density). Create a
+unique task directory under `/tmp/opencode`, for example
+`mktemp -d "/tmp/opencode/visual-${OPENCODE_SESSION_ID:-agent}-XXXXXX"`, and
+save source files and rendered PNGs there unless the user asks for a project
+path. Remove the directory when the previews are no longer needed.
 
 ## Verify and present
 

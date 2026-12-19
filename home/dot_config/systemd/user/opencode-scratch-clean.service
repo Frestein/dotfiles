@@ -1,0 +1,6 @@
+[Unit]
+Description=Clean stale OpenCode scratch data in /tmp/opencode
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/libexec/opencode-scratch-clean
