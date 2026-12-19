@@ -73,7 +73,9 @@ Do not edit generated files. Change their sources instead: the
   tooltips, prompts and the completion delegate live in `config.py` under
   `UI patches` and depend on qutebrowser 3.7.0 internals. Keep them idempotent
   across `:config-source`. The page scrollbar styles in `user.css` must keep
-  their thumb alphas in sync with `_scrollbar_qss()` in `config.py`.
+  their thumb alphas in sync with `_scrollbar_qss()` in `config.py`. Firefox's
+  chrome/about theme, Tridactyl theme and newtab carry synced copies of this
+  palette; see the `firefox` skill before changing it.
 
 ## Search engines and quickmarks
 

@@ -130,8 +130,7 @@ changing the flag.
 
 Known limitation: ~Ctrl+L~ can focus the hidden URL bar and steal keys; use ~gc~ or ~:~ to enter URLs.
 
-The Firefox chrome, about pages, Tridactyl theme and newtab each carry their
-own copy of the gruvbox palette; keep them in sync with the qutebrowser theme.
+Firefox uses a custom gruvbox theme and UX inspired by qutebrowser.
 
 * Network stack
 
