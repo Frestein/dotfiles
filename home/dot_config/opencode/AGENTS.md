@@ -27,10 +27,10 @@
 - Keep changes surgical; do not refactor unrelated code. After two failed
   attempts at the same problem, stop and report what was learned and the
   remaining options.
-- When the session's main task changes significantly (an unrelated task, a
-  handoff/resume, or a switch from planning to implementation in a new
-  worktree), rename the session with `tools.opencode.session.rename` when
-  available to a short task title. Do not rename for minor follow-ups.
+- Rename the session with `tools.opencode.session.rename` when the task
+  becomes clear and again when its main task changes significantly (an
+  unrelated task, a handoff/resume, or a switch from planning to implementation
+  in a new worktree). Use a short task title; ignore minor follow-ups.
 
 # Images
 
