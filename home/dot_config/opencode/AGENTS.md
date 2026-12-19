@@ -36,6 +36,18 @@
   unrelated task, a handoff/resume, or a switch from planning to implementation
   in a new worktree). Use a short task title; ignore minor follow-ups.
 
+# UI testing
+
+- Never launch or drive test windows on the user's active display/session:
+  no focus, window, workspace, or output changes, no synthetic input, and no
+  live screen capture.
+- Use an isolated headless environment: headless Firefox/Marionette, local
+  renderers, batch Emacs, or a nested/headless compositor with private `HOME`,
+  `XDG_*`, display socket, and D-Bus. See the `ui-testing` skill.
+- If a test needs the user's real desktop or isolation is unavailable, stop
+  and ask through `question` when available (or plain text) with exact steps,
+  then wait for the user.
+
 # Scratch space
 
 - Keep temporary files in a unique per-task directory under `/tmp/opencode`

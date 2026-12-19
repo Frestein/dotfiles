@@ -16,16 +16,17 @@ made identical.
 
 Use the tool that matches what is being checked:
 
-- Wayland/Hyprland UI: `grim`, `slurp`, or `grimblast` for a region or window;
-  crop to the relevant app or element.
-- X11 or generic region capture: ImageMagick `import` if available.
-- Running apps that expose a screenshot mechanism: use the app's own local
-  screenshot command; avoid moving or closing the user's windows.
+- Do not capture the user's active desktop from an agent session (no `grim`,
+  `slurp`, `grimblast`, `import`, or other screenshot tools against the live
+  session). For a live UI change, ask the user to capture before/after
+  screenshots through `question` or plain text and wait; mark them as
+  user-provided.
 - HTML/CSS/SVG mockups: render both before and after with the same local
   renderer and viewport dimensions, using real fonts and data. Keep the source
   file beside each PNG.
-- If live capture would disturb the user's screen or is unavailable, ask the
-  user for the before/after screenshots and note that they are user-provided.
+- An isolated headless application session may capture only inside that
+  isolated environment when a local capture tool is already available; follow
+  the `ui-testing` skill.
 
 Do not upload captures to public image hosts. Save them in a unique per-task
 directory under `/tmp/opencode` unless the user requests a project path.
