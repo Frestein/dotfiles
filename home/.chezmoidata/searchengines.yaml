@@ -127,9 +127,6 @@ searchengines:
     - group: Music
       name: music-ytm
       url: https://music.youtube.com/search?q={query}
-    - group: Music
-      name: music-lfm
-      url: https://www.last.fm/search?q={query}
 
     # References
     - group: References
@@ -175,56 +172,122 @@ searchengines:
       url: https://market.yandex.ru/search?text={query}
 
   quickmarks:
-    - key: "1"
-      url: https://chat.deepseek.com
-    - key: "2"
-      url: https://chat.mistral.ai/work
-    - key: "3"
-      url: https://chat.mistral.ai/code
-    - key: "4"
-      url: https://www.perplexity.ai
-    - key: a
-      url: https://anilist.co/user/Frestein
-    - key: s
+    # Search
+    - key: s4
       url: https://{instance:fourget}
-    - key: S
-      url: https://{instance:searxng}
-    - key: d
+    - key: sd
       url: https://duckduckgo.com
-    - key: g
-      url: https://codeberg.org/Frestein
-    - key: G
-      url: https://github.com/Frestein
-    - key: e
-      url: https://mail.google.com/mail/u/2/
-    - key: E
-      url: https://app.tuta.com
-    - key: m
-      url: https://music.youtube.com
-    - key: M
-      url: https://www.last.fm/user/Frestein
-    - key: k
-      url: https://kinopoisk.ru/user/frestein/movies/planned-to-watch
-    - key: t
-      url: https://{instance:mozhi}/?engine=yandex&from=auto&to=ru
-    - key: T
-      url: https://translate.google.com
-    - key: y
+    - key: ss
+      url: https://{instance:searxng}
+
+    # AI
+    - key: ad
+      url: https://chat.deepseek.com
+    - key: ap
+      url: https://www.perplexity.ai
+    - key: am
+      url: https://chat.mistral.ai/code
+    - key: aM
+      url: https://chat.mistral.ai/work
+
+    # Leisure
+    - key: la
+      url: https://anilist.co/user/Frestein
+    - key: ly
       url: https://www.youtube.com
-    - key: p
+    - key: lY
+      url: https://music.youtube.com
+    - key: lk
+      url: https://kinopoisk.ru/user/frestein/movies/planned-to-watch
+
+    # Socials
+    - key: Sb
+      url: https://bsky.app/profile/frestein.bsky.social
+    - key: Sm
+      url: https://fosstodon.org/@frestein
+    - key: Sp
       url: https://pinterest.com
-    - key: r
+    - key: Sr
       url: https://reddit.com
+    - key: Sx
+      url: https://x.com/Frestein_
+
+    # Dev
+    - key: da
+      url: https://aur.archlinux.org/
+    - key: dc
+      url: https://codeberg.org/Frestein
+    - key: dg
+      url: https://github.com/Frestein
+    - key: dl
+      url: https://gitlab.com/Frestein
+    - key: ds
+      url: https://sr.ht/~frestein/
+
+    # Email
+    - key: eg
+      url: https://mail.google.com/mail/u/2/
+    - key: et
+      url: https://app.tuta.com
+
+    # Translation
+    - key: tg
+      url: https://translate.google.com
+    - key: tm
+      url: https://{instance:mozhi}/?engine=yandex&from=auto&to=ru
 
   # About pages that should only become Tridactyl quickmarks.
   tridactyl_quickmarks:
-    - key: "."
-      url: about:config
-    - key: "?"
+    - key: ".."
       url: about:about
-    - key: A
+    - key: ".a"
       url: about:addons
-    - key: D
+    - key: ".C"
+      url: about:crashes
+    - key: ".c"
+      url: about:config
+    - key: ".D"
+      url: about:debugging
+    - key: ".d"
       url: about:downloads
-    - key: K
+    - key: ".k"
       url: about:keyboard
+    - key: ".m"
+      url: about:memory
+    - key: ".n"
+      url: about:networking
+    - key: ".P"
+      url: about:profiles
+    - key: ".p"
+      url: about:preferences
+    - key: ".r"
+      url: about:protections
+    - key: ".s"
+      url: about:support
+    - key: ".t"
+      url: about:processes
+    - key: ".w"
+      url: about:webrtc
+
+  # Useful pages that should only become qutebrowser quickmarks.
+  qutebrowser_quickmarks:
+    - key: ".?"
+      url: qute://help/
+    - key: ".B"
+      url: qute://bookmarks/
+    - key: ".b"
+      url: qute://bindings/
+    - key: ".c"
+      url: qute://configdiff/
+    - key: ".g"
+      url: chrome://gpu/
+    - key: ".h"
+      url: qute://history/
+    - key: ".s"
+      url: qute://settings/
+    - key: ".t"
+      url: qute://tabs/
+    - key: ".v"
+      url: qute://version/
+    - key: ".w"
+      url: qute://start/

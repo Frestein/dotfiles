@@ -10,6 +10,23 @@
 {{- if not $defaultURL -}}
 {{- fail (printf "searchengines.default %q does not match any engine" $.searchengines.default) -}}
 {{- end -}}
+{{- $quickmarks := concat .searchengines.quickmarks .searchengines.qutebrowser_quickmarks -}}
+{{- $quickmarkKeys := dict -}}
+{{- range $quickmarks -}}
+{{- $key := .key -}}
+{{- if hasKey $quickmarkKeys $key -}}
+{{- fail (printf "duplicate quickmark key %q" $key) -}}
+{{- end -}}
+{{- $_ := set $quickmarkKeys $key true -}}
+{{- end -}}
+{{- range $quickmark := $quickmarks -}}
+{{- $key := $quickmark.key -}}
+{{- range $other := $quickmarks -}}
+{{- if and (ne $key $other.key) (hasPrefix $key $other.key) -}}
+{{- fail (printf "quickmark key %q is a prefix of %q" $key $other.key) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 # Generated from {{ .chezmoi.sourceFile }} - do not edit directly.
 
 c.url.default_page = "{{ template "search-url.tmpl" (dict "url" $startPage "instances" $instances "placeholder" $placeholder) }}"
@@ -29,7 +46,7 @@ c.url.searchengines = {
 }
 
 qsites = {
-{{- range .searchengines.quickmarks }}
+{{- range $quickmarks }}
     "{{ .key }}": "{{ template "search-url.tmpl" (dict "url" .url "instances" $instances "placeholder" $placeholder) }}",
 {{- end }}
 }

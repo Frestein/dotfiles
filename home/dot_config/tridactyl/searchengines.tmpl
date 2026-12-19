@@ -1,6 +1,23 @@
 " Generated from {{ .chezmoi.sourceFile }} - do not edit directly.
 
 {{- $instances := .searchengines.instances -}}
+{{- $quickmarks := concat .searchengines.quickmarks .searchengines.tridactyl_quickmarks -}}
+{{- $quickmarkKeys := dict -}}
+{{- range $quickmarks -}}
+{{- $key := .key -}}
+{{- if hasKey $quickmarkKeys $key -}}
+{{- fail (printf "duplicate quickmark key %q" $key) -}}
+{{- end -}}
+{{- $_ := set $quickmarkKeys $key true -}}
+{{- end -}}
+{{- range $quickmark := $quickmarks -}}
+{{- $key := $quickmark.key -}}
+{{- range $other := $quickmarks -}}
+{{- if and (ne $key $other.key) (hasPrefix $key $other.key) -}}
+{{- fail (printf "quickmark key %q is a prefix of %q" $key $other.key) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 {{- $searchurls := dict -}}
 {{- range .searchengines.engines -}}
 {{- $url := .url -}}
@@ -18,7 +35,7 @@ set searchengine {{ .searchengines.default }}
 
 " Quickmarks
 {{- $quickmaps := dict -}}
-{{- range concat .searchengines.quickmarks .searchengines.tridactyl_quickmarks -}}
+{{- range $quickmarks -}}
 {{- $url := .url -}}
 {{- range $name, $host := $instances -}}
 {{- $url = $url | replace (printf "{instance:%s}" $name) $host -}}
