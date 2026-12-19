@@ -4,9 +4,9 @@
 #+created:  November 03, 2026
 
 * Description :unfold:
-Integration for =emureader=. The reader directory and dynamic module path
-point at the package's straight repo, and highlight-line is disabled in
-reader buffers.
+Integration for =emureader=. The native module is built into an isolated
+directory and rebuilt when stale, and highlight-line is disabled in reader
+buffers.
 
 ** Maintainers
 - [[codeberg:Frestein]]
