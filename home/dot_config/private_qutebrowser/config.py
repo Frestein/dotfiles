@@ -670,6 +670,7 @@ unbind("gO")
 
 bind("\\ce", "config-edit")
 bind("\\rc", "config-source")
+bind("\\rC", "config-source --clear")
 bind("\\ra", "adblock-update")
 bind("\\rg", "greasemonkey-reload")
 
