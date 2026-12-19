@@ -29,9 +29,12 @@ integration.
   with `chezmoi apply <target>`.
 - Isolated tests, linters, tangling, and byte compilation can run inside the
   worktree without applying the source state.
-- Locally protected state files need no `skip-worktree` flags in a worktree;
-  never edit or stage them in any worktree. The watcher updates only the main
-  source state (see [Locally protected state files](#locally-protected-state-files)).
+- Linked worktrees must not contain locally protected state files. Run
+  `python3 scripts/worktree-protect.py` from a linked worktree before editing;
+  it marks protected paths from the main index as `skip-worktree` and removes
+  their source copies. Never recreate, edit, apply or stage protected targets
+  from a linked worktree. The watcher updates only the main source state (see
+  [Locally protected state files](#locally-protected-state-files)).
 
 ### Integrating session branches
 
