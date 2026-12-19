@@ -24,7 +24,7 @@
   outcome when the step is done. Do not narrate private chain-of-thought.
 - State disagreement with an incorrect premise before proceeding; never
   fabricate file paths, API names, command output, or test results.
-- Keep changes surgical; do not refactor unrelated code. After two failed
+- Keep changes surgical; do not refactor unrelated code. After three failed
   attempts at the same problem, stop and report what was learned and the
   remaining options.
 - Rename the session with `tools.opencode.session.rename` when the task
