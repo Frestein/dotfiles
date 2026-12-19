@@ -27,6 +27,7 @@
   - [[#functions][Functions]]
   - [[#macros][Macros]]
   - [[#misc][Misc]]
+  - [[#native-modules][Native Modules]]
 - [[#system-integration][System Integration]]
   - [[#xdg][XDG]]
   - [[#shell][Shell]]
@@ -90,6 +91,7 @@
   - [[#projectile][Projectile]]
 - [[#document-management][Document Management]]
   - [[#pdf][PDF]]
+  - [[#emureader][Emureader]]
   - [[#printer][Printer]]
     - [[#pdf-misc][PDF-Misc]]
 - [[#calc][Calc]]
@@ -502,6 +504,101 @@ the variable `message-log-max'."
 (setopt ffap-machine-p-known 'reject)
 #+end_src
 
+** Native Modules
+
+#+begin_src elisp
+(defconst fr/native-module-root
+  (file-name-as-directory (doom-data-dir "native-modules"))
+  "Root directory for locally built native modules.")
+
+(defun fr/native-module-directory (name)
+  "Return the directory for native module NAME.
+The returned path ends with a directory separator."
+  (file-name-as-directory
+   (expand-file-name name fr/native-module-root)))
+
+(defun fr/native-module-source-directory (local-repo)
+  "Return the straight source repository directory for LOCAL-REPO.
+Avoid straight's own helpers, which may not be loaded in a fresh
+session."
+  (file-name-as-directory
+   (expand-file-name (concat "straight/repos/" local-repo)
+                     (or (bound-and-true-p straight-base-dir)
+                         doom-local-dir))))
+
+(defun fr/native-module-pkg-version (package)
+  "Return the version of PACKAGE reported by pkg-config.
+Return \"unknown\" if pkg-config is unavailable or the package is
+not found."
+  (let ((default-directory "/")
+        (version (ignore-errors
+                   (car (process-lines "pkg-config" "--modversion" package)))))
+    (if (and version (not (string-empty-p version)))
+        version
+      "unknown")))
+
+(defun fr/native-module-source-fingerprint (directory &optional entries)
+  "Return a hash of source files in DIRECTORY.
+If ENTRIES is non-nil, hash only the listed relative files or
+directories.  File names and contents are hashed in sorted order."
+  (let* ((directory (file-name-as-directory (expand-file-name directory)))
+         (entries (or entries '(".")))
+         (files
+          (sort
+           (delete-dups
+            (apply #'append
+                   (mapcar
+                    (lambda (entry)
+                      (let ((path (expand-file-name entry directory)))
+                        (cond
+                         ((file-regular-p path) (list path))
+                         ((file-directory-p path)
+                          (directory-files-recursively path ""))
+                         (t nil))))
+                    entries)))
+           #'string<))
+         (buffer (generate-new-buffer " *fr-native-module-fingerprint*")))
+    (unwind-protect
+        (with-current-buffer buffer
+          (set-buffer-multibyte nil)
+          (dolist (file files)
+            (insert (file-relative-name file directory) "\0")
+            (insert-file-contents-literally file)
+            (insert "\0"))
+          (secure-hash 'sha256 (current-buffer)))
+      (kill-buffer buffer))))
+
+(defun fr/native-module-stamp-file (directory)
+  "Return the build stamp file path in DIRECTORY."
+  (expand-file-name "build.stamp" directory))
+
+(defun fr/native-module-read-stamp (directory)
+  "Return the build stamp stored in DIRECTORY, or nil if missing."
+  (let ((file (fr/native-module-stamp-file directory)))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (buffer-string)))))
+
+(defun fr/native-module-write-stamp (directory value)
+  "Write build stamp VALUE into DIRECTORY atomically."
+  (let* ((directory (file-name-as-directory (expand-file-name directory)))
+         (file (fr/native-module-stamp-file directory)))
+    (make-directory directory t)
+    (let ((temp-file (make-temp-file
+                      (expand-file-name "build.stamp." directory))))
+      (unwind-protect
+          (progn
+            (write-region value nil temp-file nil 'silent)
+            (rename-file temp-file file t))
+        (when (file-exists-p temp-file)
+          (delete-file temp-file))))))
+
+(defun fr/native-module-stamp-matches-p (directory value)
+  "Return non-nil if DIRECTORY's build stamp equals VALUE."
+  (equal (fr/native-module-read-stamp directory) value))
+#+end_src
+
 * System Integration
 
 ** XDG
@@ -718,6 +815,9 @@ If called with a prefix argument, use `eshell-atuin-history' instead."
 
 #+begin_src elisp
 (when (modulep! :term ghostel)
+  (setopt ghostel-module-directory (fr/native-module-directory "ghostel")
+          ghostel-module-auto-install 'download)
+
   (after! ghostel
     (setopt ghostel-query-before-killing nil) ; Disable confirm before killing ghostel
     ;; Keep the mode line visible; Doom hides it in terminal buffers.
@@ -2705,10 +2805,106 @@ Use the current Doom theme palette, falling back to plain orange."
 ** PDF
 
 #+begin_src elisp
+(defvar fr/pdf-tools--building nil
+  "Non-nil while an epdfinfo build is in progress.")
+
+(defun fr/pdf-tools-stamp (&optional source-directory)
+  "Return the expected build stamp for PDF Tools' epdfinfo server.
+SOURCE-DIRECTORY defaults to the straight package repository."
+  (let ((source (or source-directory
+                    (fr/native-module-source-directory "pdf-tools"))))
+    (format "poppler=%s\npoppler-glib=%s\nemacs=%s\nsource=%s\n"
+            (fr/native-module-pkg-version "poppler")
+            (fr/native-module-pkg-version "poppler-glib")
+            emacs-version
+            (fr/native-module-source-fingerprint source '("server")))))
+
+(defun fr/pdf-tools--stage-source (source directory)
+  "Copy PDF Tools server sources from SOURCE into DIRECTORY."
+  (let ((server (expand-file-name "server" directory)))
+    (make-directory directory t)
+    (when (file-exists-p server)
+      (delete-directory server t))
+    (copy-directory (expand-file-name "server" source)
+                    server nil t t)))
+
+(defun fr/pdf-tools-ready-p ()
+  "Return non-nil if epdfinfo is current and usable."
+  (and (file-executable-p pdf-info-epdfinfo-program)
+       (fr/native-module-stamp-matches-p
+        (fr/native-module-directory "pdf-tools")
+        (fr/pdf-tools-stamp))
+       (or (pdf-info-running-p)
+           (ignore-errors (pdf-info-check-epdfinfo) t))))
+
+(defun fr/pdf-tools--build-finished (executable stamp)
+  "Handle finished epdfinfo build with EXECUTABLE and expected STAMP."
+  (setq fr/pdf-tools--building nil)
+  (if (not executable)
+      (message "PDF Tools: epdfinfo build failed; see compilation buffer")
+    (condition-case err
+        (progn
+          (when (pdf-info-running-p)
+            (pdf-info-quit))
+          (setopt pdf-info-epdfinfo-program executable)
+          (fr/native-module-write-stamp
+           (fr/native-module-directory "pdf-tools")
+           stamp)
+          (let ((pdf-info-restart-process-p t))
+            (pdf-info-process-assert-running)
+            (pdf-tools-install-noverify))
+          (message "PDF Tools: epdfinfo built successfully"))
+      (error
+       (message "PDF Tools: failed to activate rebuilt epdfinfo: %s"
+                (error-message-string err))))))
+
+(defun fr/pdf-tools-ensure-server ()
+  "Start an asynchronous epdfinfo build if one is not already running.
+Return non-nil if a build is running or the server is ready."
+  (cond
+   (fr/pdf-tools--building t)
+   ((fr/pdf-tools-ready-p) t)
+   (t
+    (condition-case err
+        (let* ((directory (fr/native-module-directory "pdf-tools"))
+               (source (fr/native-module-source-directory "pdf-tools"))
+               (build-directory (expand-file-name "server" directory)))
+          (fr/pdf-tools--stage-source source directory)
+          (let ((stamp (fr/pdf-tools-stamp directory)))
+            (setq fr/pdf-tools--building t)
+            (save-window-excursion
+              (pdf-tools-build-server
+               directory t nil
+               (lambda (executable)
+                 (fr/pdf-tools--build-finished executable stamp))
+               build-directory)))
+          t)
+      (error
+       (setq fr/pdf-tools--building nil)
+       (message "PDF Tools: failed to start epdfinfo build: %s"
+                (error-message-string err))
+       nil)))))
+
+(defun fr/pdf-tools--pdf-view-mode-a (fn &rest args)
+  "Enable `pdf-view-mode' only when epdfinfo is ready.
+Otherwise start an asynchronous build and leave the buffer in
+`fundamental-mode' until the build finishes."
+  (if (fr/pdf-tools-ready-p)
+      (apply fn args)
+    (fundamental-mode)
+    (when (fr/pdf-tools-ensure-server)
+      (message "PDF Tools: building epdfinfo server; the PDF will reopen when ready"))))
+
 (when (modulep! :tools pdf)
+  (after! pdf-view
+    (setopt pdf-info-epdfinfo-program
+            (expand-file-name "epdfinfo"
+                              (fr/native-module-directory "pdf-tools")))
+    (advice-add 'pdf-view-mode :around
+                #'fr/pdf-tools--pdf-view-mode-a))
+
   (after! pdf-tools
-    ;; Recompile epdfinfo after poppler update
-    (pdf-tools-install t nil t nil))
+    (advice-remove 'pdf-view-mode #'+pdf--install-epdfinfo-a))
 
   ;; FIX: pdf-view-roll-minor-mode has been broken in Emacs 31
   ;; (add-hook 'pdf-view-mode-hook #'pdf-view-roll-minor-mode)
@@ -2720,6 +2916,125 @@ Use the current Doom theme palette, falling back to plain orange."
         :n "S-<wheel-up>" #'pdf-roll-previous-page
         :n "S-<wheel-down>" #'pdf-roll-next-page
         :n "gp" #'pdf-view-goto-page))
+#+end_src
+
+** Emureader
+
+#+begin_src elisp
+(defvar fr/emureader--pending-stamp nil
+  "Build stamp for the emureader module build in progress.")
+
+(defun fr/emureader-stamp (&optional source-directory)
+  "Return the expected build stamp for emureader.
+SOURCE-DIRECTORY defaults to the straight package repository."
+  (let ((source (or source-directory
+                    (fr/native-module-source-directory "emureader"))))
+    (format "mupdf=%s\nemacs=%s\nsource=%s\n"
+            (fr/native-module-pkg-version "mupdf")
+            emacs-version
+            (fr/native-module-source-fingerprint
+             source '("Makefile" "render")))))
+
+(defun fr/emureader--stage-source (source directory)
+  "Copy emureader build inputs from SOURCE into DIRECTORY."
+  (make-directory directory t)
+  (copy-file (expand-file-name "Makefile" source)
+             (expand-file-name "Makefile" directory) t)
+  (let ((render (expand-file-name "render" directory)))
+    (when (file-exists-p render)
+      (delete-directory render t))
+    (copy-directory (expand-file-name "render" source)
+                    render nil t t)))
+
+(defun fr/emureader--building-p ()
+  "Return non-nil if an emureader module compilation is running."
+  (when-let* ((process (get-buffer-process
+                        "*emureader-module-compilation*")))
+    (process-live-p process)))
+
+(defun fr/emureader-build-a (fn &rest args)
+  "Stage emureader sources, then build the module using FN and ARGS."
+  (let* ((directory (fr/native-module-directory "emureader"))
+         (source (fr/native-module-source-directory "emureader")))
+    (setq fr/emureader--pending-stamp nil)
+    (condition-case err
+        (progn
+          (fr/emureader--stage-source source directory)
+          ;; Upstream `emureader-build' deletes the module unconditionally.
+          (unless (file-exists-p emureader-module)
+            (write-region "" nil emureader-module nil 'silent))
+          (setq fr/emureader--pending-stamp (fr/emureader-stamp directory))
+          (save-window-excursion
+            (apply fn args)))
+      (error
+       (setq fr/emureader--pending-stamp nil)
+       (signal (car err) (cdr err))))))
+
+(defun fr/emureader--post-build-a (fn compilation-buffer status)
+  "Run FN, recording the build stamp on build completion."
+  (let ((stamp fr/emureader--pending-stamp)
+        (directory (fr/native-module-directory "emureader")))
+    (setq fr/emureader--pending-stamp nil)
+    (if (not (string-prefix-p "finished" status))
+        (funcall fn compilation-buffer status)
+      (when stamp
+        (fr/native-module-write-stamp directory stamp))
+      (if (and stamp (featurep 'emureader-dyn))
+          ;; The module already loaded in this Emacs process cannot be
+          ;; replaced safely, so leave the running session untouched.
+          (message "Emureader: module rebuilt; restart Emacs to load it")
+        (condition-case err
+            (funcall fn compilation-buffer status)
+          (error
+           (when stamp
+             (let ((stamp-file (fr/native-module-stamp-file directory)))
+               (when (file-exists-p stamp-file)
+                 (delete-file stamp-file))))
+           (signal (car err) (cdr err))))))))
+
+(defun fr/emureader-module-stale-p ()
+  "Return non-nil if emureader's module is missing or stale."
+  (not (and (file-exists-p emureader-module)
+            (fr/native-module-stamp-matches-p
+             (fr/native-module-directory "emureader")
+             (fr/emureader-stamp)))))
+
+(defun fr/emureader-module-available-p ()
+  "Return non-nil if emureader's native module is loaded.
+Load a current module from disk if it has not been loaded yet."
+  (or (featurep 'emureader-dyn)
+      (when (not (fr/emureader-module-stale-p))
+        (condition-case nil
+            (progn
+              (emureader--load-module)
+              (featurep 'emureader-dyn))
+          (error nil)))))
+
+(defun fr/emureader-ensure-module ()
+  "Ensure emureader's native module is current.
+Start an asynchronous rebuild if the module is missing or stale."
+  (unless (and (fr/emureader-module-available-p)
+               (not (fr/emureader-module-stale-p)))
+    (unless (fr/emureader--building-p)
+      (condition-case err
+          (emureader-build)
+        (error
+         (message "emureader: failed to start module build: %s"
+                  (error-message-string err)))))))
+
+(when (modulep! :tools emureader)
+  (after! emureader
+    (setq emureader-directory (fr/native-module-directory "emureader")
+          emureader-module (expand-file-name
+                            (concat "emureader-dyn" module-file-suffix)
+                            emureader-directory))
+    (advice-add 'emureader-build :around #'fr/emureader-build-a)
+    (advice-add 'emureader--post-build :around
+                #'fr/emureader--post-build-a)
+    (advice-add 'emureader-module-available-p :override
+                #'fr/emureader-module-available-p)
+    (advice-add 'emureader-ensure-module :override
+                #'fr/emureader-ensure-module)))
 #+end_src
 
 ** Printer
@@ -4490,11 +4805,72 @@ is tomorrow.  With two prefixes, select the deadline."
 *** Telega
 
 #+begin_src elisp
+(defun fr/telega-stamp (&optional source-directory)
+  "Return the expected build stamp for telega's native server.
+SOURCE-DIRECTORY defaults to the straight package repository."
+  (let ((source (or source-directory
+                    (fr/native-module-source-directory "telega.el"))))
+    (format "tdjson=%s\nemacs=%s\ntelega=%s\nserver-min=%s\nsource=%s\n"
+            (fr/native-module-pkg-version "tdjson")
+            emacs-version
+            telega-version
+            telega-server-min-version
+            (fr/native-module-source-fingerprint
+             source '("Makefile" "server")))))
+
+(defun fr/telega--stage-source (source directory)
+  "Copy telega server build inputs from SOURCE into DIRECTORY."
+  (make-directory directory t)
+  (copy-file (expand-file-name "Makefile" source)
+             (expand-file-name "Makefile" directory) t)
+  (let ((server (expand-file-name "server" directory)))
+    (when (file-exists-p server)
+      (delete-directory server t))
+    (copy-directory (expand-file-name "server" source)
+                    server nil t t)))
+
+(defun fr/telega-server-usable-p ()
+  "Return non-nil if telega-server is current and can run."
+  (let* ((directory (fr/native-module-directory "telega"))
+         (program (expand-file-name telega-server-command
+                                    telega-directory)))
+    (and (fr/native-module-stamp-matches-p directory (fr/telega-stamp))
+         (file-executable-p program)
+         (let ((default-directory "/"))
+           (ignore-errors
+             (zerop (call-process program nil nil nil "-h")))))))
+
+(defun fr/telega-rebuild-server ()
+  "Stage and synchronously rebuild telega-server."
+  (let* ((directory (fr/native-module-directory "telega"))
+         (source (fr/native-module-source-directory "telega.el")))
+    (fr/telega--stage-source source directory)
+    (let ((stamp (fr/telega-stamp directory)))
+      (save-window-excursion
+        (let ((telega--lib-directory directory))
+          (telega-server-build "")))
+      (fr/native-module-write-stamp directory stamp))))
+
+(defun fr/telega-server-ensure-build-a (fn &rest args)
+  "Ensure telega-server is current, rebuilding if needed.
+Defer to FN with ARGS when using a dockerized telega-server."
+  (if telega-use-docker
+      (apply fn args)
+    (unless (fr/telega-server-usable-p)
+      (fr/telega-rebuild-server))
+    (let ((default-directory "/")
+          (exec-path (cons telega-directory exec-path)))
+      (or (executable-find telega-server-command)
+          (error "`%s' not found in exec-path" telega-server-command)))))
+
 (when (modulep! :app telega)
   ;; Autostart
   (fr/start-telega-in-background)
 
   (after! telega
+    (advice-add 'telega-server--ensure-build :around
+                #'fr/telega-server-ensure-build-a)
+
     ;; Use MTProto TgWsProxy
     (when (fboundp 'fr/telega-add-proxy-tgwsproxy)
       (fr/telega-add-proxy-tgwsproxy t))
