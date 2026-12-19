@@ -52,9 +52,15 @@ For every =create=, =modify=, =close_write= or =moved_to= event the watcher:
 7. If a source exists, runs =chezmoi verify=:
    - exit 0: the target already matches the source, so the event is logged as
      =Skipping …: target already matches source state.= and no command runs;
+   - otherwise: checks linked worktrees with
+     =chezmoi --source <worktree> verify <target>=. If any worktree matches,
+     the event is logged as =Skipping …: target matches worktree ….= and the
+     watcher does not write to the main source;
    - otherwise: =chezmoi re-add <relative path>=.
 8. If no source path was found, runs a fresh =chezmoi managed= before falling
-   back to =chezmoi add=. An already-managed file is re-added, never added.
+   back to =chezmoi add=. An already-managed file is re-added, never added;
+   before adding a new file, linked worktrees are checked the same way so an
+   applied worktree target is not added to the main source.
 
 Notifications go through =notify-send= on success and failure. A success
 notification is skipped for paths listed in =quiet=; failure notifications are
@@ -85,6 +91,7 @@ Typical startup and event lines:
 INFO: Targets loaded: 6 directories (1 pending), 5 files; ignore entries: 0.
 INFO: Watches established on 11 directories.
 INFO: Skipping .config/doom/bookmarks.eld: target already matches source state.
+INFO: Skipping .config/app/settings: target matches worktree /path/to/worktree.
 INFO: Updated .config/doom/bookmarks.eld.
 #+end_src
 
@@ -94,6 +101,8 @@ INFO: Updated .config/doom/bookmarks.eld.
   the =journalctl= flag above.
 - =Source-path was empty= or =Source-path failed=: metadata lookup failed; the
   watcher falls back to a fresh =managed= check and never guesses =add=.
+- =target matches worktree=: the target was applied from a linked worktree;
+  the watcher skipped updating the main source.
 - =Inotifywait exited=: the watcher exits non-zero and systemd restarts it.
 - Unexpected =add= attempts: inspect the =targets= marker and whether the file
   is actually managed with =chezmoi source-path=.

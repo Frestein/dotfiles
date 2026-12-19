@@ -122,6 +122,51 @@ def matches_source(changed: Path) -> bool:
     return run_chezmoi("verify", str(changed)).returncode == 0
 
 
+def parse_worktree_paths(output: str) -> list[Path]:
+    """Parse worktree paths from `git worktree list --porcelain` output."""
+    return [
+        Path(line[len("worktree ") :])
+        for line in output.splitlines()
+        if line.startswith("worktree ")
+    ]
+
+
+def linked_worktrees() -> list[Path]:
+    """Return linked worktree directories for the main chezmoi source."""
+    source = run_chezmoi("source-path")
+    source_path = source.stdout.strip() if source.returncode == 0 else ""
+    if not source_path:
+        log.debug("Cannot locate chezmoi source for worktree check")
+        return []
+    listing = run(
+        ["git", "-C", source_path, "worktree", "list", "--porcelain"],
+        capture=True,
+    )
+    if listing.returncode != 0:
+        detail = redact((listing.stderr or listing.stdout).strip())
+        log.debug("Worktree list failed: %s", detail)
+        return []
+    return parse_worktree_paths(listing.stdout)[1:]
+
+
+def matching_worktree(changed: Path) -> Path | None:
+    """Return the linked worktree whose source state matches CHANGED."""
+    for worktree in linked_worktrees():
+        result = run_chezmoi("--source", str(worktree), "verify", str(changed))
+        if result.returncode == 0:
+            return worktree
+    return None
+
+
+def skip_if_worktree_match(changed: Path, rel: Path) -> bool:
+    """Log and skip CHANGED when a linked worktree matches it."""
+    worktree = matching_worktree(changed)
+    if worktree is None:
+        return False
+    log.info("Skipping %s: target matches worktree %s", rel, worktree)
+    return True
+
+
 def still_exists(rel: Path, changed: Path) -> bool:
     """Guard against the file disappearing between the event and the command."""
     if changed.exists():
@@ -216,6 +261,8 @@ def process(
         if matches_source(changed):
             log.info("Skipping %s: target already matches source state", rel)
             return
+        if skip_if_worktree_match(changed, rel):
+            return
         if still_exists(rel, changed):
             re_add(rel, quiet=quiet)
         return
@@ -231,9 +278,13 @@ def process(
         if matches_source(changed):
             log.info("Skipping %s: target already matches source state", rel)
             return
+        if skip_if_worktree_match(changed, rel):
+            return
         if still_exists(rel, changed):
             re_add(rel, quiet=quiet)
     elif still_exists(rel, changed):
+        if skip_if_worktree_match(changed, rel):
+            return
         add(rel, quiet=quiet)
 
 
