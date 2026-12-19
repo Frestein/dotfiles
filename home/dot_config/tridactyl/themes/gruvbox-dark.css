@@ -6,7 +6,10 @@
 :root {
 	/* Gruvbox Dark Palette */
 	--bg0_h: #1d2021;
+	--bg0_soft: #32302f;
 	--bg0: #282828;
+	--bg_selected: #222222;
+	--hint_match: #873600;
 	--bg1: #3c3836;
 	--bg2: #504945;
 	--bg3: #665c54;
@@ -42,31 +45,34 @@
 
 	/* Generic */
 	--tridactyl-bg: var(--bg0);
-	--tridactyl-fg: var(--fg1);
+	--tridactyl-fg: var(--fg3);
 	--tridactyl-logo: url("moz-extension://__MSG_@@extension_id__/static/logo/Tridactyl_64px.png");
-	--tridactyl-scrollbar-color: auto;
+	/* Opaque qutebrowser blend: fg4 at 45% over prompts.bg (bg0). */
+	--tridactyl-scrollbar-color: #625b51 transparent;
 
 	/* Mode indicator */
-	--tridactyl-status-bg: var(--bg0);
-	--tridactyl-status-fg: var(--fg1);
-	--tridactyl-status-border: 1px solid var(--bg3);
+	--tridactyl-status-bg: var(--bg_selected);
+	--tridactyl-status-fg: var(--fg3);
+	--tridactyl-status-border: none;
 	--tridactyl-status-border-radius: 0px;
 
-	/* Search highlight */
+	/* Search highlighting */
 	--tridactyl-search-highlight-color: var(--yellow);
+	--tridactyl-search-highlight-active-color: var(--orange);
+	--tridactyl-search-highlight-text-color: var(--bg0_h);
 
 	/* Hinting */
 	--tridactyl-hintspan-font-weight: bold;
-	--tridactyl-hintspan-fg: var(--bg0);
-	--tridactyl-hintspan-pressed-fg: var(--tridactyl-hintspan-fg);
-	--tridactyl-hintspan-bg: var(--orange);
-	--tridactyl-hintspan-border-color: var(--orange);
-	--tridactyl-hintspan-border-width: 0px;
+	--tridactyl-hintspan-fg: var(--bg0_h);
+	--tridactyl-hintspan-pressed-fg: var(--hint_match);
+	--tridactyl-hintspan-bg: var(--yellow);
+	--tridactyl-hintspan-border-color: var(--bg0_h);
+	--tridactyl-hintspan-border-width: 2px;
 	--tridactyl-hintspan-border-style: solid;
 	--tridactyl-hintspan-js-background: var(--bg2);
 
 	/* Element highlights */
-	--tridactyl-hint-active-fg: var(--bg0);
+	--tridactyl-hint-active-fg: var(--bg0_h);
 	--tridactyl-hint-active-bg: var(--green);
 	--tridactyl-hint-active-outline: 1px solid var(--blue);
 	--tridactyl-hint-bg: var(--blue);
@@ -77,36 +83,36 @@
 	--tridactyl-vs-fg: var(--tridactyl-fg);
 
 	/* Command line */
-	--tridactyl-cmdl-bg: var(--bg1);
+	--tridactyl-cmdl-bg: var(--bg_selected);
 	--tridactyl-cmdl-fg: var(--fg3);
 
 	/* Completions */
-	--tridactyl-cmplt-fg: var(--fg1);
+	--tridactyl-cmplt-fg: var(--fg3);
 	--tridactyl-cmplt-bg: var(--bg0);
-	--tridactyl-cmplt-border-top: 1px solid var(--bg2);
+	--tridactyl-cmplt-border-top: 1px solid var(--bg1);
 
 	/* Section headers */
-	--tridactyl-header-first-bg: var(--bg1);
-	--tridactyl-header-second-bg: var(--bg2);
-	--tridactyl-header-third-bg: var(--bg3);
+	--tridactyl-header-first-bg: var(--bg0);
+	--tridactyl-header-second-bg: var(--bg0);
+	--tridactyl-header-third-bg: var(--bg0);
 	--tridactyl-header-font-weight: bold;
-	--tridactyl-header-border-bottom: 1px solid var(--bg1);
+	--tridactyl-header-border-bottom: none;
 	--tridactyl-completions-header-fg: var(--blue);
-	--tridactyl-completions-header-bg: var(--bg1);
+	--tridactyl-completions-header-bg: var(--bg0);
 
 	/* URL style */
 	--tridactyl-url-text-decoration: none;
 	--tridactyl-url-fg: var(--aqua);
-	--tridactyl-url-bg: var(--tridactyl-bg);
+	--tridactyl-url-bg: transparent;
 	--tridactyl-url-cursor: pointer;
 
 	/* Focused option */
-	--tridactyl-of-fg: var(--fg0);
-	--tridactyl-of-bg: var(--bg4);
-	--currentline: var(--bg4);
+	--tridactyl-of-fg: var(--fg1);
+	--tridactyl-of-bg: var(--bg_selected);
+	--currentline: var(--bg_selected);
 
 	/* New tab spoiler box */
-	--tridactyl-highlight-box-bg: var(--bg0_h);
+	--tridactyl-highlight-box-bg: var(--bg0);
 	--tridactyl-highlight-box-fg: var(--tridactyl-fg);
 
 	--tridactyl-private-window-icon-url: url("chrome://browser/skin/privatebrowsing/private-browsing.svg");
@@ -140,20 +146,61 @@
 	--tridactyl-documentation: var(--aqua);
 }
 
+#cmdline_iframe {
+	width: 100vw !important;
+	min-width: 100vw !important;
+	max-width: 100vw !important;
+}
+
+/* Command line iframe: remove the 1px top offset from the stock stylesheet
+ * so the panel sits flush against the bottom edge. */
+html.TridactylCommandline body {
+	top: 0 !important;
+}
+
 #command-line-holder {
-	border-top: 1px solid var(--bg2);
+	border-top: 1px solid var(--bg1);
 	background: var(--tridactyl-cmdl-bg);
 }
 
 #tridactyl-input {
-	color: var(--fg1);
+	color: var(--tridactyl-cmdl-fg);
 	background: var(--tridactyl-cmdl-bg);
 }
 
-/* Completions */
+/* Completions: shrink to content and cap at 24 rows, matching qutebrowser. */
 #completions {
 	color: var(--tridactyl-cmplt-fg);
 	background: var(--tridactyl-cmplt-bg);
+	overflow-y: auto !important;
+	scrollbar-color: var(--tridactyl-scrollbar-color);
+	/* With thumb-size=1, overlay auto scrollbars are 6px at rest, matching
+	 * qutebrowser's completion scrollbar width. */
+	scrollbar-width: auto;
+	/* The parent page caps the iframe to 50% of the viewport; the content
+	 * script supplies the remaining height for the list above the input. */
+	max-height: min(
+		calc(24 * var(--option-height)),
+		var(--qute-cmdline-max-height, 100000px)
+	) !important;
+	/* Keep the overlay scrollbar at its 6px rest width instead of doubling to
+	 * 12px when the pointer enters its track. */
+	pointer-events: none;
+}
+
+html.TridactylCommandline #completions > div {
+	min-height: 0 !important;
+	max-height: calc(24 * var(--option-height)) !important;
+	pointer-events: auto;
+}
+
+html.TridactylCommandline #completions table tr td {
+	padding-block: 0 !important;
+}
+
+:root.TridactylOwnNamespace {
+	scrollbar-color: var(--tridactyl-scrollbar-color);
+	scrollbar-width: auto;
 }
 
 #completions .HistoryCompletionSource table,
@@ -162,8 +209,20 @@
 	background: var(--bg0);
 }
 
+#completions table tr.option {
+	background: var(--bg0);
+}
+
+#completions table tr.option:nth-child(even) {
+	background: var(--bg0_soft);
+}
+
 #completions table tr.BufferCompletionOption {
 	background: var(--bg0);
+}
+
+#completions table tr.BufferCompletionOption:nth-child(even) {
+	background: var(--bg0_soft);
 }
 
 #completions table tr .title,
@@ -179,21 +238,37 @@
 #completions .sectionHeader {
 	color: var(--tridactyl-completions-header-fg);
 	background: var(--tridactyl-completions-header-bg);
+	border-top: 1px solid var(--bg1);
+	border-bottom: none;
+}
+
+#completions table tr.option.focused,
+#completions table tr.BufferCompletionOption.focused {
+	background: var(--currentline) !important;
+	color: var(--fg1) !important;
+}
+
+#completions table tr.option.focused > td,
+#completions table tr.BufferCompletionOption.focused > td {
+	background-color: var(--currentline) !important;
 }
 
 #completions .focused {
 	background: var(--currentline);
-	color: var(--fg0);
-	font-weight: bold;
+	color: var(--fg1);
+}
+
+#completions .focused td.title,
+#completions .focused td.excmd {
+	background: var(--currentline);
+	color: var(--green);
 }
 
 #completions .focused .url,
-#completions .focused td.title,
-#completions .focused td.excmd,
 #completions .focused td.content,
 #completions .focused td.documentation {
 	background: var(--currentline);
-	color: var(--fg0);
+	color: var(--aqua);
 }
 
 #completions .match,
@@ -201,13 +276,14 @@
 	color: var(--orange);
 }
 
-#completions .focused .match {
-	color: var(--fg0);
-}
-
 #completions td.documentation,
 #completions td.content {
 	color: var(--tridactyl-documentation);
+}
+
+span.TridactylHint {
+	border-radius: 0 !important;
+	padding: 1px 4px !important;
 }
 
 span.TridactylStatusIndicator {
@@ -216,11 +292,11 @@ span.TridactylStatusIndicator {
 	bottom: auto !important;
 	left: auto !important;
 	padding: 3px 8px 3px 10px !important;
-	background: var(--bg0) !important;
+	background: var(--bg_selected) !important;
 	border: none !important;
-	border-left: 2px solid var(--blue) !important;
+	border-left: 1px solid var(--fg3) !important;
 	border-radius: 0 !important;
-	color: var(--fg1) !important;
+	color: var(--fg3) !important;
 	font-size: 11.5px !important;
 	font-weight: 700 !important;
 	line-height: 1.4 !important;
@@ -229,37 +305,34 @@ span.TridactylStatusIndicator {
 span.TridactylStatusIndicator > select,
 span.TridactylStatusIndicator > select > option {
 	background: transparent !important;
-	color: var(--fg1) !important;
+	color: inherit !important;
 	font: inherit !important;
 	font-weight: 700 !important;
 }
 
-span.TridactylStatusIndicator.TridactylModeinsert {
+span.TridactylStatusIndicator.TridactylModeinsert,
+span.TridactylStatusIndicator.TridactylModeinput {
 	border-left-color: var(--green) !important;
 }
 
-span.TridactylStatusIndicator.TridactylModeinput {
-	border-left-color: var(--aqua) !important;
-}
-
-span.TridactylStatusIndicator.TridactylModeignore {
-	border-left-color: var(--red) !important;
-}
-
-span.TridactylStatusIndicator.TridactylModehint {
-	border-left-color: var(--orange) !important;
-}
-
-span.TridactylStatusIndicator.TridactylModevisual {
-	border-left-color: var(--purple) !important;
-}
-
+span.TridactylStatusIndicator.TridactylModeignore,
+span.TridactylStatusIndicator.TridactylModehint,
 span.TridactylStatusIndicator.TridactylModegobble {
 	border-left-color: var(--yellow) !important;
 }
 
+span.TridactylStatusIndicator.TridactylModevisual {
+	border-left-color: var(--blue) !important;
+}
+
 span.TridactylStatusIndicator.TridactylModenmode {
-	border-left-color: #928374 !important;
+	border-left-color: var(--fg4) !important;
+}
+
+span.TridactylStatusIndicator.TridactylPrivate {
+	border-left-color: var(--purple) !important;
+	background: var(--bg_selected) !important;
+	color: var(--fg3) !important;
 }
 
 #command-line-holder,

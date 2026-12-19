@@ -115,12 +115,12 @@ Enabled by =firefox.theme= in
 
 ** Files
 
-- ~/.config/mozilla/firefox/personal.default/chrome/userChrome.css~ - Firefox window styling.
-- ~/.config/mozilla/firefox/personal.default/chrome/userContent.css~ - about page and extension styling.
-- ~/.config/mozilla/firefox/personal.default/user.js~ - Firefox preferences (including disabling the new UI).
-- ~/.config/firefox-autoconfig/~ - AutoConfig scripts: bookmarks toggle, collapsible pinned extensions, moving buttons into the tab strip.
-- ~/.config/tridactyl/~ - theme, newtab, search engine and quickmark generator, deletion of the selected completion with =Ctrl+D=.
-- /usr/lib/firefox/defaults/pref/qute-firefox.js and /usr/lib/firefox/qute-firefox.cfg - AutoConfig loader.
+- =~/.config/mozilla/firefox/personal.default/chrome/userChrome.css= - Firefox window styling.
+- =~/.config/mozilla/firefox/personal.default/chrome/userContent.css= - about page and extension styling.
+- =~/.config/mozilla/firefox/personal.default/user.js= - Firefox preferences (including disabling the new UI).
+- =~/.config/firefox-autoconfig/= - AutoConfig scripts: bookmarks toggle, collapsible pinned extensions, moving buttons into the tab strip.
+- =~/.config/tridactyl/= - theme, newtab, search engine and quickmark generator, deletion of the selected completion with =Ctrl+D=.
+- =/usr/lib/firefox/defaults/pref/qute-firefox.js= and =/usr/lib/firefox/qute-firefox.cfg= - AutoConfig loader.
 
 ** Deployment
 
@@ -129,6 +129,9 @@ Enabled by =firefox.theme= in
 changing the flag.
 
 Known limitation: ~Ctrl+L~ can focus the hidden URL bar and steal keys; use ~gc~ or ~:~ to enter URLs.
+
+The Firefox chrome, about pages, Tridactyl theme and newtab each carry their
+own copy of the gruvbox palette; keep them in sync with the qutebrowser theme.
 
 * Network stack
 
