@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Remove stale OpenCode scratch entries from /tmp/opencode.
+# Entries referenced by live processes or newer than MAX_AGE_MINUTES are kept.
+
+set -euo pipefail
+
+ROOT="${OPENCODE_SCRATCH_ROOT:-/tmp/opencode}"
+MAX_AGE_MINUTES="${OPENCODE_SCRATCH_MAX_AGE_MINUTES:-120}"
+MAX_TOTAL_MB="${OPENCODE_SCRATCH_MAX_TOTAL_MB:-3072}"
+MIN_EVICT_AGE_MINUTES="${OPENCODE_SCRATCH_MIN_EVICT_AGE_MINUTES:-15}"
+DRY_RUN=0
+
+if [[ "${1:-}" == "--dry-run" ]]; then
+	DRY_RUN=1
+fi
+
+if [[ ! -d "$ROOT" || -L "$ROOT" ]]; then
+	exit 0
+fi
+
+snapshot=$(mktemp)
+trap 'rm -f "$snapshot"' EXIT
+
+{
+	for proc in /proc/[0-9]*; do
+		[[ -d "$proc" ]] || continue
+		readlink "$proc/cwd" 2>/dev/null || true
+		tr '\0' ' ' <"$proc/cmdline" 2>/dev/null || true
+		printf '\n'
+		for fd in "$proc"/fd/*; do
+			[[ -L "$fd" ]] || continue
+			readlink "$fd" 2>/dev/null || true
+		done
+	done
+} >"$snapshot"
+
+declare -A removed=()
+usage_mb=$(du -sm "$ROOT" 2>/dev/null | awk '{print $1}')
+
+is_in_use() {
+	local entry="$1"
+	grep -Fq -- "$entry" "$snapshot"
+}
+
+entry_size_mb() {
+	local entry="$1"
+	du -sm -- "$entry" 2>/dev/null | awk '{print $1}'
+}
+
+remove_entry() {
+	local entry="$1"
+	local size_mb
+	size_mb=$(entry_size_mb "$entry" || true)
+	if [[ "$DRY_RUN" -eq 1 ]]; then
+		printf 'would remove %s\n' "$entry"
+	else
+		rm -rf -- "$entry"
+		printf 'removed %s\n' "$entry"
+	fi
+	removed["$entry"]=1
+	usage_mb=$((usage_mb - ${size_mb:-0}))
+}
+
+while IFS= read -r -d '' entry; do
+	if is_in_use "$entry"; then
+		continue
+	fi
+	remove_entry "$entry"
+done < <(find "$ROOT" -mindepth 1 -maxdepth 1 -mmin +"$MAX_AGE_MINUTES" -print0)
+
+if [[ "${usage_mb:-0}" -gt "$MAX_TOTAL_MB" ]]; then
+	while IFS= read -r -d '' entry; do
+		if [[ "${usage_mb:-0}" -le "$MAX_TOTAL_MB" ]]; then
+			break
+		fi
+		[[ -n "${removed[$entry]:-}" ]] && continue
+		if is_in_use "$entry"; then
+			continue
+		fi
+		if find "$entry" -maxdepth 0 -mmin -"$MIN_EVICT_AGE_MINUTES" | grep -q .; then
+			continue
+		fi
+		remove_entry "$entry"
+	done < <(find "$ROOT" -mindepth 1 -maxdepth 1 -printf '%T@ %p\0' | sort -z -n | cut -z -d' ' -f2-)
+fi

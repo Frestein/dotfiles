@@ -32,6 +32,17 @@
   unrelated task, a handoff/resume, or a switch from planning to implementation
   in a new worktree). Use a short task title; ignore minor follow-ups.
 
+# Scratch space
+
+- Keep temporary files in a unique per-task directory under `/tmp/opencode`
+  (for example `mktemp -d "/tmp/opencode/${OPENCODE_SESSION_ID:-agent}-XXXXXX"`).
+  Never use shared fixed names directly under `/tmp/opencode`; browser
+  profiles, builds, downloads, and previews belong inside the task directory.
+- Remove your task directory when it is no longer needed (`trap 'rm -rf "$dir"' EXIT`
+  for wrapper commands, or before finishing).
+- Keep persistent handoff notes in `~/.local/state/opencode/handoffs/`, not
+  under `/tmp`.
+
 # Images
 
 - When presenting a local image to the user (screenshot, plot, diagram,
