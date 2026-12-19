@@ -112,6 +112,15 @@ never run `chezmoi execute-template` itself.
 - Ignored paths are kept out of source state: generated state, local-only files, and build noise such as `**/node_modules/` and `**/__pycache__/`.
 - Treat an ignore entry as a warning about target content only when it exists to keep local or sensitive state out of the repository.
 
+## Protected local state
+
+Protected source files are updated locally by `chezmoi-watcher.service` and
+marked `skip-worktree` in the main worktree. Linked worktrees must not contain
+them: run `python3 scripts/worktree-protect.py` in each linked worktree. It
+removes the linked source copies and marks them `skip-worktree`; deployed
+targets stay untouched. Never apply, re-add or stage protected targets from a
+linked worktree.
+
 ## Gotchas
 
 - `[diff] pager = "delta"` and `[merge] command = "nvim"` in `home/.chezmoi.toml.tmpl` can hang without a TTY — one more reason not to run chezmoi diff/status/apply.
