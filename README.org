@@ -40,5 +40,5 @@ chezmoi apply   # Apply the updated configuration
 
 * License
 
-This project is distributed under the GNU General Public License v3.0.
+This project is distributed under the GNU General Public License v3.0 or later.
 See the [[file:LICENSE][LICENSE]] file for details.
