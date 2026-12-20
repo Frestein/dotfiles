@@ -7,10 +7,13 @@
 // @match        *://*.youtube.com/*
 // @match        *://*.youtube-nocookie.com/*
 // @match        *://*.youtubekids.com/*
-// @license      GPL-3.0
+// @license      GPL-3.0-or-later
 // @grant        none
 // @run-at       document-start
 // ==/UserScript==
+
+// SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 // Match the codec filter used in mpv: allow H.264/VP8, block VP9/AV1.
 const DISALLOWED_TYPES_REGEX = /vp0?9|av0?1/i;
