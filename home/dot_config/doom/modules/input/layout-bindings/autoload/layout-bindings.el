@@ -1,4 +1,6 @@
 ;;; layout-bindings.el --- Command bindings for non-Latin keyboard layouts -*- lexical-binding: t; -*-
+;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; Author: Frestein
 ;; Version: 0.1.0

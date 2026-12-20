@@ -1,6 +1,8 @@
 ;;; tools/daemons/autoload/consult.el -*- lexical-binding: t; -*-
 ;;;###if (modulep! :completion vertico)
 
+;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;; Commentary:
 ;; A Consult picker for daemons. Annotations show the unit-file state and
 ;; the unit description in columns, the preview shows the colored status
