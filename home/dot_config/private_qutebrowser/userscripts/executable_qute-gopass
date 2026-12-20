@@ -15,15 +15,16 @@ WINDOW_CLASS = "org.qutebrowser.qutebrowser"
 MENU = Path.home() / ".local" / "bin" / "gopass-menu"
 
 
-def qute_command(command: str) -> None:
+def qute_command(command: str) -> bool:
     fifo = os.environ.get("QUTE_FIFO")
     if not fifo:
-        return
+        return False
     try:
         with open(fifo, "w", encoding="utf-8") as stream:
             stream.write(command + "\n")
     except OSError:
-        pass
+        return False
+    return True
 
 
 def error(text: str) -> None:
@@ -47,7 +48,9 @@ def main() -> int:
         error("gopass: cannot determine the current hostname")
         return 1
 
-    qute_command("mode-enter insert")
+    if not qute_command("mode-enter insert"):
+        print("qute-gopass: cannot write QUTE_FIFO", file=sys.stderr)
+        return 1
 
     args = [
         str(MENU),
