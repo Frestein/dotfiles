@@ -126,6 +126,67 @@ for a chezmoi worktree."
            prompt all-files predicate hist mb-default))
 
 ;;;###autoload
+(defconst fr/chezmoi--target-prefixes
+  '("after_" "before_" "create_" "dot_" "empty_" "encrypted_" "exact_"
+    "executable_" "literal_" "modify_" "once_" "onchange_" "private_"
+    "readonly_" "remove_" "run_" "symlink_")
+  "Chezmoi source-state basename prefixes.")
+
+;;;###autoload
+(defconst fr/chezmoi--target-suffixes '(".literal" ".tmpl" ".asc")
+  "Chezmoi source-state basename suffixes.")
+
+;;;###autoload
+(defun fr/chezmoi--target-basename (name)
+  "Return the target basename for encoded source basename NAME, or nil."
+  (let ((target name))
+    (dolist (suffix fr/chezmoi--target-suffixes)
+      (when (string-suffix-p suffix target)
+        (setq target (substring target 0 (- (length target) (length suffix))))))
+    (let ((dotted nil)
+          (changed t))
+      (while changed
+        (setq changed nil)
+        (catch 'matched
+          (dolist (prefix fr/chezmoi--target-prefixes)
+            (when (string-prefix-p prefix target)
+              (setq target (substring target (length prefix)))
+              (when (equal prefix "dot_")
+                (setq dotted t))
+              (setq changed t)
+              (throw 'matched t)))))
+      (when dotted
+        (setq target (concat "." target))))
+    (when (and (not (string-empty-p target))
+               (not (equal target name)))
+      target)))
+
+;;;###autoload
+(defun fr/chezmoi--target-major-mode (file)
+  "Return the major mode derived from FILE's target basename, or nil."
+  (when-let* ((target (fr/chezmoi--target-basename
+                       (file-name-nondirectory file)))
+              (mode (assoc-default target auto-mode-alist 'string-match)))
+    (let ((final-mode
+           (or (assoc-default mode
+                              (bound-and-true-p treesit-major-mode-remap-alist))
+               (assoc-default mode
+                              (bound-and-true-p major-mode-remap-alist))
+               (assoc-default mode
+                              (bound-and-true-p major-mode-remap-defaults))
+               mode)))
+      (unless (and (listp final-mode) (null (car final-mode)))
+        final-mode))))
+
+;;;###autoload
+(defun fr/chezmoi--template-source-p (file)
+  "Return non-nil if FILE is a chezmoi template source file."
+  (and file
+       (fr/chezmoi--source-dir-for-file file)
+       (or (string-suffix-p ".tmpl" file)
+           (string-match-p "/\\.chezmoitemplates/" file))))
+
+;;;###autoload
 (defun fr/doom-tangle-config (&optional prompt)
   "Tangle Doom's private config.org to config.el in the current worktree.
 With prefix PROMPT, prompt for a chezmoi worktree."
@@ -151,23 +212,6 @@ With prefix PROMPT, prompt for a chezmoi worktree."
           (message "Tangled %d file(s) to %s"
                    (length files) (abbreviate-file-name dest))
         (user-error "Failed to tangle %s" (abbreviate-file-name source))))))
-
-;;;###autoload
-(defun fr/chezmoi-dominating-file (names &optional dir)
-  "Return the nearest of NAMES above DIR within `fr/chezmoi-dir'.
-
-Searches upward from DIR (or `default-directory'), trying each
-name at every level, and returns its absolute path, or nil if DIR
-lies outside the chezmoi source directory or nothing was found."
-  (catch 'found
-    (setq dir (file-name-as-directory
-               (expand-file-name (or dir default-directory))))
-    (while (string-prefix-p fr/chezmoi-dir dir)
-      (dolist (name names)
-        (let ((candidate (expand-file-name name dir)))
-          (when (file-exists-p candidate)
-            (throw 'found candidate))))
-      (setq dir (file-name-directory (directory-file-name dir))))))
 
 ;;;###autoload
 (defun fr/chezmoi-browse-dotfiles ()

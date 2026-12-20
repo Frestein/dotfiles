@@ -258,11 +258,18 @@ With universal argument ARG, adds `--encrypt' flag."
     (and file (fr/chezmoi--source-dir-for-file file) t))
 
   (defun fr/chezmoi--source-find-file-h ()
-    "Enable `chezmoi-mode' for files in a chezmoi source tree."
+    "Enable `chezmoi-mode' and target mode for source files."
     (when (and buffer-file-name
-               (fr/chezmoi-source-file-p buffer-file-name)
-               (not chezmoi-mode))
-      (chezmoi-mode 1)))
+               (fr/chezmoi-source-file-p buffer-file-name))
+      (when-let* ((mode (fr/chezmoi--target-major-mode buffer-file-name)))
+        (unless (eq major-mode mode)
+          (funcall mode)))
+      (unless chezmoi-mode
+        (chezmoi-mode 1))))
+
+  (defun fr/chezmoi--template-inhibit-format-h ()
+    "Skip formatting for chezmoi template source buffers."
+    (fr/chezmoi--template-source-p buffer-file-name))
 
   (defun fr/chezmoi--tangle-config-h ()
     "Tangle source config.org after saving it and update main targets."
@@ -365,7 +372,10 @@ Merge source, target and ancestor.  Does not run `chezmoi merge'."
   (add-hook! chezmoi-mode #'fr/chezmoi--mode-overwrite-destination-h)
 
   (add-hook 'find-file-hook #'fr/chezmoi--source-find-file-h)
-  (add-hook 'after-save-hook #'fr/chezmoi--tangle-config-h))
+  (add-hook 'after-save-hook #'fr/chezmoi--tangle-config-h)
+  (after! apheleia
+    (add-hook 'apheleia-inhibit-functions
+              #'fr/chezmoi--template-inhibit-format-h)))
 
 (when (modulep! :editor file-templates)
   (advice-add #'fr/file-templates-in-emacs-dirs-p

@@ -112,6 +112,16 @@ never run `chezmoi execute-template` itself.
 - Ignored paths are kept out of source state: generated state, local-only files, and build noise such as `**/node_modules/` and `**/__pycache__/`.
 - Treat an ignore entry as a warning about target content only when it exists to keep local or sensitive state out of the repository.
 
+## Generated target-name aliases
+
+Encoded source configs whose target names are hidden (such as
+`dot_luarc.json` or `dot_stylua.toml`) get ignored symlink aliases next to them
+(`.luarc.json`, `.stylua.toml`). Run `python3 scripts/worktree-links.py` in the
+main or linked checkout; rerun after changing encoded config files. Only hidden
+target aliases are generated because chezmoi ignores dotfiles in the source
+tree, while non-hidden aliases would be treated as duplicate source entries.
+Aliases are derived artifacts and are never committed.
+
 ## Protected local state
 
 Protected source files are updated locally by `chezmoi-watcher.service` and
