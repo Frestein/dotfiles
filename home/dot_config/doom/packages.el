@@ -10,6 +10,9 @@
 (when (modulep! :editor evil +vimrc)
   (package! vimrc-mode))
 
+(when (modulep! :editor evil +dial)
+  (package! cycle-at-point))
+
 (when (and (modulep! :term eshell)
            (executable-find "atuin"))
   (package! eshell-atuin))

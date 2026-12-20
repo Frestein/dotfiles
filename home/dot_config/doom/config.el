@@ -192,6 +192,15 @@
 (custom-set-faces!
   '((font-lock-comment-face font-lock-keyword-face) :slant italic))
 
+(setopt which-key-idle-delay 0.2)
+(setopt which-key-idle-secondary-delay 0.0)
+(setopt which-key-separator " ➜ ")
+(setopt which-key-ellipsis "…")
+(setopt which-key-max-description-length 40)
+
+;; BUG: https://github.com/justbur/emacs-which-key/issues/345
+;; (setopt which-key-show-operator-state-maps t)
+
 (setq doom-reload-command
       (format "%s sync -B -e --aot"
               ;; INFO: /usr/bin/env doesn't exist on Android
@@ -624,7 +633,9 @@ the terminal buffer is still current."
 
   (after! ghostel-compile
     (when (modulep! :editor ripgrep)
-      (add-to-list 'ghostel-compile-global-mode-excluded-modes 'rg-mode))))
+      (add-to-list 'ghostel-compile-global-mode-excluded-modes 'rg-mode)))
+
+  (map! :desc "Toggle ghostel popup" :n "C-/" #'+ghostel/toggle))
 
 (when (modulep! :os tty)
   (use-package! kitty-graphics
@@ -750,7 +761,15 @@ Evil yank type."
           :n "c" #'pass-view-copy-password
           :n "C" #'pass-view-copy-token
           :n "Q" #'pass-view-qrcode
-          :n "q" #'+popup/close)))
+          :n "q" #'+popup/close))
+
+  (map! :leader
+        (:prefix "A"
+         :desc "Pass" "p" #'pass)
+        (:prefix "s"
+         (:prefix "P"
+          :desc "Username" "u" #'+pass/copy-user
+          :desc "Password" "p" #'+pass/consult))))
 
 (setopt gnutls-verify-error t) ; Prompts user if there are certificate issues
 (setopt tls-checktrust t)      ; Ensure SSL/TLS connections undergo trust verification
@@ -1202,7 +1221,11 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
            :n "c" #'fr/dired-save-clipboard-to-file))
 
     (map! :map dirvish-mode-map
-          :n "yc" #'fr/dirvish-copy-file-content)))
+          :n "yc" #'fr/dirvish-copy-file-content))
+
+  (map! :leader
+        (:prefix "f"
+         :desc "Open directory in dirvish" "M" #'dirvish)))
 
 (when (modulep! :emacs tramp)
   ;; GNU coreutils `readlink' quotes its output when stdout is a TTY.
@@ -1266,14 +1289,6 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 (when (modulep! :editor word-wrap)
   (+global-word-wrap-mode 1))
 
-;; Move to the last line on M-> not beyond it
-(defun fr/end-of-buffer-dwim (&rest _)
-  "If current line is empty, move to previous line."
-  (when (looking-at-p "^$")
-    (previous-line)))
-
-(advice-add #'end-of-buffer :after #'fr/end-of-buffer-dwim)
-
 (when (modulep! :editor evil)
   (setopt evil-echo-state nil)
 
@@ -1288,8 +1303,19 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 
     (advice-add #'evil-goto-line :after #'fr/evil-goto-line-dwim)))
 
-(when (and (modulep! :editor evil)
-           (modulep! :editor cycle-at-point))
+;; Move to the last line on M-> not beyond it
+(defun fr/end-of-buffer-dwim (&rest _)
+  "If current line is empty, move to previous line."
+  (when (looking-at-p "^$")
+    (previous-line)))
+
+(advice-add #'end-of-buffer :after #'fr/end-of-buffer-dwim)
+
+(map! :leader
+      (:prefix "t"
+       :desc "Automatic line breaking" "a" #'auto-fill-mode))
+
+(when (modulep! :editor evil +dial)
   (defvar fr/cycle-at-point-global
     '((:data ("yes" "no") :case-fold t)
       (:data ("Yes" "No") :case-fold t)
@@ -1448,32 +1474,17 @@ With prefix ARG, cycle backwards if ARG is negative."
         (call-interactively #'evil-numbers/dec-at-pt))
       (when (= tick (buffer-modified-tick))
         (unless (fr/cycle-at-point-forward -1)
-          (fr/cycle-case -1))))))
+          (fr/cycle-case -1)))))
 
-(when (modulep! :editor evil)
-  (after! evil-snipe
-    (when (modulep! :app telega)
-      (dolist (mode '(telega-root-mode telega-chat-mode telega-chatbuf-mode))
-        (unless (memq mode evil-snipe-disabled-modes)
-          (push mode evil-snipe-disabled-modes))))))
-
-(setopt which-key-idle-delay 0.2)
-(setopt which-key-idle-secondary-delay 0.0)
-(setopt which-key-separator " ➜ ")
-(setopt which-key-ellipsis "…")
-(setopt which-key-max-description-length 40)
-
-;; BUG: https://github.com/justbur/emacs-which-key/issues/345
-;; (setopt which-key-show-operator-state-maps t)
+  (map! :n "C-a" #'fr/increment-dispatch
+        :v "C-a" #'evil-numbers/inc-at-pt-incremental
+        :v "C-S-a" #'evil-numbers/inc-at-pt
+        :n "C-x" #'fr/decrement-dispatch
+        :v "C-x" #'evil-numbers/dec-at-pt-incremental))
 
 (global-set-key [remap delete-frame] #'delete-frame) ; Unbind doom/delete-frame-with-prompt
 
-(map! :n "C-a" #'fr/increment-dispatch
-      :v "C-a" #'evil-numbers/inc-at-pt-incremental
-      :v "C-S-a" #'evil-numbers/inc-at-pt
-      :n "C-x" #'fr/decrement-dispatch
-      :v "C-x" #'evil-numbers/dec-at-pt-incremental
-      :n "C-h" #'evil-window-left
+(map! :n "C-h" #'evil-window-left
       :n "C-j" #'evil-window-down
       :n "C-k" #'evil-window-up
       :n "C-l" #'evil-window-right
@@ -1481,59 +1492,21 @@ With prefix ARG, cycle backwards if ARG is negative."
       :desc "Next buffer" :n "<mouse-9>" #'next-buffer
       :desc "Previous buffer" :n "H" #'previous-buffer
       :desc "Next buffer" :n "L" #'next-buffer
-      :v "gss" #'sort-lines
-      (:when (modulep! :term ghostel)
-        :desc "Toggle ghostel popup" :n "C-/" #'+ghostel/toggle))
+      :v "gss" #'sort-lines)
 
 (map! :leader
       "x" nil
       "e" #'embark-act
-      (:prefix "x"
-               (:when (modulep! :checkers syntax -flymake)
-                 :desc "Toggle flycheck" "x" #'fr/flycheck-toggle-error-list))
       :desc "Toggle scratch buffer" "S" #'doom/toggle-scratch-buffer
       (:prefix "s"
-               (:when (modulep! :completion vertico)
-                 :desc "Ripgrep" "g" #'consult-ripgrep)
-               (:when (modulep! :tools pass)
-                 (:prefix ("p" . "project")
-                  :desc "Search project" "p" #'+default/search-project
-                  :desc "Search other project" "o" #'+default/search-other-project)
-                 (:prefix ("P" . "pass")
-                  :desc "Username" "u" #'+pass/copy-user
-                  :desc "Password" "p" #'+pass/consult)))
+       (:prefix "p"
+        :desc "Search project" "p" #'+default/search-project
+        :desc "Search other project" "o" #'+default/search-other-project))
       (:prefix "i"
        :desc "Nerd" "n" #'nerd-icons-insert)
-      (:prefix "p"
-       :desc "Cleanup know projects" "K" #'projectile-cleanup-known-projects)
-      (:prefix "o"
-       :desc "Open URL using generic browser" "g" #'browse-url-generic
-       :desc "Open URL" "w" #'browse-url
-       :desc "Contacts" "c" #'org-contacts
-       :desc "Calendar" "C" #'calfw-org-open-calendar
-       (:prefix "a"
-        :desc "GTD Agenda" "g" (lambda () (interactive) (org-agenda nil "g"))
-        :desc "Daily Agenda" "d" (lambda () (interactive) (org-agenda nil "d"))
-        :desc "Weekly Agenda" "w" (lambda () (interactive) (org-agenda nil "w"))
-        :desc "Weekly Review" "r" (lambda () (interactive) (org-agenda nil "r"))))
-      (:prefix "A"
-               (:when (modulep! :tools pass)
-                 :desc "Pass" "p" #'pass)
-               (:when (modulep! :app rss)
-                 :desc "Elfeed" "n" #'elfeed))
-      (:prefix "f"
-               (:when (modulep! :emacs dired)
-                 :desc "Open directory in dirvish" "M" #'dirvish))
       (:prefix "h"
        :desc "Choose theme" "T" #'load-theme
-       :desc "Toggle echo-area" "e" #'fr/toggle-echo-area-messages)
-      (:prefix "t"
-       :desc "Automatic line breaking" "a" #'auto-fill-mode)
-      (:prefix "n"
-               (:when (modulep! :lang org +roam)
-                 (:prefix "r"
-                          (:when (modulep! :lang org +mem)
-                            "s" nil)))))
+       :desc "Toggle echo-area" "e" #'fr/toggle-echo-area-messages))
 
 (after! which-key
   ;; HACK: In Doom's `map!', a labelled `:prefix' replaces the whole prefix
@@ -1769,7 +1742,11 @@ of the em dash abbrev."
       "Call FN with ARGS only in non-remote buffers."
       :around #'flycheck-buffer
       (unless (file-remote-p default-directory)
-        (apply fn args)))))
+        (apply fn args))))
+
+  (map! :leader
+        (:prefix "x"
+         :desc "Toggle flycheck" "x" #'fr/flycheck-toggle-error-list)))
 
 (when (and (modulep! :checkers syntax -flymake)
            (executable-find "typos"))
@@ -2313,6 +2290,10 @@ Use the current Doom theme palette, falling back to plain orange."
   (add-hook! 'magit-mode-hook #'fr/magit-todos--disable-in-org-dir-h))
 
 (setopt projectile-project-search-path '(("~/Projects/" . 2)))
+
+(map! :leader
+      (:prefix "p"
+       :desc "Cleanup know projects" "K" #'projectile-cleanup-known-projects))
 
 (defvar fr/pdf-tools--building nil
   "Non-nil while an epdfinfo build is in progress.")
@@ -3140,7 +3121,15 @@ with `org-agenda-block-separator' characters)."
                              (with-current-buffer "*Org Agenda*"
                                (org-agenda-redo))))))
 
-  (add-hook 'server-after-make-frame-hook #'fr/org-agenda-redo-after-frame-delayed))
+  (add-hook 'server-after-make-frame-hook #'fr/org-agenda-redo-after-frame-delayed)
+
+  (map! :leader
+        (:prefix "o"
+         (:prefix "a"
+          :desc "GTD Agenda" "g" (lambda () (interactive) (org-agenda nil "g"))
+          :desc "Daily Agenda" "d" (lambda () (interactive) (org-agenda nil "d"))
+          :desc "Weekly Agenda" "w" (lambda () (interactive) (org-agenda nil "w"))
+          :desc "Weekly Review" "r" (lambda () (interactive) (org-agenda nil "r"))))))
 
 (setopt org-attach-auto-tag nil) ; Don't do it!
 
@@ -3314,6 +3303,13 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
     (undefadvice! +org-roam-try-init-db-a (&rest _)
       :before #'org-roam-db-query)))
 
+(when (and (modulep! :lang org +roam)
+           (modulep! :lang org +mem))
+  (map! :leader
+        (:prefix "n"
+         (:prefix "r"
+          "s" nil))))
+
 (use-package! websocket
   :after org-roam)
 
@@ -3468,6 +3464,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
          'contact-name contact-name
          'annotation info)))))
 
+(when (modulep! :lang org +contacts)
+  (map! :leader
+        (:prefix "o"
+         :desc "Contacts" "c" #'org-contacts)))
+
 (when (modulep! :app calendar)
   (defcustom fr/calfw-skip-habits t
     "When non-nil, skip habit tasks in calfw calendar view."
@@ -3483,7 +3484,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
       (apply orig-fun args)))
 
   (after! calfw-org
-    (advice-add 'calfw-org--collect-schedules-period :around #'fr/calfw-advice-skip-habits)))
+    (advice-add 'calfw-org--collect-schedules-period :around #'fr/calfw-advice-skip-habits))
+
+  (map! :leader
+        (:prefix "o"
+         :desc "Calendar" "C" #'calfw-org-open-calendar)))
 
 (use-package! org-expose-emphasis-markers
   :hook (org-mode . org-expose-emphasis-markers-mode))
@@ -3683,6 +3688,11 @@ otherwise open it with the default browser."
 
 (setopt browse-url-browser-function #'fr/browse-url-function)
 
+(map! :leader
+      (:prefix "o"
+       :desc "Open URL using generic browser" "g" #'browse-url-generic
+       :desc "Open URL" "w" #'browse-url))
+
 (when (executable-find "rdrview")
   (after! eww
     (defcustom eww-rdrview-urls (regexp-opt '("www.opennet.ru" "www.phoronix.com"))
@@ -3761,7 +3771,11 @@ It should be the title of the web page as returned by `rdrview'."
           :n "R" #'elfeed-update
           :n [tab] #'elfeed-search-show-entry
           (:localleader
-           :desc "Update feeds" "u" #'elfeed-update))))
+           :desc "Update feeds" "u" #'elfeed-update)))
+
+  (map! :leader
+        (:prefix "A"
+         :desc "Elfeed" "n" #'elfeed)))
 
 (when (modulep! :app rss +org)
   (after! elfeed-org

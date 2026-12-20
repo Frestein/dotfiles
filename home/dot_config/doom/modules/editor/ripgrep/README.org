@@ -4,8 +4,9 @@
 #+created:  March 25, 2026
 
 * Description :unfold:
-Loads [[pkg:rg]] and adds a =SPC s G= leader binding for [[cmd:rg-menu]] after
-evil-collection has set up its keymaps.
+Loads [[pkg:rg]] and adds =SPC s G= for [[cmd:rg-menu]] and, with Vertico,
+=SPC s g= for [[cmd:consult-ripgrep]], after evil-collection has set up its
+keymaps.
 
 ** Maintainers
 - [[codeberg:Frestein]]

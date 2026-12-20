@@ -776,5 +776,11 @@ If URL-PROMPT is non-nil, TYPE is treated as base type for link and prompts for 
   :config
   (add-to-list 'org-modules 'ol-telega))
 
+(when (modulep! :editor evil)
+  (after! evil-snipe
+    (dolist (mode '(telega-root-mode telega-chat-mode telega-chatbuf-mode))
+      (unless (memq mode evil-snipe-disabled-modes)
+        (push mode evil-snipe-disabled-modes)))))
+
 (add-hook! doom-after-modules-config :append #'fr/telega--init-map-h)
 (add-hook! 'telega-chat-mode-hook :append #'fr/telega--init-map-h)

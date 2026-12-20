@@ -7,4 +7,6 @@
   "Initialize ripgrep keybindings."
   (map! :leader
         (:prefix "s"
+         (:when (modulep! :completion vertico)
+           :desc "Ripgrep" "g" #'consult-ripgrep)
          :desc "Ripgrep (menu)" "G" #'rg-menu)))

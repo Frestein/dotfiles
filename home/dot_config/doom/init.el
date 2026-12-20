@@ -26,7 +26,7 @@
        (zen +focus)
 
        :editor
-       (evil +everywhere +vimrc)
+       (evil +everywhere +vimrc +dial)
        file-templates
        fold
        (format +lsp +onsave)
@@ -34,7 +34,6 @@
        multiple-cursors
        drag-stuff
        ialign
-       cycle-at-point
        snippets
        (symex +ide)
        (whitespace +guess +trim)
