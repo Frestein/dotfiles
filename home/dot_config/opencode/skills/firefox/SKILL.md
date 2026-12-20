@@ -3,8 +3,9 @@ name: firefox
 description: >-
   Use when editing this repository's Firefox theme or AutoConfig — userChrome.css,
   userContent.css, user.js, window.js, icons — or when the user mentions Firefox
-  chrome styling, Firefox theme, Tab Stash styling, Stylus sidebar, Firefox tabs,
-  bookmarks toolbar or AutoConfig. Tridactyl and qutebrowser have their own skills.
+  chrome styling, Firefox theme, Tab Stash styling, Stylus sidebar, Imagus
+  theme, Firefox tabs, bookmarks toolbar or AutoConfig. Tridactyl and
+  qutebrowser have their own skills.
 ---
 
 # Firefox
@@ -21,6 +22,7 @@ human-facing configuration.
 - `~/.config/mozilla/firefox/personal.default/user.js`
 - `~/.config/firefox-autoconfig/window.js` (injected by `bootstrap.js`)
 - `~/.config/firefox-autoconfig/icons/`
+- `~/.config/imagus/config.json` (Imagus extension theme, imported in Imagus)
 - `~/.config/qutebrowser/gruvbox.py` (palette source)
 
 ## Conventions
@@ -56,6 +58,10 @@ human-facing configuration.
 - Tridactyl command-line helpers (`commandline-layout.js`,
   `open-completion.js`) depend on `#cmdline_iframe` and `#completions` hooks;
   see the `tridactyl` skill before changing those rules.
+- Imagus is themed through `customCss`/`customCssOptions` inside
+  `config.json`, not through Firefox CSS; the options page also needs its
+  `userContent.css` exception. See [references/imagus.md](references/imagus.md)
+  for the shadow-DOM split, user-origin override, and gallery layout invariant.
 
 ## Verification
 

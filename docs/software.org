@@ -116,17 +116,20 @@ Enabled by =firefox.theme= in
 ** Files
 
 - =~/.config/mozilla/firefox/personal.default/chrome/userChrome.css= - Firefox window styling.
-- =~/.config/mozilla/firefox/personal.default/chrome/userContent.css= - about page and extension styling.
+- =~/.config/mozilla/firefox/personal.default/chrome/userContent.css= - about page and extension styling (including the Imagus Options exception).
 - =~/.config/mozilla/firefox/personal.default/user.js= - Firefox preferences (including disabling the new UI).
 - =~/.config/firefox-autoconfig/= - AutoConfig scripts: bookmarks toggle, collapsible pinned extensions, moving buttons into the tab strip.
 - =~/.config/tridactyl/= - theme, newtab, search engine and quickmark generator, deletion of the selected completion with =Ctrl+D=.
+- =~/.config/imagus/config.json= - Imagus extension theme and preferences; import it through Imagus Options after updating the dotfiles.
 - =/usr/lib/firefox/defaults/pref/qute-firefox.js= and =/usr/lib/firefox/qute-firefox.cfg= - AutoConfig loader.
 
 ** Deployment
 
 =firefox.theme = true= installs AutoConfig (requires =sudo=) and deploys the files;
 =firefox.theme = false= removes AutoConfig and the theme files. Restart Firefox after
-changing the flag.
+changing the flag. Changes to =userContent.css= take effect only after a full Firefox
+restart. Imagus preferences require importing =~/.config/imagus/config.json= through
+its Import dialog after =chezmoi apply=.
 
 Known limitation: ~Ctrl+L~ can focus the hidden URL bar and steal keys; use ~gc~ or ~:~ to enter URLs.
 
