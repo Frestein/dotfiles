@@ -37,6 +37,21 @@ BASE = {
 }
 
 
+def fake_install_command(
+    command: list[str], *, capture_output: bool = False
+) -> mock.Mock:
+    result = mock.Mock(returncode=0, stdout="", stderr="")
+    if command[:2] == ["install", "-d"]:
+        Path(command[-1]).mkdir(parents=True, exist_ok=True)
+    elif command[0] == "install":
+        source, target = Path(command[-2]), Path(command[-1])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    elif command[:2] == ["rm", "-f"]:
+        Path(command[-1]).unlink(missing_ok=True)
+    return result
+
+
 class NormalizeTargetTests(unittest.TestCase):
     def test_domain(self) -> None:
         self.assertEqual(
@@ -918,6 +933,54 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(message, f"Installed {self.destination} (1 rules).")
         install.assert_called_once_with(
             self.text, self.destination, reload_service=True
+        )
+
+    def test_install_config_writes_config_file(self) -> None:
+        with (
+            mock.patch.object(singboxctl, "service_is_active", return_value=True),
+            mock.patch.object(singboxctl, "privileged", side_effect=lambda c: c),
+            mock.patch.object(
+                singboxctl, "run_checked", side_effect=fake_install_command
+            ),
+            mock.patch.object(singboxctl, "apply_service") as apply_service,
+        ):
+            singboxctl.install_config(self.text, self.destination)
+        self.assertEqual(self.destination.read_text(encoding="utf-8"), self.text)
+        apply_service.assert_called_once_with(True)
+
+    def test_install_config_restores_previous_file_on_reload_failure(self) -> None:
+        self.destination.write_text('{"old": true}\n', encoding="utf-8")
+        with (
+            mock.patch.object(singboxctl, "service_is_active", return_value=True),
+            mock.patch.object(singboxctl, "privileged", side_effect=lambda c: c),
+            mock.patch.object(
+                singboxctl, "run_checked", side_effect=fake_install_command
+            ),
+            mock.patch.object(
+                singboxctl,
+                "apply_service",
+                side_effect=ValueError("reload failed"),
+            ),
+            self.assertRaisesRegex(ValueError, "reload failed"),
+        ):
+            singboxctl.install_config(self.text, self.destination)
+        self.assertEqual(
+            self.destination.read_text(encoding="utf-8"), '{"old": true}\n'
+        )
+
+    def test_restore_config_restores_previous_content(self) -> None:
+        self.destination.write_text('{"new": true}\n', encoding="utf-8")
+        with (
+            mock.patch.object(singboxctl, "privileged", side_effect=lambda c: c),
+            mock.patch.object(
+                singboxctl, "run_checked", side_effect=fake_install_command
+            ),
+        ):
+            singboxctl.restore_config(
+                self.destination, b'{"old": true}\n', existed_before=True
+            )
+        self.assertEqual(
+            self.destination.read_text(encoding="utf-8"), '{"old": true}\n'
         )
 
     def test_apply_changes_no_restart(self) -> None:
