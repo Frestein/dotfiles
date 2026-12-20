@@ -900,6 +900,10 @@ Evil yank type."
           :n "q" #'+popup/close))
 
   (map! :leader
+        (:prefix "s"
+         "P" nil))
+
+  (map! :leader
         (:prefix "A"
          :desc "Pass" "p" #'pass)
         (:prefix "s"
@@ -1631,6 +1635,10 @@ With prefix ARG, cycle backwards if ARG is negative."
       :v "gss" #'sort-lines)
 
 (map! :leader
+      (:prefix "s"
+       "p" nil))
+
+(map! :leader
       "x" nil
       "e" #'embark-act
       :desc "Toggle scratch buffer" "S" #'doom/toggle-scratch-buffer
@@ -1649,7 +1657,11 @@ With prefix ARG, cycle backwards if ARG is negative."
   ;; keymap, discarding earlier bindings. Since `config.org' loads after
   ;; modules, keep prefixes bare and add labels through which-key instead.
   (which-key-add-keymap-based-replacements doom-leader-map
-    "A" (cons "app" (lookup-key doom-leader-map (kbd "A")))))
+    "A" (cons "app" (lookup-key doom-leader-map (kbd "A"))))
+  (which-key-add-keymap-based-replacements
+    (lookup-key doom-leader-map (kbd "s"))
+    "p" (cons "project" (lookup-key doom-leader-map (kbd "s p")))
+    "P" (cons "pass" (lookup-key doom-leader-map (kbd "s P")))))
 
 (setopt bookmark-save-flag 1) ;; Save after every change
 (setopt bookmark-default-file "~/.config/doom/bookmarks.eld")
