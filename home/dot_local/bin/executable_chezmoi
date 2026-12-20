@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-GLOBAL_VALUE_FLAGS = {
+GLOBAL_REQUIRED_VALUE_FLAGS = {
     "-S",
     "--source",
     "-c",
@@ -25,12 +25,37 @@ GLOBAL_VALUE_FLAGS = {
     "--mode",
     "--override-data",
     "--override-data-file",
-    "--color",
-    "--progress",
-    "--use-builtin-age",
-    "--use-builtin-git",
+}
+
+GLOBAL_ENUM_FLAGS = {
+    "--color": {"true", "false", "auto"},
+    "--progress": {"true", "false", "auto"},
+    "--use-builtin-age": {"true", "false", "auto"},
+    "--use-builtin-git": {"true", "false", "auto"},
+}
+
+GLOBAL_FLAGS = {
     "-R",
     "--refresh-externals",
+    "-h",
+    "--help",
+    "--version",
+    "-n",
+    "--dry-run",
+    "-v",
+    "--verbose",
+    "--debug",
+    "--error-on-conflict",
+    "--force",
+    "--interactive",
+    "-k",
+    "--keep-going",
+    "--less-interactive",
+    "--no-pager",
+    "--no-tty",
+    "--skip-secrets",
+    "--source-path",
+    "--use-builtin-diff",
 }
 
 SAFE_APPLY_FLAGS = {
@@ -51,22 +76,7 @@ SAFE_APPLY_FLAGS = {
     "--use-builtin-diff",
 }
 
-SAFE_APPLY_VALUE_FLAGS = {
-    "--force",
-    "--dry-run",
-    "--verbose",
-    "--no-pager",
-    "--no-tty",
-    "--keep-going",
-    "--interactive",
-    "--less-interactive",
-    "--error-on-conflict",
-    "--debug",
-    "--skip-secrets",
-    "--use-builtin-diff",
-    "--color",
-    "--progress",
-}
+SAFE_APPLY_ENUM_FLAGS = GLOBAL_ENUM_FLAGS
 
 
 class GuardError(Exception):
@@ -110,15 +120,36 @@ def parse_command(args: list[str]) -> tuple[str | None, str | None, int | None]:
             i += 1
             continue
         if arg.startswith("-S") and len(arg) > 2:
-            source = arg[2:]
+            source = arg[2:].removeprefix("=")
             i += 1
             continue
         if arg.startswith("-"):
-            if "=" not in arg and arg in GLOBAL_VALUE_FLAGS:
-                i += 2
-            else:
+            name = arg.split("=", 1)[0]
+            if name in GLOBAL_REQUIRED_VALUE_FLAGS:
+                if "=" in arg:
+                    i += 1
+                elif i + 1 < len(args):
+                    i += 2
+                else:
+                    return source, None, None
+                continue
+            if len(arg) > 2 and arg[:2] in ("-c", "-D", "-o", "-W"):
                 i += 1
-            continue
+                continue
+            if name in GLOBAL_ENUM_FLAGS:
+                if (
+                    "=" not in arg
+                    and i + 1 < len(args)
+                    and args[i + 1] in GLOBAL_ENUM_FLAGS[name]
+                ):
+                    i += 2
+                else:
+                    i += 1
+                continue
+            if name in GLOBAL_FLAGS:
+                i += 1
+                continue
+            raise GuardError(f"unsupported global option: {arg}")
         command = arg
         command_index = i
         break
@@ -135,7 +166,7 @@ def parse_command(args: list[str]) -> tuple[str | None, str | None, int | None]:
             if arg.startswith("--source="):
                 source = arg.split("=", 1)[1]
             elif arg.startswith("-S") and len(arg) > 2:
-                source = arg[2:]
+                source = arg[2:].removeprefix("=")
             i += 1
     return source, command, command_index
 
@@ -160,11 +191,15 @@ def parse_apply_targets(args: list[str], command_index: int) -> list[str]:
             if name in SAFE_APPLY_FLAGS:
                 i += 1
                 continue
-            if "=" in arg and name in SAFE_APPLY_VALUE_FLAGS:
-                i += 1
-                continue
-            if arg in SAFE_APPLY_VALUE_FLAGS and i + 1 < len(args):
-                i += 2
+            if name in SAFE_APPLY_ENUM_FLAGS:
+                if (
+                    "=" not in arg
+                    and i + 1 < len(args)
+                    and args[i + 1] in SAFE_APPLY_ENUM_FLAGS[name]
+                ):
+                    i += 2
+                else:
+                    i += 1
                 continue
             raise GuardError(f"unsupported option in worktree apply: {arg}")
         targets.append(arg)
@@ -211,16 +246,10 @@ def protected_paths(main_root: Path) -> set[str]:
         raise GuardError(
             f"cannot list protected paths: {(result.stderr or result.stdout).strip()}"
         )
-    return {
-        entry[2:]
-        for entry in result.stdout.split("\0")
-        if entry.startswith("S ")
-    }
+    return {entry[2:] for entry in result.stdout.split("\0") if entry.startswith("S ")}
 
 
-def real_output(
-    real: str, args: list[str]
-) -> subprocess.CompletedProcess[str]:
+def real_output(real: str, args: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [real, *args],
         check=False,
@@ -239,6 +268,16 @@ def check_main_dirty(main_root: Path, source_rel: str) -> None:
         raise GuardError(f"main worktree has local changes for {source_rel}")
 
 
+def protected_overlap(relative: Path, protected: set[str]) -> str | None:
+    """Return a protected path covered by RELATIVE, or None."""
+    if relative == Path("."):
+        return min(protected) if protected else None
+    for protected_path in sorted(protected):
+        if Path(protected_path).is_relative_to(relative):
+            return protected_path
+    return None
+
+
 def guard_apply(source: str, targets: list[str], real: str) -> None:
     source_path = Path(os.path.expanduser(source))
     if not source_path.is_absolute():
@@ -255,9 +294,7 @@ def guard_apply(source: str, targets: list[str], real: str) -> None:
     main_head = main_entry.get("head")
     if not main_head:
         raise GuardError("cannot determine main worktree HEAD")
-    ancestor = run_git(
-        worktree_root, "merge-base", "--is-ancestor", main_head, "HEAD"
-    )
+    ancestor = run_git(worktree_root, "merge-base", "--is-ancestor", main_head, "HEAD")
     if ancestor.returncode != 0:
         raise GuardError("worktree branch does not contain main HEAD; rebase first")
     protected = protected_paths(main_root)
@@ -266,11 +303,13 @@ def guard_apply(source: str, targets: list[str], real: str) -> None:
         if main_source.returncode == 0 and main_source.stdout.strip():
             source_file = Path(main_source.stdout.strip()).resolve()
             try:
-                relative = source_file.relative_to(main_root).as_posix()
+                relative = source_file.relative_to(main_root)
             except ValueError:
                 relative = None
-            if relative in protected:
-                raise GuardError(f"refusing protected target {target}")
+            if relative is not None:
+                covered = protected_overlap(relative, protected)
+                if covered:
+                    raise GuardError(f"refusing protected target {target} ({covered})")
         wt_source = real_output(
             real, ["--source", str(worktree_root), "source-path", target]
         )
@@ -278,12 +317,13 @@ def guard_apply(source: str, targets: list[str], real: str) -> None:
             raise GuardError(f"cannot resolve source path for target {target}")
         source_file = Path(wt_source.stdout.strip()).resolve()
         try:
-            relative = source_file.relative_to(worktree_root).as_posix()
+            relative = source_file.relative_to(worktree_root)
         except ValueError as err:
-            raise GuardError(
-                f"target source is outside worktree: {target}"
-            ) from err
-        check_main_dirty(main_root, relative)
+            raise GuardError(f"target source is outside worktree: {target}") from err
+        covered = protected_overlap(relative, protected)
+        if covered:
+            raise GuardError(f"refusing protected target {target} ({covered})")
+        check_main_dirty(main_root, relative.as_posix())
 
 
 def main() -> int:

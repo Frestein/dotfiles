@@ -35,7 +35,9 @@ if "source-path" in args:
         root = Path(args[args.index("--source") + 1])
     else:
         root = Path(os.environ["FAKE_MAIN_ROOT"])
-    print(root / "home/dot_config/app/config")
+    target = args[-1] if args[-1] != "source-path" else ""
+    mapping = json.loads(os.environ.get("FAKE_SOURCE_MAP", "{}"))
+    print(root / mapping.get(target, "home/dot_config/app/config"))
 """
 
 
@@ -91,14 +93,16 @@ class ChezmoiShimTests(unittest.TestCase):
     def assert_run(self, result: subprocess.CompletedProcess[str]) -> None:
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
 
-    def run_shim(self, *args: str) -> subprocess.CompletedProcess[str]:
+    def run_shim(
+        self, *args: str, env: dict[str, str] | None = None
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, str(SHIM), *args],
             cwd=self.main,
             check=False,
             text=True,
             capture_output=True,
-            env=self.env,
+            env={**self.env, **(env or {})},
         )
 
     def calls(self) -> list[list[str]]:
@@ -165,6 +169,87 @@ class ChezmoiShimTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("protected target", result.stderr)
         self.assertFalse(any(call and call[0] == "apply" for call in self.calls()))
+
+    def test_refuses_directory_target_covering_protected_file(self) -> None:
+        self.assert_run(
+            git(
+                self.main,
+                "update-index",
+                "--skip-worktree",
+                "--",
+                "home/dot_config/app/config",
+            )
+        )
+        directory_target = self.target.parent
+        mapping = json.dumps({str(directory_target): "home/dot_config/app"})
+
+        result = self.run_shim(
+            "--source",
+            str(self.linked),
+            "apply",
+            str(directory_target),
+            env={"FAKE_SOURCE_MAP": mapping},
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("protected target", result.stderr)
+        self.assertFalse(any(call and call[0] == "apply" for call in self.calls()))
+
+    def test_refuses_apply_after_boolean_global_flag(self) -> None:
+        for flag in ("-R", "--refresh-externals"):
+            with self.subTest(flag=flag):
+                result = self.run_shim(flag, "--source", str(self.linked), "apply")
+
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("full apply", result.stderr)
+                self.assertEqual(self.calls(), [])
+
+    def test_guard_runs_after_boolean_global_flag(self) -> None:
+        self.assert_run(
+            git(
+                self.main,
+                "update-index",
+                "--skip-worktree",
+                "--",
+                "home/dot_config/app/config",
+            )
+        )
+
+        result = self.run_shim(
+            "-R", "--source", str(self.linked), "apply", str(self.target)
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("protected target", result.stderr)
+        self.assertFalse(any(call and call[0] == "apply" for call in self.calls()))
+
+    def test_allows_apply_after_enum_global_flag(self) -> None:
+        result = self.run_shim(
+            "--color",
+            "auto",
+            "--source",
+            str(self.linked),
+            "apply",
+            "--progress",
+            str(self.target),
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        apply_calls = [call for call in self.calls() if "apply" in call]
+        self.assertEqual(
+            apply_calls,
+            [
+                [
+                    "--color",
+                    "auto",
+                    "--source",
+                    str(self.linked),
+                    "apply",
+                    "--progress",
+                    str(self.target),
+                ]
+            ],
+        )
 
     def test_refuses_dirty_main_source(self) -> None:
         source = self.main / "home" / "dot_config" / "app" / "config"
