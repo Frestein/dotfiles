@@ -102,8 +102,9 @@ Emacs template and is irrelevant here.
   Never paste decrypted rules into chat or into a public template. Rules are
   edited through the picker commands; the save helper uses `wl-paste`, so it
   is Wayland-only. See `docs/software.org` for the full flow.
-- `chezmoi-watcher.service` watches `config.py` and `acb-rules.json` and
+- `chezmoi-watcher.service` watches `quickmarks` and `acb-rules.json` and
   re-adds them to the source state; the agent must not re-add them itself.
+  `config.py` is source-first: edit its worktree source, not the deployed target.
 
 ## Verification
 

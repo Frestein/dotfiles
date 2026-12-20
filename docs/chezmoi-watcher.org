@@ -70,9 +70,12 @@ captured, so diagnostics reach the journal instead of being discarded.
 * Usage
 
 Files under the watched paths are edited as usual; the service notices changes
-and syncs their chezmoi sources. To watch a new path, add it to =targets= with a
-trailing =/= for a directory. After changing the script, the unit or =targets=,
-apply the source and restart the service:
+and syncs their chezmoi sources. Watched targets are application-managed runtime
+files; source-first configuration is edited in dotfile worktrees and never
+through deployed targets. Target-name config aliases for tools are generated
+with =python3 scripts/worktree-links.py=. To watch a new path, add it to
+=targets= with a trailing =/= for a directory. After changing the script, the
+unit or =targets=, apply the source and restart the service:
 
 #+begin_src sh :eval no
 chezmoi apply
