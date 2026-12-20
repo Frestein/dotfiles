@@ -93,7 +93,7 @@
        (lua +lsp +tree-sitter +fennel)
        (python +lsp +tree-sitter +uv)
        ;; (scheme +guile)
-       (sh +lsp +tree-sitter +fish)
+       (sh +lsp +fish)
        (qt +lsp +tree-sitter)
        (web +lsp +tree-sitter)
        data
