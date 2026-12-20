@@ -8,7 +8,25 @@
 
 (require 'cl-lib)
 (require 'ert)
+(require 'project)
 (require 'subr-x)
+
+(defun chezmoi-test--git-env ()
+  "Return an environment isolated from outer git variables."
+  (append '("GIT_CONFIG_NOSYSTEM=1"
+            "GIT_CONFIG_GLOBAL=/dev/null"
+            "GIT_TERMINAL_PROMPT=0")
+          (cl-remove-if (lambda (entry)
+                          (string-prefix-p "GIT_" entry))
+                        process-environment)))
+
+(defun chezmoi-test--git (repo &rest args)
+  "Run git ARGS in REPO and return its trimmed output."
+  (let ((process-environment (chezmoi-test--git-env)))
+    (with-temp-buffer
+      (unless (zerop (apply #'call-process "git" nil t nil "-C" repo args))
+        (error "git %S failed: %s" args (buffer-string)))
+      (string-trim (buffer-string)))))
 
 (load (expand-file-name "../autoload/projects.el"
                         (file-name-directory (or load-file-name buffer-file-name)))
@@ -223,6 +241,66 @@
               (should
                (equal (cdr (fr/chezmoi-project-find worktree))
                       (file-name-as-directory hypr))))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-project-find-hook-priority ()
+  "Register the source finder before projectile's project finder."
+  (let ((project-find-functions nil))
+    (fr/chezmoi-register-project-find)
+    (add-hook 'project-find-functions #'project-projectile)
+    (should (eq (car project-find-functions) #'fr/chezmoi-project-find))))
+
+(ert-deftest chezmoi-test-real-git-worktrees ()
+  "Resolve source directories and project roots in real git worktrees."
+  (let* ((process-environment (chezmoi-test--git-env))
+         (root (make-temp-file "chezmoi-test-" t))
+         (main (expand-file-name "main" root))
+         (linked (expand-file-name "linked worktree" root)))
+    (unwind-protect
+        (progn
+          (make-directory (expand-file-name "home/dot_config/doom" main) t)
+          (make-directory (expand-file-name "home/dot_config/hypr" main) t)
+          (with-temp-file (expand-file-name ".chezmoiroot" main)
+            (insert "home\n"))
+          (with-temp-file (expand-file-name "home/dot_config/doom/init.el" main)
+            (insert ";; init\n"))
+          (with-temp-file
+              (expand-file-name "home/dot_config/hypr/binds.lua" main)
+            (insert "-- binds\n"))
+          (chezmoi-test--git main "init" "-q" "-b" "main")
+          (chezmoi-test--git main "add" "-A")
+          (chezmoi-test--git main
+                             "-c" "user.name=Test"
+                             "-c" "user.email=test@example.com"
+                             "-c" "commit.gpgsign=false"
+                             "commit" "--no-verify" "-q" "-m" "initial")
+          (chezmoi-test--git main "worktree" "add" "-q" "-b" "feature" linked)
+          (let* ((main-home (file-name-as-directory
+                             (expand-file-name "home" main)))
+                 (linked-home (file-name-as-directory
+                               (expand-file-name "home" linked)))
+                 (fr/chezmoi-dir main-home)
+                 (linked-file (expand-file-name
+                               "home/dot_config/hypr/binds.lua" linked)))
+            (should
+             (equal (fr/chezmoi--worktree-root-for-dir
+                     (file-name-directory linked-file))
+                    (expand-file-name linked)))
+            (with-temp-buffer
+              (setq buffer-file-name linked-file)
+              (should (equal (fr/chezmoi-source-dir) linked-home)))
+            (should
+             (equal (cdr (fr/chezmoi-project-find
+                          (expand-file-name "home/dot_config/hypr" linked)))
+                    (file-name-as-directory
+                     (expand-file-name "home/dot_config/hypr" linked))))
+            (with-temp-buffer
+              (setq buffer-file-name
+                    (expand-file-name "home/dot_config/hypr/binds.lua" main))
+              (should
+               (equal (cdr (fr/chezmoi-project-find main))
+                      (file-name-as-directory
+                       (expand-file-name "home/dot_config/hypr" main)))))))
       (delete-directory root t))))
 
 (ert-deftest chezmoi-test-read-file-absolute ()

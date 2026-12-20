@@ -393,7 +393,7 @@ Merge source, target and ancestor.  Does not run `chezmoi merge'."
               #'fr/chezmoi--template-inhibit-format-h))
   (after! project
     ;; Run before projectile's project-projectile, which is added later.
-    (add-hook 'project-find-functions #'fr/chezmoi-project-find -50)))
+    (fr/chezmoi-register-project-find)))
 
 (when (modulep! :editor file-templates)
   (advice-add #'fr/file-templates-in-emacs-dirs-p
