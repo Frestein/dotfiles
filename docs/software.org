@@ -31,7 +31,8 @@ global =hyprland= skill.
 - ~user.css~ - Page scrollbar styling.
 - ~greasemonkey/~ - Greasemonkey userscripts injected into pages.
 - ~userscripts/~ - Non-Greasemonkey userscripts spawned by qutebrowser.
-- External userscripts are declared in [[file:externals.org][externals.org]].
+- ~qute-translate-popup/~ - Palette recipe for the translation popup.
+- External userscripts and palette files are declared in [[file:externals.org][externals.org]].
 
 ** Theme
 

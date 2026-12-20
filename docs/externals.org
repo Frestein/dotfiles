@@ -684,14 +684,19 @@ refreshPeriod = "336h"
 
 *** Userscripts
 
-Executable userscripts invoked by qutebrowser.
+Executable userscripts invoked by qutebrowser and their palette files.
 
 #+begin_src toml :tangle ../home/.chezmoiexternals/qutebrowser.toml.tmpl
 [".config/qutebrowser/userscripts/qute-translate-popup"]
 type = "file"
-url = "https://raw.githubusercontent.com/Frestein/qute-translate-popup/refs/heads/master/qute-translate-popup"
+url = "https://codeberg.org/Frestein/qute-translate-popup/raw/branch/master/qute-translate-popup"
 refreshPeriod = "336h"
 executable = true
+
+[".config/qutebrowser/qute-translate-popup/gruvbox-dark.json"]
+type = "file"
+url = "https://codeberg.org/Frestein/qute-translate-popup/raw/branch/master/themes/gruvbox-dark.json"
+refreshPeriod = "336h"
 
 [".config/qutebrowser/userscripts/qute-code-hint"]
 type = "file"
