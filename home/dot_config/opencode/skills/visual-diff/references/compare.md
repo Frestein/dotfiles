@@ -30,7 +30,7 @@ so unrelated content does not dominate the comparison.
 - A nonzero pixel difference is evidence to inspect, not proof of a bug.
 - Confirm the intended change is visible and that unrelated regions remain
   unchanged when that matters.
-- If the model cannot visually inspect the images, say so clearly. Present the
+- If the model cannot visually inspect the images, state that. Present the
   before/after or side-by-side images inline and let the user make the final
   visual judgment.
 - Do not claim visual correctness from the command exit status alone; report

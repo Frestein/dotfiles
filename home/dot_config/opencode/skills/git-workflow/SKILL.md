@@ -26,15 +26,12 @@ description: >-
 
 ## Commits
 
-- Commit logical changes as work progresses; split unrelated changes into
-  separate commits.
-- Keep one logical change per commit. When a follow-up edit belongs to an
-  existing unpushed commit, do not choose silently between creating a new
-  commit, amending it, or adding a `fixup!` commit.
-- Ask the user before amending an existing commit or creating a `fixup!`
-  commit. Name the target commit and the proposed method: `amend`, or
-  `fixup!` followed by `--autosquash`. Wait for explicit confirmation.
-- Do not amend, create `fixup!`, or run `rebase --autosquash` without that
+- Keep one logical change per commit; split unrelated changes into separate
+  commits.
+- When a follow-up belongs to an existing unpushed commit, choose between a
+  new commit, amend, or a `fixup!` commit explicitly with the user.
+- Ask before amending or creating a `fixup!` commit: name the target commit
+  and method (`amend`, or `fixup!` + `--autosquash`), and wait for
   confirmation.
 
 ## Worktrees
@@ -43,7 +40,9 @@ description: >-
   modifies files: one worktree, one branch, one session. Never let two agents
   share a worktree.
 - Keep the main worktree clean for integration. Integrate a session branch
-  only after review, usually by merging or cherry-picking it into main.
+  only after review, using the repository's integration flow.
+  Never use a plain `git merge`, `--no-ff` or a hand-written merge commit.
+  If `--ff-only` fails, rebase the session branch onto main first and retry.
 - Create worktrees only in directories allowed by the environment's external
   path policy and move the session working directory into the worktree.
 - Run isolated tests, linters, static checks, and builds inside the worktree.

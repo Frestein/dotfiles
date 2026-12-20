@@ -8,7 +8,7 @@ description: >-
 
 # Test writer
 
-Write tests that can actually fail for the bug or behavior they cover.
+Write tests that can fail for the bug or behavior they cover.
 
 1. Read the existing test layout and style first; follow the project's test
    command and conventions.

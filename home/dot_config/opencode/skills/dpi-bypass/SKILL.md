@@ -59,8 +59,8 @@ A model API or SSH session may depend on the same bypass being tested.
 ## Routing, TUN and PBR interactions
 
 - A TUN or policy-routing setup can make traffic bypass or double-pass the
-  bypass engine. Verify which interface packets really use and ensure bypass
-  filters apply only to the physical WAN path, not to TUN traffic.
+  bypass engine. Verify which interface packets use; bypass filters should
+  match only the physical WAN path, not TUN traffic.
 - Check that generated packets leave through the correct interface when PBR
   is enabled.
 - Be aware of pre-NAT versus post-NAT interception modes. Packet marking in
