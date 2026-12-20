@@ -23,7 +23,11 @@
   }
 
   try {
-    await tri.native.run(command, host);
+    const result = await tri.native.run(command, host);
+    if (Number(result?.code ?? 0) !== 0) {
+      await tri.excmds.unfocus();
+      await tri.excmds.mode("normal");
+    }
   } catch (error) {
     console.error("gopass:", error);
   }

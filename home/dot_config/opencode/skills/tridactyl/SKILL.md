@@ -75,10 +75,12 @@ browser-side change; the agent must not re-add it itself.
   `--username-source`, and requires the active Hyprland window class to be
   `firefox`. `gopass-pass` runs `focusinput -l` first because Tridactyl's
   normal-mode Escape unfocuses the field and input mode keeps `wtype` keys from
-  hitting normal-mode bindings. `gopass-menu --url-stdin` filters entries by
-  hostname segments; `--mode login|username|password|otp` types directly via
-  `wtype`. Keep credentials out of Tridactyl, and keep the backend
-  browser-agnostic for future qutebrowser or Nyxt adapters.
+  hitting normal-mode bindings. If the native helper returns non-zero,
+  `gopass.js` blurs the field and returns to normal mode.
+  `gopass-menu --url-stdin` filters entries by hostname segments;
+  `--mode login|username|password|otp` types directly via `wtype`. Keep
+  credentials out of Tridactyl, and keep the backend browser-agnostic for
+  future qutebrowser or Nyxt adapters.
 - Newtab override: `set newtab about:newtab` plus `DocStart`/`DocLoad` autocmds
   that run `newtab.js`. It reads local `newtab.html`/`newtab.css` through the
   native messenger, stores settings in `localStorage` (default 9 items), and

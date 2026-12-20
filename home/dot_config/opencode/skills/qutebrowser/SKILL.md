@@ -108,7 +108,8 @@ instance from the generated `c.url.searchengines["trans-mozhi"]` entry, so
 - `qute-gopass` is a thin adapter for `~/.local/bin/gopass-menu`: it sends the
   `QUTE_URL` hostname on stdin, enters insert mode through `QUTE_FIFO`, and
   leaves it again when the helper returns non-zero. A cancelled selection
-  exits cleanly with status 0 after restoring normal mode. It requires the
+  exits cleanly with status 0 after restoring normal mode. If entering insert
+  mode fails, it aborts instead of launching the helper. It requires the
   active Hyprland class `org.qutebrowser.qutebrowser`. The shared backend and
   Tridactyl adapter are described in the Tridactyl skill. Keep credentials
   out of qutebrowser.

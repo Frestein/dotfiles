@@ -212,12 +212,12 @@ filter_entries_by_url() {
 	local url_input=$1
 	local entries=$2
 
-	printf '%s\n' "$entries" | python3 -c '
+	printf '%s\n' "$url_input" "$entries" | python3 -c '
 import ipaddress
 import sys
 from urllib.parse import urlsplit
 
-raw = sys.argv[1].strip()
+raw = sys.stdin.readline().strip()
 if "://" in raw:
     host = urlsplit(raw).hostname or ""
 elif "/" in raw:
@@ -239,7 +239,7 @@ except ValueError:
 for entry in sys.stdin.read().splitlines():
     if entry and any(part.lower() in targets for part in entry.split("/")):
         print(entry)
-' "$url_input"
+'
 }
 
 clear_clipboard_later() {
@@ -503,6 +503,7 @@ main() {
 
 	if ((URL_STDIN)); then
 		url_input=$(cat)
+		url_input=${url_input%%$'\n'*}
 		[[ -n $url_input ]] || die "No URL provided on stdin"
 		entries=$(filter_entries_by_url "$url_input" "$entries") || die "Invalid URL"
 	fi
