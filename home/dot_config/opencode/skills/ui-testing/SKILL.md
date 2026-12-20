@@ -52,6 +52,6 @@ input.
 - Explain briefly why a live test is needed and what the user should run.
 - Ask one clear question, wait, then use the reported result; do not assume it
   passed.
-- Report what was actually executed, exit statuses, and what stayed unverified.
+- Report commands run, exit statuses, and what stayed unverified.
 - Keep temporary test data in a unique per-task directory under `/tmp/opencode`
   and remove it when done, following the global Scratch space rules.

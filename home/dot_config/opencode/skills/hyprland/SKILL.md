@@ -96,7 +96,7 @@ end)
 - `hyprctl eval '<lua>'` executes Lua and returns `ok` or the error.
   `hyprctl dispatch '<call>'` is shorthand for `eval 'hl.dispatch(...)'`.
 - `hyprctl reload` reloads the config. `reload full-reset` recreates the whole
-  config context; use it only when really necessary.
+  config context; use it only when necessary.
 - Info commands: `binds`, `submap`, `configerrors`,
   `getoption <section.option>`, `clients`, `activewindow`, `workspaces`,
   `monitors`, `version`, `rollinglog`.

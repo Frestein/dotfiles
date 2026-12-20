@@ -12,9 +12,9 @@ description: >-
 Create visual examples locally from real project context. Do not call
 provider `generate_image` or `generate_video` tools.
 
-## Ground the work in reality
+## Inspect sources first
 
-1. Inspect the actual source of truth before drawing: existing theme and
+1. Inspect the source of truth before drawing: existing theme and
    design tokens, CSS variables, color palette, typography and font files,
    spacing, component styles, assets, real content and data, screenshots, and
    the running UI when available.
@@ -52,8 +52,8 @@ path. Remove the directory when the previews are no longer needed.
   compare expected values when useful.
 - If a render fails, report the failed step and fall back to a simpler local
   format instead of stopping or invoking a provider tool.
-- If the model cannot visually inspect the result, say so instead of claiming
-  visual accuracy without evidence; let the user review the inline preview.
+- If the model cannot visually inspect the result, state that and let the user
+  review the inline preview.
 - Embed successful images as standalone Markdown images on their own line,
   with concise alt text in the user's language, and mention the source file
   path so variants can be adjusted.

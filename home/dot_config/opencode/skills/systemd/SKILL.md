@@ -104,8 +104,7 @@ WantedBy=timers.target
 - `systemctl --user --failed` lists failed units; fix the cause before
   `systemctl --user reset-failed`.
 - After too many fast failures systemd stops retrying; tune
-  `StartLimitBurst=` / `StartLimitIntervalSec=` only when the restart policy
-  really needs it.
+  `StartLimitBurst=` / `StartLimitIntervalSec=` only when needed.
 
 ## Guidelines
 

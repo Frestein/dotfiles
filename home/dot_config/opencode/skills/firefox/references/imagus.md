@@ -49,7 +49,7 @@ Imagus calculates gallery dimensions in JavaScript, not from CSS. In
   (clamped to viewport limits)
 - `--gallery-grid-size` is set to `galleryGridSize` (currently 150px)
 
-The current theme fits that formula exactly with:
+The current theme matches that formula:
 
 ```css
 #imagus-gallery {

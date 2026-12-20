@@ -11,9 +11,8 @@ description: >-
 Produce a short report in the user's language, at most 60 lines, using these
 four sections:
 
-- **Done** — only work that is real and verified: committed changes, passing
-  checks, files actually written. Never report something as done just because
-  the agent claimed it.
+- **Done** — committed changes, passing checks, files written. Never report
+  work as done on an agent's claim alone.
 - **Stuck** — what is blocked or incomplete, and why.
 - **Needs you** — decisions or actions waiting for the user; keep this visible
   even if the Done section is long.

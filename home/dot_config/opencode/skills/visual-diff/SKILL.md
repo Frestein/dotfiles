@@ -36,8 +36,8 @@ services.
    explain why a pixel diff is not meaningful.
 6. **Present the result.** Embed the successful images using the global
    Markdown image rules, label them as before/after, mention paths and what
-   was verified, and state any remaining visual assumptions. If the model
-   cannot inspect the images, say so and let the user judge the preview.
+   was verified, and state anything still unverified. If the model cannot
+   inspect the images, state that and let the user judge the preview.
 7. **Clean up** the task directory when the captures are no longer needed.
 
 ## Boundaries
