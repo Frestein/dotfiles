@@ -9,10 +9,11 @@ import sys
 def main() -> int:
     failed = []
     for path in sys.argv[1:]:
-        form = f'(progn (find-file {json.dumps(path)}) (check-parens))'
+        form = f"(progn (find-file {json.dumps(path)}) (check-parens))"
         result = subprocess.run(
             ["emacs", "--batch", "-Q", "--eval", form],
             capture_output=True,
+            check=False,
             text=True,
         )
         if result.returncode != 0:
