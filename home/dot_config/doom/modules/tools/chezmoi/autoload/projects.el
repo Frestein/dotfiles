@@ -266,10 +266,3 @@ With prefix PROMPT, prompt for a chezmoi worktree."
       (user-error "Chezmoi directory doesn't exist (%s)"
                   (abbreviate-file-name dir)))
     (doom-project-browse dir)))
-
-;;;###autoload
-(defun fr/chezmoi-projectile-find-file ()
-  "Browse files in the current chezmoi source directory with projectile."
-  (interactive)
-  (projectile-switch-project-by-name (fr/chezmoi-source-dir))
-  (call-interactively #'projectile-find-file))
