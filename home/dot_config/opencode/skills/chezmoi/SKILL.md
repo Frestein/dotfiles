@@ -57,6 +57,7 @@ structure cover the rest.
 | Target                                                                | Source                                                                                           |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `~/.config/doom/config.el`                                            | `home/dot_config/doom/config.org` (tangled)                                                      |
+| `~/.config/doom/overrides.el`                                         | `home/dot_config/doom/overrides.org` (tangled)                                                   |
 | `~/.config/doom/README.org`                                           | `home/dot_config/doom/config.org` (symlink)                                                      |
 | `~/.config/doom/bookmarks.eld`                                        | `home/dot_config/doom/encrypted_bookmarks.eld.asc` (encrypted; never read the target)            |
 | `~/.config/emacs/user-lisp/*.el`                                      | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)                                          |
