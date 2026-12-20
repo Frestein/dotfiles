@@ -175,6 +175,15 @@ pass_filenames = false
 always_run = true
 
 [[repos.hooks]]
+id = "check-reuse"
+name = "Check REUSE licensing metadata"
+entry = "reuse lint"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
 id = "check-elisp-parens"
 name = "Check Emacs Lisp parentheses"
 entry = "python3 scripts/check-elisp-parens.py"
@@ -220,7 +229,9 @@ emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate 
 Install and update hooks with =prek install= and =prek update=. =prek.toml= is
 =linguist-generated=; keep that attribute. The =check-commit-body= hook checks
 subject and body width and has regression tests in =scripts/tests/=; the
-=check-commit-body-tests= hook runs them in the =pre-commit= stage. The two
+=check-commit-body-tests= hook runs them in the =pre-commit= stage. The
+=check-reuse= hook runs =reuse lint= on every commit and requires the =reuse=
+package. The two
 Emacs Lisp test hooks run the ERT suites when Elisp (=.el=) files are
 committed; run them manually with:
 

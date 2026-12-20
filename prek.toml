@@ -61,6 +61,15 @@ pass_filenames = false
 always_run = true
 
 [[repos.hooks]]
+id = "check-reuse"
+name = "Check REUSE licensing metadata"
+entry = "reuse lint"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
 id = "check-elisp-parens"
 name = "Check Emacs Lisp parentheses"
 entry = "python3 scripts/check-elisp-parens.py"
