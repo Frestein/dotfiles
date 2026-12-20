@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # List of repositories in hierarchy order
 repos=(cachyos-v3 cachyos-core-v3 cachyos-extra-v3 cachyos core extra multilib)

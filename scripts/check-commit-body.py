@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Check that commit message subject and body lines stay within 72 characters.
 
 Git calls commit-msg hooks with the raw editor buffer. With `--verbose` it

@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Toggle the Waybar auto-hide lock and report its state to Waybar.
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Report pending chezmoi changes as Waybar custom-module JSON.
 
 Set ``WAYBAR_CHEZMOI_STATE_DIR`` to override the directory holding the lock

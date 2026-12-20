@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+-- SPDX-License-Identifier: GPL-3.0-or-later
 --- @since 26.9.1
 local get_cwd = ya.sync(function()
 	return tostring(cx.active.current.cwd.path)

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Helpers are tried in order: `doas` with our askpass wrapper keeps the same
 # UX as `sudo -A`; `run0` is the systemd-native fallback for hosts without

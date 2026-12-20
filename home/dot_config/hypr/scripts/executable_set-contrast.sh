@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # Wait for DDC reads, then write twice: a same-value write can report success
 # while the monitor applies it only after it has settled post-DPMS.
