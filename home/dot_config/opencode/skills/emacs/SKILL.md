@@ -225,16 +225,18 @@ definitions or state afterwards unless asked to keep them.
 ## Verification
 
 1. Tangle with `emacsclient` from the repository root, overriding the
-   default `:tangle no`, then inspect the generated file:
+   default `:tangle no`, then inspect the generated files:
 
    ```elisp
-   (let ((buf (find-file-noselect "home/dot_config/doom/config.org")))
-     (with-current-buffer buf
-       (save-excursion
-         (let ((org-babel-default-header-args
-                (cons (cons :tangle "yes")
-                      (assq-delete-all :tangle org-babel-default-header-args))))
-           (org-babel-tangle)))))
+   (dolist (file '("home/dot_config/doom/config.org"
+                   "home/dot_config/doom/overrides.org"))
+     (let ((buf (find-file-noselect file)))
+       (with-current-buffer buf
+         (save-excursion
+           (let ((org-babel-default-header-args
+                  (cons (cons :tangle "yes")
+                        (assq-delete-all :tangle org-babel-default-header-args))))
+             (org-babel-tangle))))))
    ```
 
 2. Check parentheses and exercise changed Elisp in the isolated sandbox or
