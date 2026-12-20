@@ -1,6 +1,8 @@
 ;;; app/telega/autoload/tg-ws-proxy.el -*- lexical-binding: t; -*-
 ;;;###if (or (executable-find "tg-ws-proxy") (executable-find "TgWsProxy"))
 
+;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;;###autoload
 (defcustom fr/telega-proxy-tgwsproxy-config
   (expand-file-name "TgWsProxy/config.json"

@@ -1,4 +1,6 @@
 ;;; editor/drag-stuff/config.el -*- lexical-binding: t; -*-
+;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (use-package! drag-stuff
   :hook ((prog-mode conf-mode org-mode text-mode) . drag-stuff-mode)

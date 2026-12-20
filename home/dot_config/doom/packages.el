@@ -1,5 +1,7 @@
 ;; -*- no-byte-compile: t; -*-
 ;;; $DOOMDIR/packages.el
+;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-License-Identifier: GPL-3.0-or-later
 
 (when (and (modulep! :tools lsp +eglot)
            (modulep! :lang python +lsp))
