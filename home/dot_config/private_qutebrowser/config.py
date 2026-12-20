@@ -16,6 +16,7 @@
 
 import os
 import shlex
+from urllib.parse import urlsplit
 
 from qutebrowser import app as qutebrowser_app
 from qutebrowser.completion import completiondelegate as qute_completiondelegate
@@ -630,12 +631,18 @@ config.source("searchengines.py")
 dmenu = os.environ.get("DMENU", "fuzzel -d")
 gopass = f"spawn -u qute-pass -d {shlex.quote(dmenu)} -M gopass"
 
+# Mozhi instance comes from .chezmoidata/searchengines.yaml.
+_mozhi_search_url = urlsplit(c.url.searchengines["trans-mozhi"])
+mozhi_instance = f"{_mozhi_search_url.scheme}://{_mozhi_search_url.netloc}"
+
 c.aliases.update(
     {
         "kinopoisk-to-cx": 'jseval window.location.href = window.location.href.replace("kinopoisk.ru", "kinopoisk.cx");',
         "git-clone": 'spawn xdg-open "git+{url}"',
         "qr": "spawn -u qr",
-        "translate": "spawn -u qute-translate-popup",
+        "translate": f"spawn -u qute-translate-popup --provider mozhi "
+        f"--mozhi_url {mozhi_instance} --mozhi_engine yandex "
+        "--palette ~/.config/qutebrowser/qute-translate-popup/gruvbox-dark.json",
         "gopass-login-path": f"{gopass}",
         "gopass-login-secret": f"{gopass} --username-target secret --username-pattern 'login: (.+)'",
         "gopass-username-path": f"{gopass} --username-only",
