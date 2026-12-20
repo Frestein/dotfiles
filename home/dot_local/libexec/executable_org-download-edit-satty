@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Edit FILE in satty and save annotations back to FILE.
 set -euo pipefail
 

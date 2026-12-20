@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+-- SPDX-License-Identifier: GPL-3.0-or-later
 -- delete-current-file.lua (Linux only)
 -- Delete the current local file after confirmation.
 --

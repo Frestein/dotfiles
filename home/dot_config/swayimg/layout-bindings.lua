@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+-- SPDX-License-Identifier: GPL-3.0-or-later
 -- Mirror key bindings between the US and Russian (ЙЦУКЕН) layouts.
 
 -- Only mirror keys that produce Cyrillic keysyms in the Russian layout.

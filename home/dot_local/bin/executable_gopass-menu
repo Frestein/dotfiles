@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 # gopass-menu - a small gopass frontend for dmenu-style launchers.
 # It lists entries, lets the user pick a field, and copies or autotypes it.

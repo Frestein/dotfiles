@@ -1,3 +1,5 @@
+-- SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+-- SPDX-License-Identifier: GPL-3.0-or-later
 -- Toggle the monocle layout on the active workspace.
 
 local WAYBAR_SIGNAL = "pkill -SIGRTMIN+10 waybar"
