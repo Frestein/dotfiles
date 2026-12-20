@@ -164,6 +164,47 @@
     (should-not (fr/chezmoi--template-source-p "/tmp/src/foo.py"))
     (should-not (fr/chezmoi--template-source-p "/tmp/other/foo.tmpl"))))
 
+(ert-deftest chezmoi-test-project-find ()
+  "Return per-app project roots for source config directories."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (worktree (expand-file-name "work" root))
+         (hypr (expand-file-name "work/home/dot_config/hypr" root)))
+    (unwind-protect
+        (progn
+          (make-directory (expand-file-name "work/home/dot_config/hypr/lua" root) t)
+          (make-directory (expand-file-name "work/home/dot_config/yazi" root) t)
+          (with-temp-file (expand-file-name "work/.chezmoiroot" root)
+            (insert "home\n"))
+          (cl-letf (((symbol-function 'fr/chezmoi--worktree-root-for-dir)
+                     (lambda (dir)
+                       (let ((dir (file-name-as-directory
+                                   (expand-file-name dir))))
+                         (when (string-prefix-p
+                                (file-name-as-directory worktree) dir)
+                           worktree)))))
+            (should
+             (equal (fr/chezmoi--app-project-root
+                     (expand-file-name "work/home/dot_config/hypr/lua" root))
+                    (file-name-as-directory hypr)))
+            (should
+             (equal (cdr (fr/chezmoi-project-find hypr))
+                    (file-name-as-directory hypr)))
+            (should-not
+             (fr/chezmoi--app-project-root
+              (expand-file-name "work/home/dot_config" root)))
+            (should-not
+             (fr/chezmoi--app-project-root
+              (expand-file-name "work/home/other" root)))
+            (should-not (fr/chezmoi-project-find root))
+            (with-temp-buffer
+              (setq buffer-file-name
+                    (expand-file-name
+                     "work/home/dot_config/hypr/binds.lua" root))
+              (should
+               (equal (cdr (fr/chezmoi-project-find worktree))
+                      (file-name-as-directory hypr))))))
+      (delete-directory root t))))
+
 (ert-deftest chezmoi-test-read-file-absolute ()
   "Return absolute completion candidates for private config files."
   (let ((files (list "/tmp/chezmoi/config.org"

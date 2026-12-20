@@ -31,6 +31,8 @@ A =doctor.el= checks the CLI. Dired gets extra bindings.
   and tangles source =config.org= on save. Linked worktrees preview targets
   explicitly via =chezmoi --source <worktree>=.
 - Disables formatters in chezmoi template source buffers.
+- Registers per-app project roots for source configs under
+  =home/dot_config/<app>/= so LSPs discover target-name config aliases.
 - Overrides [[fns:chezmoi-managed]] to drop =.chezmoi*= entries.
 - Restores upstream-dropped options [[var:fr/chezmoi-mode-overwrite-destination]] and
   [[var:fr/chezmoi-use-template-source-mode-regex]].

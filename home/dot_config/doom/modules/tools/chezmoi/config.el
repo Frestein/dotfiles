@@ -375,7 +375,10 @@ Merge source, target and ancestor.  Does not run `chezmoi merge'."
   (add-hook 'after-save-hook #'fr/chezmoi--tangle-config-h)
   (after! apheleia
     (add-hook 'apheleia-inhibit-functions
-              #'fr/chezmoi--template-inhibit-format-h)))
+              #'fr/chezmoi--template-inhibit-format-h))
+  (after! project
+    ;; Run before projectile's project-projectile, which is added later.
+    (add-hook 'project-find-functions #'fr/chezmoi-project-find -50)))
 
 (when (modulep! :editor file-templates)
   (advice-add #'fr/file-templates-in-emacs-dirs-p
