@@ -1,0 +1,179 @@
+#:schema https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
+
+version = 4
+
+# =============================================================================
+# Top line (Context information)
+# =============================================================================
+
+[[blocks]]
+type = "prompt"
+alignment = "left"
+
+# --- Directory ---------------------------------------------------------------
+[[blocks.segments]]
+type = "path"
+style = "diamond"
+leading_diamond = ""
+trailing_diamond = ""
+foreground = "#B8BB26"
+background = "#3C3836"
+template = " {{ .Path }}"
+
+[blocks.segments.properties]
+style = "folder"
+
+# --- Git ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "git"
+style = "diamond"
+leading_diamond = " "
+trailing_diamond = ""
+foreground = "#83A598"
+background = "#3C3836"
+template = '''
+{{- .UpstreamIcon -}}
+{{- .HEAD -}}
+{{- if .BranchStatus }} {{ .BranchStatus }}{{ end -}}
+'''
+
+[blocks.segments.properties]
+branch_icon = " "
+branch_identical_icon = ""
+branch_gone_icon = ""
+fetch_status = true
+fetch_upstream_icon = true
+source = "cli"
+
+[blocks.segments.properties.mapped_branches]
+"feat/*" = " "
+"bug/*" = " "
+
+# --- Lua ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "lua"
+style = "diamond"
+leading_diamond = " "
+trailing_diamond = ""
+foreground = "#458588"
+background = "#3C3836"
+template = '''
+ {{ if not .Error -}}
+  {{ .Full }}
+{{- else -}}
+  {{ .Error }}
+{{- end -}}
+'''
+
+# --- Python ------------------------------------------------------------------
+[[blocks.segments]]
+type = "python"
+style = "diamond"
+leading_diamond = " "
+trailing_diamond = ""
+foreground = "#458588"
+background = "#3C3836"
+template = '''
+ {{ if not .Error -}}
+  {{ .Full }}
+  {{- if .Venv }} ({{ .Venv }}){{ end }}
+{{- else -}}
+  {{ .Error }}
+{{- end -}}
+'''
+
+# --- Go -----------------------------------------------------------------------
+[[blocks.segments]]
+type = "go"
+style = "diamond"
+leading_diamond = " "
+trailing_diamond = ""
+foreground = "#83A598"
+background = "#3C3836"
+template = '''
+󰟓 {{ if not .Error -}}
+  {{ .Full }}
+{{- else -}}
+  {{ .Error }}
+{{- end -}}
+'''
+
+# --- Java --------------------------------------------------------------------
+[[blocks.segments]]
+type = "java"
+style = "diamond"
+leading_diamond = " "
+trailing_diamond = ""
+foreground = "#F29111"
+background = "#3C3836"
+template = '''
+ {{ if not .Error -}}
+  {{ .Full }}
+{{- else -}}
+  {{ .Error }}
+{{- end -}}
+'''
+
+# --- Kotlin ------------------------------------------------------------------
+[[blocks.segments]]
+type = "kotlin"
+style = "diamond"
+leading_diamond = " "
+trailing_diamond = ""
+foreground = "#906cff"
+background = "#3C3836"
+template = '''
+ {{ if not .Error -}}
+  {{ .Full }}
+{{- else -}}
+  {{ .Error }}
+{{- end -}}
+'''
+
+[blocks.segments.properties]
+fetch_version = false
+
+# --- User --------------------------------------------------------------------
+[[blocks.segments]]
+type = "session"
+style = "diamond"
+leading_diamond = " "
+trailing_diamond = ""
+foreground = "#98971A"
+background = "#3C3836"
+template = "{{ .UserName }}"
+
+# =============================================================================
+# Bottom line (Mode and prompt)
+# =============================================================================
+
+[[blocks]]
+type = "prompt"
+alignment = "left"
+newline = true
+
+# --- Vi mode -----------------------------------------------------------------
+[[blocks.segments]]
+type = "text"
+style = "diamond"
+leading_diamond = ""
+trailing_diamond = " "
+background = "#3C3836"
+foreground = "#B16286"
+template = "{{ if .Env.POSH_VI_MODE }}{{ .Env.POSH_VI_MODE }}{{ else }}I{{ end }}"
+foreground_templates = [
+  '{{ if eq .Env.POSH_VI_MODE "N" }}#458588{{ end }}',
+  '{{ if eq .Env.POSH_VI_MODE "I" }}#B16286{{ end }}',
+  '{{ if eq .Env.POSH_VI_MODE "V" }}#689D6A{{ end }}',
+  '{{ if eq .Env.POSH_VI_MODE "R" }}#D79921{{ end }}',
+]
+
+# --- Exit code ---------------------------------------------------------------
+[[blocks.segments]]
+type = "status"
+style = "diamond"
+leading_diamond = ""
+trailing_diamond = " "
+foreground = "#FB4934"
+background = "#3C3836"
+template = "{{ if .Error }} {{ .Code }}{{ end }}"

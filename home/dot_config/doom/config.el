@@ -386,6 +386,8 @@ directories.  File names and contents are hashed in sorted order."
     (setopt eshell-buffer-maximum-lines 10000)
     (add-hook! 'eshell-output-filter-functions :append #'eshell-truncate-buffer)
     (setopt eshell-banner-message "")     ; Disable top banner message
+    (setopt eshell-highlight-prompt nil)
+    (setopt eshell-prompt-function #'fr/eshell-prompt-function)
     ;; Keep the mode line visible; Doom hides it in terminal buffers.
     (remove-hook! 'eshell-mode-hook #'mode-line-invisible-mode))
 
@@ -403,8 +405,142 @@ directories.  File names and contents are hashed in sorted order."
     "Initialize the Eshell process environment."
     (setenv "TERM" "dumb-emacs-ansi"))
 
+  (defcustom fr/eshell-omp-theme-file
+    (expand-file-name "oh-my-posh/themes/eshell.omp.toml" (xdg-config-home))
+    "Oh My Posh theme used for the Eshell prompt."
+    :type 'file
+    :group 'eshell)
+
+  (defconst fr/eshell--omp-vi-colors
+    '(("N" . "#458588")
+      ("I" . "#B16286")
+      ("V" . "#689D6A")
+      ("R" . "#D79921"))
+    "Foreground colors for Oh My Posh Vi mode letters.")
+
+  (defun fr/eshell--omp-vi-mode ()
+    "Return the Oh My Posh Vi mode letter for the current Evil state."
+    (if (and (bound-and-true-p evil-local-mode)
+             (bound-and-true-p evil-state))
+        (pcase evil-state
+          ('normal "N")
+          ('visual "V")
+          ('replace "R")
+          ('replace-one "R")
+          (_ "I"))
+      "I"))
+
+  (defun fr/eshell--omp-vi-color (mode)
+    "Return the foreground color for Oh My Posh Vi MODE."
+    (or (cdr (assoc mode fr/eshell--omp-vi-colors)) "#B16286"))
+
+  (defun fr/eshell--omp-ansi (string)
+    "Translate ANSI sequences in STRING to a string with `face' properties."
+    (require 'ansi-color)
+    (let* ((ansi-color-context nil)
+           (result (ansi-color-apply string))
+           (pos 0)
+           (len (length result)))
+      (while (< pos len)
+        (let* ((next (or (next-single-property-change
+                          pos 'font-lock-face result)
+                         len))
+               (face (get-text-property pos 'font-lock-face result)))
+          (when face
+            (put-text-property pos next 'face
+                               (if (and (listp face) (consp (car face)))
+                                   (apply #'append face)
+                                 face)
+                               result)
+            (remove-list-of-text-properties pos next '(font-lock-face) result))
+          (setq pos next)))
+      result))
+
+  (defun fr/eshell--omp-fallback ()
+    "Return a plain Eshell prompt when Oh My Posh is unavailable."
+    (concat (abbreviate-file-name default-directory) " "))
+
+  (defun fr/eshell--omp-render (status)
+    "Render the Oh My Posh prompt for STATUS, or return nil on failure."
+    (when (and (not (file-remote-p default-directory))
+               (executable-find "oh-my-posh")
+               (file-readable-p fr/eshell-omp-theme-file))
+      (let* ((window (get-buffer-window (current-buffer) t))
+             (width (window-width window))
+             (mode (fr/eshell--omp-vi-mode))
+             (process-environment
+              (cons (concat "POSH_VI_MODE=" mode)
+                    (cl-remove-if (lambda (entry)
+                                    (string-prefix-p "POSH_VI_MODE=" entry))
+                                  process-environment)))
+             (args (list "print" "primary"
+                         "--config" fr/eshell-omp-theme-file
+                         "--shell" "eshell"
+                         "--pwd" (directory-file-name default-directory)
+                         "--status" (number-to-string status)
+                         "--terminal-width" (number-to-string width))))
+        (with-temp-buffer
+          (let ((coding-system-for-read 'utf-8-unix))
+            (when (eql 0 (ignore-errors
+                           (apply #'call-process "oh-my-posh" nil t nil args)))
+              (let* ((output (fr/eshell--omp-ansi (buffer-string)))
+                     (last-line (or (string-match "\n[^\n]*\\'" output) -1)))
+                (unless (string-empty-p output)
+                  (when (and (>= last-line 0)
+                             (< (+ last-line 2) (length output))
+                             (eq (aref output (1+ last-line)) ?\uE0B6))
+                    (let ((mode-pos (+ last-line 2)))
+                      (put-text-property mode-pos (1+ mode-pos)
+                                         'fr/eshell-mode-marker t output)))
+                  (if (string-suffix-p "\n" output)
+                      (substring output 0 -1)
+                    output)))))))))
+
+  (defun fr/eshell-prompt-function ()
+    "Return the two-line Eshell prompt rendered by Oh My Posh."
+    (let* ((status (or eshell-last-command-status 0))
+           (suffix (propertize "λ "
+                               'face (if (zerop status)
+                                         '(:inherit success :weight bold)
+                                       '(:inherit error :weight bold))))
+           (prompt (concat (or (fr/eshell--omp-render status)
+                               (fr/eshell--omp-fallback))
+                           suffix)))
+      (add-text-properties 0 (length prompt)
+                           '(read-only t rear-nonsticky (read-only))
+                           prompt)
+      prompt))
+
+  (defun fr/eshell--omp-sync-vi-mode-h ()
+    "Update the current Eshell prompt Vi mode bubble."
+    (when (eq major-mode 'eshell-mode)
+      (save-excursion
+        (goto-char (point-max))
+        (when-let* ((match (text-property-search-backward 'field 'prompt t))
+                    (pos (text-property-any (prop-match-beginning match)
+                                            (prop-match-end match)
+                                            'fr/eshell-mode-marker t))
+                    (mode (fr/eshell--omp-vi-mode))
+                    (char (string-to-char mode)))
+          (let ((inhibit-read-only t)
+                (buffer-undo-list t))
+            (unless (eql (char-after pos) char)
+              (subst-char-in-region pos (1+ pos) (char-after pos) char t))
+            (put-text-property pos (1+ pos) 'face
+                               (list :foreground (fr/eshell--omp-vi-color mode)
+                                     :background "#3C3836")))))))
+
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-env-h)
+
+  (when (modulep! :editor evil)
+    (after! evil
+      (dolist (hook '(evil-normal-state-entry-hook
+                      evil-insert-state-entry-hook
+                      evil-visual-state-entry-hook
+                      evil-replace-state-entry-hook
+                      evil-emacs-state-entry-hook))
+        (add-hook hook #'fr/eshell--omp-sync-vi-mode-h))))
 
   (after! em-term
     (dolist (cmd '("btm" "btop" "cha" "yazi" "journalctl" "fzf" "tv" "hx" "helix"))
