@@ -33,12 +33,11 @@ the `encrypted_*.asc` sources either; ask the user to run
 
 ## Sensitive logs
 
-`qute-pass` passes credentials to qutebrowser through `fake-key` commands, so
-its login details can appear in plaintext on `qute://log` and in submitted
-crash reports. Do not open or request `qute://log`, and never ask the user to
-paste it. Treat logs and crash reports as sensitive until credentials have been
-redacted. `qute://log` is an in-memory page, not a file, so path-based read
-policies cannot protect it.
+`qute-gopass` sends only the current hostname to `~/.local/bin/gopass-menu`;
+credentials stay out of qutebrowser and are typed by `wtype`. Do not open or
+request `qute://log`, and never ask the user to paste it. Treat logs and crash
+reports as sensitive until credentials have been redacted. `qute://log` is an
+in-memory page, not a file, so path-based read policies cannot protect it.
 
 Do not edit generated files. Change their sources instead: the
 `searchengines.py.tmpl` template, the ACB template, the data in
@@ -106,6 +105,11 @@ instance from the generated `c.url.searchengines["trans-mozhi"]` entry, so
   Never paste decrypted rules into chat or into a public template. Rules are
   edited through the picker commands; the save helper uses `wl-paste`, so it
   is Wayland-only. See `docs/software.org` for the full flow.
+- `qute-gopass` is a thin adapter for `~/.local/bin/gopass-menu`: it sends the
+  `QUTE_URL` hostname on stdin, enters insert mode through `QUTE_FIFO`, and
+  requires the active Hyprland class `org.qutebrowser.qutebrowser`. The shared
+  backend and Tridactyl adapter are described in the Tridactyl skill. Keep
+  credentials out of qutebrowser.
 - `chezmoi-watcher.service` watches `quickmarks` and `acb-rules.json` and
   re-adds them to the source state; the agent must not re-add them itself.
   `config.py` is source-first: edit its worktree source, not the deployed target.

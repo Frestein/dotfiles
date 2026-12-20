@@ -5,17 +5,15 @@
 # This configuration depends on the following external tools/packages:
 # - python-adblock        : Brave's adblock (python-adblock library)
 # - python-beautifulsoup4 : HTML parsing (openfeeds userscript)
-# - python-idna           : IDNA support (qute-pass userscript)
 # - python-pyperclip      : Clipboard access (qute-code-hint userscript)
 # - python-requests       : HTTP client (qute-translate-popup userscript)
-# - python-tldextract     : TLD extraction (qute-pass userscript)
-# - fuzzel                : dmenu provider (qute-pass, qute-downloads)
-# - gopass                : Password store (qute-pass userscript)
+# - fuzzel                : Menu backend (gopass-menu, qute-downloads)
+# - gopass                : Password store (gopass-menu)
+# - hyprctl, jq           : Active window check (gopass-menu)
 # - qrencode              : QR code generation (qr userscript)
 # - wl-clipboard          : Clipboard access (acb-add-rule userscript)
+# - wtype                 : Autotype (gopass-menu)
 
-import os
-import shlex
 from urllib.parse import urlsplit
 
 from qutebrowser import app as qutebrowser_app
@@ -628,8 +626,7 @@ config.source("searchengines.py")
 # Aliases
 # ===========================================================================
 
-dmenu = os.environ.get("DMENU", "fuzzel -d")
-gopass = f"spawn -u qute-pass -d {shlex.quote(dmenu)} -M gopass"
+gopass = "spawn -u qute-gopass"
 
 # Mozhi instance comes from .chezmoidata/searchengines.yaml.
 _mozhi_search_url = urlsplit(c.url.searchengines["trans-mozhi"])
@@ -643,12 +640,12 @@ c.aliases.update(
         "translate": f"spawn -u qute-translate-popup --provider mozhi "
         f"--mozhi_url {mozhi_instance} --mozhi_engine yandex "
         "--palette ~/.config/qutebrowser/qute-translate-popup/gruvbox-dark.json",
-        "gopass-login-path": f"{gopass}",
-        "gopass-login-secret": f"{gopass} --username-target secret --username-pattern 'login: (.+)'",
-        "gopass-username-path": f"{gopass} --username-only",
-        "gopass-username-secret": f"{gopass} --username-target secret --username-pattern 'login: (.+)' --username-only",
-        "gopass-password": f"{gopass} --password-only",
-        "gopass-otp": f"{gopass} --otp-only",
+        "gopass-login-path": f"{gopass} login path",
+        "gopass-login-secret": f"{gopass} login secret",
+        "gopass-username-path": f"{gopass} username path",
+        "gopass-username-secret": f"{gopass} username secret",
+        "gopass-password": f"{gopass} password",
+        "gopass-otp": f"{gopass} otp",
     }
 )
 
