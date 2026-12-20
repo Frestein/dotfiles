@@ -1061,6 +1061,23 @@ With a prefix argument, prompt for the clipboard MIME type."
   (use-package! dirvish
     :hook (doom-after-init . dirvish-peek-mode)
     :config
+    (defun fr/dirvish--dotfiles-dir ()
+      "Return the dot_config source directory for the current worktree."
+      (expand-file-name
+       "dot_config"
+       (or (and (fboundp 'fr/chezmoi-source-dir)
+                (fr/chezmoi-source-dir))
+           (bound-and-true-p fr/chezmoi-dir)
+           "~/.local/share/chezmoi/home/")))
+
+    (defun fr/dirvish--sync-dotfiles-quick-access ()
+      "Point the Dotfiles quick-access entry at the current worktree."
+      (when-let* ((entry (assoc "C" dirvish-quick-access-entries))
+                  (dir (fr/dirvish--dotfiles-dir)))
+        (unless (equal (nth 1 entry) dir)
+          (setf (nth 1 entry) dir)
+          (setopt dirvish-quick-access-entries dirvish-quick-access-entries))))
+
     (setopt dirvish-quick-access-entries
             `(("h" "~/"                                 "Home")
               ("d" ,(xdg-user-dir "DOWNLOAD")           "Downloads")
@@ -1068,13 +1085,12 @@ With a prefix argument, prompt for the clipboard MIME type."
               ("v" ,(xdg-user-dir "VIDEOS")             "Videos")
               ("m" ,(xdg-user-dir "MUSIC")              "Music")
               ("c" ,(getenv "XDG_CONFIG_HOME")          "Config")
-              ("C" ,(if (fboundp 'fr/chezmoi-source-dir)
-                        (expand-file-name "dot_config" (fr/chezmoi-source-dir))
-                      "~/.local/share/chezmoi/home/dot_config/")
-               "Dotfiles")
+              ("C" ,(fr/dirvish--dotfiles-dir)          "Dotfiles")
               ("p" ,(xdg-user-dir "PICTURES")           "Pictures")
               ("P" "~/Projects/"                        "Projects")
               ("M" "/mnt/"                              "Drives")))
+    (advice-add 'dirvish-quick-access :before
+                #'fr/dirvish--sync-dotfiles-quick-access)
 
     (setopt dirvish-attributes '(collapse git-msg file-modes file-time)
             dirvish-side-attributes '(collapse))
