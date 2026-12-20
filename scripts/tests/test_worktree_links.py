@@ -124,6 +124,23 @@ class WorktreeLinksTests(unittest.TestCase):
         self.assertFalse(stale.exists())
         self.assertEqual(git(self.repo, "status", "--porcelain"), "")
 
+    def test_cleans_removed_aliases_from_exclude(self) -> None:
+        exclude = self.repo / ".git" / "info" / "exclude"
+        exclude.write_text("# keep\n")
+        self.assertEqual(self.run_links().returncode, 0)
+        content = exclude.read_text()
+        self.assertIn("# keep\n", content)
+        self.assertIn(".stylua.toml", content)
+
+        git(self.repo, "rm", "home/dot_config/app/dot_stylua.toml")
+        result = self.run_links()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        content = exclude.read_text()
+        self.assertIn("# keep\n", content)
+        self.assertIn(".luarc.json", content)
+        self.assertNotIn(".stylua.toml", content)
+
     def test_refuses_to_overwrite_unmanaged_file(self) -> None:
         app = self.repo / "home" / "dot_config" / "app"
         write(app / ".other", "keep\n")
