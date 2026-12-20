@@ -26,6 +26,7 @@ blanket `emacs --batch` prohibition because it never touches the live daemon.
 - `~/.config/doom/snippets/**`
 - `~/.config/doom/bookmarks.eld` (encrypted source; never read the target)
 - `~/.config/emacs/user-lisp/*.el` (generated)
+- `~/.config/emacs/user-lisp/biome-coords.el` (encrypted source; never read the target)
 
 Doom is split across repositories: core (`doomemacs/core`), official modules
 (`doomemacs/modules`) and community modules (`doomemacs/modules-contrib`).
@@ -44,6 +45,8 @@ module shadows an official one with the same name.
 - `user-lisp/*.el.tmpl` renders search URLs from
   `home/.chezmoidata/searchengines.yaml` and identity data from chezmoi config;
   edit the templates or their data, not the deployed `.el` files.
+  `user-lisp/biome-coords.el` is decrypted from
+  `user-lisp/encrypted_private_biome-coords.el.asc` and loaded with `require`.
 - `encrypted_bookmarks.eld.asc` is a protected source with `skip-worktree` and
   is watched by `chezmoi-watcher.service`. Never read the decrypted target or
   edit the ciphertext; ask the user to run `chezmoi edit --apply`.

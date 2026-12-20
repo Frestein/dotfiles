@@ -31,7 +31,8 @@ description: >-
      `~/.config/YouTube Music/config.json`, `~/.config/dnscrypt-proxy/private.toml`,
      `~/.config/dnscrypt-proxy/allowed-names.txt`,
      `~/.config/dnscrypt-proxy/domains-blocklist-local-additions.txt`,
-     `~/.config/sing-box/rules.txt`, `~/zapret/hostlists/*.txt`);
+     `~/.config/sing-box/rules.txt`, `~/zapret/hostlists/*.txt`,
+     `~/.config/emacs/user-lisp/biome-coords.el`);
    - rendered results of templates calling `gopass` or other secret backends
      (`~/.config/authinfo`, `~/.config/nvchecker/keyfile.toml`,
      `~/.config/msmtp/config`);
@@ -61,6 +62,7 @@ structure cover the rest.
 | `~/.config/doom/README.org`                                           | `home/dot_config/doom/config.org` (symlink)                                                      |
 | `~/.config/doom/bookmarks.eld`                                        | `home/dot_config/doom/encrypted_bookmarks.eld.asc` (encrypted; never read the target)            |
 | `~/.config/emacs/user-lisp/*.el`                                      | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)                                          |
+| `~/.config/emacs/user-lisp/biome-coords.el`                           | `home/dot_config/emacs/user-lisp/encrypted_private_biome-coords.el.asc` (encrypted)              |
 | `~/.config/fish/`                                                     | `home/dot_config/private_fish/`                                                                  |
 | `~/.config/fish/conf.d/25-fzf-conf.fish`                              | `home/dot_config/private_fish/conf.d/25-fzf-conf.fish.tmpl` (generated)                          |
 | `~/.config/qutebrowser/`                                              | `home/dot_config/private_qutebrowser/`                                                           |
