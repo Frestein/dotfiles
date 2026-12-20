@@ -28,6 +28,11 @@ source_quiet ~/.config/tridactyl/searchengines
 " Aliases
 " ===========================================================================
 
+" Pass only the hostname and a fixed mode to gopass-menu; secrets stay out
+" of Tridactyl. Restore the last focused input and enter input mode so
+" normal-mode bindings can type into the previously selected field.
+command gopass-pass composite focusinput -l ; js -r -d@ gopass.js@
+
 " ===========================================================================
 " New tab
 " ===========================================================================
@@ -114,6 +119,17 @@ bind --mode=input <C-k> focusinput -N
 " input had focus; the helper clears Tridactyl's delayed fillcmdline.
 command qute-escape js (typeof tri.quteEscape === "function" ? tri.quteEscape() : tri.excmds.hidecmdline())
 bind --mode=normal <Escape> composite mode normal ; qute-escape
+
+" ---------------------------------------------------------------------------
+" Password management
+" ---------------------------------------------------------------------------
+
+bind \pl gopass-pass login path
+bind \pL gopass-pass login secret
+bind \pu gopass-pass username path
+bind \pU gopass-pass username secret
+bind \pp gopass-pass password
+bind \po gopass-pass otp
 
 " Leader
 " Reload config

@@ -21,6 +21,7 @@ counterpart of qutebrowser and shares its search engine data with it.
 - `~/.config/tridactyl/commandline-layout.js`
 - `~/.config/tridactyl/open-completion.js`
 - `~/.config/tridactyl/delete-completion.js`
+- `~/.config/tridactyl/gopass.js`
 - `~/.config/tridactyl/newtab.html`, `newtab.css`, `newtab.js`
 - `home/dot_config/tridactyl/.dir-locals.el` (Emacs imenu only)
 
@@ -48,7 +49,7 @@ browser-side change; the agent must not re-add it itself.
 - Reload in place with:
 
   ```
-  composite sanitise tridactylconfig; source ~/.config/tridactyl/tridactylrc
+  composite sanitise tridactylconfig; source_quiet ~/.config/tridactyl/tridactylrc
   ```
 
   Fix the source file, then ask the user to run the command in Tridactyl; the
@@ -69,6 +70,15 @@ browser-side change; the agent must not re-add it itself.
   in `commandline-layout.js` to cancel an early Escape race before the ex input
   has focus. That helper also owns the 50% viewport cap and the
   `data-qute-pending` reveal state; see the `firefox` skill for the CSS hooks.
+- `gopass.js` is a thin adapter for `~/.local/bin/gopass-menu`: it sends only
+  the current hostname on stdin with a fixed `--mode` and
+  `--username-source`, and requires the active Hyprland window class to be
+  `firefox`. `gopass-pass` runs `focusinput -l` first because Tridactyl's
+  normal-mode Escape unfocuses the field and input mode keeps `wtype` keys from
+  hitting normal-mode bindings. `gopass-menu --url-stdin` filters entries by
+  hostname segments; `--mode login|username|password|otp` types directly via
+  `wtype`. Keep credentials out of Tridactyl, and keep the backend
+  browser-agnostic for future qutebrowser or Nyxt adapters.
 - Newtab override: `set newtab about:newtab` plus `DocStart`/`DocLoad` autocmds
   that run `newtab.js`. It reads local `newtab.html`/`newtab.css` through the
   native messenger, stores settings in `localStorage` (default 9 items), and
