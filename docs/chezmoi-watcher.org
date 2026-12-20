@@ -26,11 +26,10 @@ The unit is enabled by
 - A trailing =/= marks a directory and enables recursive watching.
   Without it the entry is an exact file path.
 
-The directory marker is explicit on purpose. The watcher does not guess from
-whether the directory exists at startup: a missing directory target is watched
-through its parent, and a recursive watch is added as soon as the directory
-appears. This keeps future directories working without ever recursing into a
-parent such as =~/.config= itself.
+The watcher does not guess from whether the directory exists at startup: a
+missing directory target is watched through its parent, and a recursive watch
+is added as soon as the directory appears. This keeps future directories
+working without recursing into a parent such as =~/.config=.
 
 Ignores follow the same rules: a marked directory matches recursively, a plain
 path matches exactly. Quiet entries also use these rules: they suppress the
@@ -108,7 +107,7 @@ INFO: Updated .config/doom/bookmarks.eld.
   the watcher skipped updating the main source.
 - =Inotifywait exited=: the watcher exits non-zero and systemd restarts it.
 - Unexpected =add= attempts: inspect the =targets= marker and whether the file
-  is actually managed with =chezmoi source-path=.
+  is managed with =chezmoi source-path=.
 - =timeout obtaining persistent state lock=: another chezmoi instance held the
   state lock. The watcher retries once, logs a warning and sends no critical
   notification; the final event for the real file still runs =verify=.

@@ -74,8 +74,8 @@ plain text); remove only the exact approved target path.
 
 Never run `chezmoi apply`, `chezmoi status`, `chezmoi diff`, `chezmoi init`,
 `chezmoi update`, `chezmoi add --encrypt`, `chezmoi re-add` (including
-`--re-encrypt`), or `chezmoi execute-template`. The latter can render
-secret-backed templates; re-add copies deployed files back into the source
+`--re-encrypt`), or `chezmoi execute-template`. `execute-template` can render
+secret-backed templates; `re-add` copies deployed files back into the source
 state and can involve encrypted files.
 
 ## Chezmoi data and templates
