@@ -153,7 +153,6 @@ def exclude_file(repo_root: Path) -> Path:
 def update_exclude(repo_root: Path, aliases: dict[str, str]) -> None:
     path = exclude_file(repo_root)
     lines = path.read_text().splitlines() if path.is_file() else []
-    managed = set()
     outside = []
     in_block = False
     for line in lines:
@@ -163,21 +162,17 @@ def update_exclude(repo_root: Path, aliases: dict[str, str]) -> None:
         if line == BLOCK_END:
             in_block = False
             continue
-        if in_block:
-            if line.strip():
-                managed.add(line)
-        else:
+        if not in_block:
             outside.append(line)
-    managed.update(aliases)
-    if not managed and not outside:
-        return
-    block = [BLOCK_BEGIN, *sorted(managed), BLOCK_END]
-    if not outside:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("\n".join(block) + "\n")
+    parts = list(outside)
+    if aliases:
+        parts.extend([BLOCK_BEGIN, *sorted(aliases), BLOCK_END])
+    if not parts:
+        if path.exists():
+            path.write_text("")
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join([*outside, *block]) + "\n")
+    path.write_text("\n".join(parts) + "\n")
 
 
 def sync(repo_root: Path) -> tuple[int, int, int]:
