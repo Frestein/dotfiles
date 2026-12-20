@@ -69,6 +69,24 @@ stages = ["pre-commit"]
 files = "\\.el$"
 
 [[repos.hooks]]
+id = "check-chezmoi-elisp-tests"
+name = "Run chezmoi Emacs Lisp tests"
+entry = "emacs --batch -Q -l home/dot_config/doom/modules/tools/chezmoi/test/chezmoi-test.el -f ert-run-tests-batch-and-exit"
+language = "system"
+stages = ["pre-commit"]
+files = "\\.el$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "check-layout-bindings-elisp-tests"
+name = "Run layout-bindings Emacs Lisp tests"
+entry = "emacs --batch -Q -L home/dot_config/doom/modules/input/layout-bindings/autoload -l home/dot_config/doom/modules/input/layout-bindings/test/layout-bindings-test.el -f ert-run-tests-batch-and-exit"
+language = "system"
+stages = ["pre-commit"]
+files = "\\.el$"
+pass_filenames = false
+
+[[repos.hooks]]
 id = "check-skills"
 name = "Check skill metadata, links and formatting"
 entry = "python3 scripts/check-skills.py"

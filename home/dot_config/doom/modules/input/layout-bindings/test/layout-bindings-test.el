@@ -313,7 +313,6 @@
 
 (ert-deftest layout-bindings-test-map-y-or-n-p-actor ()
   "Keep forced translation out of map-y-or-n-p actor input."
-  (skip-unless (not noninteractive))
   (let ((was-enabled (bound-and-true-p layout-bindings-mode)))
     (when was-enabled
       (layout-bindings-mode -1))
@@ -321,18 +320,22 @@
     (unwind-protect
         (layout-bindings-test-with-tables
           (let ((layout-bindings-mode t)
-                (actor-result nil)
-                (unread-command-events (list ?н ?н ?у ?ы ?\r)))
+                (orig-map query-replace-map)
+                (seen-map nil)
+                (seen-force 'unset))
+            (should-not (advice-member-p #'layout-bindings--force-translation-a
+                                         'map-y-or-n-p))
             (should (eq (layout-bindings--map-y-or-n-p-a
                          (lambda (&rest _)
-                           (map-y-or-n-p "Act? "
-                                         (lambda (_)
-                                           (setq actor-result
-                                                 (read-from-minibuffer
-                                                  "Text: ")))
-                                         '(foo))))
-                        1))
-            (should (equal actor-result "нуы"))))
+                           (setq seen-map query-replace-map
+                                 seen-force (bound-and-true-p
+                                             layout-bindings--force-translate))
+                           'ok))
+                        'ok))
+            (should (eq (lookup-key seen-map (vector ?н)) 'act))
+            (should-not (eq seen-map orig-map))
+            (should (eq query-replace-map orig-map))
+            (should-not seen-force)))
       (when was-enabled
         (layout-bindings-mode 1)))))
 
