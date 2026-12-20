@@ -489,6 +489,17 @@ html:has(#cmdline_iframe:not(.hidden)) * {
 		color: #83a598 !important;
 	}
 
+	/* Imagus options page ships its own gruvbox theme. Its links and top tabs
+	 * use gruvbox fg2 (#d5c4a1), matching the Activation label in Preferences,
+	 * instead of the generic extension blue. User-origin !important is required
+	 * because author !important from customCssOptions loses to this stylesheet. */
+	html:not(#stylus):not(:has(#command-line-holder)):not(
+			[data-view]
+		):not([data-theme]):has(#nav_menu)
+		a {
+		color: #d5c4a1 !important;
+	}
+
 	html:not(#stylus):not(:has(#command-line-holder)):not(
 			[data-view]
 		):not([data-theme])
