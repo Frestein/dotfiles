@@ -164,6 +164,26 @@
     (should-not (fr/chezmoi--template-source-p "/tmp/src/foo.py"))
     (should-not (fr/chezmoi--template-source-p "/tmp/other/foo.tmpl"))))
 
+(ert-deftest chezmoi-test-source-dir ()
+  "Resolve the current worktree source directory or fall back to main."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (linked (expand-file-name "work" root))
+         (linked-home (file-name-as-directory
+                       (expand-file-name "work/home" root)))
+         (fr/chezmoi-dir "/tmp/chezmoi-main/home/"))
+    (unwind-protect
+        (progn
+          (make-directory (expand-file-name "work/home/dot_config/doom" root) t)
+          (with-temp-file (expand-file-name "work/.chezmoiroot" root)
+            (insert "home\n"))
+          (cl-letf (((symbol-function 'fr/chezmoi--current-worktree-root)
+                     (lambda () linked)))
+            (should (equal (fr/chezmoi-source-dir) linked-home)))
+          (cl-letf (((symbol-function 'fr/chezmoi--current-worktree-root)
+                     (lambda () nil)))
+            (should (equal (fr/chezmoi-source-dir) fr/chezmoi-dir))))
+      (delete-directory root t))))
+
 (ert-deftest chezmoi-test-project-find ()
   "Return per-app project roots for source config directories."
   (let* ((root (make-temp-file "chezmoi-test-" t))

@@ -3,8 +3,10 @@
 
 ;;;###autoload
 (defun fr/chezmoi-ripgrep ()
-  "Perform a ripgrep search in the chezmoi source directory."
+  "Perform a ripgrep search in the current chezmoi source directory."
   (interactive)
-  (unless (file-directory-p fr/chezmoi-dir)
-    (user-error "Chezmoi directory doesn't exist (%s)" (abbreviate-file-name fr/chezmoi-dir)))
-  (consult-ripgrep fr/chezmoi-dir))
+  (let ((dir (fr/chezmoi-source-dir)))
+    (unless (file-directory-p dir)
+      (user-error "Chezmoi directory doesn't exist (%s)"
+                  (abbreviate-file-name dir)))
+    (consult-ripgrep dir)))
