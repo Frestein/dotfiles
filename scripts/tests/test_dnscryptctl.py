@@ -34,6 +34,21 @@ routes = []
 """
 
 
+def fake_install_command(
+    command: list[str], *, capture_output: bool = False
+) -> mock.Mock:
+    result = mock.Mock(returncode=0, stdout="", stderr="")
+    if command[:2] == ["install", "-d"]:
+        Path(command[-1]).mkdir(parents=True, exist_ok=True)
+    elif command[0] == "install":
+        source, target = Path(command[-2]), Path(command[-1])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    elif command[:2] == ["rm", "-f"]:
+        Path(command[-1]).unlink(missing_ok=True)
+    return result
+
+
 class RenderTests(unittest.TestCase):
     def test_render_inserts_blocks(self) -> None:
         rendered = dnscryptctl.render_config_text(BASE, PRIVATE)
@@ -681,6 +696,78 @@ class ApplyTests(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             dnscryptctl.apply_service(was_active=True)
+
+    def test_install_files_writes_staged_files(self) -> None:
+        with (
+            mock.patch.object(dnscryptctl, "service_is_active", return_value=True),
+            mock.patch.object(dnscryptctl, "privileged", side_effect=lambda c: c),
+            mock.patch.object(
+                dnscryptctl, "run_checked", side_effect=fake_install_command
+            ),
+            mock.patch.object(dnscryptctl, "apply_service") as apply_service,
+        ):
+            dnscryptctl.install_files(
+                {
+                    dnscryptctl.CONFIG_NAME: b"new config\n",
+                    "allowed-names.txt": b"example.org\n",
+                },
+                self.destination,
+            )
+        self.assertEqual(
+            (self.destination / dnscryptctl.CONFIG_NAME).read_bytes(), b"new config\n"
+        )
+        self.assertEqual(
+            (self.destination / "allowed-names.txt").read_bytes(), b"example.org\n"
+        )
+        apply_service.assert_called_once_with(True)
+
+    def test_install_files_restores_destination_on_reload_failure(self) -> None:
+        (self.destination / dnscryptctl.CONFIG_NAME).write_bytes(b"old config\n")
+        with (
+            mock.patch.object(dnscryptctl, "service_is_active", return_value=True),
+            mock.patch.object(dnscryptctl, "privileged", side_effect=lambda c: c),
+            mock.patch.object(
+                dnscryptctl, "run_checked", side_effect=fake_install_command
+            ),
+            mock.patch.object(
+                dnscryptctl,
+                "apply_service",
+                side_effect=ValueError("reload failed"),
+            ),
+            self.assertRaisesRegex(ValueError, "reload failed"),
+        ):
+            dnscryptctl.install_files(
+                {
+                    dnscryptctl.CONFIG_NAME: b"new config\n",
+                    "allowed-names.txt": b"example.org\n",
+                },
+                self.destination,
+            )
+        self.assertEqual(
+            (self.destination / dnscryptctl.CONFIG_NAME).read_bytes(), b"old config\n"
+        )
+        self.assertFalse((self.destination / "allowed-names.txt").exists())
+
+    def test_restore_files_restores_previous_files(self) -> None:
+        (self.destination / dnscryptctl.CONFIG_NAME).write_bytes(b"new config\n")
+        (self.destination / "allowed-names.txt").write_bytes(b"new allowed\n")
+        with (
+            mock.patch.object(dnscryptctl, "privileged", side_effect=lambda c: c),
+            mock.patch.object(
+                dnscryptctl, "run_checked", side_effect=fake_install_command
+            ),
+        ):
+            dnscryptctl.restore_files(
+                self.destination,
+                {
+                    dnscryptctl.CONFIG_NAME: b"old config\n",
+                    "allowed-names.txt": None,
+                },
+            )
+        self.assertEqual(
+            (self.destination / dnscryptctl.CONFIG_NAME).read_bytes(), b"old config\n"
+        )
+        self.assertFalse((self.destination / "allowed-names.txt").exists())
 
     def test_install_files_rolls_back_on_service_failure(self) -> None:
         result = mock.Mock(returncode=0, stdout="", stderr="")
