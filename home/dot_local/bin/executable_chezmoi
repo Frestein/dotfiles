@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Shim for chezmoi that guards applying linked worktree sources."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+GLOBAL_VALUE_FLAGS = {
+    "-S",
+    "--source",
+    "-c",
+    "--config",
+    "--config-format",
+    "-D",
+    "--destination",
+    "--cache",
+    "-W",
+    "--working-tree",
+    "-o",
+    "--output",
+    "--persistent-state",
+    "--age-recipient",
+    "--age-recipient-file",
+    "--mode",
+    "--override-data",
+    "--override-data-file",
+    "--color",
+    "--progress",
+    "--use-builtin-age",
+    "--use-builtin-git",
+    "-R",
+    "--refresh-externals",
+}
+
+SAFE_APPLY_FLAGS = {
+    "--force",
+    "--dry-run",
+    "-n",
+    "--verbose",
+    "-v",
+    "--no-pager",
+    "--no-tty",
+    "--keep-going",
+    "-k",
+    "--interactive",
+    "--less-interactive",
+    "--error-on-conflict",
+    "--debug",
+    "--skip-secrets",
+    "--use-builtin-diff",
+}
+
+SAFE_APPLY_VALUE_FLAGS = {
+    "--force",
+    "--dry-run",
+    "--verbose",
+    "--no-pager",
+    "--no-tty",
+    "--keep-going",
+    "--interactive",
+    "--less-interactive",
+    "--error-on-conflict",
+    "--debug",
+    "--skip-secrets",
+    "--use-builtin-diff",
+    "--color",
+    "--progress",
+}
+
+
+class GuardError(Exception):
+    """A guarded worktree apply was refused."""
+
+
+def find_real_chezmoi() -> str:
+    """Find the real chezmoi binary, skipping this shim's directory."""
+    own_dir = Path(__file__).resolve().parent
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
+        directory = Path(entry or ".").expanduser().resolve()
+        if directory == own_dir:
+            continue
+        candidate = directory / "chezmoi"
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    raise GuardError("real chezmoi binary not found in PATH")
+
+
+def parse_command(args: list[str]) -> tuple[str | None, str | None, int | None]:
+    """Return (source, command, command-index) for chezmoi arguments."""
+    source = None
+    command = None
+    command_index = None
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--":
+            if i + 1 < len(args):
+                command = args[i + 1]
+                command_index = i + 1
+            break
+        if arg in ("--source", "-S"):
+            if i + 1 >= len(args):
+                return source, None, None
+            source = args[i + 1]
+            i += 2
+            continue
+        if arg.startswith("--source="):
+            source = arg.split("=", 1)[1]
+            i += 1
+            continue
+        if arg.startswith("-S") and len(arg) > 2:
+            source = arg[2:]
+            i += 1
+            continue
+        if arg.startswith("-"):
+            if "=" not in arg and arg in GLOBAL_VALUE_FLAGS:
+                i += 2
+            else:
+                i += 1
+            continue
+        command = arg
+        command_index = i
+        break
+    if command_index is not None:
+        i = command_index + 1
+        while i < len(args):
+            arg = args[i]
+            if arg == "--":
+                break
+            if arg in ("--source", "-S") and i + 1 < len(args):
+                source = args[i + 1]
+                i += 2
+                continue
+            if arg.startswith("--source="):
+                source = arg.split("=", 1)[1]
+            elif arg.startswith("-S") and len(arg) > 2:
+                source = arg[2:]
+            i += 1
+    return source, command, command_index
+
+
+def parse_apply_targets(args: list[str], command_index: int) -> list[str]:
+    """Return apply targets, refusing flags that can expand the scope."""
+    targets = []
+    i = command_index + 1
+    while i < len(args):
+        arg = args[i]
+        if arg == "--":
+            targets.extend(args[i + 1 :])
+            break
+        if arg in ("--source", "-S"):
+            i += 2
+            continue
+        if arg.startswith("--source=") or (arg.startswith("-S") and len(arg) > 2):
+            i += 1
+            continue
+        if arg.startswith("-"):
+            name = arg.split("=", 1)[0]
+            if name in SAFE_APPLY_FLAGS:
+                i += 1
+                continue
+            if "=" in arg and name in SAFE_APPLY_VALUE_FLAGS:
+                i += 1
+                continue
+            if arg in SAFE_APPLY_VALUE_FLAGS and i + 1 < len(args):
+                i += 2
+                continue
+            raise GuardError(f"unsupported option in worktree apply: {arg}")
+        targets.append(arg)
+        i += 1
+    if not targets:
+        raise GuardError("full apply from a linked worktree is disabled")
+    return targets
+
+
+def run_git(git_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", "-C", str(git_root), *args],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+
+
+def worktree_entries(git_root: Path) -> list[dict[str, str]]:
+    result = run_git(git_root, "worktree", "list", "--porcelain")
+    if result.returncode != 0:
+        raise GuardError(
+            f"cannot list worktrees: {(result.stderr or result.stdout).strip()}"
+        )
+    entries = []
+    current: dict[str, str] = {}
+    for line in result.stdout.splitlines():
+        if line.startswith("worktree "):
+            if current:
+                entries.append(current)
+            current = {"path": line[len("worktree ") :]}
+        elif line.startswith("HEAD "):
+            current["head"] = line[len("HEAD ") :]
+    if current:
+        entries.append(current)
+    if not entries:
+        raise GuardError("no git worktrees found")
+    return entries
+
+
+def protected_paths(main_root: Path) -> set[str]:
+    result = run_git(main_root, "ls-files", "-v", "-z")
+    if result.returncode != 0:
+        raise GuardError(
+            f"cannot list protected paths: {(result.stderr or result.stdout).strip()}"
+        )
+    return {
+        entry[2:]
+        for entry in result.stdout.split("\0")
+        if entry.startswith("S ")
+    }
+
+
+def real_output(
+    real: str, args: list[str]
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [real, *args],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+
+
+def check_main_dirty(main_root: Path, source_rel: str) -> None:
+    result = run_git(main_root, "status", "--porcelain", "--", source_rel)
+    if result.returncode != 0:
+        raise GuardError(
+            f"cannot inspect main worktree: {(result.stderr or result.stdout).strip()}"
+        )
+    if result.stdout.strip():
+        raise GuardError(f"main worktree has local changes for {source_rel}")
+
+
+def guard_apply(source: str, targets: list[str], real: str) -> None:
+    source_path = Path(os.path.expanduser(source))
+    if not source_path.is_absolute():
+        source_path = Path.cwd() / source_path
+    result = run_git(source_path.resolve(), "rev-parse", "--show-toplevel")
+    if result.returncode != 0:
+        return
+    worktree_root = Path(result.stdout.strip()).resolve()
+    entries = worktree_entries(worktree_root)
+    main_entry = entries[0]
+    main_root = Path(main_entry["path"]).resolve()
+    if worktree_root == main_root:
+        return
+    main_head = main_entry.get("head")
+    if not main_head:
+        raise GuardError("cannot determine main worktree HEAD")
+    ancestor = run_git(
+        worktree_root, "merge-base", "--is-ancestor", main_head, "HEAD"
+    )
+    if ancestor.returncode != 0:
+        raise GuardError("worktree branch does not contain main HEAD; rebase first")
+    protected = protected_paths(main_root)
+    for target in targets:
+        main_source = real_output(real, ["source-path", target])
+        if main_source.returncode == 0 and main_source.stdout.strip():
+            source_file = Path(main_source.stdout.strip()).resolve()
+            try:
+                relative = source_file.relative_to(main_root).as_posix()
+            except ValueError:
+                relative = None
+            if relative in protected:
+                raise GuardError(f"refusing protected target {target}")
+        wt_source = real_output(
+            real, ["--source", str(worktree_root), "source-path", target]
+        )
+        if wt_source.returncode != 0 or not wt_source.stdout.strip():
+            raise GuardError(f"cannot resolve source path for target {target}")
+        source_file = Path(wt_source.stdout.strip()).resolve()
+        try:
+            relative = source_file.relative_to(worktree_root).as_posix()
+        except ValueError as err:
+            raise GuardError(
+                f"target source is outside worktree: {target}"
+            ) from err
+        check_main_dirty(main_root, relative)
+
+
+def main() -> int:
+    try:
+        real = find_real_chezmoi()
+        source, command, command_index = parse_command(sys.argv[1:])
+        if source and command == "apply" and command_index is not None:
+            targets = parse_apply_targets(sys.argv[1:], command_index)
+            guard_apply(source, targets, real)
+    except GuardError as err:
+        print(f"chezmoi: {err}", file=sys.stderr)
+        return 1
+    os.execv(real, [real, *sys.argv[1:]])
+    return 127
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
