@@ -21,6 +21,8 @@ the layout and the content blocker data flow.
 - `~/.config/qutebrowser/searchengines.py` (generated)
 - `~/.config/qutebrowser/greasemonkey/<name>.user.js` (or externals)
 - `~/.config/qutebrowser/userscripts/<name>`
+- `~/.config/qutebrowser/qute-translate-popup/gruvbox-dark.json` (external
+  palette)
 - `~/.config/qutebrowser/greasemonkey/advanced-content-blocker.user.js`
   (generated from a template)
 
@@ -88,7 +90,9 @@ browser-specific placeholder: `{}` for qutebrowser, `%s` for Tridactyl.
 The qutebrowser template fills `c.url.searchengines` and generates `go<key>` /
 `gn<key>` bindings for quickmarks. Add an engine or quickmark to the YAML, not
 to the generated `searchengines.py`. The `org_link` field is only used by the
-Emacs template and is irrelevant here.
+Emacs template and is irrelevant here. The `translate` alias reads its Mozhi
+instance from the generated `c.url.searchengines["trans-mozhi"]` entry, so
+`searchengines.instances.mozhi` remains the source of truth.
 
 ## Userscripts and the content blocker
 
