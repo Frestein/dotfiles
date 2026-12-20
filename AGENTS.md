@@ -35,6 +35,13 @@ integration.
   their source copies. Never recreate, edit, apply or stage protected targets
   from a linked worktree. The watcher updates only the main source state (see
   [Locally protected state files](#locally-protected-state-files)).
+- Run `python3 scripts/worktree-links.py` in each main or linked checkout to
+  create ignored hidden target-name symlinks next to encoded config files
+  (for example `dot_luarc.json` -> `.luarc.json`); rerun it after adding or
+  removing encoded config files. Only hidden target aliases are generated:
+  chezmoi ignores dotfiles in the source tree, while non-hidden aliases would
+  conflict with their source entries. These symlinks are derived artifacts and
+  must not be committed.
 
 ### Integrating session branches
 

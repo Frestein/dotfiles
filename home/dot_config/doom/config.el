@@ -3769,27 +3769,9 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
     (after! apheleia
       (set-formatter! 'stylua
         '("stylua"
-          (when-let* ((config (fr/chezmoi-dominating-file
-                               '(".stylua.toml" "dot_stylua.toml"))))
-            (list "--config-path" config))
           "--search-parent-directories"
           "--stdin-filepath" filepath
-          "-"))))
-
-  (when (and (modulep! :tools chezmoi)
-             (modulep! :tools lsp +eglot))
-    (after! eglot
-      (defadvice! fr/chezmoi--eglot-lua-lookup-a (fn mode)
-	"Route Lua LSP lookups through `fr/chezmoi-eglot-lua-contact'.
-
-Doom registers its Lua contacts lazily at lua-mode/lua-ts-mode
-load time, which lands them above anything registered earlier,
-so `set-eglot-client!' can't reliably win that ordering race."
-	:around #'eglot--lookup-mode
-	(let ((result (funcall fn mode)))
-          (if (and result (memq mode '(lua-mode lua-ts-mode)))
-              (cons (car result) #'fr/chezmoi-eglot-lua-contact)
-            result))))))
+          "-")))))
 
 (setopt browse-url-text-browser (executable-find "cha"))
 

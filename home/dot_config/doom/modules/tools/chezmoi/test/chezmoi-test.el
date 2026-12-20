@@ -133,6 +133,37 @@
               (should-not (fr/chezmoi--private-config-p linked-mpv)))))
       (delete-directory root t))))
 
+(ert-deftest chezmoi-test-target-basename ()
+  "Derive target names from encoded source basenames."
+  (should (equal (fr/chezmoi--target-basename "dot_luarc.json")
+                 ".luarc.json"))
+  (should (equal (fr/chezmoi--target-basename "private_config.toml")
+                 "config.toml"))
+  (should (equal (fr/chezmoi--target-basename
+                  "private_advanced-content-blocker.user.js.tmpl")
+                 "advanced-content-blocker.user.js"))
+  (should (equal (fr/chezmoi--target-basename "executable_script")
+                 "script"))
+  (should-not (fr/chezmoi--target-basename "plain.toml"))
+  (should-not (fr/chezmoi--target-basename "config.org")))
+
+(ert-deftest chezmoi-test-target-major-mode ()
+  "Select a mode from the target basename of a template source file."
+  (let ((auto-mode-alist '(("\\.test\\'" . my-test-mode))))
+    (should (eq (fr/chezmoi--target-major-mode "/tmp/config.test.tmpl")
+                'my-test-mode))))
+
+(ert-deftest chezmoi-test-template-source-p ()
+  "Detect chezmoi template source files."
+  (cl-letf (((symbol-function 'fr/chezmoi--source-dir-for-file)
+             (lambda (file)
+               (and (string-prefix-p "/tmp/src/" file) "/tmp/src/"))))
+    (should (fr/chezmoi--template-source-p "/tmp/src/foo.tmpl"))
+    (should (fr/chezmoi--template-source-p
+             "/tmp/src/.chezmoitemplates/foo"))
+    (should-not (fr/chezmoi--template-source-p "/tmp/src/foo.py"))
+    (should-not (fr/chezmoi--template-source-p "/tmp/other/foo.tmpl"))))
+
 (ert-deftest chezmoi-test-read-file-absolute ()
   "Return absolute completion candidates for private config files."
   (let ((files (list "/tmp/chezmoi/config.org"
