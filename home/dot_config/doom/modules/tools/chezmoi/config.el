@@ -107,8 +107,8 @@ state.  Otherwise delegate to FN."
               nil))
         (funcall fn file arg))))
 
-  ;; Overridden because `chezmoi managed' inexplicably includes .chezmoiscripts,
-  ;; breaking `chezmoi-find' logic.
+  ;; `chezmoi managed' includes `.chezmoiscripts', which breaks `chezmoi-find';
+  ;; drop `.chezmoi*' entries.
   (defadvice! fr/chezmoi-managed ()
     "List all files and directories managed by chezmoi."
     :override #'chezmoi-managed
@@ -140,8 +140,7 @@ state.  Otherwise delegate to FN."
     (cl-some (lambda (regex) (string-match-p regex file))
              fr/chezmoi-use-template-source-mode-regex))
 
-  ;; Extended to correctly handle hidden chezmoi files that are frequently
-  ;; needed but missing from the original implementation.
+  ;; Resolve a target path through the active worktree's source state.
   (defun fr/chezmoi--source-file-for-find (file)
     "Return the source file for target FILE in the current worktree."
     (let ((source-dir (fr/chezmoi-source-dir)))

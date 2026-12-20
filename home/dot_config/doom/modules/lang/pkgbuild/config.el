@@ -18,7 +18,7 @@
     indent-tabs-mode t
     tab-width 2)
 
-  ;; TODO: WIP AI slop PoC
+  ;; TODO: proof of concept; replace before relying on it.
   ;; INFO: Use comint-mode for makepkg process
   (defvar pkgbuild-process-name "pkgbuild-makepkg")
 

@@ -78,7 +78,7 @@ if echo "$iface" | grep -q '^w'; then
 	essid=$(iw dev "$iface" info 2>/dev/null | grep ssid | awk '{print $2}')
 	signal=$(iw dev "$iface" link 2>/dev/null | grep signal | awk '{print $2}' | sed 's/-//')
 	frequency=$(iw dev "$iface" info 2>/dev/null | grep freq | awk '{print $2}')
-	# bitrate from /proc/net/wireless? Actually use iw dev link
+	# Use iw dev link for bitrate instead of /proc/net/wireless.
 	tx_bitrate=$(iw dev "$iface" link 2>/dev/null | grep "tx bitrate" | awk '{print $3, $4}')
 fi
 
