@@ -26,7 +26,11 @@ integration.
   responsibility from the main worktree.
 - To test a worktree branch, the user can apply only the affected targets with
   `chezmoi --source <worktree> apply <target>` and return to the main source
-  with `chezmoi apply <target>`.
+  with `chezmoi apply <target>`. The `~/.local/bin/chezmoi` shim enforces this
+  for linked worktrees: it refuses full applies and scope-expanding flags,
+  protected targets (including directories covering them), branches that do
+  not contain main HEAD, and main sources with local changes to affected
+  paths.
 - Isolated tests, linters, tangling, and byte compilation can run inside the
   worktree without applying the source state.
 - Linked worktrees must not contain locally protected state files. Run
