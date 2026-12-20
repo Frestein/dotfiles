@@ -114,13 +114,14 @@ never run `chezmoi execute-template` itself.
 
 ## Generated target-name aliases
 
-Encoded source configs whose target names are hidden (such as
-`dot_luarc.json` or `dot_stylua.toml`) get ignored symlink aliases next to them
-(`.luarc.json`, `.stylua.toml`). Run `python3 scripts/worktree-links.py` in the
-main or linked checkout; rerun after changing encoded config files. Only hidden
-target aliases are generated because chezmoi ignores dotfiles in the source
-tree, while non-hidden aliases would be treated as duplicate source entries.
-Aliases are derived artifacts and are never committed.
+Tracked encoded source configs in subdirectories whose target names are hidden
+(such as `dot_luarc.json` or `dot_stylua.toml`) get ignored symlink aliases
+next to them (`.luarc.json`, `.stylua.toml`). Run
+`python3 scripts/worktree-links.py` in the main or linked checkout; rerun after
+changing encoded config files. Only hidden target aliases are generated because
+chezmoi ignores dotfiles in the source tree, while non-hidden aliases would be
+treated as duplicate source entries. Aliases are derived artifacts and are
+never committed.
 
 ## Protected local state
 
@@ -130,6 +131,15 @@ them: run `python3 scripts/worktree-protect.py` in each linked worktree. It
 removes the linked source copies and marks them `skip-worktree`; deployed
 targets stay untouched. Never apply, re-add or stage protected targets from a
 linked worktree.
+
+## Worktree apply guard
+
+The `~/.local/bin/chezmoi` shim guards `chezmoi --source <linked-worktree>
+apply`. It allows only explicit targets, and refuses full applies,
+scope-expanding flags, protected targets (including directories covering
+protected sources), branches that do not contain the main worktree HEAD, and
+main sources with local changes for the affected paths. Normal commands and
+main-worktree applies delegate to the real binary.
 
 ## Gotchas
 
