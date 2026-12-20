@@ -187,6 +187,39 @@ for a chezmoi worktree."
            (string-match-p "/\\.chezmoitemplates/" file))))
 
 ;;;###autoload
+(defun fr/chezmoi--app-project-root (dir)
+  "Return the per-app source project root for DIR, or nil."
+  (when-let* ((dir (file-name-as-directory (expand-file-name dir)))
+              (worktree (fr/chezmoi--worktree-root-for-dir dir))
+              (source (fr/chezmoi--source-dir-in worktree)))
+    (when (string-prefix-p source dir)
+      (let* ((relative (file-relative-name
+                        (directory-file-name dir)
+                        (directory-file-name source)))
+             (parts (split-string relative "/" t)))
+        (when (and (equal (car parts) "dot_config")
+                   (nth 1 parts))
+          (file-name-as-directory
+           (expand-file-name (concat "dot_config/" (nth 1 parts)) source)))))))
+
+;;;###autoload
+(defun fr/chezmoi-project-find (dir)
+  "Return a transient project for the source app directory containing DIR."
+  (let* ((dir (file-name-as-directory (expand-file-name dir)))
+         (root (fr/chezmoi--app-project-root dir))
+         (buffer-file (and buffer-file-name
+                           (expand-file-name buffer-file-name)))
+         (buffer-dir (and buffer-file (file-name-directory buffer-file)))
+         (fallback
+          (and (not root)
+               buffer-dir
+               (equal (fr/chezmoi--worktree-root-for-dir dir)
+                      (fr/chezmoi--worktree-root-for-dir buffer-dir))
+               (fr/chezmoi--app-project-root buffer-dir))))
+    (when-let* ((project-root (or root fallback)))
+      (cons 'transient project-root))))
+
+;;;###autoload
 (defun fr/doom-tangle-config (&optional prompt)
   "Tangle Doom's private config.org to config.el in the current worktree.
 With prefix PROMPT, prompt for a chezmoi worktree."
