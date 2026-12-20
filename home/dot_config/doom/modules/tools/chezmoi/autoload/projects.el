@@ -214,6 +214,11 @@ for a chezmoi worktree."
            (expand-file-name (concat "dot_config/" (nth 1 parts)) source)))))))
 
 ;;;###autoload
+(defun fr/chezmoi-register-project-find ()
+  "Register `fr/chezmoi-project-find` before projectile's finder."
+  (add-hook 'project-find-functions #'fr/chezmoi-project-find -50))
+
+;;;###autoload
 (defun fr/chezmoi-project-find (dir)
   "Return a transient project for the source app directory containing DIR."
   (let* ((dir (file-name-as-directory (expand-file-name dir)))
