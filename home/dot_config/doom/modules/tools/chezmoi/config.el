@@ -122,8 +122,9 @@ state.  Otherwise delegate to FN."
   (defun fr/chezmoi--all-files ()
     "Return all managed files plus hidden chezmoi config files from source directory."
     (let* ((managed (chezmoi-managed-files))
+           (source-dir (fr/chezmoi-source-dir))
            (source-files
-            (let ((default-directory fr/chezmoi-dir))
+            (let ((default-directory source-dir))
               (cl-loop for entry in (file-expand-wildcards ".chezmoi*")
                        for abs = (expand-file-name entry)
                        if (file-regular-p abs)
@@ -141,6 +142,18 @@ state.  Otherwise delegate to FN."
 
   ;; Extended to correctly handle hidden chezmoi files that are frequently
   ;; needed but missing from the original implementation.
+  (defun fr/chezmoi--source-file-for-find (file)
+    "Return the source file for target FILE in the current worktree."
+    (let ((source-dir (fr/chezmoi-source-dir)))
+      (if (file-equal-p source-dir fr/chezmoi-dir)
+          (chezmoi-source-file file)
+        (when-let* ((root (fr/chezmoi--worktree-root-for-dir source-dir)))
+          (cl-first
+           (chezmoi--dispatch
+            (format "--source %s source-path %s"
+                    (shell-quote-argument root)
+                    (shell-quote-argument file))))))))
+
   (defadvice! fr/chezmoi-find (file)
     "Edit a source FILE managed by chezmoi.
 
@@ -160,9 +173,9 @@ configuration files."
         (chezmoi--completing-read "Select a dotfile to edit: "
                                   files
                                   'project-file))))
-    (if (string-prefix-p (expand-file-name fr/chezmoi-dir) (expand-file-name file))
+    (if (fr/chezmoi-source-file-p file)
         (find-file file)
-      (let ((source-file (chezmoi-source-file file)))
+      (let ((source-file (fr/chezmoi--source-file-for-find file)))
         (when source-file
           (find-file source-file)
           (let ((target-file (expand-file-name file)))

@@ -98,25 +98,36 @@
                  collect (expand-file-name (substring line 9)))))))
 
 ;;;###autoload
+(defun fr/chezmoi--selected-worktree-root (&optional prompt)
+  "Return the selected worktree root, or nil for the main source.
+With PROMPT, prompt for a chezmoi worktree."
+  (let ((current (fr/chezmoi--current-worktree-root)))
+    (if prompt
+        (let ((roots (or (fr/chezmoi--worktree-roots)
+                         (and current (list current)))))
+          (when roots
+            (completing-read
+             "Chezmoi worktree: " roots nil t nil nil
+             (or current (fr/chezmoi--main-repo-dir) (car roots)))))
+      current)))
+
+;;;###autoload
+(defun fr/chezmoi-source-dir (&optional prompt)
+  "Return the source directory for the current chezmoi worktree.
+Fall back to the main source when outside a worktree. With PROMPT,
+prompt for a chezmoi worktree."
+  (if-let* ((root (fr/chezmoi--selected-worktree-root prompt)))
+      (fr/chezmoi--source-dir-in root)
+    fr/chezmoi-dir))
+
+;;;###autoload
 (defun fr/chezmoi-private-config-dir (&optional prompt)
   "Return the source directory for Doom's private config.
 Use the chezmoi worktree containing the current buffer, or the main
 source worktree when the buffer is outside one. With PROMPT, prompt
 for a chezmoi worktree."
-  (let* ((current (fr/chezmoi--current-worktree-root))
-         (root
-          (if prompt
-              (let ((roots (or (fr/chezmoi--worktree-roots)
-                               (and current (list current)))))
-                (when roots
-                  (completing-read
-                   "Chezmoi worktree: " roots nil t nil nil
-                   (or current (fr/chezmoi--main-repo-dir) (car roots)))))
-            current)))
-    (if root
-        (fr/chezmoi--private-config-dir-in root)
-      (file-name-as-directory
-       (expand-file-name "dot_config/doom" fr/chezmoi-dir)))))
+  (file-name-as-directory
+   (expand-file-name "dot_config/doom" (fr/chezmoi-source-dir prompt))))
 
 ;;;###autoload
 (defun fr/chezmoi--read-file-absolute (prompt all-files &optional predicate hist mb-default)
@@ -248,11 +259,13 @@ With prefix PROMPT, prompt for a chezmoi worktree."
 
 ;;;###autoload
 (defun fr/chezmoi-browse-dotfiles ()
-  "Browse the files in `fr/chezmoi-dir' using `doom-project-browse'."
+  "Browse the files in the current chezmoi source directory."
   (interactive)
-  (unless (file-directory-p fr/chezmoi-dir)
-    (user-error "Chezmoi directory doesn't exist (%s)" (abbreviate-file-name fr/chezmoi-dir)))
-  (doom-project-browse fr/chezmoi-dir))
+  (let ((dir (fr/chezmoi-source-dir)))
+    (unless (file-directory-p dir)
+      (user-error "Chezmoi directory doesn't exist (%s)"
+                  (abbreviate-file-name dir)))
+    (doom-project-browse dir)))
 
 ;; TODO: Dubious shit. I don't remember what I wanted from this function.
 ;;;###autoload
