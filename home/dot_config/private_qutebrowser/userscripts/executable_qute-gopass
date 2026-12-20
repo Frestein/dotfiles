@@ -60,7 +60,10 @@ def main() -> int:
     if source:
         args.extend(["--username-source", source])
 
-    return subprocess.run(args, input=host, text=True, check=False).returncode
+    result = subprocess.run(args, input=host, text=True, check=False)
+    if result.returncode != 0:
+        qute_command("mode-leave")
+    return 0 if result.returncode == 130 else result.returncode
 
 
 if __name__ == "__main__":

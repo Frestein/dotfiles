@@ -515,8 +515,8 @@ main() {
 		exit 0
 	fi
 
-	entry=$(printf '%s\n' "$entries" | menu_select "Gopass ") || exit 0
-	[[ -n $entry ]] || exit 0
+	entry=$(printf '%s\n' "$entries" | menu_select "Gopass ") || exit 130
+	[[ -n $entry ]] || exit 130
 
 	if [[ $MODE == otp ]]; then
 		run_mode_action "$entry"
