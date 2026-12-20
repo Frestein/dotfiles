@@ -994,7 +994,7 @@ With a prefix argument, prompt for the clipboard MIME type."
                    "t" 'image-dired-dired-toggle-marked-thumbs
                    "e" 'image-dired-dired-edit-comment-and-tags)))
 
-  ;; Ensure this loads after evil-collection
+  ;; Load after evil-collection.
   (add-hook! 'dired-mode-hook :append #'fr/dired--init-map-h)
 
   (after! dired
