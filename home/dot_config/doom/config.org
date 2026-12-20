@@ -493,7 +493,12 @@ directories.  File names and contents are hashed in sorted order."
           :i "C-k" #'eshell-previous-prompt
           :i "C-j" #'eshell-next-prompt))
 
+  (defun fr/eshell--init-env-h ()
+    "Initialize the Eshell process environment."
+    (setenv "TERM" "dumb-emacs-ansi"))
+
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
+  (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-env-h)
 
   (after! em-term
     (dolist (cmd '("btm" "btop" "cha" "yazi" "journalctl" "fzf" "tv" "hx" "helix"))
