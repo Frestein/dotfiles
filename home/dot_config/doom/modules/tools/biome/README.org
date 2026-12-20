@@ -5,7 +5,8 @@
 
 * Description :unfold:
 Loads the [[pkg:biome]] package after Org. Location-dependent settings are kept in
-=config.org= under the =:tools biome= module check.
+=config.org= under the =:tools biome= module check. Coordinates live in the
+encrypted =user-lisp/biome-coords.el= file loaded with =require=.
 
 ** Maintainers
 - [[codeberg:Frestein]]
