@@ -479,6 +479,7 @@ directories.  File names and contents are hashed in sorted order."
   (after! eshell
     (setopt eshell-history-size 10000)
     (setopt eshell-buffer-maximum-lines 10000)
+    (add-hook! 'eshell-output-filter-functions :append #'eshell-truncate-buffer)
     (setopt eshell-banner-message "")     ; Disable top banner message
     ;; Keep the mode line visible; Doom hides it in terminal buffers.
     (remove-hook! 'eshell-mode-hook #'mode-line-invisible-mode))
