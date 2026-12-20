@@ -335,18 +335,20 @@ Requires chezmoi to be configured with an external mergetool."
 
   (defun lil/chezmoi--get-ancestor (source-file)
     "Return the ancestor of SOURCE-FILE from git HEAD as a temporary file."
-    (let* ((relative (file-relative-name source-file fr/chezmoi-dir))
+    (let* ((root (or (fr/chezmoi--worktree-root-for-file source-file)
+                     fr/chezmoi-dir))
+           (relative (file-relative-name source-file root))
            (rev (string-trim
                  (shell-command-to-string
                   (format "git -C %s rev-parse --short HEAD"
-                          (shell-quote-argument fr/chezmoi-dir)))))
+                          (shell-quote-argument root)))))
            (temp-name (expand-file-name relative
                                         (expand-file-name rev temporary-file-directory))))
       (make-directory (file-name-directory temp-name) t)
       (with-temp-file temp-name
         (insert (shell-command-to-string
                  (format "git -C %s show %s"
-                         (shell-quote-argument fr/chezmoi-dir)
+                         (shell-quote-argument root)
                          (shell-quote-argument (concat rev ":" relative))))))
       temp-name))
 

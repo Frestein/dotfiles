@@ -267,11 +267,9 @@ With prefix PROMPT, prompt for a chezmoi worktree."
                   (abbreviate-file-name dir)))
     (doom-project-browse dir)))
 
-;; TODO: Dubious shit. I don't remember what I wanted from this function.
 ;;;###autoload
 (defun fr/chezmoi-projectile-find-file ()
-  "TODO
-Browse the files in `fr/chezmoi-dir' using `projectile-find-file'."
+  "Browse files in the current chezmoi source directory with projectile."
   (interactive)
-  (projectile-switch-project-by-name fr/chezmoi-dir)
+  (projectile-switch-project-by-name (fr/chezmoi-source-dir))
   (call-interactively #'projectile-find-file))

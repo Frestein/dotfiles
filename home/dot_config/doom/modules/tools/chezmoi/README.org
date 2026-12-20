@@ -34,7 +34,7 @@ A =doctor.el= checks the CLI. Dired gets extra bindings.
 - Registers per-app project roots for source configs under
   =home/dot_config/<app>/= so LSPs discover target-name config aliases.
 - Resolves source directories dynamically for private config, browse,
-  ripgrep, and find commands from the current worktree.
+  ripgrep, find, and dirvish quick access from the current worktree.
 - Overrides [[fns:chezmoi-managed]] to drop =.chezmoi*= entries.
 - Restores upstream-dropped options [[var:fr/chezmoi-mode-overwrite-destination]] and
   [[var:fr/chezmoi-use-template-source-mode-regex]].
