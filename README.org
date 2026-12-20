@@ -3,19 +3,19 @@
 #+email: fresteinart@gmail.com
 #+options: toc:nil
 
-Hacker's keyboard-centric configuration, built with a work-first focus and careful design, managed with [[https://www.chezmoi.io/][chezmoi]].
+Hacker's keyboard-centric configuration, built with a work-first focus and a carefully designed UI, managed with [[https://www.chezmoi.io/][chezmoi]].
 
 * Notable features
 
-- *Arch Linux* — rolling-release distribution with minimal base, bleeding-edge software, chosen because it "just works".
-- *Hyprland* — flexible Wayland compositor that seamlessly integrates into the workflow.
-- *Emacs* — heavily hackable "operating system" based on Doom Emacs.
-- *Neovim* — lightweight and minimalistic editor for quick changes.
-- *Qutebrowser* — keyboard-driven browser with stunning UX.
-- *MPV* — minimalistic yet functional video player.
-- *Yazi* — blazingly fast terminal file manager with vim-like UX.
-- *Fish* — user-friendly and feature-rich interactive shell.
-- *Chezmoi* — declarative dotfile management with templating and external dependency fetching.
+- *Arch Linux* — rolling-release base with bleeding-edge packages, chosen because it "just works".
+- *Hyprland* — flexible Wayland compositor that fits right into the workflow.
+- *Emacs* — heavily hackable "operating system" built on Doom Emacs.
+- *Neovim* — lightweight, minimalistic editor for quick changes.
+- *Qutebrowser* — keyboard-driven browser with a stunning UI.
+- *MPV* — minimalistic yet capable video player.
+- *Yazi* — blazingly fast terminal file manager with Vim-like navigation.
+- *Fish* — friendly, feature-rich interactive shell.
+- *Chezmoi* — declarative dotfile management with templates and external dependencies.
 
 * Installation
 
