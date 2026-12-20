@@ -95,6 +95,60 @@ class LinkedWorktreeTests(unittest.TestCase):
             self.assertEqual(watcher.linked_worktrees(), [])
 
 
+class MatchingWorktreeTests(unittest.TestCase):
+    def test_checks_worktrees_until_match(self) -> None:
+        target = Path("/home/user/.config/app/config")
+        first = Path("/worktrees/first")
+        second = Path("/worktrees/second")
+        calls = []
+
+        def fake_chezmoi(*args: str) -> subprocess.CompletedProcess[str]:
+            calls.append(args)
+            returncode = 1 if args[1] == str(first) else 0
+            return completed(list(args), returncode=returncode)
+
+        with (
+            mock.patch.object(
+                watcher, "linked_worktrees", return_value=[first, second]
+            ),
+            mock.patch.object(watcher, "run_chezmoi", side_effect=fake_chezmoi),
+        ):
+            result = watcher.matching_worktree(target)
+
+        self.assertEqual(result, second)
+        self.assertEqual(
+            calls,
+            [
+                ("--source", str(first), "verify", str(target)),
+                ("--source", str(second), "verify", str(target)),
+            ],
+        )
+
+    def test_returns_none_when_no_worktree_matches(self) -> None:
+        target = Path("/home/user/.config/app/config")
+        worktrees = [Path("/worktrees/first"), Path("/worktrees/second")]
+        calls = []
+
+        def fake_chezmoi(*args: str) -> subprocess.CompletedProcess[str]:
+            calls.append(args)
+            return completed(list(args), returncode=1)
+
+        with (
+            mock.patch.object(watcher, "linked_worktrees", return_value=worktrees),
+            mock.patch.object(watcher, "run_chezmoi", side_effect=fake_chezmoi),
+        ):
+            result = watcher.matching_worktree(target)
+
+        self.assertIsNone(result)
+        self.assertEqual(
+            calls,
+            [
+                ("--source", str(worktree), "verify", str(target))
+                for worktree in worktrees
+            ],
+        )
+
+
 class ProcessWorktreeTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tempdir = tempfile.TemporaryDirectory()
