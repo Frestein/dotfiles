@@ -165,5 +165,3 @@ nvim -l scripts/report.lua src/app.lua               # run a Lua script, then ex
   `PATH` for the process that starts it.
 - Do not delete the data directory to fix plugins; use `vim.pack.del()` or the
   lockfile rollback above.
-- This skill is derived from TerminalSkills/neovim (Apache-2.0), adapted for
-  the LazyVim config here and the planned `vim.pack` migration.
