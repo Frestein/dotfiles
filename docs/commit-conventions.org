@@ -17,7 +17,8 @@ type(scope): description
 type: description
 #+end_src
 
-- Types in use: =chore=, =feat=, =fix=, =refactor=, =style=, =docs=, =perf=.
+- Types: =build=, =chore=, =ci=, =docs=, =feat=, =fix=, =perf=, =refactor=,
+  =revert=, =style=, =test=.
 - A scope is optional: use =type: description= for changes that do not belong
   to a specific component.
 - When present, a scope is a single component name without a slash: =emacs=,
