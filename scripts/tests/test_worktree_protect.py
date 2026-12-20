@@ -129,6 +129,17 @@ class WorktreeProtectTests(unittest.TestCase):
         output = git(linked, "ls-files", "-v", "-z", "--", PROTECTED)
         self.assertTrue(output.startswith("H "))
 
+    def test_staged_protected_source_is_not_removed(self) -> None:
+        linked = self.add_worktree()
+        write(linked / PROTECTED, "staged in worktree\n")
+        git(linked, "add", PROTECTED)
+
+        result = run_script(linked)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("local changes", result.stderr)
+        self.assertEqual((linked / PROTECTED).read_text(), "staged in worktree\n")
+
     def test_missing_protected_source_is_marked_hidden(self) -> None:
         linked = self.add_worktree()
         (linked / PROTECTED).unlink()

@@ -1,5 +1,6 @@
 """Tests for the chezmoi target-name alias generator."""
 
+import json
 import os
 import subprocess
 import sys
@@ -140,6 +141,38 @@ class WorktreeLinksTests(unittest.TestCase):
         self.assertIn("# keep\n", content)
         self.assertIn(".luarc.json", content)
         self.assertNotIn(".stylua.toml", content)
+
+    def test_repairs_managed_symlink_target(self) -> None:
+        app = self.repo / "home" / "dot_config" / "app"
+        write(app / "dot_other", "source\n")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-m", "add hidden config")
+        alias = app / ".other"
+        alias.symlink_to("dot_old")
+        manifest = self.repo / ".git" / "chezmoi-links"
+        manifest.write_text(
+            json.dumps({"home/dot_config/app/.other": ("home/dot_config/app/dot_old")})
+            + "\n"
+        )
+
+        result = self.run_links()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(os.readlink(alias), "dot_other")
+
+    def test_refuses_to_overwrite_unmanaged_symlink(self) -> None:
+        app = self.repo / "home" / "dot_config" / "app"
+        write(app / "dot_other", "source\n")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-m", "add hidden config")
+        alias = app / ".other"
+        alias.symlink_to("dot_luarc.json")
+
+        result = self.run_links()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("already exists", result.stderr)
+        self.assertEqual(os.readlink(alias), "dot_luarc.json")
 
     def test_refuses_to_overwrite_unmanaged_file(self) -> None:
         app = self.repo / "home" / "dot_config" / "app"
