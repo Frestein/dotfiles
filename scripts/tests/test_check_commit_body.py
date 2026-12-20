@@ -117,7 +117,7 @@ class ConfigTests(unittest.TestCase):
 
 class GitBufferTests(unittest.TestCase):
     def test_real_verbose_buffer_is_accepted(self) -> None:
-        with tempfile.TemporaryDirectory(prefix="pkgbuilds-test-") as directory:
+        with tempfile.TemporaryDirectory(prefix="commit-body-test-") as directory:
             root = Path(directory)
             repo = root / "repo"
             repo.mkdir()
