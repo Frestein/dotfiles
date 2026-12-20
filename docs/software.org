@@ -9,7 +9,7 @@ global =hyprland= skill.
 
 ** Structure
 
-- ~hyprland.lua~ - Basically an assembly file; open to suggestions on what else belongs here.
+- ~hyprland.lua~ - Main Hyprland entry file.
 - ~binds.lua~ - All keybinds and submaps.
 - ~rules.lua~ - Window, layer, and workspace rules.
 - ~autostart.lua~ - Startup hook.
@@ -133,7 +133,7 @@ its Import dialog after =chezmoi apply=.
 
 Known limitation: ~Ctrl+L~ can focus the hidden URL bar and steal keys; use ~gc~ or ~:~ to enter URLs.
 
-Firefox uses a custom gruvbox theme and UX inspired by qutebrowser.
+Firefox uses a gruvbox theme and qutebrowser-inspired UX.
 
 * Network stack
 
@@ -199,5 +199,5 @@ skill before restarting or reconfiguring it.
 
 - =xorg-fonts-misc= is a temporary workaround for the Steam updater/bootstrap
   window showing tofu instead of non-Latin text under Wayland. That window
-  uses X11 core fonts rather than fontconfig. Remove the package once Steam
-  supports rendering the updater properly.
+  uses X11 core fonts rather than fontconfig. Remove the package once the Steam
+  updater renders non-Latin text under Wayland.

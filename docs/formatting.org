@@ -53,5 +53,5 @@ scopes, and body width rules.
 
 Formatter and linter hooks are generated from [[file:tooling.org][docs/tooling.org]]
 into =prek.toml=. Install them with =prek install=. Parentheses in =.el= files
-are checked by the =check-elisp-parens= hook; language-specific formatters are
-wired there as the workflow grows.
+are checked by the =check-elisp-parens= hook; language-specific formatter
+hooks belong in the same generated config.
