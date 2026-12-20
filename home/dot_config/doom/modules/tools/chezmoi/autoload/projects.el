@@ -237,12 +237,12 @@ for a chezmoi worktree."
     (when-let* ((project-root (or root fallback)))
       (cons 'transient project-root))))
 
-;;;###autoload
 (defconst fr/doom-tangle-sources
   '(("config.org" . "config.el")
     ("overrides.org" . "overrides.el"))
   "Org sources and tangled outputs for the private Doom config.")
 
+;;;###autoload
 (defun fr/doom-tangle-config (&optional prompt)
   "Tangle Doom's private config sources in the current worktree.
 Tangle `config.org' to `config.el' and, when present, `overrides.org'
