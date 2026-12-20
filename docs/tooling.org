@@ -183,6 +183,24 @@ stages = ["pre-commit"]
 files = "\\.el$"
 
 [[repos.hooks]]
+id = "check-chezmoi-elisp-tests"
+name = "Run chezmoi Emacs Lisp tests"
+entry = "emacs --batch -Q -l home/dot_config/doom/modules/tools/chezmoi/test/chezmoi-test.el -f ert-run-tests-batch-and-exit"
+language = "system"
+stages = ["pre-commit"]
+files = "\\.el$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "check-layout-bindings-elisp-tests"
+name = "Run layout-bindings Emacs Lisp tests"
+entry = "emacs --batch -Q -L home/dot_config/doom/modules/input/layout-bindings/autoload -l home/dot_config/doom/modules/input/layout-bindings/test/layout-bindings-test.el -f ert-run-tests-batch-and-exit"
+language = "system"
+stages = ["pre-commit"]
+files = "\\.el$"
+pass_filenames = false
+
+[[repos.hooks]]
 id = "check-skills"
 name = "Check skill metadata, links and formatting"
 entry = "python3 scripts/check-skills.py"
@@ -202,4 +220,11 @@ emacs --batch -Q --eval "(progn (require 'org) (setq org-confirm-babel-evaluate 
 Install and update hooks with =prek install= and =prek update=. =prek.toml= is
 =linguist-generated=; keep that attribute. The =check-commit-body= hook checks
 subject and body width and has regression tests in =scripts/tests/=; the
-=check-commit-body-tests= hook runs them in the =pre-commit= stage.
+=check-commit-body-tests= hook runs them in the =pre-commit= stage. The two
+Emacs Lisp test hooks run the ERT suites when Elisp (=.el=) files are
+committed; run them manually with:
+
+#+begin_src sh :eval no
+emacs --batch -Q -l home/dot_config/doom/modules/tools/chezmoi/test/chezmoi-test.el -f ert-run-tests-batch-and-exit
+emacs --batch -Q -L home/dot_config/doom/modules/input/layout-bindings/autoload -l home/dot_config/doom/modules/input/layout-bindings/test/layout-bindings-test.el -f ert-run-tests-batch-and-exit
+#+end_src
