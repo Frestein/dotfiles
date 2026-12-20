@@ -238,6 +238,8 @@ const TERMINAL_RE =
   /invalid request|invalid api key|unauthorized|forbidden|model .* not found|unsupported|aborted|cancelled|canceled|content policy|payload too large/i;
 
 const MAX_RETRY_ATTEMPTS = 3;
+const LONG_BACKOFF_ATTEMPT = 4;
+const MAX_RETRY_BASE_MS = 30_000;
 
 export function isLimitError(error) {
   const status = Number(error?.status);
@@ -286,7 +288,7 @@ export function isTerminalError(error) {
 
 export function retryDelay(attempt, random = Math.random) {
   const exponent = Math.max(0, Number(attempt) - 1);
-  const base = Math.min(1500 * 2 ** exponent, 6000);
+  const base = Math.min(1500 * 2 ** exponent, MAX_RETRY_BASE_MS);
   const jitter = Math.floor(random() * 250);
   return base + jitter;
 }
@@ -301,9 +303,19 @@ export function decideRetry(
     return { retry: false };
   }
   if (!isTransientError(error)) return undefined;
-  if (currentDecision?.retry === true) return currentDecision;
-  if (attempt >= MAX_RETRY_ATTEMPTS) return { retry: false };
-  return { retry: true, delay: retryDelay(attempt, random) };
+  const safeAttempt = Math.max(1, Number(attempt) || 1);
+  if (currentDecision?.retry === true) {
+    if (safeAttempt < LONG_BACKOFF_ATTEMPT) return currentDecision;
+    return {
+      ...currentDecision,
+      delay: Math.max(
+        Number(currentDecision.delay) || 0,
+        retryDelay(safeAttempt, random),
+      ),
+    };
+  }
+  if (safeAttempt >= MAX_RETRY_ATTEMPTS) return { retry: false };
+  return { retry: true, delay: retryDelay(safeAttempt, random) };
 }
 
 export const __test = {
