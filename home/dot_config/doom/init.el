@@ -122,6 +122,5 @@
        ;; youtube
 
        :config
-       literate
        compile-angel
        (default +bindings +smartparens +gnupg))

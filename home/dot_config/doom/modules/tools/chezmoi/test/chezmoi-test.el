@@ -1,0 +1,166 @@
+;;; chezmoi-test.el --- Tests for chezmoi module helpers -*- lexical-binding: t; -*-
+
+;;; Commentary:
+
+;; ERT tests for source-aware Doom private config paths.
+
+;;; Code:
+
+(require 'cl-lib)
+(require 'ert)
+(require 'subr-x)
+
+(load (expand-file-name "../autoload/projects.el"
+                        (file-name-directory (or load-file-name buffer-file-name)))
+      nil t)
+
+(defvar fr/chezmoi-dir)
+
+(ert-deftest chezmoi-test-source-dir-in ()
+  "Resolve source and private config directories inside a worktree."
+  (let ((root (make-temp-file "chezmoi-test-" t)))
+    (unwind-protect
+        (let ((worktree (expand-file-name "work" root)))
+          (make-directory (expand-file-name "work/home/dot_config/doom" root) t)
+          (with-temp-file (expand-file-name "work/.chezmoiroot" root)
+            (insert "home\n"))
+          (should
+           (equal (fr/chezmoi--source-dir-in worktree)
+                  (file-name-as-directory (expand-file-name "work/home" root))))
+          (should
+           (equal (fr/chezmoi--private-config-dir-in worktree)
+                  (file-name-as-directory
+                   (expand-file-name "work/home/dot_config/doom" root)))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-private-config-dir-defaults-to-main ()
+  "Fall back to the main source when no worktree contains the buffer."
+  (let ((fr/chezmoi-dir "/tmp/chezmoi-main/home/"))
+    (cl-letf (((symbol-function 'fr/chezmoi--current-worktree-root)
+               (lambda () nil)))
+      (should
+       (equal (fr/chezmoi-private-config-dir)
+              "/tmp/chezmoi-main/home/dot_config/doom/")))))
+
+(ert-deftest chezmoi-test-private-config-dir-uses-current-worktree ()
+  "Use the worktree containing the current buffer."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (worktree (expand-file-name "work" root))
+         (fr/chezmoi-dir "/tmp/chezmoi-main/home/"))
+    (unwind-protect
+        (progn
+          (make-directory (expand-file-name "work/home/dot_config/doom" root) t)
+          (with-temp-file (expand-file-name "work/.chezmoiroot" root)
+            (insert "home\n"))
+          (cl-letf (((symbol-function 'fr/chezmoi--current-worktree-root)
+                     (lambda () worktree)))
+            (should
+             (equal (fr/chezmoi-private-config-dir)
+                    (file-name-as-directory
+                     (expand-file-name "work/home/dot_config/doom" root))))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-private-config-dir-prompts-for-worktree ()
+  "Prompt for a worktree and return its source Doom config directory."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (main (expand-file-name "main" root))
+         (linked (expand-file-name "linked" root))
+         (fr/chezmoi-dir "/tmp/chezmoi-main/home/")
+         prompt-args)
+    (unwind-protect
+        (progn
+          (dolist (repo (list main linked))
+            (make-directory (expand-file-name "home/dot_config/doom" repo) t)
+            (with-temp-file (expand-file-name ".chezmoiroot" repo)
+              (insert "home\n")))
+          (cl-letf (((symbol-function 'fr/chezmoi--current-worktree-root)
+                     (lambda () nil))
+                    ((symbol-function 'fr/chezmoi--main-repo-dir)
+                     (lambda () main))
+                    ((symbol-function 'fr/chezmoi--worktree-roots)
+                     (lambda () (list main linked)))
+                    ((symbol-function 'completing-read)
+                     (lambda (&rest args)
+                       (setq prompt-args args)
+                       linked)))
+            (should
+             (equal (fr/chezmoi-private-config-dir t)
+                    (file-name-as-directory
+                     (expand-file-name "linked/home/dot_config/doom" root))))
+            (should (equal (nth 0 prompt-args) "Chezmoi worktree: "))
+            (should (equal (nth 6 prompt-args) main))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-source-file-helpers ()
+  "Detect main, linked and private-config source files."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (main (expand-file-name "main" root))
+         (linked (expand-file-name "linked" root))
+         (fr/chezmoi-dir (file-name-as-directory
+                          (expand-file-name "home" main))))
+    (unwind-protect
+        (progn
+          (dolist (repo (list main linked))
+            (make-directory (expand-file-name "home/dot_config/doom" repo) t)
+            (make-directory (expand-file-name "home/dot_config/mpv" repo) t)
+            (with-temp-file (expand-file-name ".chezmoiroot" repo)
+              (insert "home\n")))
+          (cl-letf (((symbol-function 'fr/chezmoi--worktree-root-for-dir)
+                     (lambda (dir)
+                       (let ((dir (file-name-as-directory
+                                   (expand-file-name dir))))
+                         (cond
+                          ((string-prefix-p
+                            (file-name-as-directory main) dir) main)
+                          ((string-prefix-p
+                            (file-name-as-directory linked) dir) linked))))))
+            (let ((main-config (expand-file-name
+                                "home/dot_config/doom/config.org" main))
+                  (linked-config (expand-file-name
+                                  "home/dot_config/doom/config.org" linked))
+                  (linked-mpv (expand-file-name
+                               "home/dot_config/mpv/mpv.conf" linked)))
+              (should (equal (fr/chezmoi--source-dir-for-file main-config)
+                             fr/chezmoi-dir))
+              (should (equal (fr/chezmoi--source-dir-for-file linked-config)
+                             (file-name-as-directory
+                              (expand-file-name "home" linked))))
+              (should (fr/chezmoi--main-source-p main-config))
+              (should-not (fr/chezmoi--main-source-p linked-config))
+              (should (fr/chezmoi--linked-source-p linked-config))
+              (should-not (fr/chezmoi--linked-source-p main-config))
+              (should (fr/chezmoi--private-config-p linked-config))
+              (should-not (fr/chezmoi--private-config-p linked-mpv)))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-read-file-absolute ()
+  "Return absolute completion candidates for private config files."
+  (let ((files (list "/tmp/chezmoi/config.org"
+                     "/tmp/chezmoi/init.el"))
+        (completing-read-function
+         (lambda (_prompt collection &rest _)
+           (car (all-completions "" collection)))))
+    (should (equal (fr/chezmoi--read-file-absolute
+                    "Find file" files nil 'file-name-history)
+                   "/tmp/chezmoi/config.org"))))
+
+(ert-deftest chezmoi-test-tangle-config ()
+  "Tangle all elisp blocks in the private config.org in the worktree."
+  (let ((root (make-temp-file "chezmoi-test-" t)))
+    (unwind-protect
+        (progn
+          (with-temp-file (expand-file-name "config.org" root)
+            (insert "* One\n#+begin_src elisp\n(setq a 1)\n#+end_src\n"
+                    "* Two\n#+begin_src elisp :tangle yes\n(setq b 2)\n#+end_src\n"))
+          (cl-letf (((symbol-function 'fr/chezmoi-private-config-dir)
+                     (lambda (&optional _prompt) root)))
+            (fr/doom-tangle-config))
+          (let ((tangled (with-temp-buffer
+                           (insert-file-contents
+                            (expand-file-name "config.el" root))
+                           (buffer-string))))
+            (should (string-match-p "(setq a 1)" tangled))
+            (should (string-match-p "(setq b 2)" tangled))))
+      (delete-directory root t))))
+
+;;; chezmoi-test.el ends here

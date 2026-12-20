@@ -21,6 +21,15 @@ A =doctor.el= checks the CLI. Dired gets extra bindings.
 
 ** Hacks
 - Defines [[var:fr/chezmoi-dir]] and [[var:fr/chezmoi-doom-private-dir]].
+- Routes [[cmd:doom/find-file-in-private-config]] and
+  [[cmd:doom/open-private-config]] to the source Doom config in the current
+  worktree; a prefix argument prompts for a worktree.
+- Provides [[cmd:fr/doom-tangle-config]] to tangle the worktree's
+  =config.org= to =config.el= without automatic tangling from deployed config.
+- Enables [[fns:chezmoi-mode]] for source buffers, keeps automatic
+  =chezmoi-write= only in the main source, and tangles source =config.org=
+  on save. Linked worktrees preview targets explicitly via
+  =chezmoi --source <worktree>=.
 - Overrides [[fns:chezmoi-managed]] to drop =.chezmoi*= entries.
 - Restores upstream-dropped options [[var:fr/chezmoi-mode-overwrite-destination]] and
   [[var:fr/chezmoi-use-template-source-mode-regex]].

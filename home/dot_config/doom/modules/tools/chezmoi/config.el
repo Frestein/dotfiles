@@ -18,6 +18,29 @@
           (file-name-as-directory
            (string-trim-right (shell-command-to-string "chezmoi source-path")))))
 
+(defadvice! fr/doom-find-file-in-private-config-a (arg)
+  "Search for a file in the source Doom private config.
+With prefix ARG, prompt for a chezmoi worktree."
+  :override #'doom/find-file-in-private-config
+  (interactive "P")
+  (let ((dir (fr/chezmoi-private-config-dir arg))
+        (project-read-file-name-function #'fr/chezmoi--read-file-absolute))
+    (unless (file-directory-p dir)
+      (user-error "Doom private config source directory doesn't exist (%s)"
+                  (abbreviate-file-name dir)))
+    (doom-project-find-file dir)))
+
+(defadvice! fr/doom-open-private-config-a (arg)
+  "Browse the source Doom private config.
+With prefix ARG, prompt for a chezmoi worktree."
+  :override #'doom/open-private-config
+  (interactive "P")
+  (let ((dir (fr/chezmoi-private-config-dir arg)))
+    (unless (file-directory-p dir)
+      (user-error "Doom private config source directory doesn't exist (%s)"
+                  (abbreviate-file-name dir)))
+    (doom-project-browse dir)))
+
 (use-package! chezmoi
   :config
   ;; `lil/' marks code ported from Lillenne's fork and absent upstream; `fr/'
@@ -39,8 +62,50 @@ If the target has been changed, it will be overwritten."
   (defun fr/chezmoi--mode-overwrite-destination-h ()
     "Always sync the target on save when the destination option is set.
 See `fr/chezmoi-mode-overwrite-destination'."
-    (when (and chezmoi-mode fr/chezmoi-mode-overwrite-destination)
+    (when (and chezmoi-mode
+               fr/chezmoi-mode-overwrite-destination
+               (fr/chezmoi--main-source-p (buffer-file-name)))
       (add-hook! 'after-save-hook :local #'chezmoi-write)))
+
+  (defadvice! fr/chezmoi-mode-a (fn &optional arg)
+    "Keep automatic target sync enabled only for main source buffers."
+    :around #'chezmoi-mode
+    (funcall fn arg)
+    (when (and chezmoi-mode
+               (not (fr/chezmoi--main-source-p (buffer-file-name))))
+      (remove-hook 'after-save-hook #'chezmoi-write t)))
+
+  (defun fr/chezmoi--target-file-in-source (source-file root)
+    "Return the target file for SOURCE-FILE using worktree ROOT."
+    (cl-first
+     (chezmoi--dispatch
+      (format "--source %s target-path %s"
+              (shell-quote-argument root)
+              (shell-quote-argument source-file)))))
+
+  (defadvice! fr/chezmoi-write-a (fn &optional file arg)
+    "Sync FILE using the source worktree that contains it.
+For a linked worktree, apply its target with that worktree as the source
+state.  Otherwise delegate to FN."
+    :around #'chezmoi-write
+    (let* ((file (or file (buffer-file-name)))
+           (root (and file (fr/chezmoi--worktree-root-for-file file))))
+      (if (and file root (fr/chezmoi--linked-source-p file))
+          (let* ((target-file (fr/chezmoi--target-file-in-source file root))
+                 (cmd (format "--source %s apply %s%s"
+                              (shell-quote-argument root)
+                              (if target-file
+                                  (shell-quote-argument target-file)
+                                "")
+                              (if arg " --force" ""))))
+            (if (and target-file (chezmoi--dispatch cmd))
+                (progn
+                  (message "Wrote target: %s" target-file)
+                  target-file)
+              (message "Failed to write %s. Use chezmoi-write with prefix arg to resolve with chezmoi."
+                       target-file)
+              nil))
+        (funcall fn file arg))))
 
   ;; Overridden because `chezmoi managed' inexplicably includes .chezmoiscripts,
   ;; breaking `chezmoi-find' logic.
@@ -189,8 +254,26 @@ With universal argument ARG, adds `--encrypt' flag."
   ;; Ported from Lillenne's fork: helpers and merge commands that upstream
   ;; no longer ships.
   (defun fr/chezmoi-source-file-p (file)
-    "Return non-nil if FILE is in the source state."
-    (string-prefix-p (expand-file-name fr/chezmoi-dir) (expand-file-name file)))
+    "Return non-nil if FILE is in a chezmoi source directory."
+    (and file (fr/chezmoi--source-dir-for-file file) t))
+
+  (defun fr/chezmoi--source-find-file-h ()
+    "Enable `chezmoi-mode' for files in a chezmoi source tree."
+    (when (and buffer-file-name
+               (fr/chezmoi-source-file-p buffer-file-name)
+               (not chezmoi-mode))
+      (chezmoi-mode 1)))
+
+  (defun fr/chezmoi--tangle-config-h ()
+    "Tangle source config.org after saving it and update main targets."
+    (when (and buffer-file-name
+               (fr/chezmoi--private-config-p buffer-file-name)
+               (equal (file-name-nondirectory buffer-file-name) "config.org"))
+      (let ((source-dir (file-name-directory buffer-file-name)))
+        (fr/doom-tangle-config)
+        (when (and (fr/chezmoi--main-source-p buffer-file-name)
+                   (file-exists-p (expand-file-name "config.el" source-dir)))
+          (chezmoi-write (expand-file-name "config.el" source-dir))))))
 
   (defun fr/chezmoi-template-file-p (file)
     "Return non-nil if FILE is a chezmoi template file.
@@ -279,7 +362,10 @@ Merge source, target and ancestor.  Does not run `chezmoi merge'."
   (when (modulep! :editor evil)
     (add-hook! chezmoi-mode #'fr/chezmoi--evil-h))
 
-  (add-hook! chezmoi-mode #'fr/chezmoi--mode-overwrite-destination-h))
+  (add-hook! chezmoi-mode #'fr/chezmoi--mode-overwrite-destination-h)
+
+  (add-hook 'find-file-hook #'fr/chezmoi--source-find-file-h)
+  (add-hook 'after-save-hook #'fr/chezmoi--tangle-config-h))
 
 (when (modulep! :editor file-templates)
   (advice-add #'fr/file-templates-in-emacs-dirs-p
