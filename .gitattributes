@@ -1,6 +1,8 @@
 # Track Org sources, not their tangled outputs, for literate configuration.
 **/doom/config.org linguist-detectable=true
 **/doom/config.el linguist-generated=true
+**/doom/overrides.org linguist-detectable=true
+**/doom/overrides.el linguist-generated=true
 docs/externals.org linguist-detectable=true
 docs/tooling.org linguist-detectable=true
 prek.toml linguist-generated=true

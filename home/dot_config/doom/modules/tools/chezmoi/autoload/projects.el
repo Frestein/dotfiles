@@ -236,31 +236,39 @@ for a chezmoi worktree."
       (cons 'transient project-root))))
 
 ;;;###autoload
+(defconst fr/doom-tangle-sources
+  '(("config.org" . "config.el")
+    ("overrides.org" . "overrides.el"))
+  "Org sources and tangled outputs for the private Doom config.")
+
 (defun fr/doom-tangle-config (&optional prompt)
-  "Tangle Doom's private config.org to config.el in the current worktree.
-With prefix PROMPT, prompt for a chezmoi worktree."
+  "Tangle Doom's private config sources in the current worktree.
+Tangle `config.org' to `config.el' and, when present, `overrides.org'
+to `overrides.el'.  With prefix PROMPT, prompt for a chezmoi worktree."
   (interactive "P")
   (require 'org)
   (require 'ob-tangle)
   (let* ((dir (fr/chezmoi-private-config-dir prompt))
-         (source (expand-file-name "config.org" dir))
-         (dest (expand-file-name "config.el" dir))
-         (default-directory dir))
-    (unless (file-exists-p source)
+         (default-directory dir)
+         (org-confirm-babel-evaluate nil)
+         (write-file-functions nil)
+         (before-save-hook nil)
+         (after-save-hook nil)
+         (org-mode-hook nil)
+         (org-startup-indented nil)
+         (org-startup-folded nil)
+         (vc-handled-backends nil)
+         (org-inhibit-startup t))
+    (unless (file-exists-p (expand-file-name "config.org" dir))
       (user-error "No Doom config.org in %s" (abbreviate-file-name dir)))
-    (let ((org-confirm-babel-evaluate nil)
-          (write-file-functions nil)
-          (before-save-hook nil)
-          (after-save-hook nil)
-          (org-mode-hook nil)
-          (org-startup-indented nil)
-          (org-startup-folded nil)
-          (vc-handled-backends nil)
-          (org-inhibit-startup t))
-      (if-let* ((files (org-babel-tangle-file source dest)))
-          (message "Tangled %d file(s) to %s"
-                   (length files) (abbreviate-file-name dest))
-        (user-error "Failed to tangle %s" (abbreviate-file-name source))))))
+    (dolist (pair fr/doom-tangle-sources)
+      (let ((source (expand-file-name (car pair) dir))
+            (dest (expand-file-name (cdr pair) dir)))
+        (when (file-exists-p source)
+          (if-let* ((files (org-babel-tangle-file source dest)))
+              (message "Tangled %d file(s) to %s"
+                       (length files) (abbreviate-file-name dest))
+            (user-error "Failed to tangle %s" (abbreviate-file-name source))))))))
 
 ;;;###autoload
 (defun fr/chezmoi-browse-dotfiles ()

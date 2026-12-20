@@ -284,15 +284,19 @@ With universal argument ARG, adds `--encrypt' flag."
     (fr/chezmoi--template-source-p buffer-file-name))
 
   (defun fr/chezmoi--tangle-config-h ()
-    "Tangle source config.org after saving it and update main targets."
+    "Tangle source Org config after saving it and update main targets."
     (when (and buffer-file-name
                (fr/chezmoi--private-config-p buffer-file-name)
-               (equal (file-name-nondirectory buffer-file-name) "config.org"))
-      (let ((source-dir (file-name-directory buffer-file-name)))
+               (member (file-name-nondirectory buffer-file-name)
+                       '("config.org" "overrides.org")))
+      (let* ((source-dir (file-name-directory buffer-file-name))
+             (target (concat (file-name-sans-extension
+                              (file-name-nondirectory buffer-file-name))
+                             ".el")))
         (fr/doom-tangle-config)
         (when (and (fr/chezmoi--main-source-p buffer-file-name)
-                   (file-exists-p (expand-file-name "config.el" source-dir)))
-          (chezmoi-write (expand-file-name "config.el" source-dir))))))
+                   (file-exists-p (expand-file-name target source-dir)))
+          (chezmoi-write (expand-file-name target source-dir))))))
 
   (defun fr/chezmoi-template-file-p (file)
     "Return non-nil if FILE is a chezmoi template file.

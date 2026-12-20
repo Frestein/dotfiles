@@ -315,22 +315,29 @@
                    "/tmp/chezmoi/config.org"))))
 
 (ert-deftest chezmoi-test-tangle-config ()
-  "Tangle all elisp blocks in the private config.org in the worktree."
+  "Tangle all elisp blocks in the private Org sources in the worktree."
   (let ((root (make-temp-file "chezmoi-test-" t)))
     (unwind-protect
         (progn
           (with-temp-file (expand-file-name "config.org" root)
             (insert "* One\n#+begin_src elisp\n(setq a 1)\n#+end_src\n"
                     "* Two\n#+begin_src elisp :tangle yes\n(setq b 2)\n#+end_src\n"))
+          (with-temp-file (expand-file-name "overrides.org" root)
+            (insert "* Override\n#+begin_src elisp\n(setq c 3)\n#+end_src\n"))
           (cl-letf (((symbol-function 'fr/chezmoi-private-config-dir)
                      (lambda (&optional _prompt) root)))
             (fr/doom-tangle-config))
           (let ((tangled (with-temp-buffer
                            (insert-file-contents
                             (expand-file-name "config.el" root))
-                           (buffer-string))))
+                           (buffer-string)))
+                (overrides (with-temp-buffer
+                             (insert-file-contents
+                              (expand-file-name "overrides.el" root))
+                             (buffer-string))))
             (should (string-match-p "(setq a 1)" tangled))
-            (should (string-match-p "(setq b 2)" tangled))))
+            (should (string-match-p "(setq b 2)" tangled))
+            (should (string-match-p "(setq c 3)" overrides))))
       (delete-directory root t))))
 
 ;;; chezmoi-test.el ends here

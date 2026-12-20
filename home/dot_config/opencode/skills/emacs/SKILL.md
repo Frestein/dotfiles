@@ -18,6 +18,7 @@ blanket `emacs --batch` prohibition because it never touches the live daemon.
 ## Path map
 
 - `~/.config/doom/config.el` (tangled from source `config.org`)
+- `~/.config/doom/overrides.el` (tangled from source `overrides.org`)
 - `~/.config/doom/README.org` (symlink to source `config.org`)
 - `~/.config/doom/init.el`
 - `~/.config/doom/packages.el`
@@ -36,9 +37,10 @@ module shadows an official one with the same name.
 ## Source versus generated
 
 - `config.org` is the literate source; `config.el` is tangled from it and is
-  marked `linguist-generated` in `.gitattributes`. Edit the Org file, tangle,
-  and commit source plus regenerated output. `README.org` is a symlink to
-  `config.org`, not a separate document.
+  marked `linguist-generated` in `.gitattributes`. `overrides.org` holds
+  adapted Doom advice overrides and tangles to `overrides.el`, also marked
+  generated. Edit the Org files, tangle, and commit sources plus regenerated
+  outputs. `README.org` is a symlink to `config.org`, not a separate document.
 - `user-lisp/*.el.tmpl` renders search URLs from
   `home/.chezmoidata/searchengines.yaml` and identity data from chezmoi config;
   edit the templates or their data, not the deployed `.el` files.
