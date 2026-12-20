@@ -78,9 +78,10 @@ browser-side change; the agent must not re-add it itself.
   hitting normal-mode bindings. If the native helper returns non-zero,
   `gopass.js` blurs the field and returns to normal mode.
   `gopass-menu --url-stdin` filters entries by hostname segments;
-  `--mode login|username|password|otp` types directly via `wtype`. Keep
-  credentials out of Tridactyl, and keep the backend browser-agnostic for
-  future qutebrowser or Nyxt adapters.
+  `--mode login|username|password|otp` types directly via `wtype`. Set
+  `GOPASS_MENU_AUTO_SINGLE=1` to skip `fuzzel` when the URL filter leaves
+  exactly one match. Keep credentials out of Tridactyl, and keep the backend
+  browser-agnostic for future qutebrowser or Nyxt adapters.
 - Newtab override: `set newtab about:newtab` plus `DocStart`/`DocLoad` autocmds
   that run `newtab.js`. It reads local `newtab.html`/`newtab.css` through the
   native messenger, stores settings in `localStorage` (default 9 items), and

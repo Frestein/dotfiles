@@ -14,6 +14,7 @@ URL_KEY=${GOPASS_MENU_URL_KEY:-url}
 CLIPBOARD_TIMEOUT=${GOPASS_MENU_CLIPBOARD_TIMEOUT:-30}
 WTYPE_DELAY=${GOPASS_MENU_WTYPE_DELAY:-12}
 AUTOTYPE_DELAY=${GOPASS_MENU_AUTOTYPE_DELAY:-0.1}
+AUTO_SINGLE=${GOPASS_MENU_AUTO_SINGLE:-0}
 
 KEYVAL_REGEX='^[[:alnum:][:blank:]+#@_-]+:[[:blank:]].+$'
 
@@ -52,6 +53,7 @@ Environment:
   GOPASS_MENU_CLIPBOARD_TIMEOUT  Seconds before clearing the clipboard (default: 30)
   GOPASS_MENU_WTYPE_DELAY        Delay between keystrokes in milliseconds (default: 12)
   GOPASS_MENU_AUTOTYPE_DELAY     Delay before autotyping in seconds (default: 0.1)
+  GOPASS_MENU_AUTO_SINGLE        Skip the menu when the URL filter leaves one entry (default: 0)
 EOF
 }
 
@@ -208,12 +210,8 @@ parse_entry() {
 	fi
 }
 
-filter_entries_by_url() {
-	local url_input=$1
-	local entries=$2
-
-	printf '%s\n' "$url_input" "$entries" | python3 -c '
-import ipaddress
+url_host() {
+	printf '%s\n' "$1" | python3 -c '
 import sys
 from urllib.parse import urlsplit
 
@@ -224,7 +222,19 @@ elif "/" in raw:
     host = raw.split("/", 1)[0]
 else:
     host = raw
-host = host.strip("[]").rstrip(".").lower()
+print(host.strip("[]").rstrip(".").lower())
+'
+}
+
+filter_entries_by_url() {
+	local host=$1
+	local entries=$2
+
+	printf '%s\n' "$host" "$entries" | python3 -c '
+import ipaddress
+import sys
+
+host = sys.stdin.readline().strip().lower()
 if not host:
     sys.exit(2)
 
@@ -395,11 +405,11 @@ run_mode_action() {
 
 	case "$MODE" in
 	login)
-		[[ -n $USERNAME ]] || die "Entry has no username"
+		require_username "$entry"
 		auto_type_default
 		;;
 	username)
-		[[ -n $USERNAME ]] || die "Entry has no username"
+		require_username "$entry"
 		type_after_delay "$USERNAME"
 		;;
 	password)
@@ -410,6 +420,16 @@ run_mode_action() {
 		type_after_delay "$value"
 		;;
 	esac
+}
+
+require_username() {
+	local entry=$1
+
+	[[ -n $USERNAME ]] && return 0
+	if [[ $USERNAME_SOURCE == secret ]]; then
+		die "Entry has no $USER_KEY field: $entry"
+	fi
+	die "Entry has no username: $entry"
 }
 
 main() {
@@ -496,28 +516,56 @@ main() {
 		;;
 	esac
 
-	local entries entry selection url_input
+	local entries entry selection url_input host prompt
+	local all_entries no_match=0 auto_single=0
 	local -a menu_items
 
 	entries=$(gopass_list) || die "Failed to list gopass entries"
+	all_entries=$entries
 
 	if ((URL_STDIN)); then
 		url_input=$(cat)
 		url_input=${url_input%%$'\n'*}
 		[[ -n $url_input ]] || die "No URL provided on stdin"
-		entries=$(filter_entries_by_url "$url_input" "$entries") || die "Invalid URL"
+		host=$(url_host "$url_input") || die "Invalid URL"
+		[[ -n $host ]] || die "No URL provided on stdin"
+		entries=$(filter_entries_by_url "$host" "$all_entries") || die "Invalid URL"
+		if [[ -z $entries ]]; then
+			entries=$all_entries
+			no_match=1
+		fi
 	fi
 
 	if [[ -z $entries ]]; then
-		if ((URL_STDIN)); then
-			die "No gopass entries match the current site"
-		fi
 		notify_info "No entries found"
 		exit 0
 	fi
 
-	entry=$(printf '%s\n' "$entries" | menu_select "Gopass ") || exit 130
-	[[ -n $entry ]] || exit 130
+	prompt="Gopass"
+	if [[ -n $MODE ]]; then
+		case "$MODE" in
+		login) prompt="Gopass login" ;;
+		username) prompt="Gopass username" ;;
+		password) prompt="Gopass password" ;;
+		otp) prompt="Gopass OTP" ;;
+		esac
+	fi
+	if ((no_match)); then
+		prompt+=" — no match for $host (all entries)"
+	elif [[ -n $host ]]; then
+		prompt+=" — $host"
+	fi
+
+	case "${AUTO_SINGLE,,}" in
+	1 | true | yes | on) auto_single=1 ;;
+	esac
+
+	if ((URL_STDIN && no_match == 0 && auto_single)) && [[ $entries != *$'\n'* ]]; then
+		entry=$entries
+	else
+		entry=$(printf '%s\n' "$entries" | menu_select "$prompt") || exit 130
+		[[ -n $entry ]] || exit 130
+	fi
 
 	if [[ $MODE == otp ]]; then
 		run_mode_action "$entry"
