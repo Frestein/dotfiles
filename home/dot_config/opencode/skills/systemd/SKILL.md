@@ -113,5 +113,3 @@ WantedBy=timers.target
 - Log to stdout/stderr; keep the journal persistent only if the system journal
   is configured for it.
 - Prefer a timer over a long-running sleep loop.
-- This skill is derived from TerminalSkills/systemd (Apache-2.0), adapted for
-  user units and the chezmoi source-state workflow.
