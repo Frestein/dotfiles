@@ -128,18 +128,50 @@ class ChezmoiShimTests(unittest.TestCase):
         self.assertEqual(self.calls(), [])
 
     def test_refuses_scope_expanding_flag(self) -> None:
+        for flag in ("--include", "--exclude"):
+            with self.subTest(flag=flag):
+                result = self.run_shim(
+                    "--source",
+                    str(self.linked),
+                    "apply",
+                    flag,
+                    "all",
+                    str(self.target),
+                )
+
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("unsupported option", result.stderr)
+                self.assertEqual(self.calls(), [])
+
+    def test_refuses_unknown_global_option(self) -> None:
         result = self.run_shim(
+            "--future-flag",
             "--source",
             str(self.linked),
             "apply",
-            "--include",
-            "all",
             str(self.target),
         )
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("unsupported option", result.stderr)
+        self.assertIn("unsupported global option", result.stderr)
         self.assertEqual(self.calls(), [])
+
+    def test_accepts_source_forms_and_separator(self) -> None:
+        cases = [
+            ("--source=" + str(self.linked), "apply", str(self.target)),
+            ("-S" + str(self.linked), "apply", str(self.target)),
+            ("apply", str(self.target), "--source", str(self.linked)),
+            ("--source", str(self.linked), "apply", "--", str(self.target)),
+        ]
+        for args in cases:
+            with self.subTest(args=args):
+                if self.log.exists():
+                    self.log.unlink()
+                result = self.run_shim(*args)
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                apply_calls = [call for call in self.calls() if "apply" in call]
+                self.assertEqual(apply_calls, [list(args)])
 
     def test_refuses_branch_behind_main(self) -> None:
         other = self.main / "home" / "dot_config" / "app" / "other"
@@ -251,9 +283,51 @@ class ChezmoiShimTests(unittest.TestCase):
             ],
         )
 
+    def test_refuses_multiple_targets_with_protected_one(self) -> None:
+        self.assert_run(
+            git(
+                self.main,
+                "update-index",
+                "--skip-worktree",
+                "--",
+                "home/dot_config/app/config",
+            )
+        )
+        other_target = self.root / "home" / ".config" / "app" / "other"
+        mapping = json.dumps(
+            {
+                str(self.target): "home/dot_config/app/config",
+                str(other_target): "home/dot_config/app/other",
+            }
+        )
+
+        result = self.run_shim(
+            "--source",
+            str(self.linked),
+            "apply",
+            str(other_target),
+            str(self.target),
+            env={"FAKE_SOURCE_MAP": mapping},
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("protected target", result.stderr)
+        self.assertFalse(any(call and call[0] == "apply" for call in self.calls()))
+
     def test_refuses_dirty_main_source(self) -> None:
         source = self.main / "home" / "dot_config" / "app" / "config"
         source.write_text("dirty\n")
+
+        result = self.run_shim("--source", str(self.linked), "apply", str(self.target))
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("local changes", result.stderr)
+        self.assertFalse(any(call and call[0] == "apply" for call in self.calls()))
+
+    def test_refuses_staged_main_change(self) -> None:
+        source = self.main / "home" / "dot_config" / "app" / "config"
+        source.write_text("staged\n")
+        self.assert_run(git(self.main, "add", source))
 
         result = self.run_shim("--source", str(self.linked), "apply", str(self.target))
 
