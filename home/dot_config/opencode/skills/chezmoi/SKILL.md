@@ -58,7 +58,7 @@ structure cover the rest.
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `~/.config/doom/config.el`                                            | `home/dot_config/doom/config.org` (tangled)                                                      |
 | `~/.config/doom/README.org`                                           | `home/dot_config/doom/config.org` (symlink)                                                      |
-| `~/.config/doom/encrypted_bookmarks.eld`                              | `home/dot_config/doom/encrypted_bookmarks.eld.asc` (encrypted; never read the target)            |
+| `~/.config/doom/bookmarks.eld`                                        | `home/dot_config/doom/encrypted_bookmarks.eld.asc` (encrypted; never read the target)            |
 | `~/.config/emacs/user-lisp/*.el`                                      | `home/dot_config/emacs/user-lisp/*.el.tmpl` (generated)                                          |
 | `~/.config/fish/`                                                     | `home/dot_config/private_fish/`                                                                  |
 | `~/.config/fish/conf.d/25-fzf-conf.fish`                              | `home/dot_config/private_fish/conf.d/25-fzf-conf.fish.tmpl` (generated)                          |

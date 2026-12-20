@@ -23,7 +23,7 @@ blanket `emacs --batch` prohibition because it never touches the live daemon.
 - `~/.config/doom/packages.el`
 - `~/.config/doom/modules/**`
 - `~/.config/doom/snippets/**`
-- `~/.config/doom/encrypted_bookmarks.eld` (encrypted source; never read the target)
+- `~/.config/doom/bookmarks.eld` (encrypted source; never read the target)
 - `~/.config/emacs/user-lisp/*.el` (generated)
 
 Doom is split across repositories: core (`doomemacs/core`), official modules
