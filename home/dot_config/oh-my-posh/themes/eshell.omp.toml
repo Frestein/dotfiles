@@ -13,12 +13,9 @@ alignment = "left"
 # --- Directory ---------------------------------------------------------------
 [[blocks.segments]]
 type = "path"
-style = "diamond"
-leading_diamond = ""
-trailing_diamond = ""
+style = "plain"
 foreground = "#B8BB26"
-background = "#3C3836"
-template = " {{ .Path }}"
+template = "<#665C54>[</> {{ .Path }}<#665C54>]</>"
 
 [blocks.segments.properties]
 style = "folder"
@@ -26,16 +23,9 @@ style = "folder"
 # --- Git ---------------------------------------------------------------------
 [[blocks.segments]]
 type = "git"
-style = "diamond"
-leading_diamond = " "
-trailing_diamond = ""
+style = "plain"
 foreground = "#83A598"
-background = "#3C3836"
-template = '''
-{{- .UpstreamIcon -}}
-{{- .HEAD -}}
-{{- if .BranchStatus }} {{ .BranchStatus }}{{ end -}}
-'''
+template = "  <#665C54>[</>{{ .UpstreamIcon }}{{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 branch_icon = " "
@@ -49,86 +39,46 @@ source = "cli"
 "feat/*" = " "
 "bug/*" = " "
 
+# --- Right-side split marker -------------------------------------------------
+[[blocks.segments]]
+type = "text"
+style = "plain"
+template = "\uE000"
+
 # --- Lua ---------------------------------------------------------------------
 [[blocks.segments]]
 type = "lua"
-style = "diamond"
-leading_diamond = " "
-trailing_diamond = ""
+style = "plain"
 foreground = "#458588"
-background = "#3C3836"
-template = '''
- {{ if not .Error -}}
-  {{ .Full }}
-{{- else -}}
-  {{ .Error }}
-{{- end -}}
-'''
+template = "<#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
 
 # --- Python ------------------------------------------------------------------
 [[blocks.segments]]
 type = "python"
-style = "diamond"
-leading_diamond = " "
-trailing_diamond = ""
+style = "plain"
 foreground = "#458588"
-background = "#3C3836"
-template = '''
- {{ if not .Error -}}
-  {{ .Full }}
-  {{- if .Venv }} ({{ .Venv }}){{ end }}
-{{- else -}}
-  {{ .Error }}
-{{- end -}}
-'''
+template = "  <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
 
 # --- Go -----------------------------------------------------------------------
 [[blocks.segments]]
 type = "go"
-style = "diamond"
-leading_diamond = " "
-trailing_diamond = ""
+style = "plain"
 foreground = "#83A598"
-background = "#3C3836"
-template = '''
-󰟓 {{ if not .Error -}}
-  {{ .Full }}
-{{- else -}}
-  {{ .Error }}
-{{- end -}}
-'''
+template = "  <#665C54>[</>󰟓 {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
 
 # --- Java --------------------------------------------------------------------
 [[blocks.segments]]
 type = "java"
-style = "diamond"
-leading_diamond = " "
-trailing_diamond = ""
+style = "plain"
 foreground = "#F29111"
-background = "#3C3836"
-template = '''
- {{ if not .Error -}}
-  {{ .Full }}
-{{- else -}}
-  {{ .Error }}
-{{- end -}}
-'''
+template = "  <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
 
 # --- Kotlin ------------------------------------------------------------------
 [[blocks.segments]]
 type = "kotlin"
-style = "diamond"
-leading_diamond = " "
-trailing_diamond = ""
+style = "plain"
 foreground = "#906cff"
-background = "#3C3836"
-template = '''
- {{ if not .Error -}}
-  {{ .Full }}
-{{- else -}}
-  {{ .Error }}
-{{- end -}}
-'''
+template = "  <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 fetch_version = false
@@ -136,12 +86,9 @@ fetch_version = false
 # --- User --------------------------------------------------------------------
 [[blocks.segments]]
 type = "session"
-style = "diamond"
-leading_diamond = " "
-trailing_diamond = ""
+style = "plain"
 foreground = "#98971A"
-background = "#3C3836"
-template = "{{ .UserName }}"
+template = "  <#665C54>[</>{{ .UserName }}<#665C54>]</>"
 
 # =============================================================================
 # Bottom line (Mode and prompt)
@@ -155,12 +102,9 @@ newline = true
 # --- Vi mode -----------------------------------------------------------------
 [[blocks.segments]]
 type = "text"
-style = "diamond"
-leading_diamond = ""
-trailing_diamond = " "
-background = "#3C3836"
+style = "plain"
 foreground = "#B16286"
-template = "{{ if .Env.POSH_VI_MODE }}{{ .Env.POSH_VI_MODE }}{{ else }}I{{ end }}"
+template = "{{ if .Env.POSH_VI_MODE }}{{ .Env.POSH_VI_MODE }}{{ else }}I{{ end }}  "
 foreground_templates = [
   '{{ if eq .Env.POSH_VI_MODE "N" }}#458588{{ end }}',
   '{{ if eq .Env.POSH_VI_MODE "I" }}#B16286{{ end }}',
@@ -171,9 +115,6 @@ foreground_templates = [
 # --- Exit code ---------------------------------------------------------------
 [[blocks.segments]]
 type = "status"
-style = "diamond"
-leading_diamond = ""
-trailing_diamond = " "
+style = "plain"
 foreground = "#FB4934"
-background = "#3C3836"
-template = "{{ if .Error }} {{ .Code }}{{ end }}"
+template = "{{ if .Error }} {{ .Code }}  {{ end }}"

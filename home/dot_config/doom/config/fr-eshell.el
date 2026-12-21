@@ -81,6 +81,26 @@
     "Return a plain Eshell prompt when Oh My Posh is unavailable."
     (concat (abbreviate-file-name default-directory) " "))
 
+  (defun fr/eshell--omp-justify (line width)
+    "Justify LINE within WIDTH columns, splitting at the right-side marker."
+    (let ((marker (string-match "\uE000" line)))
+      (if (not marker)
+          line
+        (let* ((left (substring line 0 marker))
+               (right (substring line (1+ marker)))
+               (offset 0))
+          (while (and (< offset (length right))
+                      (eq (aref right offset) ?\s))
+            (setq offset (1+ offset)))
+          (setq right (substring right offset))
+          (concat left
+                  (make-string
+                   (max 1 (- width
+                             (string-width left)
+                             (string-width right)))
+                   ?\s)
+                  right)))))
+
   (defun fr/eshell--omp-render (status)
     "Render the Oh My Posh prompt for STATUS, or return nil on failure."
     (when (and (not (file-remote-p default-directory))
@@ -104,36 +124,35 @@
           (let ((coding-system-for-read 'utf-8-unix))
             (when (eql 0 (ignore-errors
                            (apply #'call-process "oh-my-posh" nil t nil args)))
-              (let* ((output (fr/eshell--omp-ansi (buffer-string)))
-                     (last-line (or (string-match "\n[^\n]*\\'" output) -1)))
+              (let ((output (fr/eshell--omp-ansi (buffer-string))))
                 (unless (string-empty-p output)
-                  (when (and (>= last-line 0)
-                             (< (+ last-line 2) (length output))
-                             (eq (aref output (1+ last-line)) ?\uE0B6))
-                    (let ((mode-pos (+ last-line 2)))
-                      (put-text-property mode-pos (1+ mode-pos)
-                                         'fr/eshell-mode-marker t output)))
-                  (if (string-suffix-p "\n" output)
-                      (substring output 0 -1)
-                    output)))))))))
+                  (when (string-suffix-p "\n" output)
+                    (setq output (substring output 0 -1)))
+                  (let ((nl (string-match "\n" output)))
+                    (when nl
+                      (setq output
+                            (concat (fr/eshell--omp-justify
+                                     (substring output 0 nl) width)
+                                    (substring output nl)))))
+                  (let ((last-line (or (string-match "\n[^\n]*\\'" output) -1)))
+                    (when (>= last-line 0)
+                      (let ((mode-pos (1+ last-line)))
+                        (put-text-property mode-pos (1+ mode-pos)
+                                           'fr/eshell-mode-marker t output))))
+                  output))))))))
 
   (defun fr/eshell-prompt-function ()
     "Return the two-line Eshell prompt rendered by Oh My Posh."
     (let* ((status (or eshell-last-command-status 0))
-           (suffix (propertize "λ "
-                               'face (if (zerop status)
-                                         '(:inherit success :weight bold)
-                                       '(:inherit error :weight bold))))
-           (prompt (concat (or (fr/eshell--omp-render status)
-                               (fr/eshell--omp-fallback))
-                           suffix)))
+           (prompt (or (fr/eshell--omp-render status)
+                       (fr/eshell--omp-fallback))))
       (add-text-properties 0 (length prompt)
                            '(read-only t rear-nonsticky (read-only))
                            prompt)
       prompt))
 
   (defun fr/eshell--omp-sync-vi-mode-h ()
-    "Update the current Eshell prompt Vi mode bubble."
+    "Update the current Eshell prompt Vi mode indicator."
     (when (eq major-mode 'eshell-mode)
       (save-excursion
         (goto-char (point-max))
@@ -148,8 +167,7 @@
             (unless (eql (char-after pos) char)
               (subst-char-in-region pos (1+ pos) (char-after pos) char t))
             (put-text-property pos (1+ pos) 'face
-                               (list :foreground (fr/eshell--omp-vi-color mode)
-                                     :background "#3C3836")))))))
+                               (list :foreground (fr/eshell--omp-vi-color mode))))))))
 
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
   (add-hook! 'eshell-pre-command-hook :append #'fr/eshell--init-env-h)
