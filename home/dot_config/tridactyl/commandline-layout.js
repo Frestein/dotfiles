@@ -15,6 +15,7 @@
   const CANCEL_SETTLE_MS = 300;
   const CANCEL_FALLBACK_MS = 400;
   let iframe = null;
+  let iframeHidden = true;
   let iframeObserver = null;
   let frameObserver = null;
   let observedFrameDocument = null;
@@ -249,7 +250,12 @@
     if (!iframe) {
       return;
     }
-    if (iframe.classList.contains("hidden")) {
+    const hidden = iframe.classList.contains("hidden");
+    if (hidden === iframeHidden) {
+      return;
+    }
+    iframeHidden = hidden;
+    if (hidden) {
       if (pending && !cancelInFlight) {
         // Tridactyl can hide a pending command line on Escape and still show it
         // again later from the in-flight open; treat a quick re-show as raced.
@@ -299,6 +305,7 @@
     raceUntil = 0;
     clearPending();
     iframe = nextIframe;
+    iframeHidden = true;
     if (!iframe) {
       return;
     }
