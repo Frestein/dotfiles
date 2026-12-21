@@ -12,7 +12,7 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 [[annotations]]
 path = [
   "home/dot_config/doom/overrides.org",
-  "home/dot_config/doom/overrides.el",
+  "home/dot_config/doom/config/fr-overrides.el",
 ]
 precedence = "closest"
 SPDX-FileCopyrightText = [

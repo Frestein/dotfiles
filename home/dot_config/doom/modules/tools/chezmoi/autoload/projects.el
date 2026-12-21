@@ -239,20 +239,25 @@ for a chezmoi worktree."
 
 (defconst fr/doom-tangle-sources
   '(("config.org" . "config.el")
-    ("overrides.org" . "overrides.el"))
-  "Org sources and tangled outputs for the private Doom config.")
+    ("overrides.org" . "config/fr-overrides.el"))
+  "Org sources and default tangled outputs for the private Doom config.")
 
 ;;;###autoload
 (defun fr/doom-tangle-config (&optional prompt)
   "Tangle Doom's private config sources in the current worktree.
-Tangle `config.org' to `config.el' and, when present, `overrides.org'
-to `overrides.el'.  With prefix PROMPT, prompt for a chezmoi worktree."
+Tangle `config.org' to `config.el' and to any explicit `:tangle'
+targets it declares, such as `config/fr-*.el', and, when present,
+tangle `overrides.org' to `config/fr-overrides.el'.  Return the tangled
+files.  With prefix PROMPT, prompt for a chezmoi worktree."
   (interactive "P")
   (require 'org)
   (require 'ob-tangle)
   (let* ((dir (fr/chezmoi-private-config-dir prompt))
          (default-directory dir)
          (org-confirm-babel-evaluate nil)
+         (org-babel-default-header-args
+          (cons (cons :mkdirp "yes")
+                (assq-delete-all :mkdirp org-babel-default-header-args)))
          (write-file-functions nil)
          (before-save-hook nil)
          (after-save-hook nil)
@@ -260,7 +265,8 @@ to `overrides.el'.  With prefix PROMPT, prompt for a chezmoi worktree."
          (org-startup-indented nil)
          (org-startup-folded nil)
          (vc-handled-backends nil)
-         (org-inhibit-startup t))
+         (org-inhibit-startup t)
+         (tangled nil))
     (unless (file-exists-p (expand-file-name "config.org" dir))
       (user-error "No Doom config.org in %s" (abbreviate-file-name dir)))
     (dolist (pair fr/doom-tangle-sources)
@@ -268,9 +274,12 @@ to `overrides.el'.  With prefix PROMPT, prompt for a chezmoi worktree."
             (dest (expand-file-name (cdr pair) dir)))
         (when (file-exists-p source)
           (if-let* ((files (org-babel-tangle-file source dest)))
-              (message "Tangled %d file(s) to %s"
-                       (length files) (abbreviate-file-name dest))
-            (user-error "Failed to tangle %s" (abbreviate-file-name source))))))))
+              (progn
+                (setq tangled (append tangled files))
+                (message "Tangled %d file(s) from %s"
+                         (length files) (abbreviate-file-name source)))
+            (user-error "Failed to tangle %s" (abbreviate-file-name source))))))
+    tangled))
 
 ;;;###autoload
 (defun fr/chezmoi-browse-dotfiles ()
