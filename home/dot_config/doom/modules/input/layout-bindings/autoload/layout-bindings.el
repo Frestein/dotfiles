@@ -13,10 +13,10 @@
 ;;
 ;; This file derives layout pairs from a Quail input method and installs
 ;; a baseline `function-key-map' translation for modified keys, a
-;; context-aware `key-translation-map' for unmodified command keys, read
-;; advice for single-key prompts and `map-y-or-n-p', and layout-aware
-;; `char-fold' pairs.  It also provides commands to translate text typed
-;; in the wrong layout.
+;; context-aware `key-translation-map' for unmodified command keys and
+;; prefix completions, read advice for single-key prompts and
+;; `map-y-or-n-p', and layout-aware `char-fold' pairs.  It also provides
+;; commands to translate text typed in the wrong layout.
 ;;
 ;; Runtime key translation skips translated characters that are also part
 ;; of `quail-keyboard-layout' (such as ASCII punctuation), because Emacs
@@ -273,14 +273,36 @@ Bindings are soft when they are nil, `self-insert-command',
   (not (and (fboundp 'agent-shell--point-in-live-input-p)
             (agent-shell--point-in-live-input-p))))
 
+(defun layout-bindings--active-prefix (&optional key)
+  "Return the active prefix key sequence before KEY, or nil.
+KEY defaults to the single event in `current-key-remap-sequence'.
+During `key-translation-map' translation, `this-command-keys-vector'
+contains the events read for the current key sequence.  When its last
+event is KEY, remove that event before checking whether the remaining
+sequence resolves to a prefix keymap."
+  (let* ((current (or key
+                      (and (boundp 'current-key-remap-sequence)
+                           (vectorp current-key-remap-sequence)
+                           (= (length current-key-remap-sequence) 1)
+                           (aref current-key-remap-sequence 0))))
+         (keys (ignore-errors (this-command-keys-vector))))
+    (when (and (vectorp keys) (> (length keys) 0))
+      (when (and current
+                 (equal (aref keys (1- (length keys))) current))
+        (setq keys (seq-subseq keys 0 (1- (length keys)))))
+      (and (> (length keys) 0)
+           (keymapp (key-binding keys))
+           keys))))
+
 (defun layout-bindings-default-command-context-p ()
   "Return non-nil when unmodified keys should act as commands."
   (cond
-   ((minibufferp) nil)
-   ((bound-and-true-p isearch-mode) nil)
    ((and layout-bindings-inhibit-modes
          (apply #'derived-mode-p layout-bindings-inhibit-modes))
     nil)
+   ((layout-bindings--active-prefix) t)
+   ((minibufferp) nil)
+   ((bound-and-true-p isearch-mode) nil)
    ((bound-and-true-p transient--prefix) t)
    ((bound-and-true-p hydra-curr-map) t)
    ((layout-bindings--evil-command-state-p) t)
@@ -296,29 +318,38 @@ Bindings are soft when they are nil, `self-insert-command',
   (and layout-bindings-command-context-function
        (funcall layout-bindings-command-context-function)))
 
-(defun layout-bindings--should-translate-key-p (key)
+(defun layout-bindings--should-translate-key-p (key &optional prefix)
   "Return non-nil if KEY should follow its translated counterpart.
-Translation applies in a command context when KEY has a soft binding,
-as defined by `layout-bindings--soft-binding-p'.  Forced translation
-ignores the context."
+PREFIX is the active prefix key sequence before KEY, if any.
+Translation applies in a command context when KEY, and the full
+sequence with PREFIX when non-nil, have soft bindings as defined by
+`layout-bindings--soft-binding-p'.  Command remapping is ignored when
+looking up bindings, so mode-specific remappings of
+`self-insert-command' such as `org-self-insert-command' count as soft.
+Forced translation ignores the context."
   (or layout-bindings--force-translate
-      (and (layout-bindings--command-context-p)
-           (layout-bindings--soft-binding-p (key-binding (vector key))))))
+      (and (layout-bindings--soft-binding-p (key-binding (vector key) nil t))
+           (or (null prefix)
+               (layout-bindings--soft-binding-p
+                (key-binding (vconcat prefix (vector key)) nil t)))
+           (layout-bindings--command-context-p))))
 
 (defun layout-bindings--translate-key-prompt (_prompt)
   "Translate a key sequence from the configured input method.
 The translation map is consulted for the last event of a sequence, so
 prefix keys and keys read by `read-key-sequence' follow the same
-context rules."
+context rules.  A soft key that completes a prefix sequence is
+translated even outside a command context."
   (let ((key-sequence current-key-remap-sequence))
     (if (or (not (bound-and-true-p layout-bindings-mode))
             (not (vectorp key-sequence))
             (/= (length key-sequence) 1))
         key-sequence
       (let* ((key (aref key-sequence 0))
-             (translated (layout-bindings--translate-key-char key)))
+             (translated (layout-bindings--translate-key-char key))
+             (prefix (layout-bindings--active-prefix key)))
         (if (or (eq translated key)
-                (not (layout-bindings--should-translate-key-p key)))
+                (not (layout-bindings--should-translate-key-p key prefix)))
             key-sequence
           (vector translated))))))
 

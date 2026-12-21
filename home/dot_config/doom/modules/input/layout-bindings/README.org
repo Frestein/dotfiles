@@ -10,7 +10,8 @@ module derives layout pairs from a Quail input method and combines a
 =key-translation-map= for unmodified command keys.  Short-answer
 prompts force translation, and Org/mu4e dispatchers receive scoped
 =read-char=/=read-event= translation.  Ordinary text input, the
-minibuffer, isearch, and terminal modes keep the original layout.
+minibuffer, isearch, and terminal modes keep the original layout, while
+a soft key that completes a prefix sequence is translated even there.
 
 ** Maintainers
 - [[codeberg:Frestein]]
@@ -35,6 +36,8 @@ minibuffer, isearch, and terminal modes keep the original layout.
 - Defines [[fns:layout-bindings-translate-word]] and
   [[fns:layout-bindings-translate-region]] for fixing text typed in the
   wrong layout.
+- Defines [[fns:layout-bindings--active-prefix]] to recognize the last
+  key of a prefix sequence.
 - Defines [[fns:layout-bindings-default-command-context-p]] to decide
   whether unmodified keys should act as commands.
 
@@ -55,8 +58,9 @@ The mode is enabled globally when the module loads.  Command keys work
 with the configured Quail input method in Evil command states, read-only
 and special buffers, and the agent-shell transcript.  Text entry in
 insert state, ordinary minibuffer input, isearch, and terminal modes
-remains unchanged.  Short-answer prompts are translated even when they
-read through the minibuffer.
+remains unchanged.  A soft key that completes a prefix sequence follows
+the configured layout in those contexts too.  Short-answer prompts are
+translated even when they read through the minibuffer.
 
 Use =layout-bindings-translate-word= or
 =layout-bindings-translate-region= to convert text typed with the wrong
@@ -106,7 +110,9 @@ therefore follow the actual character typed, not the US key position.
 Buttons and links may bind printable characters to =ignore=.  The module
 treats =ignore= as a soft binding, so a Cyrillic key follows the same
 command as its Latin counterpart when one exists.  If both keys are
-ignored, behavior stays unchanged.
+ignored, behavior stays unchanged.  Mode-specific remappings of
+=self-insert-command=, such as =org-self-insert-command=, are also
+treated as soft.
 
 Char-fold includes punctuation pairs, which can make search more lax.
 Set [[var:layout-bindings-char-fold]] to nil to disable layout-aware
@@ -123,10 +129,10 @@ temporary =query-replace-map=.
 
 Functions that read decoded keys, such as =read-key= and
 =read-key-sequence=, use the same context-aware
-=key-translation-map=.  They translate in command contexts and in the
-forced prompts above, and keep the original layout in ordinary text
-buffers.  Add the major mode to [[var:layout-bindings-inhibit-modes]] to
-disable translation there.
+=key-translation-map=.  They translate in command contexts, when the
+key completes a prefix sequence, and in the forced prompts above, and
+keep the original layout in ordinary text buffers.  Add the major mode
+to [[var:layout-bindings-inhibit-modes]] to disable translation there.
 
 If keymaps look wrong after changing settings, run
 =layout-bindings-restart=.  It disables and re-enables the mode,
