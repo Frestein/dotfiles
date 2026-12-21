@@ -18,7 +18,8 @@ keymaps.
 - [[package:rg]]
 
 ** Hacks
-/No hacks documented for this module./
+- Excludes [[mode:rg-mode]] from Ghostel compile mode when [[module::term ghostel]]
+  is enabled.
 
 ** TODO Changelog
 /This module does not have a changelog yet./

@@ -39,6 +39,8 @@ A =doctor.el= checks the CLI. Dired gets extra bindings.
 - Overrides [[fns:chezmoi-managed]] to drop =.chezmoi*= entries.
 - Restores upstream-dropped options [[var:fr/chezmoi-mode-overwrite-destination]] and
   [[var:fr/chezmoi-use-template-source-mode-regex]].
+- Registers [[cmd:chezmoi-magit-status]] in [[var:ghostel-eval-cmds]] when
+  [[module::term ghostel]] is enabled.
 
 ** TODO Changelog
 /This module does not have a changelog yet./
