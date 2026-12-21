@@ -1,4 +1,6 @@
-;;; fr-dirvish.el -*- lexical-binding: t; -*-
+;;; config/fr-dirvish.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :emacs dired +dirvish)
   (defun fr/dirvish--file-mime (file)

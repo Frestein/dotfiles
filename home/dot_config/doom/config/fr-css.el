@@ -1,4 +1,6 @@
-;;; fr-css.el -*- lexical-binding: t; -*-
+;;; config/fr-css.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang web +tree-sitter)
   (setq-hook! '(css-mode-hook css-ts-mode-hook)

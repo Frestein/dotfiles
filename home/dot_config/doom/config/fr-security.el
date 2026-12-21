@@ -1,4 +1,6 @@
-;;; fr-security.el -*- lexical-binding: t; -*-
+;;; config/fr-security.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (setopt epg-gpg-home-directory (getenv "GNUPGHOME")) ;; Respect XDG Base Directory Specification
 (setq epa-file-encrypt-to '("62AC23D90D0FF74BBF6CB3B9FD0E948816D7FF43")) ;; Personal PGP Key Fingerprint

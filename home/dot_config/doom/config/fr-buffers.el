@@ -1,4 +1,6 @@
-;;; fr-buffers.el -*- lexical-binding: t; -*-
+;;; config/fr-buffers.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 ;; Skip buffers visible on any frame
 (setopt switch-to-prev-buffer-skip

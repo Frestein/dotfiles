@@ -1,5 +1,4 @@
-;; -*- no-byte-compile: t; -*-
-;;; tools/0x0/packages.el
+;;; tools/0x0/packages.el -*- no-byte-compile: t; -*-
 ;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 

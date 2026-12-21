@@ -1,4 +1,6 @@
-;;; fr-common-lisp.el -*- lexical-binding: t; -*-
+;;; config/fr-common-lisp.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang common-lisp)
   (add-to-list '+lisp-quicklisp-paths (expand-file-name "quicklisp" (xdg-data-home)))

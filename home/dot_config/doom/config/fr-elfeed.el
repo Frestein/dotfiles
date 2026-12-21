@@ -1,4 +1,6 @@
-;;; fr-elfeed.el -*- lexical-binding: t; -*-
+;;; config/fr-elfeed.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :app rss)
   (defun fr/elfeed-open-and-update ()

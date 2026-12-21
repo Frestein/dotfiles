@@ -2,6 +2,7 @@
 **/doom/config.org linguist-detectable=true
 **/doom/config.el linguist-generated=true
 **/doom/config/fr-*.el linguist-generated=true
+**/doom/packages.el linguist-generated=true
 **/doom/overrides.org linguist-detectable=true
 docs/externals.org linguist-detectable=true
 docs/tooling.org linguist-detectable=true

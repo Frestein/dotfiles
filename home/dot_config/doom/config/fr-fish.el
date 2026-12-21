@@ -1,4 +1,6 @@
-;;; fr-fish.el -*- lexical-binding: t; -*-
+;;; config/fr-fish.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang sh +fish)
   (defun +fish-common-config (mode)

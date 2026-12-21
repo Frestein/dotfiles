@@ -1,4 +1,6 @@
-;;; fr-org-contacts.el -*- lexical-binding: t; -*-
+;;; config/fr-org-contacts.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (use-package! org-contacts
   :when (modulep! :lang org +contacts)

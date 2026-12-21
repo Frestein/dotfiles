@@ -1,4 +1,6 @@
-;;; fr-mu4e.el -*- lexical-binding: t; -*-
+;;; config/fr-mu4e.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :email mu4e)
   ;; Advice must exist before Doom's `after! mu4e' calls the function.

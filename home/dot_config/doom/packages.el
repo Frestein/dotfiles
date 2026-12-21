@@ -1,54 +1,11 @@
-;; -*- no-byte-compile: t; -*-
-;;; $DOOMDIR/packages.el
+;;; packages.el -*- no-byte-compile: t; -*-
 ;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
-
-(when (and (modulep! :tools lsp +eglot)
-           (modulep! :lang python +lsp))
-  (package! eglot-python-preset))
-
-(when (modulep! :editor evil +vimrc)
-  (package! vimrc-mode))
-
-(when (modulep! :editor evil +dial)
-  (package! cycle-at-point))
+;; Generated from config.org - do not edit directly.
 
 (when (and (modulep! :term eshell)
            (executable-find "atuin"))
   (package! eshell-atuin))
-
-(when (modulep! :lang org)
-  (package! org-expose-emphasis-markers)
-  (package! org-edna)
-  (package! corg)
-
-  (when (modulep! :lang org +contacts)
-    (package! org-contacts
-      :recipe (:host github
-               :repo "emacsmirror/org-contacts")))
-
-  (when (modulep! :lang org +super)
-    (package! org-super-agenda))
-
-  (when (modulep! :lang org +roam)
-    (package! org-roam-ui)
-
-    (when (modulep! :completion vertico)
-      (package! consult-org-roam))
-
-    (when (modulep! :lang org +mem)
-      (package! org-mem))))
-
-(when (modulep! :tools magit)
-  (when (and (modulep! :tools magit +delta)
-             (executable-find "delta"))
-    (package! magit-delta))
-
-  (when (modulep! :ui hl-todo)
-    (package! magit-todos)))
-
-(when (modulep! :config default +gnupg)
-  (package! pinentry))
 
 ;; FIX: :os tty declared kkp only for Emacs 32+ while its config uses it
 ;; below 32.  Fixed upstream in 04349d0c; drop this when the installed
@@ -68,9 +25,58 @@
     :recipe (:host github
              :repo "cashmeredev/kitty-graphics.el")))
 
-(package! colorful-mode)
+(when (modulep! :config default +gnupg)
+  (package! pinentry))
 
 ;; FIX: since d814805 evil-snipe binds s/S in every buffer, overriding
 ;; Magit keys; fixed in ca8ff482 (v2.2.0).  Unpin until Doom includes it.
 ;; https://github.com/hlissner/evil-snipe/issues/103
 (unpin! evil-snipe)
+
+(when (modulep! :editor evil +dial)
+  (package! cycle-at-point))
+
+(package! colorful-mode)
+
+(when (and (modulep! :tools magit +delta)
+           (executable-find "delta"))
+  (package! magit-delta))
+
+(when (and (modulep! :tools magit)
+           (modulep! :ui hl-todo))
+  (package! magit-todos))
+
+(when (and (modulep! :lang org +roam)
+           (modulep! :lang org +mem))
+  (package! org-mem))
+
+(when (modulep! :lang org +roam)
+  (package! org-roam-ui))
+
+(when (and (modulep! :lang org +roam)
+           (modulep! :completion vertico))
+  (package! consult-org-roam))
+
+(when (modulep! :lang org +super)
+  (package! org-super-agenda))
+
+(when (modulep! :lang org)
+  (package! org-edna))
+
+(when (modulep! :lang org +contacts)
+  (package! org-contacts
+    :recipe (:host github
+             :repo "emacsmirror/org-contacts")))
+
+(when (modulep! :lang org)
+  (package! org-expose-emphasis-markers))
+
+(when (modulep! :lang org)
+  (package! corg))
+
+(when (modulep! :editor evil +vimrc)
+  (package! vimrc-mode))
+
+(when (and (modulep! :tools lsp +eglot)
+           (modulep! :lang python +lsp))
+  (package! eglot-python-preset))

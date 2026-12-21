@@ -1,4 +1,4 @@
-;;; chezmoi-test.el --- Tests for chezmoi module helpers -*- lexical-binding: t; -*-
+;;; tools/chezmoi/test/chezmoi-test.el --- Tests for chezmoi module helpers -*- lexical-binding: t; -*-
 ;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -324,7 +324,10 @@
           (with-temp-file (expand-file-name "config.org" root)
             (insert "* One\n#+begin_src elisp\n(setq a 1)\n#+end_src\n"
                     "* Two\n#+begin_src elisp :tangle yes\n(setq b 2)\n#+end_src\n"
-                    "* Split\n#+begin_src elisp :tangle config/fr-split.el\n(setq d 4)\n#+end_src\n"))
+                    "* Split\n#+begin_src elisp :tangle config/fr-split.el\n(setq d 4)\n#+end_src\n"
+                    "* Packages\n#+begin_src elisp :tangle packages.el\n"
+                    ";; Generated from config.org - do not edit directly.\n"
+                    "(package! foo)\n#+end_src\n"))
           (with-temp-file (expand-file-name "overrides.org" root)
             (insert "* Override\n#+begin_src elisp\n(setq c 3)\n#+end_src\n"))
           (let ((result
@@ -339,6 +342,10 @@
                            (insert-file-contents
                             (expand-file-name "config/fr-split.el" root))
                            (buffer-string)))
+                  (packages (with-temp-buffer
+                              (insert-file-contents
+                               (expand-file-name "packages.el" root))
+                              (buffer-string)))
                   (overrides (with-temp-buffer
                                (insert-file-contents
                                 (expand-file-name
@@ -347,10 +354,13 @@
               (should (string-match-p "(setq a 1)" tangled))
               (should (string-match-p "(setq b 2)" tangled))
               (should (string-match-p "(setq d 4)" split))
+              (should (string-match-p "Generated from config.org" packages))
+              (should (string-match-p "(package! foo)" packages))
               (should (string-match-p "(setq c 3)" overrides))
               (should (member (expand-file-name "config.el" root) result))
               (should (member (expand-file-name "config/fr-split.el" root)
                               result))
+              (should (member (expand-file-name "packages.el" root) result))
               (should (member
                        (expand-file-name "config/fr-overrides.el" root)
                        result)))))

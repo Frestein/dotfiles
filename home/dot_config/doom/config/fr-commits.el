@@ -1,4 +1,6 @@
-;;; fr-commits.el -*- lexical-binding: t; -*-
+;;; config/fr-commits.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :tools magit)
   (after! magit

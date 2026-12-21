@@ -1,4 +1,6 @@
-;;; fr-org.el -*- lexical-binding: t; -*-
+;;; config/fr-org.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang org)
   (setopt org-directory (expand-file-name "org" (xdg-user-dir "DOCUMENTS")))

@@ -1,4 +1,6 @@
-;;; fr-lua.el -*- lexical-binding: t; -*-
+;;; config/fr-lua.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang lua)
   (add-to-list 'auto-mode-alist '("conky\\.conf\\'" . lua-mode))

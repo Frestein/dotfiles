@@ -1,4 +1,6 @@
-;;; fr-fonts.el -*- lexical-binding: t; -*-
+;;; config/fr-fonts.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (setopt doom-font                (font-spec :family "Maple Mono NF" :size 14))
 (setopt doom-variable-pitch-font (font-spec :family "Noto Sans" :size 14))

@@ -1,4 +1,6 @@
-;;; fr-ghostel.el -*- lexical-binding: t; -*-
+;;; config/fr-ghostel.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :term ghostel)
   (setopt ghostel-module-directory (fr/native-module-directory "ghostel")

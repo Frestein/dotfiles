@@ -1,4 +1,6 @@
-;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
+;;; config.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (load! "config/fr-startup")
 (load! "config/fr-doom")
