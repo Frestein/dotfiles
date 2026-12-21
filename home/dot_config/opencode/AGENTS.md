@@ -123,10 +123,13 @@
   `emacsclient-eval` rejects remote prefixes and disables `auth-sources` and
   TRAMP handlers by default; after approval run it with
   `EMACSCLIENT_EVAL_ALLOW_REMOTE=1`. Never read `authinfo` content directly.
-- After editing configuration or Elisp, do not automatically load or
-  evaluate the changed code in the live Emacs daemon. Ask the user first
-  whether to evaluate it in the live runtime and, if so, whether to revert
-  the runtime state after testing. Static checks, tangling, and isolated
+- After editing Emacs configuration or Elisp, do not load or evaluate the
+  changed code in the live Emacs daemon automatically. When wrapping up, show
+  the diff, ask the user to apply it, and explicitly offer a targeted live
+  evaluation through `emacsclient-eval` (use `question`/`ask` when available,
+  otherwise plain text in the final response). Ask whether to revert changed
+  live definitions or state after testing; do not present restarting Emacs as
+  the only verification option. Static checks, tangling, and isolated
   `emacs -Q --batch` evaluation through `emacs-batch-eval` do not require this
   approval. Byte-compile only standalone Emacs packages in their dependency
   environment; never byte-compile Emacs configuration or module fragments.

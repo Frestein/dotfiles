@@ -239,8 +239,12 @@ approval for an interactive evaluation, set
 `EMACSCLIENT_EVAL_ALLOW_PROMPTS=1`. TRAMP operations require explicit
 approval via `ask` and `EMACSCLIENT_EVAL_ALLOW_REMOTE=1`. After editing
 configuration or Elisp, do not load the changes into the live daemon
-without asking; if a debugging eval is approved, revert changed live
-definitions or state afterwards unless asked to keep them.
+without asking. When wrapping up, offer a targeted live eval through
+`emacsclient-eval` after the user applies the changes (use `question`/`ask`
+when available), including whether to revert changed live definitions or
+state afterwards; do not present a restart as the only verification option.
+If a debugging eval is approved, revert changed live definitions or state
+afterwards unless asked to keep them.
 
 ## Verification
 
@@ -266,8 +270,12 @@ definitions or state afterwards unless asked to keep them.
    Emacs packages in their dependency environment, such as an Eldev project.
    For every `add-hook!` form, confirm the function landed in the intended
    hook: `(memq #'fn (symbol-value 'hook))`.
-3. Show `git diff` and ask the user to apply, run `doom sync` when
-   `init.el`/`packages.el` changed, and restart Emacs for the rest.
+3. Show `git diff` and ask the user to apply. Once the changes are applied,
+   offer a targeted live evaluation of the changed forms, hooks or
+   keybindings through `emacsclient-eval`, with the option to revert changed
+   live definitions or state afterwards. Ask for `doom sync` or a restart
+   only when required, such as `init.el`/`packages.el` changes or global state
+   that a targeted eval cannot exercise.
 
 ## References
 

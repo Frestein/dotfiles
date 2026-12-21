@@ -20,6 +20,11 @@ tool is available, use it instead of plain text: the form renders in the shell
 buffer with fields, choices and free-text "Other" controls, and the answer
 returns in the tool result during the same turn.
 
+Use the same structured question when offering next steps that need a
+decision, such as applying a change or evaluating it in the live Emacs daemon.
+Include options for reverting live state when relevant; if no question tool is
+available, write the offer as plain text at the end of the answer.
+
 Elicitation is enabled by
 `agent-shell-elicitation--experimental-feature-enabled`, a `defvar` set with
 `setq`. When it is nil, `elicitation.form` is not advertised during
