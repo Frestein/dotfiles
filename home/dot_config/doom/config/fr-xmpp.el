@@ -1,5 +1,4 @@
 ;;; config/fr-xmpp.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 
 (when (modulep! :app xmpp)

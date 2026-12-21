@@ -1,5 +1,4 @@
 ;;; config/fr-clipboard.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 
 (defun fr/clipboard-owned-p ()

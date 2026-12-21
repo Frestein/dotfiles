@@ -1,5 +1,4 @@
 ;;; config/fr-security.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 
 (setopt epg-gpg-home-directory (getenv "GNUPGHOME")) ;; Respect XDG Base Directory Specification

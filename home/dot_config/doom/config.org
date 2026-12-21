@@ -9,14 +9,11 @@
 
 #+begin_src elisp
 ;;; config.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
 #+begin_src elisp :tangle packages.el
 ;;; packages.el -*- no-byte-compile: t; -*-
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
-;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -24,8 +21,6 @@
 
 #+begin_src elisp :tangle init.el
 ;;; init.el -*- lexical-binding: t; -*-
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
-;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -208,7 +203,6 @@
 
 #+begin_src elisp :tangle config/fr-startup.el
 ;;; config/fr-startup.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -239,7 +233,6 @@
 
 #+begin_src elisp :tangle config/fr-doom.el
 ;;; config/fr-doom.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -256,7 +249,6 @@
 
 #+begin_src elisp :tangle config/fr-fonts.el
 ;;; config/fr-fonts.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -522,7 +514,6 @@ All Maple Font [[https://github.com/subframe7536/maple-font/blob/variable/source
 
 #+begin_src elisp :tangle config/fr-personal.el
 ;;; config/fr-personal.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -621,7 +612,6 @@ the variable `message-log-max'."
 
 #+begin_src elisp :tangle config/fr-system.el
 ;;; config/fr-system.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -645,7 +635,6 @@ the variable `message-log-max'."
 
 #+begin_src elisp :tangle config/fr-eshell.el
 ;;; config/fr-eshell.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -991,7 +980,6 @@ If called with a prefix argument, use `eshell-atuin-history' instead."
 
 #+begin_src elisp :tangle config/fr-ghostel.el
 ;;; config/fr-ghostel.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1099,7 +1087,6 @@ the terminal buffer is still current."
 
 #+begin_src elisp :tangle config/fr-clipboard.el
 ;;; config/fr-clipboard.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1175,7 +1162,6 @@ Includes:
 
 #+begin_src elisp :tangle config/fr-security.el
 ;;; config/fr-security.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1275,7 +1261,6 @@ Includes:
 
 #+begin_src elisp :tangle config/fr-dired.el
 ;;; config/fr-dired.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1556,7 +1541,6 @@ With a prefix argument, prompt for the clipboard MIME type."
 
 #+begin_src elisp :tangle config/fr-dirvish.el
 ;;; config/fr-dirvish.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1744,7 +1728,6 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 
 #+begin_src elisp :tangle config/fr-files.el
 ;;; config/fr-files.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1809,7 +1792,6 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 
 #+begin_src elisp :tangle config/fr-buffers.el
 ;;; config/fr-buffers.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1827,7 +1809,6 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 
 #+begin_src elisp :tangle config/fr-editor.el
 ;;; config/fr-editor.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -1890,7 +1871,6 @@ This is my attempt to reproduce the ~C-a~ / ~C-x~ behavior I had in Neovim with 
 
 #+begin_src elisp :tangle config/fr-evil-dial.el
 ;;; config/fr-evil-dial.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -2141,7 +2121,6 @@ With prefix ARG, cycle backwards if ARG is negative."
 
 #+begin_src elisp :tangle config/fr-completion.el
 ;;; config/fr-completion.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -2335,7 +2314,6 @@ of the em dash abbrev."
 
 #+begin_src elisp :tangle config/fr-format.el
 ;;; config/fr-format.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -2527,7 +2505,6 @@ Disable ws-butler in Org Mode.
 
 #+begin_src elisp :tangle config/fr-projects.el
 ;;; config/fr-projects.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -2551,7 +2528,6 @@ Disable ws-butler in Org Mode.
 
 #+begin_src elisp :tangle config/fr-magit.el
 ;;; config/fr-magit.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -2712,7 +2688,6 @@ About Conventional Commits:
 
 #+begin_src elisp :tangle config/fr-commits.el
 ;;; config/fr-commits.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3100,7 +3075,6 @@ Use the current Doom theme palette, falling back to plain orange."
 
 #+begin_src elisp :tangle config/fr-pdf.el
 ;;; config/fr-pdf.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3249,7 +3223,6 @@ Otherwise start an asynchronous build and leave the buffer in
 
 #+begin_src elisp :tangle config/fr-calc.el
 ;;; config/fr-calc.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3263,7 +3236,6 @@ Otherwise start an asynchronous build and leave the buffer in
 
 #+begin_src elisp :tangle config/fr-tree-sitter.el
 ;;; config/fr-tree-sitter.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3275,7 +3247,6 @@ Otherwise start an asynchronous build and leave the buffer in
 
 #+begin_src elisp :tangle config/fr-emacs-lisp.el
 ;;; config/fr-emacs-lisp.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3297,7 +3268,6 @@ Otherwise start an asynchronous build and leave the buffer in
 
 #+begin_src elisp :tangle config/fr-common-lisp.el
 ;;; config/fr-common-lisp.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3321,7 +3291,6 @@ Otherwise start an asynchronous build and leave the buffer in
 
 #+begin_src elisp :tangle config/fr-org.el
 ;;; config/fr-org.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3609,7 +3578,6 @@ With prefix ARG, pass it to `org-edit-special'."
 
 #+begin_src elisp :tangle config/fr-org-agenda.el
 ;;; config/fr-org-agenda.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -3980,7 +3948,6 @@ with `org-agenda-block-separator' characters)."
 
 #+begin_src elisp :tangle config/fr-org-roam.el
 ;;; config/fr-org-roam.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4206,7 +4173,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-org-contacts.el
 ;;; config/fr-org-contacts.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4434,7 +4400,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-markdown.el
 ;;; config/fr-markdown.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4457,7 +4422,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-qml.el
 ;;; config/fr-qml.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4476,7 +4440,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-css.el
 ;;; config/fr-css.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4492,7 +4455,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-sh.el
 ;;; config/fr-sh.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4507,7 +4469,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-fish.el
 ;;; config/fr-fish.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4537,7 +4498,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-vimrc.el
 ;;; config/fr-vimrc.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4555,7 +4515,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-json.el
 ;;; config/fr-json.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4577,7 +4536,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-python.el
 ;;; config/fr-python.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4608,7 +4566,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-lua.el
 ;;; config/fr-lua.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4636,7 +4593,6 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 #+begin_src elisp :tangle config/fr-browse-url.el
 ;;; config/fr-browse-url.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4653,7 +4609,6 @@ Requirements:
 
 #+begin_src elisp :tangle config/fr-eww.el
 ;;; config/fr-eww.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4784,7 +4739,6 @@ It should be the title of the web page as returned by `rdrview'."
 
 #+begin_src elisp :tangle config/fr-elfeed.el
 ;;; config/fr-elfeed.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4848,7 +4802,6 @@ current users."
 
 #+begin_src elisp :tangle config/fr-mu4e.el
 ;;; config/fr-mu4e.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4954,7 +4907,6 @@ current users."
 
 #+begin_src elisp :tangle config/fr-telega.el
 ;;; config/fr-telega.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -4983,7 +4935,6 @@ current users."
 
 #+begin_src elisp :tangle config/fr-xmpp.el
 ;;; config/fr-xmpp.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
@@ -5007,7 +4958,6 @@ current users."
 
 #+begin_src elisp :tangle config/fr-biome.el
 ;;; config/fr-biome.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 #+end_src
 

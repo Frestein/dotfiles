@@ -1,5 +1,4 @@
 ;;; config/fr-format.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 
 (when (modulep! :editor format +lsp)
