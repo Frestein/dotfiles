@@ -235,22 +235,52 @@
       (delete-directory root t))))
 
 (ert-deftest chezmoi-test-command-directory ()
-  "Use the current source directory or a valid fallback."
+  "Use a preferred directory or a valid source fallback."
   (let* ((root (make-temp-file "chezmoi-test-" t))
          (source (file-name-as-directory (expand-file-name "source" root)))
+         (preferred (file-name-as-directory (expand-file-name "preferred" root)))
          (stale (expand-file-name "stale" root))
          (fr/chezmoi-dir (file-name-as-directory
                           (expand-file-name "main" root))))
     (unwind-protect
         (progn
           (make-directory source t)
+          (make-directory preferred t)
           (make-directory fr/chezmoi-dir t)
           (cl-letf (((symbol-function 'fr/chezmoi-source-dir)
                      (lambda (&optional _) source)))
-            (should (equal (fr/chezmoi--command-directory) source)))
+            (should (equal (fr/chezmoi--command-directory) source))
+            (should (equal (fr/chezmoi--command-directory preferred)
+                           preferred))
+            (should (equal (fr/chezmoi--command-directory stale) source)))
           (cl-letf (((symbol-function 'fr/chezmoi-source-dir)
                      (lambda (&optional _) stale)))
-            (should (equal (fr/chezmoi--command-directory) fr/chezmoi-dir))))
+            (should (equal (fr/chezmoi--command-directory) fr/chezmoi-dir))
+            (let ((fr/chezmoi-dir (expand-file-name "missing-main/" root)))
+              (should (equal (fr/chezmoi--command-directory)
+                             temporary-file-directory)))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-command-buffer ()
+  "Reset the default directory of a persistent command buffer."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (old (file-name-as-directory (expand-file-name "old" root)))
+         (new (file-name-as-directory (expand-file-name "new" root)))
+         (name "*chezmoi-command-buffer-test*")
+         (buffer (get-buffer-create name)))
+    (unwind-protect
+        (progn
+          (make-directory old t)
+          (make-directory new t)
+          (with-current-buffer buffer
+            (setq default-directory old))
+          (cl-letf (((symbol-function 'fr/chezmoi--command-directory)
+                     (lambda (&optional _) new)))
+            (should (eq (fr/chezmoi--command-buffer name) buffer))
+            (should (equal (with-current-buffer buffer default-directory)
+                           new))))
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer))
       (delete-directory root t))))
 
 (ert-deftest chezmoi-test-set-dispatch-directory ()
@@ -272,6 +302,43 @@
         (kill-buffer buffer))
       (delete-directory root t))))
 
+(ert-deftest chezmoi-test-dispatch-in-directory ()
+  "Refresh the dispatch buffer and inherit the command directory."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (old (file-name-as-directory (expand-file-name "old" root)))
+         (new (file-name-as-directory (expand-file-name "new" root)))
+         (buffer (get-buffer-create "*chezmoi*"))
+         seen)
+    (unwind-protect
+        (progn
+          (make-directory old t)
+          (make-directory new t)
+          (with-current-buffer buffer
+            (setq default-directory old))
+          (cl-letf (((symbol-function 'fr/chezmoi--command-directory)
+                     (lambda (&optional _) new)))
+            (should (equal
+                     (fr/chezmoi--dispatch-in-directory
+                      (lambda (arg)
+                        (setq seen (list arg default-directory))
+                        arg)
+                      "managed")
+                     "managed"))
+            (should (equal seen (list "managed" new)))
+            (should (equal (with-current-buffer buffer default-directory)
+                           new))
+            (kill-buffer buffer)
+            (fr/chezmoi--dispatch-in-directory
+             (lambda (_args)
+               (setq seen (with-current-buffer (get-buffer-create "*chezmoi*")
+                            default-directory))
+               "managed")
+             "managed")
+            (should (equal seen new))))
+      (when-let* ((live (get-buffer "*chezmoi*")))
+        (kill-buffer live))
+      (delete-directory root t))))
+
 (ert-deftest chezmoi-test-status-resets-command-directory ()
   "Reset the status buffer directory before running chezmoi."
   (let* ((root (make-temp-file "chezmoi-test-" t))
@@ -282,6 +349,7 @@
          captured)
     (unwind-protect
         (progn
+          (make-directory stale t)
           (make-directory dir t)
           (with-current-buffer buffer
             (setq default-directory stale))

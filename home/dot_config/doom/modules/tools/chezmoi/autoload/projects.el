@@ -102,16 +102,29 @@
                  collect root)))))
 
 ;;;###autoload
-(defun fr/chezmoi--command-directory ()
+(defun fr/chezmoi--command-directory (&optional preferred)
   "Return an existing directory for running chezmoi commands.
-Prefer the current worktree source directory, then the main source,
-then the system temporary directory."
-  (let ((dir (fr/chezmoi-source-dir)))
+Use PREFERRED when it names an existing directory; otherwise prefer
+the current worktree source directory, then the main source, then the
+system temporary directory."
+  (let ((dir (if (and (stringp preferred)
+                      (file-directory-p preferred))
+                 preferred
+               (fr/chezmoi-source-dir))))
     (cond ((and (stringp dir) (file-directory-p dir)) dir)
           ((and (stringp fr/chezmoi-dir)
                 (file-directory-p fr/chezmoi-dir))
            fr/chezmoi-dir)
           (t temporary-file-directory))))
+
+;;;###autoload
+(defun fr/chezmoi--command-buffer (name)
+  "Return buffer NAME with a command directory as `default-directory'."
+  (let* ((dir (fr/chezmoi--command-directory))
+         (buffer (get-buffer-create name)))
+    (with-current-buffer buffer
+      (setq default-directory dir))
+    buffer))
 
 ;;;###autoload
 (defun fr/chezmoi--set-dispatch-directory (dir)
@@ -121,6 +134,14 @@ Return DIR."
     (with-current-buffer buffer
       (setq default-directory dir)))
   dir)
+
+;;;###autoload
+(defun fr/chezmoi--dispatch-in-directory (fn args)
+  "Call FN with ARGS in the current worktree command directory."
+  (let* ((dir (fr/chezmoi--command-directory))
+         (default-directory dir))
+    (fr/chezmoi--set-dispatch-directory dir)
+    (funcall fn args)))
 
 ;;;###autoload
 (defun fr/chezmoi--selected-worktree-root (&optional prompt)
