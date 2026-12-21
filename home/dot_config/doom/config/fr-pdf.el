@@ -1,4 +1,4 @@
-;;; fr-documents.el -*- lexical-binding: t; -*-
+;;; fr-pdf.el -*- lexical-binding: t; -*-
 
 (defvar fr/pdf-tools--building nil
   "Non-nil while an epdfinfo build is in progress.")

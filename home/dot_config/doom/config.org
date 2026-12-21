@@ -16,18 +16,50 @@
 #+begin_src elisp
 (load! "config/fr-startup")
 (load! "config/fr-doom")
+(load! "config/fr-fonts")
 (load! "config/fr-personal")
 (load! "config/fr-system")
+(load! "config/fr-eshell")
+(load! "config/fr-ghostel")
+(load! "config/fr-clipboard")
+(load! "config/fr-security")
 (load! "config/fr-files")
+(load! "config/fr-dired")
+(load! "config/fr-dirvish")
 (load! "config/fr-buffers")
 (load! "config/fr-editor")
+(load! "config/fr-evil-dial")
+(load! "config/fr-completion")
+(load! "config/fr-format")
 (load! "config/fr-projects")
-(load! "config/fr-documents")
+(load! "config/fr-magit")
+(load! "config/fr-commits")
+(load! "config/fr-pdf")
 (load! "config/fr-calc")
-(load! "config/fr-languages")
+(load! "config/fr-tree-sitter")
+(load! "config/fr-emacs-lisp")
+(load! "config/fr-common-lisp")
 (load! "config/fr-org")
-(load! "config/fr-www")
-(load! "config/fr-app")
+(load! "config/fr-org-agenda")
+(load! "config/fr-org-roam")
+(load! "config/fr-org-contacts")
+(load! "config/fr-markdown")
+(load! "config/fr-qml")
+(load! "config/fr-css")
+(load! "config/fr-sh")
+(load! "config/fr-fish")
+(load! "config/fr-vimrc")
+(load! "config/fr-json")
+(load! "config/fr-python")
+(load! "config/fr-lua")
+(load! "config/fr-browse-url")
+(load! "config/fr-eww")
+(load! "config/fr-elfeed")
+(load! "config/fr-mu4e")
+(load! "config/fr-telega")
+(load! "config/fr-xmpp")
+(load! "config/fr-biome")
+(load! "config/fr-overrides")
 #+end_src
 
 * Startup
@@ -47,10 +79,6 @@
 
 * Doom
 
-#+begin_src elisp :tangle config/fr-doom.el
-;;; fr-doom.el -*- lexical-binding: t; -*-
-#+end_src
-
 ** Modeline
 
 [WIP] Use mode-line as the header-line.
@@ -66,6 +94,10 @@
 ** Theme
 
 #+begin_src elisp :tangle config/fr-doom.el
+;;; fr-doom.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-doom.el
 (setopt doom-theme 'doom-gruvbox)
 
 (custom-theme-set-faces! 'doom-gruvbox
@@ -76,7 +108,11 @@
 
 *** Config
 
-#+begin_src elisp :tangle config/fr-doom.el
+#+begin_src elisp :tangle config/fr-fonts.el
+;;; fr-fonts.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-fonts.el
 (setopt doom-font                (font-spec :family "Maple Mono NF" :size 14))
 (setopt doom-variable-pitch-font (font-spec :family "Noto Sans" :size 14))
 (setopt doom-serif-font          (font-spec :family "Noto Serif" :size 14))
@@ -87,7 +123,7 @@
 
 *** Symbols
 
-#+begin_src elisp :tangle config/fr-doom.el
+#+begin_src elisp :tangle config/fr-fonts.el
 (setopt doom-symbol-font doom-font)
 (setopt doom-symbol-fallback-font-families
         '("Twemoji"
@@ -113,7 +149,7 @@
 
 *** Unicode
 
-#+begin_src elisp :tangle config/fr-doom.el
+#+begin_src elisp :tangle config/fr-fonts.el
 (when (modulep! :ui unicode)
   (after! unicode-fonts
     (setopt unicode-fonts-fallback-font-list doom-symbol-fallback-font-families)
@@ -142,7 +178,7 @@
 
 All Maple Font [[https://github.com/subframe7536/maple-font/blob/variable/source/features/README.md#ligatures][ligatures]].
 
-#+begin_src elisp :tangle config/fr-doom.el
+#+begin_src elisp :tangle config/fr-fonts.el
 (when (modulep! :ui ligatures)
   (after! ligature
     ;; Arrow operators
@@ -276,7 +312,7 @@ All Maple Font [[https://github.com/subframe7536/maple-font/blob/variable/source
 
 *** Faces
 
-#+begin_src elisp :tangle config/fr-doom.el
+#+begin_src elisp :tangle config/fr-fonts.el
 (custom-set-faces!
   '((font-lock-comment-face font-lock-keyword-face) :slant italic))
 #+end_src
@@ -334,11 +370,11 @@ All Maple Font [[https://github.com/subframe7536/maple-font/blob/variable/source
 
 * Personal
 
+** User
+
 #+begin_src elisp :tangle config/fr-personal.el
 ;;; fr-personal.el -*- lexical-binding: t; -*-
 #+end_src
-
-** User
 
 #+begin_src elisp :tangle config/fr-personal.el
 (require 'user-identity)
@@ -431,11 +467,11 @@ the variable `message-log-max'."
 
 * System Integration
 
+** XDG
+
 #+begin_src elisp :tangle config/fr-system.el
 ;;; fr-system.el -*- lexical-binding: t; -*-
 #+end_src
-
-** XDG
 
 #+begin_src elisp :tangle config/fr-system.el
 (use-package! xdg
@@ -455,7 +491,11 @@ the variable `message-log-max'."
 
 **** Config
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-eshell.el
+;;; fr-eshell.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-eshell.el
 (when (modulep! :term eshell)
   (after! eshell
     (setopt eshell-history-size 10000)
@@ -625,7 +665,7 @@ the variable `message-log-max'."
 
 **** Aliases
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-eshell.el
 (when (modulep! :term eshell)
   (after! em-alias
     (setq +eshell-aliases nil)
@@ -763,7 +803,7 @@ the variable `message-log-max'."
 
 **** Atuin
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-eshell.el
 (use-package! eshell-atuin
   :when (and (modulep! :term eshell)
              (executable-find "atuin"))
@@ -789,7 +829,11 @@ If called with a prefix argument, use `eshell-atuin-history' instead."
 
 *** Ghostel
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-ghostel.el
+;;; fr-ghostel.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-ghostel.el
 (when (modulep! :term ghostel)
   (setopt ghostel-module-directory (fr/native-module-directory "ghostel")
           ghostel-module-auto-install 'download)
@@ -871,7 +915,11 @@ the terminal buffer is still current."
 
 ** Clipboard
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-clipboard.el
+;;; fr-clipboard.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-clipboard.el
 (defun fr/clipboard-owned-p ()
   "Return non-nil when Emacs owns the clipboard."
   (and (fboundp 'gui-backend-selection-owner-p)
@@ -941,7 +989,11 @@ Includes:
 - *plstore* - Encrypted credential storage backend using plist format.
 - *auth-source* - Unified interface for retrieving credentials from various backends.
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-security.el
+;;; fr-security.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-security.el
 (setopt epg-gpg-home-directory (getenv "GNUPGHOME")) ;; Respect XDG Base Directory Specification
 (setq epa-file-encrypt-to '("62AC23D90D0FF74BBF6CB3B9FD0E948816D7FF43")) ;; Personal PGP Key Fingerprint
 (setopt plstore-encrypt-to '("62AC23D90D0FF74BBF6CB3B9FD0E948816D7FF43")) ;; Personal PGP Key Fingerprint
@@ -963,7 +1015,7 @@ Includes:
 
 *** Password Manager
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-security.el
 (when (modulep! :tools pass)
   ;; INFO: Do not backup gopass files.
   (when (executable-find "gopass")
@@ -1019,22 +1071,22 @@ Includes:
 
 *** Misc
 
-#+begin_src elisp :tangle config/fr-system.el
+#+begin_src elisp :tangle config/fr-security.el
 (setopt gnutls-verify-error t) ; Prompts user if there are certificate issues
 (setopt tls-checktrust t)      ; Ensure SSL/TLS connections undergo trust verification
 #+end_src
 
 * File Management
 
-#+begin_src elisp :tangle config/fr-files.el
-;;; fr-files.el -*- lexical-binding: t; -*-
-#+end_src
-
 ** Dired
 
 *** Config
 
-#+begin_src elisp :tangle config/fr-files.el
+#+begin_src elisp :tangle config/fr-dired.el
+;;; fr-dired.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-dired.el
 (when (modulep! :emacs dired)
   (setopt delete-by-moving-to-trash t)
   (setopt dired-mouse-drag-files t)
@@ -1309,7 +1361,11 @@ With a prefix argument, prompt for the clipboard MIME type."
 
 *** Dirvish
 
-#+begin_src elisp :tangle config/fr-files.el
+#+begin_src elisp :tangle config/fr-dirvish.el
+;;; fr-dirvish.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-dirvish.el
 (when (modulep! :emacs dired +dirvish)
   (defun fr/dirvish--file-mime (file)
     "Return the MIME type of FILE, or nil."
@@ -1492,6 +1548,10 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 ** TRAMP
 
 #+begin_src elisp :tangle config/fr-files.el
+;;; fr-files.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-files.el
 (when (modulep! :emacs tramp)
   ;; GNU coreutils `readlink' quotes its output when stdout is a TTY.
   ;; TRAMP reads the output through a PTY, so `file-truename' returns
@@ -1564,11 +1624,11 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 
 * Editor
 
+** Settings
+
 #+begin_src elisp :tangle config/fr-editor.el
 ;;; fr-editor.el -*- lexical-binding: t; -*-
 #+end_src
-
-** Settings
 
 #+begin_src elisp :tangle config/fr-editor.el
 (setopt default-input-method "russian-computer")
@@ -1620,7 +1680,11 @@ Requirements:
 
 This is my attempt to reproduce the ~C-a~ / ~C-x~ behavior I had in Neovim with the awesome plugin [[https://github.com/monaqa/dial.nvim][dial.nvim]].
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-evil-dial.el
+;;; fr-evil-dial.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-evil-dial.el
 (when (modulep! :editor evil +dial)
   (defvar fr/cycle-at-point-global
     '((:data ("yes" "no") :case-fold t)
@@ -1860,7 +1924,11 @@ With prefix ARG, cycle backwards if ARG is negative."
 
 *** Corfu
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-completion.el
+;;; fr-completion.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-completion.el
 (when (modulep! :completion corfu)
   (after! corfu
     (setopt corfu-auto nil)
@@ -1873,7 +1941,7 @@ Overrides ~+corfu/dabbrev-or-last~ and ~+corfu/dabbrev-or-next~ adding proper es
 References:
 - https://github.com/emacs-straight/capf-autosuggest/blob/2ba57bf7fcc6183a73f3803edcf6bbcdbc2f5a19/capf-autosuggest.el#L354
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-completion.el
 (when (modulep! :completion corfu)
   (after! corfu
     (defun fr/corfu--comint-history-dwim (direction arg)
@@ -1924,7 +1992,7 @@ References:
 
 *** Vertico
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-completion.el
 (use-package! vertico-quick
   :after vertico
   :when (modulep! :completion vertico)
@@ -1939,7 +2007,7 @@ References:
 
 *** Abbrev
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-completion.el
 (setq abbrev-file-name (expand-file-name "abbrev.el" doom-user-dir))
 (setq save-abbrevs nil)
 
@@ -2048,7 +2116,11 @@ of the em dash abbrev."
 
 ** Format
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-format.el
+;;; fr-format.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-format.el
 (when (modulep! :editor format +lsp)
   (defcustom +format-with-lsp-disabled-modes
     '(css-mode
@@ -2071,7 +2143,7 @@ of the em dash abbrev."
   (add-hook! '+format-with-lsp-mode-hook #'+format-with-lsp--disable-on-enable))
 #+end_src
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-format.el
 (when (modulep! :editor format)
   ;; `apheleia-npx` markers fail to resolve executables on TRAMP hosts;
   ;; strip them for prettier so the direct executable is invoked.
@@ -2088,7 +2160,7 @@ of the em dash abbrev."
 
 *** Config
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-format.el
 (when (modulep! :checkers syntax -flymake)
   (defun fr/flycheck-toggle-error-list ()
     "Toggle the error list for the current buffer."
@@ -2112,7 +2184,7 @@ of the em dash abbrev."
 
 *** Typos
 
-#+begin_src elisp :tangle config/fr-editor.el
+#+begin_src elisp :tangle config/fr-format.el
 (when (and (modulep! :checkers syntax -flymake)
            (executable-find "typos"))
   (flycheck-def-config-file-var flycheck-typos-toml typos
@@ -2228,11 +2300,11 @@ Disable ws-butler in Org Mode.
 
 * Project Management
 
+** Version Control
+
 #+begin_src elisp :tangle config/fr-projects.el
 ;;; fr-projects.el -*- lexical-binding: t; -*-
 #+end_src
-
-** Version Control
 
 #+begin_src elisp :tangle config/fr-projects.el
 (add-to-list 'auto-mode-alist
@@ -2252,7 +2324,11 @@ Disable ws-butler in Org Mode.
 
 **** Config
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-magit.el
+;;; fr-magit.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-magit.el
 (when (modulep! :tools magit)
   (setopt magit-repository-directories `(("~/Projects" . 2)
                                          (,(xdg-user-dir "DOCUMENTS") . 1)
@@ -2319,7 +2395,7 @@ Disable ws-butler in Org Mode.
 
 **** Worktree visits
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-magit.el
 (when (modulep! :tools magit)
   (after! magit
     (defun fr/magit--worktree-for-current-revision ()
@@ -2359,7 +2435,7 @@ Return nil when no worktree has the revision's branch or commit checked out."
 
 **** Worktree keys
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-magit.el
 (when (modulep! :tools magit)
   (after! magit
     (defun fr/magit-refs-status-at-point ()
@@ -2407,7 +2483,11 @@ About Conventional Commits:
 - [[https://www.conventionalcommits.org/en/v1.0.0/][Conventional Commits Specification]]
 - [[https://gist.github.com/qoomon/5dfcdf8eec66a051ecd85625518cfd13][Conventional Commits Cheatsheet]]
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-commits.el
+;;; fr-commits.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-commits.el
 (when (modulep! :tools magit)
   (after! magit
     (defgroup fr/git-commit nil
@@ -2593,7 +2673,7 @@ Return nil when the file or its conventional hook is absent."
 
 **** Backtick Rendering
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-commits.el
 (when (modulep! :tools magit)
   (after! magit
     (defface fr/magit-backtick-code
@@ -2631,7 +2711,7 @@ Return nil when the file or its conventional hook is absent."
 
 **** Generated Diffs
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-commits.el
 (when (modulep! :tools magit)
   (after! magit
     (defun fr/magit--file-sections (section)
@@ -2698,7 +2778,7 @@ Use the current Doom theme palette, falling back to plain orange."
 
 **** Magit-Delta
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-magit.el
 (use-package! magit-delta
   :when (and (modulep! :tools magit +delta)
              (executable-find "delta"))
@@ -2711,7 +2791,7 @@ Use the current Doom theme palette, falling back to plain orange."
 
 **** Magit-Todos
 
-#+begin_src elisp :tangle config/fr-projects.el
+#+begin_src elisp :tangle config/fr-magit.el
 (use-package! magit-todos
   :when (and (modulep! :tools magit)
              (modulep! :ui hl-todo))
@@ -2775,13 +2855,13 @@ Use the current Doom theme palette, falling back to plain orange."
 
 * Document Management
 
-#+begin_src elisp :tangle config/fr-documents.el
-;;; fr-documents.el -*- lexical-binding: t; -*-
-#+end_src
-
 ** PDF
 
-#+begin_src elisp :tangle config/fr-documents.el
+#+begin_src elisp :tangle config/fr-pdf.el
+;;; fr-pdf.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-pdf.el
 (defvar fr/pdf-tools--building nil
   "Non-nil while an epdfinfo build is in progress.")
 
@@ -2899,7 +2979,7 @@ Otherwise start an asynchronous build and leave the buffer in
 
 *** PDF-Misc
 
-#+begin_src elisp :tangle config/fr-documents.el
+#+begin_src elisp :tangle config/fr-pdf.el
 (when (modulep! :tools pdf)
   (use-package! pdf-misc
     :after pdf-view
@@ -2934,19 +3014,23 @@ Otherwise start an asynchronous build and leave the buffer in
 
 * Languages
 
-#+begin_src elisp :tangle config/fr-languages.el
-;;; fr-languages.el -*- lexical-binding: t; -*-
-#+end_src
-
 ** Tree-Sitter
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-tree-sitter.el
+;;; fr-tree-sitter.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-tree-sitter.el
 (setopt treesit-auto-install-grammar 'always)
 #+end_src
 
 ** Emacs Lisp
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-emacs-lisp.el
+;;; fr-emacs-lisp.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-emacs-lisp.el
 (after! elisp-mode
   (map! :map emacs-lisp-mode-map
         :localleader
@@ -2962,7 +3046,11 @@ Otherwise start an asynchronous build and leave the buffer in
 
 ** Common Lisp
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-common-lisp.el
+;;; fr-common-lisp.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-common-lisp.el
 (when (modulep! :lang common-lisp)
   (add-to-list '+lisp-quicklisp-paths (expand-file-name "quicklisp" (xdg-data-home)))
 
@@ -2978,11 +3066,11 @@ Otherwise start an asynchronous build and leave the buffer in
 
 ** Org
 
+*** Config
+
 #+begin_src elisp :tangle config/fr-org.el
 ;;; fr-org.el -*- lexical-binding: t; -*-
 #+end_src
-
-*** Config
 
 #+begin_src elisp :tangle config/fr-org.el
 (when (modulep! :lang org)
@@ -3266,7 +3354,11 @@ With prefix ARG, pass it to `org-edit-special'."
 
 *** Org Agenda
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-agenda.el
+;;; fr-org-agenda.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-org-agenda.el
 (when (modulep! :lang org)
   (setopt org-agenda-files (list (expand-file-name "agenda" org-directory)))
   (setopt org-agenda-timegrid-use-ampm t)
@@ -3631,7 +3723,11 @@ with `org-agenda-block-separator' characters)."
 
 **** Config
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-roam.el
+;;; fr-org-roam.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-org-roam.el
 (when (modulep! :lang org +roam)
   (after! org-roam
     (setopt org-roam-directory (expand-file-name "roam" org-directory))
@@ -3740,7 +3836,7 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 **** Org Mem
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-roam.el
 (use-package! org-mem
   :when (modulep! :lang org +mem)
   :after org
@@ -3767,7 +3863,7 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 **** Org Roam UI
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-roam.el
 (use-package! websocket
   :after org-roam)
 
@@ -3782,7 +3878,7 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 **** Consult Org Roam
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-roam.el
 (use-package! consult-org-roam
   :when (and (modulep! :lang org +roam)
              (modulep! :completion vertico))
@@ -3804,7 +3900,7 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 *** Org Super Agenda
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-agenda.el
 (use-package! org-super-agenda
   :when (modulep! :lang org +super)
   :hook (org-agenda-mode . org-super-agenda-mode))
@@ -3812,7 +3908,7 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 *** Org Edna
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-agenda.el
 (use-package! org-edna
   :when (modulep! :lang org)
   :after org
@@ -3824,7 +3920,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 *** Org Contacts
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-contacts.el
+;;; fr-org-contacts.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-org-contacts.el
 (use-package! org-contacts
   :when (modulep! :lang org +contacts)
   :after org
@@ -3947,7 +4047,7 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 *** Calfw Org
 
-#+begin_src elisp :tangle config/fr-org.el
+#+begin_src elisp :tangle config/fr-org-agenda.el
 (when (modulep! :app calendar)
   (defcustom fr/calfw-skip-habits t
     "When non-nil, skip habit tasks in calfw calendar view."
@@ -4029,7 +4129,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** Markdown
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-markdown.el
+;;; fr-markdown.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-markdown.el
 (custom-theme-set-faces! 'doom-gruvbox
   '(markdown-header-face-1 :inherit outline-1)
   '(markdown-header-face-2 :inherit outline-2)
@@ -4046,7 +4150,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** QML
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-qml.el
+;;; fr-qml.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-qml.el
 (when (modulep! :lang qt)
   (defun +qt-common-config (mode)
     (when (modulep! :lang qt +lsp)
@@ -4059,7 +4167,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** CSS
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-css.el
+;;; fr-css.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-css.el
 (when (modulep! :lang web +tree-sitter)
   (setq-hook! '(css-mode-hook css-ts-mode-hook)
     indent-tabs-mode t
@@ -4069,7 +4181,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** Shell
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-sh.el
+;;; fr-sh.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-sh.el
 ;; Use tabs for indentation
 (setq-hook! 'sh-mode-hook
   indent-tabs-mode t
@@ -4078,7 +4194,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** Fish
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-fish.el
+;;; fr-fish.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-fish.el
 (when (modulep! :lang sh +fish)
   (defun +fish-common-config (mode)
     (when (modulep! :lang sh +fish +lsp)
@@ -4102,14 +4222,22 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** Vimrc
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-vimrc.el
+;;; fr-vimrc.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-vimrc.el
 (when (modulep! :editor evil +vimrc)
   (add-to-list 'auto-mode-alist '("tridactylrc\\'" . vimrc-mode)))
 #+end_src
 
 ** JSON
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-json.el
+;;; fr-json.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-json.el
 (when (modulep! :lang json)
   (when (modulep! :lang json +lsp)
     (add-hook 'jsonc-mode-local-vars-hook #'lsp! 'append))
@@ -4125,7 +4253,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** Python
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-python.el
+;;; fr-python.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-python.el
 (when (modulep! :lang python)
   (setopt python-check-command "ruff check")
 
@@ -4144,7 +4276,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 ** Lua
 
-#+begin_src elisp :tangle config/fr-languages.el
+#+begin_src elisp :tangle config/fr-lua.el
+;;; fr-lua.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-lua.el
 (when (modulep! :lang lua)
   (add-to-list 'auto-mode-alist '("conky\\.conf\\'" . lua-mode))
 
@@ -4166,11 +4302,11 @@ The INFO, if provided, is passed to the underlying `org-roam-capture-'."
 
 * WWW
 
-#+begin_src elisp :tangle config/fr-www.el
-;;; fr-www.el -*- lexical-binding: t; -*-
+#+begin_src elisp :tangle config/fr-browse-url.el
+;;; fr-browse-url.el -*- lexical-binding: t; -*-
 #+end_src
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-browse-url.el
 (setopt browse-url-text-browser (executable-find "cha"))
 #+end_src
 
@@ -4181,7 +4317,11 @@ Requirements:
 
 *** Config
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-eww.el
+;;; fr-eww.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-eww.el
 (after! eww
   (setopt eww-readable-urls '("lwn\\.net"))
 
@@ -4216,7 +4356,7 @@ Otherwise call ORIGINAL-FN with URL and ARGS."
 
 *** Shr
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-eww.el
 (setopt shr-color-visible-luminance-min 50)
 #+end_src
 
@@ -4224,7 +4364,7 @@ Otherwise call ORIGINAL-FN with URL and ARGS."
 
 Override browse url browser function.
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-browse-url.el
 (defcustom eww-urls '("www.opennet.ru" "lwn.net" "www.phoronix.com")
   "List of domains to open using EWW browser."
   :type '(repeat string)
@@ -4248,7 +4388,7 @@ otherwise open it with the default browser."
 
 *** Rdrview
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-eww.el
 (when (executable-find "rdrview")
   (after! eww
     (defcustom eww-rdrview-urls (regexp-opt '("www.opennet.ru" "www.phoronix.com"))
@@ -4306,7 +4446,11 @@ It should be the title of the web page as returned by `rdrview'."
 
 *** Config
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-elfeed.el
+;;; fr-elfeed.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-elfeed.el
 (when (modulep! :app rss)
   (defun fr/elfeed-open-and-update ()
     "Wrapper to load the `elfeed' db from disk before opening, force update search and feeds."
@@ -4342,7 +4486,7 @@ It should be the title of the web page as returned by `rdrview'."
 
 *** Elfeed Org
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-elfeed.el
 (when (modulep! :app rss +org)
   (after! elfeed-org
     ;; INFO: https://github.com/remyhonig/elfeed-org/issues/99
@@ -4364,7 +4508,11 @@ current users."
 
 ** mu4e
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-mu4e.el
+;;; fr-mu4e.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-mu4e.el
 (when (modulep! :email mu4e)
   ;; Advice must exist before Doom's `after! mu4e' calls the function.
   (defadvice! fr/mu4e-initialise-icons-a (&rest _)
@@ -4464,7 +4612,11 @@ current users."
 
 ** Telega
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-telega.el
+;;; fr-telega.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-telega.el
 (when (modulep! :app telega)
   ;; Autostart
   (fr/start-telega-in-background)
@@ -4487,7 +4639,11 @@ current users."
 
 ** XMPP
 
-#+begin_src elisp :tangle config/fr-www.el
+#+begin_src elisp :tangle config/fr-xmpp.el
+;;; fr-xmpp.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-xmpp.el
 (when (modulep! :app xmpp)
   (after! jabber
     (when (modulep! :tools pass +auth)
@@ -4503,21 +4659,15 @@ current users."
 
 * App
 
-#+begin_src elisp :tangle config/fr-app.el
-;;; fr-app.el -*- lexical-binding: t; -*-
-#+end_src
-
 ** Biome
 
-#+begin_src elisp :tangle config/fr-app.el
+#+begin_src elisp :tangle config/fr-biome.el
+;;; fr-biome.el -*- lexical-binding: t; -*-
+#+end_src
+
+#+begin_src elisp :tangle config/fr-biome.el
 (when (modulep! :tools biome)
   (after! biome
     (require 'biome-coords)
     (setopt biome-query-coords fr/biome-query-coords)))
-#+end_src
-
-* Overrides
-
-#+begin_src elisp
-(load! "config/fr-overrides")
 #+end_src

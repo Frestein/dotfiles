@@ -1,0 +1,13 @@
+;;; fr-emacs-lisp.el -*- lexical-binding: t; -*-
+
+(after! elisp-mode
+  (map! :map emacs-lisp-mode-map
+        :localleader
+        (:prefix "e"
+         :desc "Evaluate buffer" "b" #'eval-buffer
+         :desc "Evaluate region" "r" #'eval-region
+         :desc "Load library" "l" #'load-library
+         (:when (modulep! :tools eval)
+           :desc "Evaluate last" "e" #'eros-eval-last-sexp
+           :desc "Inspect last" "i" #'eros-inspect-last-result
+           :desc "Evaluate defun" "d" #'eros-eval-defun))))
