@@ -104,7 +104,7 @@ newline = true
 type = "text"
 style = "plain"
 foreground = "#B16286"
-template = "{{ if .Env.POSH_VI_MODE }}{{ .Env.POSH_VI_MODE }}{{ else }}I{{ end }}  "
+template = "<#665C54>[</>{{ if .Env.POSH_VI_MODE }}{{ .Env.POSH_VI_MODE }}{{ else }}I{{ end }}<#665C54>]</> "
 foreground_templates = [
   '{{ if eq .Env.POSH_VI_MODE "N" }}#458588{{ end }}',
   '{{ if eq .Env.POSH_VI_MODE "I" }}#B16286{{ end }}',
@@ -117,4 +117,4 @@ foreground_templates = [
 type = "status"
 style = "plain"
 foreground = "#FB4934"
-template = "{{ if .Error }} {{ .Code }}  {{ end }}"
+template = "{{ if .Error }}<#665C54>[</>{{ .Code }}<#665C54>]</> {{ end }}"
