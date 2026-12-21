@@ -633,6 +633,11 @@ the variable `message-log-max'."
 
 **** Config
 
+#+begin_src elisp :tangle packages.el
+(when (modulep! :term eshell)
+  (package! eshell-did-you-mean :disable t))
+#+end_src
+
 #+begin_src elisp :tangle config/fr-eshell.el
 ;;; config/fr-eshell.el -*- lexical-binding: t; -*-
 ;; Generated from config.org - do not edit directly.
