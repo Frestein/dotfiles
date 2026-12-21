@@ -1,0 +1,13 @@
+;;; fr-json.el -*- lexical-binding: t; -*-
+
+(when (modulep! :lang json)
+  (when (modulep! :lang json +lsp)
+    (add-hook 'jsonc-mode-local-vars-hook #'lsp! 'append))
+
+  (add-to-list 'auto-mode-alist '("\\.jsonc\\'" . jsonc-mode))
+
+  ;; Use tabs for indentation
+  (setq-hook! '(json-mode-hook json-ts-mode-hook jsonc-mode-hook)
+    indent-tabs-mode t
+    tab-width 2
+    js-indent-level 2))

@@ -1,4 +1,4 @@
-;;; fr-app.el -*- lexical-binding: t; -*-
+;;; fr-biome.el -*- lexical-binding: t; -*-
 
 (when (modulep! :tools biome)
   (after! biome

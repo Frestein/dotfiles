@@ -1,0 +1,16 @@
+;;; fr-python.el -*- lexical-binding: t; -*-
+
+(when (modulep! :lang python)
+  (setopt python-check-command "ruff check")
+
+  (map! :map python-base-mode-map
+        :localleader
+        :desc "Check" "c" #'python-check))
+
+(use-package! eglot-python-preset
+  :when (and (modulep! :tools lsp +eglot)
+             (modulep! :lang python +lsp))
+  :config
+  (setopt eglot-python-preset-auto-setup nil)
+  (setopt eglot-python-preset-lsp-server 'rass)
+  (setopt eglot-python-preset-rass-tools '(ty ruff)))
