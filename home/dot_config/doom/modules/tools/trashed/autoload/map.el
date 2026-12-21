@@ -7,4 +7,8 @@
   "Initialize trashed keybindings."
   (map! :leader
         (:prefix "f"
-         :desc "Open trash can" "t" #'trashed)))
+         :desc "Open trash can" "t" #'trashed))
+
+  (when (modulep! :emacs dired)
+    (map! :map dired-mode-map
+          :n "gt" #'trashed)))

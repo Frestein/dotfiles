@@ -413,3 +413,7 @@ Merge source, target and ancestor.  Does not run `chezmoi merge'."
 
 (set-popup-rule! "^\\*chezmoi-status\\*$"
   :side 'bottom :height 0.25 :slot 0 :ttl nil :quit t :select nil :modeline nil)
+
+(when (modulep! :term ghostel)
+  (after! ghostel
+    (add-to-list 'ghostel-eval-cmds '("chezmoi-magit-status" chezmoi-magit-status))))
