@@ -731,7 +731,7 @@ the variable `message-log-max'."
     (concat (abbreviate-file-name default-directory) " "))
 
   (defun fr/eshell--omp-justify (line width)
-    "Justify LINE within WIDTH columns, splitting at the right-side marker."
+    "Fit LINE within WIDTH columns, splitting at the right-side marker."
     (let ((marker (string-match "\uE000" line)))
       (if (not marker)
           line
@@ -742,13 +742,20 @@ the variable `message-log-max'."
                       (eq (aref right offset) ?\s))
             (setq offset (1+ offset)))
           (setq right (substring right offset))
-          (concat left
-                  (make-string
-                   (max 1 (- width
-                             (string-width left)
-                             (string-width right)))
-                   ?\s)
-                  right)))))
+          (let* ((left-width (string-width left))
+                 (right-width (string-width right)))
+            (cond
+             ((<= (+ left-width right-width 1) width)
+              (concat left
+                      (propertize
+                       " " 'display
+                       `(space :align-to
+                               (- right (,right-width . width))))
+                      right))
+             ((<= left-width width)
+              left)
+             (t
+              (truncate-string-to-width left width nil nil "…"))))))))
 
   (defun fr/eshell--omp-render (status)
     "Render the Oh My Posh prompt for STATUS, or return nil on failure."
