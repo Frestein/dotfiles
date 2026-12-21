@@ -52,7 +52,10 @@ user_pref("privacy.globalprivacycontrol.enabled", true);
 
 /** OCSP & CERTS / HPKP ***/
 user_pref("security.OCSP.enabled", 0);
-user_pref("privacy.antitracking.isolateContentScriptResources", true);
+// Disabling content-script isolation keeps Imagus media requests working on
+// sites behind Cloudflare; isolation strips cookies and Referer, causing a
+// CORP-blocked challenge response instead of the image.
+user_pref("privacy.antitracking.isolateContentScriptResources", false);
 user_pref("security.csp.reporting.enabled", false);
 
 /** SSL / TLS ***/
