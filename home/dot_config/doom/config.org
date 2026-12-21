@@ -684,6 +684,9 @@ the variable `message-log-max'."
       ("R" . "#D79921"))
     "Foreground colors for Oh My Posh Vi mode letters.")
 
+  (defvar-local fr/eshell--omp-top-groups nil
+    "Cons of the canonical left and right top prompt groups.")
+
   (defun fr/eshell--omp-vi-mode ()
     "Return the Oh My Posh Vi mode letter for the current Evil state."
     (if (and (bound-and-true-p evil-local-mode)
@@ -730,40 +733,57 @@ the variable `message-log-max'."
     "Return a plain Eshell prompt when Oh My Posh is unavailable."
     (concat (abbreviate-file-name default-directory) " "))
 
-  (defun fr/eshell--omp-justify (line width)
-    "Fit LINE within WIDTH columns, splitting at the right-side marker."
+  (defun fr/eshell--omp-window-width (&optional window)
+    "Return the width in columns of WINDOW or the current buffer window."
+    (window-width (if (windowp window)
+                      window
+                    (get-buffer-window (current-buffer) t))))
+
+  (defun fr/eshell--omp-split-top (line)
+    "Split top LINE into its left and right groups."
     (let ((marker (string-match "\uE000" line)))
-      (if (not marker)
-          line
-        (let* ((left (substring line 0 marker))
-               (right (substring line (1+ marker)))
-               (offset 0))
+      (when marker
+        (let ((left (substring line 0 marker))
+              (right (substring line (1+ marker)))
+              (offset 0))
           (while (and (< offset (length right))
                       (eq (aref right offset) ?\s))
             (setq offset (1+ offset)))
-          (setq right (substring right offset))
-          (let* ((left-width (string-width left))
-                 (right-width (string-width right)))
-            (cond
-             ((<= (+ left-width right-width 1) width)
-              (concat left
-                      (propertize
-                       " " 'display
-                       `(space :align-to
-                               (- right (,right-width . width))))
-                      right))
-             ((<= left-width width)
-              left)
-             (t
-              (truncate-string-to-width left width nil nil "…"))))))))
+          (cons left (substring right offset))))))
+
+  (defun fr/eshell--omp-justify-groups (groups width)
+    "Fit GROUPS within WIDTH columns."
+    (let* ((left (car groups))
+           (right (cdr groups))
+           (left-width (string-width left))
+           (right-width (string-width right)))
+      (cond
+       ((<= (+ left-width right-width 1) width)
+        (concat left
+                (propertize
+                 " " 'display
+                 `(space :align-to
+                         (- right (,right-width . width))))
+                right))
+       ((<= left-width width)
+        left)
+       (t
+        (truncate-string-to-width left width nil nil "…")))))
+
+  (defun fr/eshell--omp-justify (line width)
+    "Fit LINE within WIDTH columns, splitting at the right-side marker."
+    (if-let* ((groups (fr/eshell--omp-split-top line)))
+        (fr/eshell--omp-justify-groups groups width)
+      line))
 
   (defun fr/eshell--omp-render (status)
     "Render the Oh My Posh prompt for STATUS, or return nil on failure."
     (when (and (not (file-remote-p default-directory))
                (executable-find "oh-my-posh")
                (file-readable-p fr/eshell-omp-theme-file))
-      (let* ((window (get-buffer-window (current-buffer) t))
-             (width (window-width window))
+      (setq-local fr/eshell--omp-top-groups nil)
+      (let* ((buffer (current-buffer))
+             (width (fr/eshell--omp-window-width))
              (mode (fr/eshell--omp-vi-mode))
              (process-environment
               (cons (concat "POSH_VI_MODE=" mode)
@@ -786,10 +806,16 @@ the variable `message-log-max'."
                     (setq output (substring output 0 -1)))
                   (let ((nl (string-match "\n" output)))
                     (when nl
-                      (setq output
-                            (concat (fr/eshell--omp-justify
-                                     (substring output 0 nl) width)
-                                    (substring output nl)))))
+                      (let* ((top (substring output 0 nl))
+                             (groups (fr/eshell--omp-split-top top)))
+                        (setq output
+                              (concat (if groups
+                                          (fr/eshell--omp-justify-groups
+                                           groups width)
+                                        top)
+                                      (substring output nl)))
+                        (with-current-buffer buffer
+                          (setq-local fr/eshell--omp-top-groups groups)))))
                   (let ((last-line (or (string-match "\n[^\n]*\\'" output) -1)))
                     ;; The theme renders the bottom line as "[<mode>] ...".
                     (when (and (>= last-line 0)
@@ -803,17 +829,54 @@ the variable `message-log-max'."
   (defun fr/eshell-prompt-function ()
     "Return the two-line Eshell prompt rendered by Oh My Posh."
     (let* ((status (or eshell-last-command-status 0))
+           (rendered (fr/eshell--omp-render status))
            (suffix (propertize "❯ "
                                'face (if (zerop status)
                                          '(:inherit success :weight bold)
                                        '(:inherit error :weight bold))))
-           (prompt (concat (or (fr/eshell--omp-render status)
-                               (fr/eshell--omp-fallback))
+           (prompt (concat (or rendered
+                               (progn
+                                 (setq-local fr/eshell--omp-top-groups nil)
+                                 (fr/eshell--omp-fallback)))
                            suffix)))
       (add-text-properties 0 (length prompt)
                            '(read-only t rear-nonsticky (read-only))
                            prompt)
       prompt))
+
+  (defun fr/eshell--omp-refit-h (&optional window)
+    "Refit the current Eshell prompt for WINDOW or its current window."
+    (when (and (eq major-mode 'eshell-mode)
+               fr/eshell--omp-top-groups)
+      (save-excursion
+        (goto-char (point-max))
+        (when-let* ((match (text-property-search-backward 'field 'prompt t))
+                    (start (prop-match-beginning match))
+                    (end (prop-match-end match)))
+          (goto-char start)
+          (when (search-forward "\n" end t)
+            (let* ((top-end (1- (point)))
+                   (new-top (fr/eshell--omp-justify-groups
+                             fr/eshell--omp-top-groups
+                             (fr/eshell--omp-window-width window)))
+                   (old-top (buffer-substring-no-properties start top-end)))
+              (unless (equal old-top (substring-no-properties new-top))
+                (let ((inhibit-read-only t)
+                      (buffer-undo-list t)
+                      (inhibit-modification-hooks t))
+                  (delete-region start top-end)
+                  (goto-char start)
+                  (insert new-top)
+                  (add-text-properties
+                   start (+ start (length new-top))
+                   '(front-sticky (field)
+                     field prompt
+                     read-only t
+                     rear-nonsticky (read-only field)))))))))))
+
+  (defun fr/eshell--init-refit-h ()
+    "Add prompt refitting hooks to the current Eshell buffer."
+    (add-hook 'window-size-change-functions #'fr/eshell--omp-refit-h nil t))
 
   (defun fr/eshell--omp-sync-vi-mode-h ()
     "Update the current Eshell prompt Vi mode indicator."
@@ -834,6 +897,8 @@ the variable `message-log-max'."
                                (list :foreground (fr/eshell--omp-vi-color mode))))))))
 
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
+  (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-refit-h)
+  (add-hook 'text-scale-mode-hook #'fr/eshell--omp-refit-h)
   (add-hook! 'eshell-pre-command-hook :append #'fr/eshell--init-env-h)
 
   (when (modulep! :editor evil)
