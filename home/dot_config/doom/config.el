@@ -537,6 +537,7 @@ directories.  File names and contents are hashed in sorted order."
 
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-env-h)
+  (add-hook! 'eshell-after-initialize-hook :append #'fr/eshell--init-env-h)
 
   (when (modulep! :editor evil)
     (after! evil
