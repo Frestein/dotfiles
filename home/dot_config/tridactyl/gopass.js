@@ -22,7 +22,25 @@
     command += ` --username-source ${usernameSource}`;
   }
 
+  const active = tri.dom.activeElement();
+  const previous = tri.dom.getLastUsedInput();
+  const target =
+    active && tri.dom.isTextEditable(active)
+      ? active
+      : previous && previous.isConnected && tri.dom.isTextEditable(previous)
+        ? previous
+        : null;
+
   try {
+    if (!target) {
+      await tri.excmds.fillcmdline_tmp(3000, "# gopass: no focused input");
+      return;
+    }
+    if (target !== active) {
+      tri.dom.focus(target);
+    }
+    await tri.excmds.mode("input");
+
     const result = await tri.native.run(command, host);
     if (Number(result?.code ?? 0) !== 0) {
       await tri.excmds.unfocus();

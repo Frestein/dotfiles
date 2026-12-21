@@ -109,10 +109,12 @@ instance from the generated `c.url.searchengines["trans-mozhi"]` entry, so
   `QUTE_URL` hostname on stdin, enters insert mode through `QUTE_FIFO`, and
   leaves it again when the helper returns non-zero. A cancelled selection
   exits cleanly with status 0 after restoring normal mode. If entering insert
-  mode fails, it aborts instead of launching the helper. It requires the
-  active Hyprland class `org.qutebrowser.qutebrowser`. The shared backend and
-  Tridactyl adapter are described in the Tridactyl skill. Keep credentials
-  out of qutebrowser.
+  mode fails, it aborts instead of launching the helper. The `gopass-pass`
+  command in `config.py` checks `tab.elements.find_focused` and
+  `elem.is_editable(strict=True)` before spawning the userscript. It requires
+  the active Hyprland class `org.qutebrowser.qutebrowser`. The shared backend
+  and Tridactyl adapter are described in the Tridactyl skill. Keep
+  credentials out of qutebrowser.
 - `chezmoi-watcher.service` watches `quickmarks` and `acb-rules.json` and
   re-adds them to the source state; the agent must not re-add them itself.
   `config.py` is source-first: edit its worktree source, not the deployed target.
