@@ -7,8 +7,10 @@
   "View output of `chezmoi status' in a status-buffer.
 If ARG is non-nil, switch to the status-buffer."
   (interactive "i")
-  (let ((b (get-buffer-create "*chezmoi-status*")))
+  (let* ((b (get-buffer-create "*chezmoi-status*"))
+         (dir (fr/chezmoi--command-directory)))
     (with-current-buffer b
+      (setq default-directory dir)
       (let ((inhibit-read-only t))
         (erase-buffer)
         (insert

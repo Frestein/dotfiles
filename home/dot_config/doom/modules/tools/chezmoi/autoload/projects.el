@@ -96,8 +96,31 @@
       (ignore-errors
         (cl-loop for line in (process-lines "git" "worktree" "list"
                                             "--porcelain")
-                 when (string-prefix-p "worktree " line)
-                 collect (expand-file-name (substring line 9)))))))
+                 for root = (and (string-prefix-p "worktree " line)
+                                 (expand-file-name (substring line 9)))
+                 when (and root (file-directory-p root))
+                 collect root)))))
+
+;;;###autoload
+(defun fr/chezmoi--command-directory ()
+  "Return an existing directory for running chezmoi commands.
+Prefer the current worktree source directory, then the main source,
+then the system temporary directory."
+  (let ((dir (fr/chezmoi-source-dir)))
+    (cond ((and (stringp dir) (file-directory-p dir)) dir)
+          ((and (stringp fr/chezmoi-dir)
+                (file-directory-p fr/chezmoi-dir))
+           fr/chezmoi-dir)
+          (t temporary-file-directory))))
+
+;;;###autoload
+(defun fr/chezmoi--set-dispatch-directory (dir)
+  "Set the persistent `*chezmoi*' buffer to run in DIR.
+Return DIR."
+  (when-let* ((buffer (get-buffer "*chezmoi*")))
+    (with-current-buffer buffer
+      (setq default-directory dir)))
+  dir)
 
 ;;;###autoload
 (defun fr/chezmoi--selected-worktree-root (&optional prompt)

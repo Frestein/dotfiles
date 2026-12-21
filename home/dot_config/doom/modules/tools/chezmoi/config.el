@@ -103,6 +103,24 @@ state.  Otherwise delegate to FN."
                  (cl-remove-if (lambda (file) (string-prefix-p ".chezmoi" file)))
                  (cl-map 'list (lambda (file) (concat "~/" file)))))
 
+  (defadvice! fr/chezmoi--dispatch-a (fn args)
+    "Run `chezmoi--dispatch' with the current worktree source directory."
+    :around #'chezmoi--dispatch
+    (let* ((dir (fr/chezmoi--command-directory))
+           (default-directory dir))
+      (fr/chezmoi--set-dispatch-directory dir)
+      (funcall fn args)))
+
+  (defadvice! fr/chezmoi--run-command-dir-a (fn command)
+    "Run `chezmoi--run-command' only in an existing directory."
+    :around #'chezmoi--run-command
+    (let ((default-directory
+           (if (and (stringp default-directory)
+                    (file-directory-p default-directory))
+               default-directory
+             (fr/chezmoi--command-directory))))
+      (funcall fn command)))
+
   (defadvice! fr/chezmoi-find (file)
     "Edit a source FILE managed by chezmoi.
 
@@ -154,8 +172,10 @@ configuration files."
 If ARG is non-nil, switch to the diff-buffer."
     :override #'chezmoi-diff
     (interactive "i")
-    (let ((b (get-buffer-create "*chezmoi-diff*")))
+    (let* ((b (get-buffer-create "*chezmoi-diff*"))
+           (dir (fr/chezmoi--command-directory)))
       (with-current-buffer b
+        (setq default-directory dir)
         (let ((inhibit-read-only t))
           (erase-buffer)
           (insert
