@@ -25,7 +25,8 @@ blanket `emacs --batch` prohibition because it never touches the live daemon.
 - `~/.config/doom/modules/**`
 - `~/.config/doom/snippets/**`
 - `~/.config/doom/bookmarks.eld` (encrypted source; never read the target)
-- `~/.config/emacs/user-lisp/*.el` (generated)
+- `~/.config/emacs/user-lisp/*.el` (templates, generated)
+- `~/.config/emacs/user-lisp/native-module.el` (plain source)
 - `~/.config/emacs/user-lisp/biome-coords.el` (encrypted source; never read the target)
 
 Doom is split across repositories: core (`doomemacs/core`), official modules
@@ -45,6 +46,10 @@ module shadows an official one with the same name.
 - `user-lisp/*.el.tmpl` renders search URLs from
   `home/.chezmoidata/searchengines.yaml` and identity data from chezmoi config;
   edit the templates or their data, not the deployed `.el` files.
+  `user-lisp/` is added to `load-path` before Doom's module config files, so
+  `user-lisp/native-module.el` holds shared helpers for locally built native
+  modules and `config.org` plus module `config.el` files load it with `require`
+  instead of defining `fr/native-module-*` in `config.org`.
   `user-lisp/biome-coords.el` is decrypted from
   `user-lisp/encrypted_private_biome-coords.el.asc` and loaded with `require`.
 - `encrypted_bookmarks.eld.asc` is a protected source with `skip-worktree` and

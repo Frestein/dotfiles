@@ -2,6 +2,8 @@
 ;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
+(require 'native-module)
+
 (defun fr/telega-disable-smartparens-h ()
   "Disable smartparens in Telega chat buffers when it is active."
   (when (bound-and-true-p smartparens-mode)
