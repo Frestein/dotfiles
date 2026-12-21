@@ -238,6 +238,19 @@
                  (lambda () nil)))
         (should (layout-bindings--should-translate-key-p ?ц))))))
 
+(ert-deftest layout-bindings-test-should-translate-remapped-self-insert ()
+  "Treat remapped `self-insert-command' bindings as soft."
+  (let ((layout-bindings--force-translate nil))
+    (cl-letf (((symbol-function 'layout-bindings--command-context-p)
+               (lambda () t))
+              ((symbol-function 'key-binding)
+               (lambda (_key &optional _accept-default no-remap)
+                 (if no-remap
+                     'self-insert-command
+                   'org-self-insert-command))))
+      (should (layout-bindings--should-translate-key-p ?г))
+      (should (layout-bindings--should-translate-key-p ?г (vector ?\C-c))))))
+
 (ert-deftest layout-bindings-test-key-prompt ()
   "Translate a key sequence by force and command context."
   (layout-bindings-test-with-tables
@@ -265,15 +278,20 @@
   (layout-bindings-test-with-tables
     (let ((layout-bindings-mode t)
           (layout-bindings--force-translate nil)
-          (current-key-remap-sequence (vector ?н)))
+          (current-key-remap-sequence (vector ?н))
+          (prefix-map (make-sparse-keymap)))
       (cl-letf (((symbol-function 'layout-bindings--command-context-p)
                  (lambda () t))
                 ((symbol-function 'key-binding)
                  (lambda (key &rest _)
-                   (should (equal key (vector ?н)))
-                   nil))
-                ;; The translation map receives only the last event, so
-                ;; the full key sequence must not be required to match.
+                   (cond
+                    ((equal key (vector ?\C-x)) prefix-map)
+                    ((member key (list (vector ?н)
+                                       (vector ?\C-x ?н)))
+                     nil)
+                    (t (error "Unexpected key: %S" key)))))
+                ;; The translation map receives only the last event, while
+                ;; `this-command-keys-vector' includes the whole sequence.
                 ((symbol-function 'this-command-keys-vector)
                  (lambda (&rest _) (vector ?\C-x ?н))))
         (should (equal (layout-bindings--translate-key-prompt nil)
@@ -285,6 +303,107 @@
                  (lambda () nil)))
         (should (equal (layout-bindings--translate-key-prompt nil)
                        (vector ?н)))))))
+
+(ert-deftest layout-bindings-test-key-prompt-prefix-non-command-context ()
+  "Translate the last key of a prefix sequence outside command contexts."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--force-translate nil)
+          (layout-bindings-inhibit-modes nil)
+          (current-key-remap-sequence (vector ?г))
+          (prefix-map (make-sparse-keymap)))
+      (with-temp-buffer
+        (cl-letf (((symbol-function 'this-command-keys-vector)
+                   (lambda () (vector ?\C-c ?г)))
+                  ((symbol-function 'key-binding)
+                   (lambda (key &rest _)
+                     (cond
+                      ((equal key (vector ?\C-c)) prefix-map)
+                      ((equal key (vector ?г)) 'self-insert-command)
+                      (t nil)))))
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector ?u))))))))
+
+(ert-deftest layout-bindings-test-key-prompt-single-non-command-context ()
+  "Keep a single unmodified key unchanged outside command contexts."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--force-translate nil)
+          (layout-bindings-inhibit-modes nil)
+          (current-key-remap-sequence (vector ?г)))
+      (with-temp-buffer
+        (cl-letf (((symbol-function 'this-command-keys-vector)
+                   (lambda () (vector ?г)))
+                  ((symbol-function 'key-binding)
+                   (lambda (key &rest _)
+                     (if (equal key (vector ?г))
+                         'self-insert-command
+                       nil))))
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector ?г))))))))
+
+(ert-deftest layout-bindings-test-active-prefix ()
+  "Detect a prefix when `this-command-keys-vector' includes the last key."
+  (let ((prefix-map (make-sparse-keymap))
+        (current-key-remap-sequence (vector ?г)))
+    (cl-letf (((symbol-function 'key-binding)
+               (lambda (key &rest _)
+                 (and (equal key (vector ?\C-c)) prefix-map))))
+      (cl-letf (((symbol-function 'this-command-keys-vector)
+                 (lambda (&rest _) (vector ?\C-c ?г))))
+        (should (equal (layout-bindings--active-prefix ?г)
+                       (vector ?\C-c)))
+        (should (equal (layout-bindings--active-prefix)
+                       (vector ?\C-c))))
+      (cl-letf (((symbol-function 'this-command-keys-vector)
+                 (lambda (&rest _) (vector ?\C-c))))
+        (should (equal (layout-bindings--active-prefix ?г)
+                       (vector ?\C-c))))
+      (cl-letf (((symbol-function 'this-command-keys-vector)
+                 (lambda (&rest _) (vector ?г))))
+        (should-not (layout-bindings--active-prefix ?г))))))
+
+(ert-deftest layout-bindings-test-key-prompt-prefix-explicit-binding ()
+  "Do not override an explicit binding under the active prefix."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--force-translate nil)
+          (layout-bindings-inhibit-modes nil)
+          (current-key-remap-sequence (vector ?г))
+          (prefix-map (make-sparse-keymap)))
+      (with-temp-buffer
+        (cl-letf (((symbol-function 'this-command-keys-vector)
+                   (lambda () (vector ?\C-c ?г)))
+                  ((symbol-function 'key-binding)
+                   (lambda (key &rest _)
+                     (cond
+                      ((equal key (vector ?\C-c)) prefix-map)
+                      ((equal key (vector ?г)) 'self-insert-command)
+                      ((equal key (vector ?\C-c ?г)) 'some-command)
+                      (t nil)))))
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector ?г))))))))
+
+(ert-deftest layout-bindings-test-key-prompt-prefix-ambiguous-punctuation ()
+  "Keep ambiguous punctuation unchanged after a prefix."
+  (layout-bindings-test-with-tables
+    (let ((layout-bindings-mode t)
+          (layout-bindings--force-translate nil)
+          (layout-bindings-inhibit-modes nil)
+          (current-key-remap-sequence (vector ?,))
+          (prefix-map (make-sparse-keymap)))
+      (with-temp-buffer
+        (cl-letf (((symbol-function 'this-command-keys-vector)
+                   (lambda () (vector ?\C-c ?,)))
+                  ((symbol-function 'key-binding)
+                   (lambda (key &rest _)
+                     (if (equal key (vector ?\C-c)) prefix-map nil))))
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector ?,))))
+        (let ((current-key-remap-sequence
+               (vector (event-convert-list (list 'control ?,)))))
+          (should (equal (layout-bindings--translate-key-prompt nil)
+                         (vector (event-convert-list (list 'control ?,))))))))))
 
 (ert-deftest layout-bindings-test-read-char-advice ()
   "Translate direct character reads in a read context."
@@ -373,7 +492,28 @@
   (with-temp-buffer
     (cl-letf (((symbol-function 'layout-bindings--evil-command-state-p)
                (lambda () t)))
-      (should (layout-bindings-default-command-context-p)))))
+      (should (layout-bindings-default-command-context-p))))
+  (with-temp-buffer
+    (let ((layout-bindings-inhibit-modes nil)
+          (current-key-remap-sequence (vector ?г))
+          (prefix-map (make-sparse-keymap)))
+      (cl-letf (((symbol-function 'this-command-keys-vector)
+                 (lambda () (vector ?\C-c ?г)))
+                ((symbol-function 'key-binding)
+                 (lambda (key &rest _)
+                   (and (equal key (vector ?\C-c)) prefix-map))))
+        (should (layout-bindings-default-command-context-p)))))
+  (with-temp-buffer
+    (special-mode)
+    (let ((layout-bindings-inhibit-modes '(special-mode))
+          (current-key-remap-sequence (vector ?г))
+          (prefix-map (make-sparse-keymap)))
+      (cl-letf (((symbol-function 'this-command-keys-vector)
+                 (lambda () (vector ?\C-c ?г)))
+                ((symbol-function 'key-binding)
+                 (lambda (key &rest _)
+                   (and (equal key (vector ?\C-c)) prefix-map))))
+        (should-not (layout-bindings-default-command-context-p))))))
 
 (ert-deftest layout-bindings-test-mode-lifecycle ()
   "Restore keymaps and advice across repeated mode toggles."
