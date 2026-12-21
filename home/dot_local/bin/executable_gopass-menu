@@ -93,6 +93,9 @@ menu_select() {
 	local prompt=${1:-}
 	local -a opts=(--dmenu --minimal-lines --lines 15 --width 85)
 
+	if [[ -n $prompt && $prompt != *" " ]]; then
+		prompt+=" "
+	fi
 	if [[ -n $prompt ]]; then
 		opts+=(--prompt "$prompt")
 	fi
@@ -516,8 +519,8 @@ main() {
 		;;
 	esac
 
-	local entries entry selection url_input host prompt
-	local all_entries no_match=0 auto_single=0
+	local entries entry selection url_input="" host="" prompt=""
+	local all_entries="" no_match=0 auto_single=0
 	local -a menu_items
 
 	entries=$(gopass_list) || die "Failed to list gopass entries"
