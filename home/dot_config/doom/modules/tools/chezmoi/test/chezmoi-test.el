@@ -33,6 +33,15 @@
 (load (expand-file-name "../autoload/projects.el"
                         (file-name-directory (or load-file-name buffer-file-name)))
       nil t)
+(unless (fboundp 'chezmoi--locally)
+  (defmacro chezmoi--locally (&rest body)
+    `(progn ,@body)))
+(load (expand-file-name "../autoload/files.el"
+                        (file-name-directory (or load-file-name buffer-file-name)))
+      nil t)
+(load (expand-file-name "../autoload/commands.el"
+                        (file-name-directory (or load-file-name buffer-file-name)))
+      nil t)
 
 (defvar fr/chezmoi-dir)
 
@@ -202,6 +211,98 @@
           (cl-letf (((symbol-function 'fr/chezmoi--current-worktree-root)
                      (lambda () nil)))
             (should (equal (fr/chezmoi-source-dir) fr/chezmoi-dir))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-worktree-roots-filters-missing ()
+  "Drop worktree roots whose directories no longer exist."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (existing (expand-file-name "existing" root))
+         (missing (expand-file-name "missing" root)))
+    (unwind-protect
+        (progn
+          (make-directory existing t)
+          (cl-letf (((symbol-function 'fr/chezmoi--main-repo-dir)
+                     (lambda () existing))
+                    ((symbol-function 'process-lines)
+                     (lambda (&rest args)
+                       (should (equal args
+                                      '("git" "worktree" "list" "--porcelain")))
+                       (list (format "worktree %s" existing)
+                             (format "worktree %s" missing)
+                             "branch refs/heads/main"))))
+            (should (equal (fr/chezmoi--worktree-roots)
+                           (list existing)))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-command-directory ()
+  "Use the current source directory or a valid fallback."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (source (file-name-as-directory (expand-file-name "source" root)))
+         (stale (expand-file-name "stale" root))
+         (fr/chezmoi-dir (file-name-as-directory
+                          (expand-file-name "main" root))))
+    (unwind-protect
+        (progn
+          (make-directory source t)
+          (make-directory fr/chezmoi-dir t)
+          (cl-letf (((symbol-function 'fr/chezmoi-source-dir)
+                     (lambda (&optional _) source)))
+            (should (equal (fr/chezmoi--command-directory) source)))
+          (cl-letf (((symbol-function 'fr/chezmoi-source-dir)
+                     (lambda (&optional _) stale)))
+            (should (equal (fr/chezmoi--command-directory) fr/chezmoi-dir))))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-set-dispatch-directory ()
+  "Reset the persistent chezmoi dispatch buffer directory."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (old (file-name-as-directory (expand-file-name "old" root)))
+         (new (file-name-as-directory (expand-file-name "new" root)))
+         (buffer (get-buffer-create "*chezmoi*")))
+    (unwind-protect
+        (progn
+          (make-directory old t)
+          (make-directory new t)
+          (with-current-buffer buffer
+            (setq default-directory old))
+          (should (equal (fr/chezmoi--set-dispatch-directory new) new))
+          (should (equal (with-current-buffer buffer default-directory)
+                         new)))
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer))
+      (delete-directory root t))))
+
+(ert-deftest chezmoi-test-status-resets-command-directory ()
+  "Reset the status buffer directory before running chezmoi."
+  (let* ((root (make-temp-file "chezmoi-test-" t))
+         (stale (file-name-as-directory
+                 (expand-file-name "old/home/dot_config/doom/" root)))
+         (dir (file-name-as-directory (expand-file-name "new/home/" root)))
+         (buffer (get-buffer-create "*chezmoi-status*"))
+         captured)
+    (unwind-protect
+        (progn
+          (make-directory dir t)
+          (with-current-buffer buffer
+            (setq default-directory stale))
+          (cl-letf (((symbol-function 'fr/chezmoi-source-dir)
+                     (lambda (&optional _) dir))
+                    ((symbol-function 'chezmoi--command-line)
+                     (lambda (args) args))
+                    ((symbol-function 'chezmoi--command-result-output)
+                     (lambda (output) output))
+                    ((symbol-function 'chezmoi--run-command)
+                     (lambda (_command)
+                       (setq captured default-directory)
+                       "status output"))
+                    ((symbol-function 'fr/chezmoi--show-buffer)
+                     (lambda (buf _arg) buf)))
+            (fr/chezmoi-status nil))
+          (should (equal captured dir))
+          (should (equal (with-current-buffer buffer default-directory)
+                         dir)))
+      (when (buffer-live-p buffer)
+        (kill-buffer buffer))
       (delete-directory root t))))
 
 (ert-deftest chezmoi-test-project-find ()
