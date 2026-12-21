@@ -327,7 +327,10 @@
                     "* Split\n#+begin_src elisp :tangle config/fr-split.el\n(setq d 4)\n#+end_src\n"
                     "* Packages\n#+begin_src elisp :tangle packages.el\n"
                     ";; Generated from config.org - do not edit directly.\n"
-                    "(package! foo)\n#+end_src\n"))
+                    "(package! foo)\n#+end_src\n"
+                    "* Init\n#+begin_src elisp :tangle init.el\n"
+                    ";; Generated from config.org - do not edit directly.\n"
+                    "(doom! :input layout-bindings)\n#+end_src\n"))
           (with-temp-file (expand-file-name "overrides.org" root)
             (insert "* Override\n#+begin_src elisp\n(setq c 3)\n#+end_src\n"))
           (let ((result
@@ -346,6 +349,10 @@
                               (insert-file-contents
                                (expand-file-name "packages.el" root))
                               (buffer-string)))
+                  (init (with-temp-buffer
+                          (insert-file-contents
+                           (expand-file-name "init.el" root))
+                          (buffer-string)))
                   (overrides (with-temp-buffer
                                (insert-file-contents
                                 (expand-file-name
@@ -356,10 +363,13 @@
               (should (string-match-p "(setq d 4)" split))
               (should (string-match-p "Generated from config.org" packages))
               (should (string-match-p "(package! foo)" packages))
+              (should (string-match-p "Generated from config.org" init))
+              (should (string-match-p "(doom! :input layout-bindings)" init))
               (should (string-match-p "(setq c 3)" overrides))
               (should (member (expand-file-name "config.el" root) result))
               (should (member (expand-file-name "config/fr-split.el" root)
                               result))
+              (should (member (expand-file-name "init.el" root) result))
               (should (member (expand-file-name "packages.el" root) result))
               (should (member
                        (expand-file-name "config/fr-overrides.el" root)

@@ -25,9 +25,9 @@ A =doctor.el= checks the CLI. Dired gets extra bindings.
   [[cmd:doom/open-private-config]] to the source Doom config in the current
   worktree; a prefix argument prompts for a worktree.
 - Provides [[cmd:fr/doom-tangle-config]] to tangle the worktree's
-  =config.org= to =config.el=, =packages.el= and its =config/fr-*.el=
-  fragments, and =overrides.org= to =config/fr-overrides.el= without automatic
-  tangling from deployed config.
+  =config.org= to =config.el=, =init.el=, =packages.el= and its
+  =config/fr-*.el= fragments, and =overrides.org= to
+  =config/fr-overrides.el= without automatic tangling from deployed config.
 - Enables [[fns:chezmoi-mode]] for source buffers, selects major modes from
   target basenames, keeps automatic =chezmoi-write= only in the main source,
   and tangles source Org configs on save, updating every tangled target in the
