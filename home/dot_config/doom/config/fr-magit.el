@@ -101,6 +101,17 @@ Return nil when no worktree has the revision's branch or commit checked out."
           (funcall fn force-worktree display))))))
 
 (when (modulep! :tools magit)
+  (defun fr/magit--init-map-h ()
+    "Initialize Magit keybindings."
+    (map! :map magit-status-mode-map
+          :n "gw" #'magit-worktree-status
+          :n "gW" #'magit-worktree)
+    (map! :map magit-refs-mode-map
+          :n "S-<return>" #'fr/magit-refs-status-at-point
+          :n "S-RET" #'fr/magit-refs-status-at-point))
+
+  (add-hook! doom-after-modules-config :append #'fr/magit--init-map-h)
+
   (after! magit
     (defun fr/magit-refs-status-at-point ()
       "Open Magit status for the branch or worktree at point."
@@ -130,14 +141,7 @@ Return nil when no worktree has the revision's branch or commit checked out."
              (magit--read-worktree-directory branch)
              branch)))
          (t
-          (magit-show-commit branch)))))
-
-    (define-key magit-status-mode-map (kbd "w") #'magit-worktree-status)
-    (define-key magit-status-mode-map (kbd "W") #'magit-worktree)
-    (define-key magit-refs-mode-map (kbd "S-<return>")
-                #'fr/magit-refs-status-at-point)
-    (define-key magit-refs-mode-map (kbd "S-RET")
-                #'fr/magit-refs-status-at-point)))
+          (magit-show-commit branch)))))))
 
 (use-package! magit-delta
   :when (and (modulep! :tools magit +delta)
