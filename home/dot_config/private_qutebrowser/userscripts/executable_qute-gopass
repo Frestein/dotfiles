@@ -63,7 +63,12 @@ def main() -> int:
     if source:
         args.extend(["--username-source", source])
 
-    result = subprocess.run(args, input=host, text=True, check=False)
+    try:
+        result = subprocess.run(args, input=host, text=True, check=False)
+    except OSError as exc:
+        qute_command("mode-leave")
+        print(f"qute-gopass: cannot run helper: {exc}", file=sys.stderr)
+        return 1
     if result.returncode != 0:
         qute_command("mode-leave")
     return 0 if result.returncode == 130 else result.returncode
