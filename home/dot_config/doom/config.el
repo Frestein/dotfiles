@@ -32,6 +32,15 @@
           "Source Code Pro"
           "Segoe UI Symbol"))
 
+(defun fr/use-symbol-font-for-nerd-glyphs-h ()
+  "Use `doom-symbol-font' for Nerd Font private-use glyphs."
+  ;; Doom maps these ranges to "Symbols Nerd Font Mono", whose glyphs are
+  ;; smaller than the line height of `doom-font'.
+  (dolist (range '((#xe000 . #xf8ff) (#xf0000 . #xfffff)))
+    (set-fontset-font t range doom-symbol-font)))
+
+(add-hook 'after-setting-font-hook #'fr/use-symbol-font-for-nerd-glyphs-h)
+
 (when (modulep! :ui unicode)
   (after! unicode-fonts
     (setopt unicode-fonts-fallback-font-list doom-symbol-fallback-font-families)
