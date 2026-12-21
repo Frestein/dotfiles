@@ -17,12 +17,15 @@
 from urllib.parse import urlsplit
 
 from qutebrowser import app as qutebrowser_app
+from qutebrowser.api import cmdutils
+from qutebrowser.commands import runners
 from qutebrowser.completion import completiondelegate as qute_completiondelegate
 from qutebrowser.config import config as qute_config
 from qutebrowser.config.config import ConfigContainer
 from qutebrowser.config.configfiles import ConfigAPI
 from qutebrowser.mainwindow import mainwindow as qute_mainwindow
 from qutebrowser.mainwindow import prompt as qute_prompt_module
+from qutebrowser.misc import objects
 from qutebrowser.qt.core import QEvent, QObject, QRect, QRectF, Qt
 from qutebrowser.qt.gui import (
     QAbstractTextDocumentLayout,
@@ -31,7 +34,7 @@ from qutebrowser.qt.gui import (
     QPalette,
 )
 from qutebrowser.qt.widgets import QApplication, QMenu, QSizePolicy, QStyle, QTreeView
-from qutebrowser.utils import objreg
+from qutebrowser.utils import message, objreg
 
 # ===========================================================================
 # Avoiding errors
@@ -626,7 +629,31 @@ config.source("searchengines.py")
 # Aliases
 # ===========================================================================
 
-gopass = "spawn -u qute-gopass"
+if "gopass-pass" not in objects.commands:
+
+    @cmdutils.register(name="gopass-pass")
+    @cmdutils.argument("win_id", value=cmdutils.Value.win_id)
+    @cmdutils.argument("tab", value=cmdutils.Value.cur_tab)
+    def _gopass_pass(win_id, tab, mode: str, source: str = "") -> None:
+        """Run qute-gopass only when an editable field is focused."""
+        if mode not in {"login", "username", "password", "otp"}:
+            raise cmdutils.CommandError(f"gopass: invalid mode: {mode}")
+        if source not in {"", "path", "secret"}:
+            raise cmdutils.CommandError(f"gopass: invalid username source: {source}")
+
+        def _on_focused(elem) -> None:
+            if elem is None or not elem.is_editable(strict=True):
+                message.error("gopass: no focused input field")
+                return
+            command = f"spawn -u qute-gopass {mode}"
+            if source:
+                command += f" {source}"
+            runners.CommandRunner(win_id).run_safely(command)
+
+        tab.elements.find_focused(_on_focused)
+
+
+gopass = "gopass-pass"
 
 # Mozhi instance comes from .chezmoidata/searchengines.yaml.
 _mozhi_search_url = urlsplit(c.url.searchengines["trans-mozhi"])

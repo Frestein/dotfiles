@@ -29,9 +29,9 @@ source_quiet ~/.config/tridactyl/searchengines
 " ===========================================================================
 
 " Pass only the hostname and a fixed mode to gopass-menu; secrets stay out
-" of Tridactyl. Restore the last focused input and enter input mode so
-" normal-mode bindings can type into the previously selected field.
-command gopass-pass composite focusinput -l ; js -r -d@ gopass.js@
+" of Tridactyl. gopass.js restores the last focused input, verifies that it
+" is editable, and enters input mode before typing.
+command gopass-pass js -r -d@ gopass.js@
 
 " ===========================================================================
 " New tab
