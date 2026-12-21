@@ -629,28 +629,38 @@ config.source("searchengines.py")
 # Aliases
 # ===========================================================================
 
-if "gopass-pass" not in objects.commands:
+objects.commands.pop("gopass-pass", None)
 
-    @cmdutils.register(name="gopass-pass")
-    @cmdutils.argument("win_id", value=cmdutils.Value.win_id)
-    @cmdutils.argument("tab", value=cmdutils.Value.cur_tab)
-    def _gopass_pass(win_id, tab, mode: str, source: str = "") -> None:
-        """Run qute-gopass only when an editable field is focused."""
-        if mode not in {"login", "username", "password", "otp"}:
-            raise cmdutils.CommandError(f"gopass: invalid mode: {mode}")
-        if source not in {"", "path", "secret"}:
-            raise cmdutils.CommandError(f"gopass: invalid username source: {source}")
 
-        def _on_focused(elem) -> None:
-            if elem is None or not elem.is_editable(strict=True):
-                message.error("gopass: no focused input field")
-                return
-            command = f"spawn -u qute-gopass {mode}"
-            if source:
-                command += f" {source}"
-            runners.CommandRunner(win_id).run_safely(command)
+def _is_editable_field(elem) -> bool:
+    if elem is None:
+        return False
+    return bool(
+        elem.is_editable(strict=True)
+        or (elem.is_content_editable_prop() and elem.is_writable())
+    )
 
-        tab.elements.find_focused(_on_focused)
+
+@cmdutils.register(name="gopass-pass")
+@cmdutils.argument("win_id", value=cmdutils.Value.win_id)
+@cmdutils.argument("tab", value=cmdutils.Value.cur_tab)
+def _gopass_pass(win_id, tab, mode: str, source: str = "") -> None:
+    """Run qute-gopass only when an editable field is focused."""
+    if mode not in {"login", "username", "password", "otp"}:
+        raise cmdutils.CommandError(f"gopass: invalid mode: {mode}")
+    if source not in {"", "path", "secret"}:
+        raise cmdutils.CommandError(f"gopass: invalid username source: {source}")
+
+    def _on_focused(elem) -> None:
+        if not _is_editable_field(elem):
+            message.error("gopass: no focused input field")
+            return
+        command = f"spawn -u qute-gopass {mode}"
+        if source:
+            command += f" {source}"
+        runners.CommandRunner(win_id).run_safely(command)
+
+    tab.elements.find_focused(_on_focused)
 
 
 gopass = "gopass-pass"

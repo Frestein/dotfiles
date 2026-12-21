@@ -110,8 +110,9 @@ instance from the generated `c.url.searchengines["trans-mozhi"]` entry, so
   leaves it again when the helper returns non-zero. A cancelled selection
   exits cleanly with status 0 after restoring normal mode. If entering insert
   mode fails, it aborts instead of launching the helper. The `gopass-pass`
-  command in `config.py` checks `tab.elements.find_focused` and
-  `elem.is_editable(strict=True)` before spawning the userscript. It requires
+  command in `config.py` checks `tab.elements.find_focused` and accepts
+  `elem.is_editable(strict=True)` or inherited contenteditable fields before
+  spawning the userscript; `:config-source` re-registers the command. It requires
   the active Hyprland class `org.qutebrowser.qutebrowser`. The shared backend
   and Tridactyl adapter are described in the Tridactyl skill. Keep
   credentials out of qutebrowser.

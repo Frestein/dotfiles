@@ -73,11 +73,12 @@ browser-side change; the agent must not re-add it itself.
 - `gopass.js` is a thin adapter for `~/.local/bin/gopass-menu`: it sends only
   the current hostname on stdin with a fixed `--mode` and
   `--username-source`, and requires the active Hyprland window class to be
-  `firefox`. `gopass.js` restores the last focused editable input, enters
-  input mode, and aborts with a status message if no editable field is
-  focused; Tridactyl's normal-mode Escape unfocuses the field, and input mode
-  keeps `wtype` keys from hitting normal-mode bindings. If the native helper
-  returns non-zero, `gopass.js` blurs the field and returns to normal mode.
+  `firefox`. `gopass.js` restores the last focused editable text field,
+  enters input mode, and aborts with a status message if no editable text
+  field is focused; Tridactyl's normal-mode Escape unfocuses the field, and
+  input mode keeps `wtype` keys from hitting normal-mode bindings. If the
+  native helper returns non-zero or throws, `gopass.js` blurs the field and
+  returns to normal mode.
   `gopass-menu --url-stdin` filters entries by hostname segments;
   `--mode login|username|password|otp` types directly via `wtype`. Set
   `GOPASS_MENU_AUTO_SINGLE=1` to skip `fuzzel` when the URL filter leaves
