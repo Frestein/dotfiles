@@ -106,6 +106,7 @@ style = "plain"
 foreground = "#B16286"
 template = "<#665C54>[</>{{ if .Env.POSH_VI_MODE }}{{ .Env.POSH_VI_MODE }}{{ else }}I{{ end }}<#665C54>]</> "
 foreground_templates = [
+  # Keep in sync with `fr/eshell--omp-vi-colors' in the Doom config.
   '{{ if eq .Env.POSH_VI_MODE "N" }}#458588{{ end }}',
   '{{ if eq .Env.POSH_VI_MODE "I" }}#B16286{{ end }}',
   '{{ if eq .Env.POSH_VI_MODE "V" }}#689D6A{{ end }}',
