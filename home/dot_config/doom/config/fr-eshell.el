@@ -9,6 +9,7 @@
     (setopt eshell-banner-message "")     ; Disable top banner message
     (setopt eshell-highlight-prompt nil)
     (setopt eshell-prompt-function #'fr/eshell-prompt-function)
+    (setopt eshell-prompt-regexp "^[^#$\n]* ❯ ")
     ;; Keep the mode line visible; Doom hides it in terminal buffers.
     (remove-hook! 'eshell-mode-hook #'mode-line-invisible-mode))
 
@@ -23,7 +24,7 @@
           :i "C-j" #'eshell-next-prompt))
 
   (defun fr/eshell--init-env-h ()
-    "Initialize the Eshell process environment."
+    "Set `TERM` in the Eshell process environment."
     (setenv "TERM" "dumb-emacs-ansi"))
 
   (defcustom fr/eshell-omp-theme-file
@@ -69,7 +70,11 @@
                (face (get-text-property pos 'font-lock-face result)))
           (when face
             (put-text-property pos next 'face
-                               (if (and (listp face) (consp (car face)))
+                               (if (and (listp face)
+                                        (cl-every (lambda (item)
+                                                    (and (listp item)
+                                                         (keywordp (car item))))
+                                                  face))
                                    (apply #'append face)
                                  face)
                                result)
@@ -135,6 +140,7 @@
                                      (substring output 0 nl) width)
                                     (substring output nl)))))
                   (let ((last-line (or (string-match "\n[^\n]*\\'" output) -1)))
+                    ;; The theme renders the bottom line as "[<mode>] ...".
                     (when (and (>= last-line 0)
                                (eq (aref output (1+ last-line)) ?\[))
                       (let ((mode-pos (+ last-line 2)))
