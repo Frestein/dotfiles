@@ -19,10 +19,10 @@ blanket `emacs --batch` prohibition because it never touches the live daemon.
 
 - `~/.config/doom/config.el` (tangled from source `config.org`)
 - `~/.config/doom/config/fr-*.el` (tangled from source `config.org`)
+- `~/.config/doom/packages.el` (tangled from source `config.org`)
 - `~/.config/doom/config/fr-overrides.el` (tangled from source `overrides.org`)
 - `~/.config/doom/README.org` (symlink to source `config.org`)
 - `~/.config/doom/init.el`
-- `~/.config/doom/packages.el`
 - `~/.config/doom/modules/**`
 - `~/.config/doom/snippets/**`
 - `~/.config/doom/bookmarks.eld` (encrypted source; never read the target)
@@ -42,10 +42,11 @@ module shadows an official one with the same name.
 - `config.org` is the literate source; `config.el` is tangled from it and is
   marked `linguist-generated` in `.gitattributes`. `config.org` also tangles
   its sections into `config/fr-*.el` fragments, which `config.el` loads in
-  explicit order with `load!`. `overrides.org` holds adapted Doom advice
-  overrides and tangles to `config/fr-overrides.el`, also marked generated.
-  Edit the Org files, tangle, and commit sources plus regenerated outputs.
-  `README.org` is a symlink to `config.org`, not a separate document.
+  explicit order with `load!`, and package declarations into `packages.el`.
+  `overrides.org` holds adapted Doom advice overrides and tangles to
+  `config/fr-overrides.el`, also marked generated. Edit the Org files, tangle,
+  and commit sources plus regenerated outputs. `README.org` is a symlink to
+  `config.org`, not a separate document.
 - `user-lisp/*.el.tmpl` renders search URLs from
   `home/.chezmoidata/searchengines.yaml` and identity data from chezmoi config;
   edit the templates or their data, not the deployed `.el` files.
@@ -66,8 +67,13 @@ module shadows an official one with the same name.
   explicit `:tangle` go to `config.el`, while section blocks declare their
   `config/fr-*.el` fragment. Tangle by overriding the default `:tangle no`
   (see Verification).
-- `init.el` is the Doom module declaration (`doom!`); enable modules there and
-  pin extra packages in `packages.el` with `package!` / `unpin!`.
+- `init.el` is the Doom module declaration (`doom!`); enable modules there.
+  Manage packages with `package!`/`unpin!` blocks in `config.org` that tangle
+  to `packages.el`.
+- Elisp file headers use the path relative to the config root, without
+  `$DOOMDIR`: `;;; <path> -*- lexical-binding: t; -*-`. Package manifests use
+  `;;; <path> -*- no-byte-compile: t; -*-` instead of a separate
+  `no-byte-compile` line.
 - In `autoload/` files, put a file-level conditional cookie
   (`;;;###if` / `;;;###unless`) on the line directly after the file header,
   with no blank line before it, and keep a blank line after it. An

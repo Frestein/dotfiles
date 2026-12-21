@@ -1,4 +1,6 @@
-;;; fr-startup.el -*- lexical-binding: t; -*-
+;;; config/fr-startup.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (not (modulep! :ui doom-dashboard))
   (setopt inhibit-startup-screen t)

@@ -1,4 +1,6 @@
-;;; fr-editor.el -*- lexical-binding: t; -*-
+;;; config/fr-editor.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (setopt default-input-method "russian-computer")
 (setopt calendar-week-start-day 1)

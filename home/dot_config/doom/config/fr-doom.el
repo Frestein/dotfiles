@@ -1,4 +1,6 @@
-;;; fr-doom.el -*- lexical-binding: t; -*-
+;;; config/fr-doom.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (setopt doom-theme 'doom-gruvbox)
 

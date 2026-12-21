@@ -1,4 +1,6 @@
-;;; fr-org-agenda.el -*- lexical-binding: t; -*-
+;;; config/fr-org-agenda.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang org)
   (setopt org-agenda-files (list (expand-file-name "agenda" org-directory)))

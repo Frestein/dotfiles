@@ -1,4 +1,6 @@
-;;; fr-biome.el -*- lexical-binding: t; -*-
+;;; config/fr-biome.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :tools biome)
   (after! biome

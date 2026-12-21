@@ -1,4 +1,6 @@
-;;; fr-python.el -*- lexical-binding: t; -*-
+;;; config/fr-python.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang python)
   (setopt python-check-command "ruff check")

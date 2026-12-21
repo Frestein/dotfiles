@@ -1,4 +1,6 @@
-;;; fr-org-roam.el -*- lexical-binding: t; -*-
+;;; config/fr-org-roam.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :lang org +roam)
   (after! org-roam

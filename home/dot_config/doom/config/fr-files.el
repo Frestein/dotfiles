@@ -1,4 +1,6 @@
-;;; fr-files.el -*- lexical-binding: t; -*-
+;;; config/fr-files.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :emacs tramp)
   ;; GNU coreutils `readlink' quotes its output when stdout is a TTY.

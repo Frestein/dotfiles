@@ -1,4 +1,6 @@
-;;; fr-eshell.el -*- lexical-binding: t; -*-
+;;; config/fr-eshell.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (when (modulep! :term eshell)
   (after! eshell

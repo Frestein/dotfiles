@@ -1,4 +1,6 @@
-;;; fr-projects.el -*- lexical-binding: t; -*-
+;;; config/fr-projects.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (add-to-list 'auto-mode-alist
              '("/\\.?config/git/.*\\'" . gitconfig-mode))

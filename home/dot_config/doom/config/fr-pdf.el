@@ -1,4 +1,6 @@
-;;; fr-pdf.el -*- lexical-binding: t; -*-
+;;; config/fr-pdf.el -*- lexical-binding: t; -*-
+
+;; Generated from config.org - do not edit directly.
 
 (defvar fr/pdf-tools--building nil
   "Non-nil while an epdfinfo build is in progress.")
