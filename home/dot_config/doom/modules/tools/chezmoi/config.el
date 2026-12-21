@@ -291,14 +291,11 @@ With universal argument ARG, adds `--encrypt' flag."
                (fr/chezmoi--private-config-p buffer-file-name)
                (member (file-name-nondirectory buffer-file-name)
                        '("config.org" "overrides.org")))
-      (let* ((source-dir (file-name-directory buffer-file-name))
-             (target (concat (file-name-sans-extension
-                              (file-name-nondirectory buffer-file-name))
-                             ".el")))
-        (fr/doom-tangle-config)
-        (when (and (fr/chezmoi--main-source-p buffer-file-name)
-                   (file-exists-p (expand-file-name target source-dir)))
-          (chezmoi-write (expand-file-name target source-dir))))))
+      (let ((files (fr/doom-tangle-config)))
+        (when (fr/chezmoi--main-source-p buffer-file-name)
+          (dolist (file files)
+            (when (file-exists-p file)
+              (chezmoi-write file)))))))
 
   (defun fr/chezmoi-template-file-p (file)
     "Return non-nil if FILE is a chezmoi template file.
