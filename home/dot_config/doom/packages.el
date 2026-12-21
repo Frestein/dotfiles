@@ -1,6 +1,9 @@
 ;;; packages.el -*- no-byte-compile: t; -*-
 ;; Generated from config.org - do not edit directly.
 
+(when (modulep! :term eshell)
+  (package! eshell-did-you-mean :disable t))
+
 (when (and (modulep! :term eshell)
            (executable-find "atuin"))
   (package! eshell-atuin))
