@@ -59,6 +59,7 @@ structure cover the rest.
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `~/.config/doom/config.el`                                            | `home/dot_config/doom/config.org` (tangled)                                                      |
 | `~/.config/doom/config/fr-*.el`                                       | `home/dot_config/doom/config.org` (tangled)                                                      |
+| `~/.config/doom/init.el`                                              | `home/dot_config/doom/config.org` (tangled)                                                      |
 | `~/.config/doom/packages.el`                                          | `home/dot_config/doom/config.org` (tangled)                                                      |
 | `~/.config/doom/config/fr-overrides.el`                               | `home/dot_config/doom/overrides.org` (tangled)                                                   |
 | `~/.config/doom/README.org`                                           | `home/dot_config/doom/config.org` (symlink)                                                      |
