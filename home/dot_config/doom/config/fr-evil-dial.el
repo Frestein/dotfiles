@@ -1,5 +1,4 @@
 ;;; config/fr-evil-dial.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 
 (when (modulep! :editor evil +dial)

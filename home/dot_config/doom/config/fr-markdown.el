@@ -1,5 +1,4 @@
 ;;; config/fr-markdown.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 
 (custom-theme-set-faces! 'doom-gruvbox

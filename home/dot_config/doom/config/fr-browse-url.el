@@ -1,5 +1,4 @@
 ;;; config/fr-browse-url.el -*- lexical-binding: t; -*-
-
 ;; Generated from config.org - do not edit directly.
 
 (setopt browse-url-text-browser (executable-find "cha"))
