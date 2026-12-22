@@ -687,6 +687,9 @@ the variable `message-log-max'."
   (defvar-local fr/eshell--omp-top-groups nil
     "Cons of the canonical left and right top prompt groups.")
 
+  (defvar fr/eshell--omp-warned nil
+    "Non-nil once an Oh My Posh failure has been reported.")
+
   (defun fr/eshell--omp-vi-mode ()
     "Return the Oh My Posh Vi mode letter for the current Evil state."
     (if (and (bound-and-true-p evil-local-mode)
@@ -776,55 +779,82 @@ the variable `message-log-max'."
         (fr/eshell--omp-justify-groups groups width)
       line))
 
+  (defun fr/eshell--omp-warn (format-string &rest args)
+    "Report an Oh My Posh failure once from FORMAT-STRING and ARGS."
+    (unless fr/eshell--omp-warned
+      (setq fr/eshell--omp-warned t)
+      (display-warning 'eshell
+                       (apply #'format format-string args)
+                       :warning))
+    nil)
+
   (defun fr/eshell--omp-render (status)
     "Render the Oh My Posh prompt for STATUS, or return nil on failure."
-    (when (and (not (file-remote-p default-directory))
-               (executable-find "oh-my-posh")
-               (file-readable-p fr/eshell-omp-theme-file))
-      (setq-local fr/eshell--omp-top-groups nil)
-      (let* ((buffer (current-buffer))
-             (width (fr/eshell--omp-window-width))
-             (mode (fr/eshell--omp-vi-mode))
-             (process-environment
-              (cons (concat "POSH_VI_MODE=" mode)
-                    (cl-remove-if (lambda (entry)
-                                    (string-prefix-p "POSH_VI_MODE=" entry))
-                                  process-environment)))
-             (args (list "print" "primary"
-                         "--config" fr/eshell-omp-theme-file
-                         "--shell" "eshell"
-                         "--pwd" (directory-file-name default-directory)
-                         "--status" (number-to-string status)
-                         "--terminal-width" (number-to-string width))))
-        (with-temp-buffer
-          (let ((coding-system-for-read 'utf-8-unix))
-            (when (eql 0 (ignore-errors
-                           (apply #'call-process "oh-my-posh" nil t nil args)))
-              (let ((output (fr/eshell--omp-ansi (buffer-string))))
-                (unless (string-empty-p output)
+    (when (not (file-remote-p default-directory))
+      (cond
+       ((not (executable-find "oh-my-posh"))
+        (fr/eshell--omp-warn "Oh My Posh executable not found"))
+       ((not (file-readable-p fr/eshell-omp-theme-file))
+        (fr/eshell--omp-warn "Oh My Posh theme is not readable: %s"
+                             fr/eshell-omp-theme-file))
+       (t
+        (setq-local fr/eshell--omp-top-groups nil)
+        (let* ((buffer (current-buffer))
+               (width (fr/eshell--omp-window-width))
+               (mode (fr/eshell--omp-vi-mode))
+               (process-environment
+                (cons (concat "POSH_VI_MODE=" mode)
+                      (cl-remove-if (lambda (entry)
+                                      (string-prefix-p "POSH_VI_MODE=" entry))
+                                    process-environment)))
+               (args (list "print" "primary"
+                           "--config" fr/eshell-omp-theme-file
+                           "--shell" "eshell"
+                           "--pwd" (directory-file-name default-directory)
+                           "--status" (number-to-string status)
+                           "--terminal-width" (number-to-string width))))
+          (with-temp-buffer
+            (let* ((coding-system-for-read 'utf-8-unix)
+                   (exit-code (ignore-errors
+                                (apply #'call-process
+                                       "oh-my-posh" nil t nil args))))
+              (if (not (eql 0 exit-code))
+                  (fr/eshell--omp-warn
+                   "Oh My Posh failed to render the prompt%s"
+                   (if exit-code
+                       (format " (exit status %s)" exit-code)
+                     ""))
+                (let ((output (fr/eshell--omp-ansi (buffer-string))))
                   (when (string-suffix-p "\n" output)
                     (setq output (substring output 0 -1)))
-                  (let ((nl (string-match "\n" output)))
-                    (when nl
-                      (let* ((top (substring output 0 nl))
-                             (groups (fr/eshell--omp-split-top top)))
-                        (setq output
-                              (concat (if groups
-                                          (fr/eshell--omp-justify-groups
-                                           groups width)
-                                        top)
-                                      (substring output nl)))
-                        (with-current-buffer buffer
-                          (setq-local fr/eshell--omp-top-groups groups)))))
-                  (let ((last-line (or (string-match "\n[^\n]*\\'" output) -1)))
-                    ;; The theme renders the bottom line as "[<mode>] ...".
-                    (when (and (>= last-line 0)
-                               (eq (aref output (1+ last-line)) ?\[))
-                      (let ((mode-pos (+ last-line 2)))
-                        (when (< mode-pos (length output))
-                          (put-text-property mode-pos (1+ mode-pos)
-                                             'fr/eshell-mode-marker t output)))))
-                  output))))))))
+                  (cond
+                   ((string-empty-p output)
+                    (fr/eshell--omp-warn
+                     "Oh My Posh returned an empty prompt"))
+                   (t
+                    (let ((nl (string-match "\n" output)))
+                      (when nl
+                        (let* ((top (substring output 0 nl))
+                               (groups (fr/eshell--omp-split-top top)))
+                          (setq output
+                                (concat (if groups
+                                            (fr/eshell--omp-justify-groups
+                                             groups width)
+                                          top)
+                                        (substring output nl)))
+                          (with-current-buffer buffer
+                            (setq-local fr/eshell--omp-top-groups groups)))))
+                    (let ((last-line (or (string-match "\n[^\n]*\\'" output)
+                                         -1)))
+                      ;; The theme renders the bottom line as "[<mode>] ...".
+                      (when (and (>= last-line 0)
+                                 (eq (aref output (1+ last-line)) ?\[))
+                        (let ((mode-pos (+ last-line 2)))
+                          (when (< mode-pos (length output))
+                            (put-text-property mode-pos (1+ mode-pos)
+                                               'fr/eshell-mode-marker
+                                               t output)))))
+                    output)))))))))))
 
   (defun fr/eshell-prompt-function ()
     "Return the two-line Eshell prompt rendered by Oh My Posh."
