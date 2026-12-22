@@ -211,8 +211,7 @@ With prefix ARG, pass it to `org-edit-special'."
                "STRT(s)"                  ; Active/In Progress
                "HOLD(h)"                  ; On Hold
                "|"
-               "DONE(d)"                  ; Completed
-               )
+               "DONE(d)")                 ; Completed
               (sequence
                "[ ](T)"                   ; Action
                "[-](S)"                   ; Active/In Progress
@@ -271,9 +270,7 @@ With prefix ARG, pass it to `org-edit-special'."
              (string-match-p toc-org-toc-org-regexp
                              (buffer-substring-no-properties
                               (line-beginning-position)
-                              (line-end-position))))))
-
-    ))
+                              (line-end-position))))))))
 
 (setopt org-attach-auto-tag nil) ; Don't do it!
 
