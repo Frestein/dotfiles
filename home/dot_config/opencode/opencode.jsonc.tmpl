@@ -87,11 +87,13 @@
 
     // Privilege escalation always needs explicit approval.
     { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo-rs *", "effect": "ask" },
     { "action": "shell", "resource": "sudoedit *", "effect": "ask" },
     { "action": "shell", "resource": "su *", "effect": "ask" },
     { "action": "shell", "resource": "doas *", "effect": "ask" },
     { "action": "shell", "resource": "run0 *", "effect": "ask" },
     { "action": "shell", "resource": "pkexec *", "effect": "ask" },
+    { "action": "shell", "resource": "asroot *", "effect": "ask" },
 
     // Package manager changes need approval; read-only queries are allowed.
     { "action": "shell", "resource": "pacman *", "effect": "ask" },
