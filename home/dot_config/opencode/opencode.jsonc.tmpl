@@ -70,40 +70,80 @@
     { "action": "shell", "resource": "*doom sync *", "effect": "ask" },
     { "action": "shell", "resource": "*doom upgrade *", "effect": "deny" },
 
-    // Ask before terminating other processes; agent-shell notifies on ask.
+    // Ask before terminating or signalling processes; agent-shell notifies.
+    // `kill -0` only checks whether a process exists.
     { "action": "shell", "resource": "kill *", "effect": "ask" },
     { "action": "shell", "resource": "pkill *", "effect": "ask" },
     { "action": "shell", "resource": "killall *", "effect": "ask" },
-    { "action": "shell", "resource": "sudo kill *", "effect": "ask" },
-    { "action": "shell", "resource": "sudo pkill *", "effect": "ask" },
-    { "action": "shell", "resource": "sudo killall *", "effect": "ask" },
+    { "action": "shell", "resource": "killall5 *", "effect": "ask" },
+    { "action": "shell", "resource": "xkill *", "effect": "ask" },
+    { "action": "shell", "resource": "fuser *-k*", "effect": "ask" },
+    { "action": "shell", "resource": "kill -0 *", "effect": "allow" },
 
     // Interactive live Emacs evaluations need approval; agent-shell notifies.
     { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_PROMPTS=*", "effect": "ask" },
     { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_REMOTE=*", "effect": "ask" },
     { "action": "shell", "resource": "*emacsclient --eval*", "effect": "ask" },
 
-    // Package installation and other system-changing package manager actions
-    // need approval; the agent must say what is missing and wait for a decision.
+    // Privilege escalation always needs explicit approval.
     { "action": "shell", "resource": "sudo *", "effect": "ask" },
-    { "action": "shell", "resource": "pacman -S*", "effect": "ask" },
-    { "action": "shell", "resource": "pacman -R*", "effect": "ask" },
-    { "action": "shell", "resource": "pacman -U*", "effect": "ask" },
-    { "action": "shell", "resource": "yay -S*", "effect": "ask" },
-    { "action": "shell", "resource": "yay -R*", "effect": "ask" },
-    { "action": "shell", "resource": "yay -U*", "effect": "ask" },
-    // Read-only sync queries share the -S family but do not modify packages.
-    // Keep the space before `*` so combined flags such as `-Siy` stay asked.
+    { "action": "shell", "resource": "sudoedit *", "effect": "ask" },
+    { "action": "shell", "resource": "su *", "effect": "ask" },
+    { "action": "shell", "resource": "doas *", "effect": "ask" },
+    { "action": "shell", "resource": "run0 *", "effect": "ask" },
+    { "action": "shell", "resource": "pkexec *", "effect": "ask" },
+
+    // Package manager changes need approval; read-only queries are allowed.
+    { "action": "shell", "resource": "pacman *", "effect": "ask" },
+    { "action": "shell", "resource": "pacman -Q*", "effect": "allow" },
+    { "action": "shell", "resource": "pacman -T*", "effect": "allow" },
+    { "action": "shell", "resource": "pacman --query*", "effect": "allow" },
+    { "action": "shell", "resource": "pacman --deptest*", "effect": "allow" },
+    // Sync and file queries are read-only; keep the space before `*` so
+    // combined flags such as `-Siy` stay asked.
     { "action": "shell", "resource": "pacman -Ss *", "effect": "allow" },
     { "action": "shell", "resource": "pacman -Si *", "effect": "allow" },
     { "action": "shell", "resource": "pacman -Sl *", "effect": "allow" },
     { "action": "shell", "resource": "pacman -Sg *", "effect": "allow" },
+    { "action": "shell", "resource": "pacman -F *", "effect": "allow" },
+    { "action": "shell", "resource": "pacman -Fs *", "effect": "allow" },
+    { "action": "shell", "resource": "pacman -Fl *", "effect": "allow" },
+    { "action": "shell", "resource": "pacman -V", "effect": "allow" },
+    { "action": "shell", "resource": "pacman -h", "effect": "allow" },
+    { "action": "shell", "resource": "pacman --version", "effect": "allow" },
+    { "action": "shell", "resource": "pacman --help", "effect": "allow" },
+
+    { "action": "shell", "resource": "yay *", "effect": "ask" },
+    { "action": "shell", "resource": "yay -Q*", "effect": "allow" },
+    { "action": "shell", "resource": "yay -T*", "effect": "allow" },
     { "action": "shell", "resource": "yay -Ss *", "effect": "allow" },
     { "action": "shell", "resource": "yay -Si *", "effect": "allow" },
     { "action": "shell", "resource": "yay -Sl *", "effect": "allow" },
     { "action": "shell", "resource": "yay -Sg *", "effect": "allow" },
-    { "action": "shell", "resource": "pkgctl build*", "effect": "ask" },
-    { "action": "shell", "resource": "makepkg *--syncdeps*", "effect": "ask" }
+    { "action": "shell", "resource": "yay -F *", "effect": "allow" },
+    { "action": "shell", "resource": "yay -Fs *", "effect": "allow" },
+    { "action": "shell", "resource": "yay -Fl *", "effect": "allow" },
+    { "action": "shell", "resource": "yay -V", "effect": "allow" },
+    { "action": "shell", "resource": "yay -h", "effect": "allow" },
+    { "action": "shell", "resource": "yay --version", "effect": "allow" },
+    { "action": "shell", "resource": "yay --help", "effect": "allow" },
+
+    { "action": "shell", "resource": "pkgctl *", "effect": "ask" },
+    { "action": "shell", "resource": "pkgctl -h", "effect": "allow" },
+    { "action": "shell", "resource": "pkgctl --help", "effect": "allow" },
+    { "action": "shell", "resource": "pkgctl diff *", "effect": "allow" },
+    { "action": "shell", "resource": "pkgctl search *", "effect": "allow" },
+    { "action": "shell", "resource": "pkgctl license check*", "effect": "allow" },
+    { "action": "shell", "resource": "pkgctl version check*", "effect": "allow" },
+
+    // Installing or syncing build dependencies needs approval; cover combined
+    // short flags such as `makepkg -si` as well as long options.
+    { "action": "shell", "resource": "makepkg -s*", "effect": "ask" },
+    { "action": "shell", "resource": "makepkg -i*", "effect": "ask" },
+    { "action": "shell", "resource": "makepkg * -s*", "effect": "ask" },
+    { "action": "shell", "resource": "makepkg * -i*", "effect": "ask" },
+    { "action": "shell", "resource": "makepkg *--syncdeps*", "effect": "ask" },
+    { "action": "shell", "resource": "makepkg *--install*", "effect": "ask" }
   ],
   "policies": [
     { "action": "tool.use", "resource": "shell:*chezmoi apply*", "effect": "deny" },
@@ -115,12 +155,15 @@
     { "action": "tool.use", "resource": "shell:*chezmoi re-add*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*execute-template*", "effect": "deny" },
 
-    // Never stop or restart the user's Emacs daemon.
-    { "action": "tool.use", "resource": "shell:systemctl --user*stop*emacs*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:systemctl --user*restart*emacs*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:systemctl --user*kill*emacs*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:systemctl --user*--now*emacs*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:emacs --kill*", "effect": "deny" },
+    // Never stop, restart or kill the user's Emacs daemon.
+    { "action": "tool.use", "resource": "shell:*systemctl --user*stop*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemctl --user*restart*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemctl --user*kill*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemctl --user*--now*emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*pkill *emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*killall *emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*killall5 *emacs*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*emacs --kill*", "effect": "deny" },
 
     // Close everything outside the Location and the worktree.
     { "action": "tool.use", "resource": "external_directory:*", "effect": "deny" },
