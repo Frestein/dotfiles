@@ -109,10 +109,12 @@
   config files, never connects to the live daemon and needs no approval. This
   local exception overrides the `emacsclient` skill's blanket ban on
   `emacs --batch`; never use batch mode to load the deployed user config.
-- Use live evaluation for short read-only or pure checks. Creating, visiting,
-  modifying, or killing buffers and starting formatters, checkers, or
-  asynchronous processes needs the same explicit approval; otherwise test in a
-  disposable local environment or ask the user to run it.
+- Use live evaluation for short read-only or pure checks only. Every
+  `emacsclient-eval` call requires approval; direct `emacsclient` calls are
+  denied by policy. Creating, visiting, modifying, or killing buffers and
+  starting formatters, checkers, or asynchronous processes also needs explicit
+  approval; otherwise test in a disposable local environment or ask the user
+  to run it.
 - Run live evaluations through `emacsclient-eval`. By default it times out and
   blocks interactive prompts inside Emacs; on timeout it sends a critical
   desktop notification and kills only the client. After user approval for an
@@ -120,9 +122,10 @@
   `EMACSCLIENT_EVAL_TIMEOUT=0` if waiting for input should not time out) to pass
   prompts to the user.
 - Never use TRAMP in live evaluations without explicit approval via `ask`.
-  `emacsclient-eval` rejects remote prefixes and disables `auth-sources` and
-  TRAMP handlers by default; after approval run it with
-  `EMACSCLIENT_EVAL_ALLOW_REMOTE=1`. Never read `authinfo` content directly.
+  `emacsclient-eval` rejects remote prefixes, protected variables and
+  process-spawning forms, and disables `auth-sources` and TRAMP handlers by
+  default; after approval run it with `EMACSCLIENT_EVAL_ALLOW_REMOTE=1`. Never
+  read `authinfo` content directly.
 - After editing Emacs configuration or Elisp, do not load or evaluate the
   changed code in the live Emacs daemon automatically. When wrapping up, show
   the diff, ask the user to apply it, and explicitly offer a targeted live

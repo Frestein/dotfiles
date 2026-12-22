@@ -80,10 +80,11 @@
     { "action": "shell", "resource": "fuser *-k*", "effect": "ask" },
     { "action": "shell", "resource": "kill -0 *", "effect": "allow" },
 
-    // Interactive live Emacs evaluations need approval; agent-shell notifies.
+    // Live Emacs evaluations go through emacsclient-eval and need approval.
     { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_PROMPTS=*", "effect": "ask" },
     { "action": "shell", "resource": "*EMACSCLIENT_EVAL_ALLOW_REMOTE=*", "effect": "ask" },
-    { "action": "shell", "resource": "*emacsclient --eval*", "effect": "ask" },
+    { "action": "shell", "resource": "*emacsclient-eval*", "effect": "ask" },
+    { "action": "shell", "resource": "*emacsclient *", "effect": "ask" },
 
     // Privilege escalation always needs explicit approval.
     { "action": "shell", "resource": "sudo *", "effect": "ask" },
@@ -168,6 +169,15 @@
     { "action": "tool.use", "resource": "shell:*killall *emacs*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*killall5 *emacs*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*emacs --kill*", "effect": "deny" },
+
+    // Live Emacs evaluation must use emacsclient-eval, never direct emacsclient.
+    { "action": "tool.use", "resource": "shell:emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sudo emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:command emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:exec emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*=* emacsclient *", "effect": "deny" },
 
     // Close everything outside the Location and the worktree.
     { "action": "tool.use", "resource": "external_directory:*", "effect": "deny" },
