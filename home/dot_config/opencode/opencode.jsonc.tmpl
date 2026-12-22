@@ -146,7 +146,45 @@
     { "action": "shell", "resource": "makepkg * -s*", "effect": "ask" },
     { "action": "shell", "resource": "makepkg * -i*", "effect": "ask" },
     { "action": "shell", "resource": "makepkg *--syncdeps*", "effect": "ask" },
-    { "action": "shell", "resource": "makepkg *--install*", "effect": "ask" }
+    { "action": "shell", "resource": "makepkg *--install*", "effect": "ask" },
+
+    // Environment dumps and .env files can expose credentials. The `.env`
+    // rule is deliberately broad: a mixed command could name a template too.
+    { "action": "shell", "resource": "printenv *", "effect": "ask" },
+    { "action": "shell", "resource": "*/printenv", "effect": "ask" },
+    { "action": "shell", "resource": "*/printenv *", "effect": "ask" },
+    { "action": "shell", "resource": "env", "effect": "ask" },
+    { "action": "shell", "resource": "env -*", "effect": "ask" },
+    { "action": "shell", "resource": "*/env", "effect": "ask" },
+    { "action": "shell", "resource": "*/env *", "effect": "ask" },
+    { "action": "shell", "resource": "export", "effect": "ask" },
+    { "action": "shell", "resource": "export -p", "effect": "ask" },
+    { "action": "shell", "resource": "set", "effect": "ask" },
+    { "action": "shell", "resource": "declare -p*", "effect": "ask" },
+    { "action": "shell", "resource": "declare -x*", "effect": "ask" },
+    { "action": "shell", "resource": "typeset -p*", "effect": "ask" },
+    { "action": "shell", "resource": "typeset -x*", "effect": "ask" },
+    { "action": "shell", "resource": "ps e*", "effect": "ask" },
+    { "action": "shell", "resource": "ps *eww*", "effect": "ask" },
+    { "action": "shell", "resource": "ps *auxe*", "effect": "ask" },
+    { "action": "shell", "resource": "*.env*", "effect": "ask" },
+
+    // Power and disk operations need approval; sleep is denied in policies.
+    { "action": "shell", "resource": "shutdown *", "effect": "ask" },
+    { "action": "shell", "resource": "reboot *", "effect": "ask" },
+    { "action": "shell", "resource": "poweroff *", "effect": "ask" },
+    { "action": "shell", "resource": "halt *", "effect": "ask" },
+    { "action": "shell", "resource": "telinit *", "effect": "ask" },
+    { "action": "shell", "resource": "*systemctl *poweroff*", "effect": "ask" },
+    { "action": "shell", "resource": "*systemctl *reboot*", "effect": "ask" },
+    { "action": "shell", "resource": "*systemctl *halt*", "effect": "ask" },
+    { "action": "shell", "resource": "*systemctl *kexec*", "effect": "ask" },
+    { "action": "shell", "resource": "*loginctl *poweroff*", "effect": "ask" },
+    { "action": "shell", "resource": "*loginctl *reboot*", "effect": "ask" },
+    { "action": "shell", "resource": "*loginctl *halt*", "effect": "ask" },
+    { "action": "shell", "resource": "mkfs*", "effect": "ask" },
+    { "action": "shell", "resource": "dd *of=*/dev/*", "effect": "ask" },
+    { "action": "shell", "resource": "wipefs *", "effect": "ask" }
   ],
   "policies": [
     // Chezmoi: deny all invocations, including global flags and wrappers,
@@ -178,6 +216,23 @@
     { "action": "tool.use", "resource": "shell:env emacsclient *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:exec emacsclient *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*=* emacsclient *", "effect": "deny" },
+
+    // Sleep and hibernation are broken here and can corrupt storage.
+    { "action": "tool.use", "resource": "shell:*systemctl*suspend*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemctl*hibernate*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemctl*hybrid-sleep*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemctl*sleep.target*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*loginctl*suspend*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*loginctl*hibernate*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*loginctl*hybrid-sleep*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemd-suspend*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemd-hibernate*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*systemd-hybrid-sleep*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*pm-suspend*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*pm-hibernate*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*sys/power/state*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*sys/power/disk*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*rtcwake*", "effect": "deny" },
 
     // Close everything outside the Location and the worktree.
     { "action": "tool.use", "resource": "external_directory:*", "effect": "deny" },
@@ -346,6 +401,9 @@
     { "action": "tool.use", "resource": "read:/etc/gshadow", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*/etc/shadow*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*/etc/gshadow*", "effect": "deny" },
+    { "action": "tool.use", "resource": "read:/proc/*/environ", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:/proc/*/environ", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*proc/*/environ*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*git credential*", "effect": "deny" }
   ]
 }
