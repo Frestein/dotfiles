@@ -101,14 +101,33 @@
     (should (equal truncated "long…"))
     (should (= (string-width truncated) 5))))
 
-(ert-deftest fr-eshell-test-omp-justify ()
-  "Fit a top prompt line and leave lines without a marker unchanged."
-  (let ((line (concat "left" "\uE000" "   right")))
-    (should (equal (substring-no-properties
-                    (fr/eshell--omp-justify line 20))
-                   "left right"))
-    (should (equal (fr/eshell--omp-justify line 8) "left"))
-    (should (equal (fr/eshell--omp-justify "plain" 20) "plain"))))
+(ert-deftest fr-eshell-test-omp-ansi ()
+  "Translate ANSI sequences to face properties."
+  (let* ((input "\e[31mred\e[0m plain")
+         (ansi-color-context nil)
+         (expected (get-text-property 0 'font-lock-face
+                                      (ansi-color-apply input)))
+         (result (fr/eshell--omp-ansi input)))
+    (should (equal (substring-no-properties result) "red plain"))
+    (should (equal (get-text-property 0 'face result) expected))
+    (should-not (get-text-property 0 'font-lock-face result))
+    (should-not (get-text-property 4 'face result)))
+  (let* ((input "\e[1;31mred\e[0m plain")
+         (ansi-color-context nil)
+         (expected (get-text-property 0 'font-lock-face
+                                      (ansi-color-apply input)))
+         (result (fr/eshell--omp-ansi input)))
+    (should (equal (substring-no-properties result) "red plain"))
+    (should (equal (get-text-property 0 'face result) expected))
+    (should-not (get-text-property 0 'font-lock-face result)))
+  (let* ((input (propertize "red"
+                            'font-lock-face
+                            '((:foreground "red") (:weight bold))))
+         (result (fr/eshell--omp-ansi input)))
+    (should (equal (substring-no-properties result) "red"))
+    (should (equal (get-text-property 0 'face result)
+                   '(:foreground "red" :weight bold)))
+    (should-not (get-text-property 0 'font-lock-face result))))
 
 (ert-deftest fr-eshell-test-omp-refit ()
   "Refit the current prompt when the window width shrinks and grows."
@@ -142,18 +161,6 @@
         (should (equal (top-line) "left right"))
         (should (equal (get-text-property (+ start 4) 'display)
                        '(space :align-to (- right (5 . width)))))))))
-
-(ert-deftest fr-eshell-test-omp-ansi ()
-  "Translate ANSI sequences to face properties."
-  (let* ((input "\e[31mred\e[0m plain")
-         (ansi-color-context nil)
-         (expected (get-text-property 0 'font-lock-face
-                                      (ansi-color-apply input)))
-         (result (fr/eshell--omp-ansi input)))
-    (should (equal (substring-no-properties result) "red plain"))
-    (should (equal (get-text-property 0 'face result) expected))
-    (should-not (get-text-property 0 'font-lock-face result))
-    (should-not (get-text-property 4 'face result))))
 
 (ert-deftest fr-eshell-test-prompt-regexp ()
   "Match the bracketed prompt lines with the configured regexp."
@@ -206,6 +213,16 @@
                             'face
                             output)
                            '(:foreground "#B16286")))))))))
+
+(ert-deftest fr-eshell-test-omp-render-trailing-newline ()
+  "Handle a trailing blank line without an index error."
+  (fr/eshell-test--with-omp
+      "cat <<'EOF'\nleft\uE000right\n[I] ❯ \n\nEOF\n"
+    (with-temp-buffer
+      (let ((fr/eshell--omp-warned nil))
+        (cl-letf (((symbol-function 'fr/eshell--omp-window-width)
+                   (lambda (&optional _window) 20)))
+          (should (stringp (fr/eshell--omp-render 0))))))))
 
 (ert-deftest fr-eshell-test-omp-warns-once-when-missing ()
   "Warn once and return nil when Oh My Posh is unavailable."

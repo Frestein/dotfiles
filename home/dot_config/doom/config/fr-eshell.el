@@ -132,12 +132,6 @@
        (t
         (truncate-string-to-width left width nil nil "…")))))
 
-  (defun fr/eshell--omp-justify (line width)
-    "Fit LINE within WIDTH columns, splitting at the right-side marker."
-    (if-let* ((groups (fr/eshell--omp-split-top line)))
-        (fr/eshell--omp-justify-groups groups width)
-      line))
-
   (defun fr/eshell--omp-warn (format-string &rest args)
     "Report an Oh My Posh failure once from FORMAT-STRING and ARGS."
     (unless fr/eshell--omp-warned
@@ -207,6 +201,7 @@
                                          -1)))
                       ;; The theme renders the bottom line as "[<mode>] ...".
                       (when (and (>= last-line 0)
+                                 (< (1+ last-line) (length output))
                                  (eq (aref output (1+ last-line)) ?\[))
                         (let ((mode-pos (+ last-line 2)))
                           (when (< mode-pos (length output))
