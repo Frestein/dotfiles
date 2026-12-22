@@ -148,14 +148,16 @@
     { "action": "shell", "resource": "makepkg *--install*", "effect": "ask" }
   ],
   "policies": [
-    { "action": "tool.use", "resource": "shell:*chezmoi apply*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*chezmoi status*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*chezmoi diff*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*chezmoi init*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*chezmoi update*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*chezmoi add*--encrypt*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*chezmoi re-add*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*execute-template*", "effect": "deny" },
+    // Chezmoi: deny all invocations, including global flags and wrappers,
+    // then allow only metadata-only path queries. `*/chezmoi` covers full paths.
+    { "action": "tool.use", "resource": "shell:chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:*/chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sudo chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:command chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:exec chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:chezmoi source-path *", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:chezmoi managed *", "effect": "allow" },
 
     // Never stop, restart or kill the user's Emacs daemon.
     { "action": "tool.use", "resource": "shell:*systemctl --user*stop*emacs*", "effect": "deny" },
