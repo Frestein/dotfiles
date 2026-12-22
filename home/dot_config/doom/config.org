@@ -684,6 +684,9 @@ the variable `message-log-max'."
       ("R" . "#D79921"))
     "Foreground colors for Oh My Posh Vi mode letters.")
 
+  (defconst fr/eshell--omp-right-marker "\uE000"
+    "Right-side split marker in an Oh My Posh top prompt line.")
+
   (defvar-local fr/eshell--omp-top-groups nil
     "Cons of the canonical left and right top prompt groups.")
 
@@ -743,8 +746,8 @@ the variable `message-log-max'."
                     (get-buffer-window (current-buffer) t))))
 
   (defun fr/eshell--omp-split-top (line)
-    "Split top LINE into its left and right groups."
-    (let ((marker (string-match "\uE000" line)))
+    "Split top LINE at the right-side marker into its two groups."
+    (let ((marker (string-match fr/eshell--omp-right-marker line)))
       (when marker
         (let ((left (substring line 0 marker))
               (right (substring line (1+ marker)))

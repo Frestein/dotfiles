@@ -20,6 +20,11 @@
                                                  buffer-file-name)))
   "Doom config directory containing the tangled fragments.")
 
+(defconst fr/eshell-test--theme-file
+  (expand-file-name "../oh-my-posh/themes/eshell.omp.toml"
+                    fr/eshell-test--doom-dir)
+  "Oh My Posh theme file used for the Eshell prompt.")
+
 (defun fr/eshell-test--definitions (form)
   "Return definition forms collected from FORM."
   (cond
@@ -156,6 +161,25 @@
     (should (string-match-p (concat regexp "\\'") "[I] ❯ "))
     (should (string-match-p (concat regexp "\\'") "[I] [1] ❯ "))
     (should-not (string-match-p regexp "output text"))))
+
+(ert-deftest fr-eshell-test-omp-theme-contract ()
+  "Keep the Oh My Posh theme in sync with the prompt parser."
+  (with-temp-buffer
+    (insert-file-contents fr/eshell-test--theme-file)
+    (let ((theme (buffer-string)))
+      (should (string-match-p
+               (regexp-quote (concat "template = \"" "\\uE000" "\""))
+               theme)))
+    (goto-char (point-min))
+    (should (re-search-forward "POSH_VI_MODE" nil t))
+    (let ((line (buffer-substring-no-properties
+                 (line-beginning-position) (line-end-position))))
+      (should (string-match "\\`template = \"\\(.*\\)\"\\'" line))
+      (should (string-match-p
+               (concat "\\`<#[0-9A-Fa-f]+>\\[</>"
+                       "{{ if \\.Env\\.POSH_VI_MODE }}"
+                       "{{ \\.Env\\.POSH_VI_MODE }}")
+               (match-string 1 line))))))
 
 (ert-deftest fr-eshell-test-omp-render ()
   "Render and align a successful Oh My Posh prompt."
