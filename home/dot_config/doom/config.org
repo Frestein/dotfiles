@@ -17,12 +17,12 @@
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
-* Loading
-
 #+begin_src elisp :tangle init.el
 ;;; init.el -*- lexical-binding: t; -*-
 ;; Generated from config.org - do not edit directly.
 #+end_src
+
+* Loading
 
 #+begin_src elisp :tangle init.el
 (doom! :input
