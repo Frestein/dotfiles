@@ -3241,14 +3241,15 @@ Use the current Doom theme palette, falling back to plain orange."
     (setopt fj-user "Frestein")
 
     (when (modulep! :tools pass +auth)
-      (setopt fj-token-use-auth-source nil)
+      ;; Fetch the token on demand so it is not kept in the global `fj-token`.
+      (defun fr/fj-auth-source-get ()
+        "Return the Forgejo token from the password store."
+        (auth-source-pass-get
+         'secret
+         "work/git/codeberg.org/api/frestein@tuta.io/fj.el"))
 
-      (defun fr/fj-set-token ()
-        (setq fj-token (auth-source-pass-get 'secret "work/git/codeberg.org/api/frestein@tuta.io/fj.el")))
-
-      (if (daemonp)
-          (add-hook! doom-first-input (fr/fj-set-token))
-        (add-hook! doom-init-ui (fr/fj-set-token))))))
+      (setopt fj-token-use-auth-source t)
+      (advice-add #'fj-auth-source-get :override #'fr/fj-auth-source-get))))
 #+end_src
 
 ** Projectile
