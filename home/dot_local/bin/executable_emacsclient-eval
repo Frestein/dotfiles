@@ -5,6 +5,7 @@
 # By default interactive prompts inside the evaluation fail instead of blocking
 # Emacs, and TRAMP operations are rejected without auth-source access. Opt in
 # with EMACSCLIENT_EVAL_ALLOW_PROMPTS=1 or EMACSCLIENT_EVAL_ALLOW_REMOTE=1.
+# Expressions that access protected variables or spawn processes are rejected.
 # On timeout, notify the user without signalling the Emacs daemon.
 set -u
 
@@ -26,6 +27,23 @@ case "${EMACSCLIENT_EVAL_ALLOW_REMOTE:-0}" in
 	allow_remote=1
 	;;
 esac
+
+forbidden_re='(^|[^[:alnum:]_-])('
+forbidden_re="${forbidden_re}fj-token|jabber-account-list|"
+forbidden_re="${forbidden_re}fj-auth-source-get|fedi-auth-source-get|"
+forbidden_re="${forbidden_re}auth-source[a-zA-Z0-9_-]*|"
+forbidden_re="${forbidden_re}password-store[a-zA-Z0-9_-]*|"
+forbidden_re="${forbidden_re}gopass|secret-tool|"
+forbidden_re="${forbidden_re}shell-command[a-z-]*|call-process[a-z-]*|"
+forbidden_re="${forbidden_re}start-process[a-z-]*|start-file-process[a-z-]*|"
+forbidden_re="${forbidden_re}process-file[a-z-]*|process-lines[a-z-]*|"
+forbidden_re="${forbidden_re}make-process[a-z-]*|"
+forbidden_re="${forbidden_re}kill-emacs|save-buffers-kill-emacs)"
+forbidden_re="${forbidden_re}([^[:alnum:]_-]|\$)"
+if printf '%s' "$1" | grep -Eq "$forbidden_re"; then
+	printf '%s\n' 'emacsclient-eval: expression accesses protected data or process functions' >&2
+	exit 4
+fi
 
 if [ "$allow_remote" -eq 0 ]; then
 	if printf '%s' "$1" | grep -Eiq '/(sudo|sudoedit|su|doas|ssh|scp|rsync|sftp|docker|podman|adb|plink|telnet|ftp|smb|dav|davs|afp|kubectl|kube):|tramp'; then
