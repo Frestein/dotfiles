@@ -105,6 +105,15 @@ files = "\\.el$"
 pass_filenames = false
 
 [[repos.hooks]]
+id = "check-eshell-elisp-tests"
+name = "Run Eshell Emacs Lisp tests"
+entry = "emacs --batch -Q -l home/dot_config/doom/test/fr-eshell-test.el -f ert-run-tests-batch-and-exit"
+language = "system"
+stages = ["pre-commit"]
+files = "\\.el$"
+pass_filenames = false
+
+[[repos.hooks]]
 id = "check-skills"
 name = "Check skill metadata, links and formatting"
 entry = "python3 scripts/check-skills.py"

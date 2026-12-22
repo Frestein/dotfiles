@@ -219,6 +219,15 @@ files = "\\.el$"
 pass_filenames = false
 
 [[repos.hooks]]
+id = "check-eshell-elisp-tests"
+name = "Run Eshell Emacs Lisp tests"
+entry = "emacs --batch -Q -l home/dot_config/doom/test/fr-eshell-test.el -f ert-run-tests-batch-and-exit"
+language = "system"
+stages = ["pre-commit"]
+files = "\\.el$"
+pass_filenames = false
+
+[[repos.hooks]]
 id = "check-skills"
 name = "Check skill metadata, links and formatting"
 entry = "python3 scripts/check-skills.py"
@@ -242,10 +251,11 @@ subject and body width and has regression tests in =scripts/tests/=; the
 =check-reuse= hook runs =reuse lint= on every commit and requires the =reuse=
 package. The =check-generated= hook checks banners on every tracked
 =linguist-generated= file, Elisp file headers, and that generated files are
-ignored in =.ignore=. The two Emacs Lisp test hooks run the ERT suites when
+ignored in =.ignore=. The three Emacs Lisp test hooks run the ERT suites when
 Elisp (=.el=) files are committed; run them manually with:
 
 #+begin_src sh :eval no
 emacs --batch -Q -l home/dot_config/doom/modules/tools/chezmoi/test/chezmoi-test.el -f ert-run-tests-batch-and-exit
 emacs --batch -Q -L home/dot_config/doom/modules/input/layout-bindings/autoload -l home/dot_config/doom/modules/input/layout-bindings/test/layout-bindings-test.el -f ert-run-tests-batch-and-exit
+emacs --batch -Q -l home/dot_config/doom/test/fr-eshell-test.el -f ert-run-tests-batch-and-exit
 #+end_src

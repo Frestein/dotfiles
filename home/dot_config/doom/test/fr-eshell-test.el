@@ -1,0 +1,220 @@
+;;; test/fr-eshell-test.el --- Tests for Eshell configuration -*- lexical-binding: t; -*-
+;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;;; Commentary:
+
+;; ERT tests for the Oh My Posh Eshell prompt.
+
+;;; Code:
+
+(require 'ansi-color)
+(require 'cl-lib)
+(require 'ert)
+(require 'subr-x)
+(require 'text-property-search)
+(require 'xdg)
+
+(defconst fr/eshell-test--doom-dir
+  (expand-file-name ".." (file-name-directory (or load-file-name
+                                                 buffer-file-name)))
+  "Doom config directory containing the tangled fragments.")
+
+(defun fr/eshell-test--definitions (form)
+  "Return definition forms collected from FORM."
+  (cond
+   ((and (consp form)
+         (memq (car form)
+               '(defun defvar defvar-local defcustom defconst)))
+    (list form))
+   ((and (consp form)
+         (not (memq (car form) '(quote function use-package!))))
+    (cl-mapcan #'fr/eshell-test--definitions form))
+   (t nil)))
+
+(defun fr/eshell-test--load-config ()
+  "Load prompt definitions from the tangled Eshell fragment."
+  (let ((file (expand-file-name "config/fr-eshell.el" fr/eshell-test--doom-dir)))
+    (with-temp-buffer
+      (insert-file-contents file)
+      (goto-char (point-min))
+      (let (definitions)
+        (condition-case nil
+            (while t
+              (dolist (form (fr/eshell-test--definitions (read (current-buffer))))
+                (push form definitions)))
+          (end-of-file nil))
+        (dolist (definition (nreverse definitions))
+          (eval definition t))))))
+
+(defun fr/eshell-test--prompt-regexp ()
+  "Return the configured Eshell prompt regexp."
+  (with-temp-buffer
+    (insert-file-contents
+     (expand-file-name "config/fr-eshell.el" fr/eshell-test--doom-dir))
+    (goto-char (point-min))
+    (re-search-forward "(setopt eshell-prompt-regexp ")
+    (goto-char (match-beginning 0))
+    (nth 2 (read (current-buffer)))))
+
+(defmacro fr/eshell-test--with-omp (script &rest body)
+  "Run BODY with a temporary oh-my-posh executing SCRIPT."
+  (declare (indent 1))
+  `(let* ((dir (make-temp-file "fr-eshell-test-" t))
+          (executable (expand-file-name "oh-my-posh" dir))
+          (exec-path (list dir))
+          (fr/eshell-omp-theme-file (expand-file-name "theme.omp.toml" dir)))
+     (unwind-protect
+         (progn
+           (with-temp-file executable
+             (insert "#!/bin/sh\n" ,script))
+           (set-file-modes executable #o755)
+           (with-temp-file fr/eshell-omp-theme-file
+             (insert "version = 4\n"))
+           ,@body)
+       (delete-directory dir t))))
+
+(fr/eshell-test--load-config)
+
+(ert-deftest fr-eshell-test-omp-split-top ()
+  "Split the top prompt at the right-side marker."
+  (should (equal (fr/eshell--omp-split-top "left \uE000   right")
+                 '("left " . "right")))
+  (should-not (fr/eshell--omp-split-top "no marker")))
+
+(ert-deftest fr-eshell-test-omp-justify-groups ()
+  "Fit prompt groups to width with align-to, dropping or truncation."
+  (let* ((groups '("left" . "right"))
+         (full (fr/eshell--omp-justify-groups groups 20))
+         (dropped (fr/eshell--omp-justify-groups groups 8))
+         (truncated (fr/eshell--omp-justify-groups
+                     '("long-left" . "right") 5)))
+    (should (equal (substring-no-properties full) "left right"))
+    (should (equal (get-text-property 4 'display full)
+                   '(space :align-to (- right (5 . width)))))
+    (should (equal dropped "left"))
+    (should (equal truncated "long…"))
+    (should (= (string-width truncated) 5))))
+
+(ert-deftest fr-eshell-test-omp-justify ()
+  "Fit a top prompt line and leave lines without a marker unchanged."
+  (let ((line (concat "left" "\uE000" "   right")))
+    (should (equal (substring-no-properties
+                    (fr/eshell--omp-justify line 20))
+                   "left right"))
+    (should (equal (fr/eshell--omp-justify line 8) "left"))
+    (should (equal (fr/eshell--omp-justify "plain" 20) "plain"))))
+
+(ert-deftest fr-eshell-test-omp-refit ()
+  "Refit the current prompt when the window width shrinks and grows."
+  (with-temp-buffer
+    (setq major-mode 'eshell-mode)
+    (let* ((groups '("left" . "right"))
+           (start (point)))
+      (setq-local fr/eshell--omp-top-groups groups)
+      (insert (fr/eshell--omp-justify-groups groups 20)
+              "\n[I] ❯ ")
+      (add-text-properties
+       start (point)
+       '(front-sticky (field)
+         field prompt
+         read-only t
+         rear-nonsticky (read-only field)))
+      (cl-labels
+          ((top-line ()
+             (save-excursion
+               (goto-char start)
+               (buffer-substring-no-properties start (line-end-position)))))
+        (cl-letf (((symbol-function 'fr/eshell--omp-window-width)
+                   (lambda (&optional _window) 8)))
+          (fr/eshell--omp-refit-h))
+        (should (equal (top-line) "left"))
+        (should (eq (get-text-property start 'field) 'prompt))
+        (should (eq (get-text-property start 'read-only) t))
+        (cl-letf (((symbol-function 'fr/eshell--omp-window-width)
+                   (lambda (&optional _window) 20)))
+          (fr/eshell--omp-refit-h))
+        (should (equal (top-line) "left right"))
+        (should (equal (get-text-property (+ start 4) 'display)
+                       '(space :align-to (- right (5 . width)))))))))
+
+(ert-deftest fr-eshell-test-omp-ansi ()
+  "Translate ANSI sequences to face properties."
+  (let* ((input "\e[31mred\e[0m plain")
+         (ansi-color-context nil)
+         (expected (get-text-property 0 'font-lock-face
+                                      (ansi-color-apply input)))
+         (result (fr/eshell--omp-ansi input)))
+    (should (equal (substring-no-properties result) "red plain"))
+    (should (equal (get-text-property 0 'face result) expected))
+    (should-not (get-text-property 0 'font-lock-face result))
+    (should-not (get-text-property 4 'face result))))
+
+(ert-deftest fr-eshell-test-prompt-regexp ()
+  "Match the bracketed prompt lines with the configured regexp."
+  (let ((regexp (fr/eshell-test--prompt-regexp)))
+    (should (string-match-p (concat regexp "\\'") "[I] ❯ "))
+    (should (string-match-p (concat regexp "\\'") "[I] [1] ❯ "))
+    (should-not (string-match-p regexp "output text"))))
+
+(ert-deftest fr-eshell-test-omp-render ()
+  "Render and align a successful Oh My Posh prompt."
+  (fr/eshell-test--with-omp
+      "cat <<'EOF'\nleft\uE000right\n[I] ❯ \nEOF\n"
+    (with-temp-buffer
+      (let ((fr/eshell--omp-warned nil))
+        (cl-letf (((symbol-function 'fr/eshell--omp-window-width)
+                   (lambda (&optional _window) 20))
+                  ((symbol-function 'display-warning)
+                   (lambda (&rest _args) (error "Unexpected warning"))))
+          (let ((output (fr/eshell--omp-render 0)))
+            (should output)
+            (should (equal fr/eshell--omp-top-groups '("left" . "right")))
+            (should (equal (get-text-property 4 'display output)
+                           '(space :align-to (- right (5 . width)))))
+            (should (eq (get-text-property
+                         (+ (string-match "\n" output) 2)
+                         'fr/eshell-mode-marker
+                         output)
+                        t))))))))
+
+(ert-deftest fr-eshell-test-omp-warns-once-when-missing ()
+  "Warn once and return nil when Oh My Posh is unavailable."
+  (let* ((dir (make-temp-file "fr-eshell-test-" t))
+         (exec-path (list dir)))
+    (unwind-protect
+        (with-temp-buffer
+          (let ((fr/eshell--omp-warned nil)
+                (warnings nil))
+            (cl-letf (((symbol-function 'display-warning)
+                       (lambda (type message &optional level)
+                         (push (list type message level) warnings))))
+              (should-not (fr/eshell--omp-render 0))
+              (should-not (fr/eshell--omp-render 0))
+              (should (= (length warnings) 1))
+              (should (eq (car (car warnings)) 'eshell))
+              (should (string-match-p "executable not found"
+                                      (nth 1 (car warnings))))
+              (should (eq (nth 2 (car warnings)) :warning)))))
+      (delete-directory dir t))))
+
+(ert-deftest fr/eshell-test-omp-warns-once-on-failure ()
+  "Warn once and return nil when Oh My Posh fails."
+  (fr/eshell-test--with-omp "exit 2\n"
+    (with-temp-buffer
+      (let ((fr/eshell--omp-warned nil)
+            (warnings nil))
+        (cl-letf (((symbol-function 'display-warning)
+                   (lambda (type message &optional level)
+                     (push (list type message level) warnings)))
+                  ((symbol-function 'fr/eshell--omp-window-width)
+                   (lambda (&optional _window) 80)))
+          (should-not (fr/eshell--omp-render 0))
+          (should-not fr/eshell--omp-top-groups)
+          (should (= (length warnings) 1))
+          (should (string-match-p "exit status 2"
+                                  (nth 1 (car warnings))))
+          (should-not (fr/eshell--omp-render 0))
+          (should (= (length warnings) 1)))))))
+
+;;; fr-eshell-test.el ends here
