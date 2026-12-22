@@ -209,7 +209,11 @@
                           (when (< mode-pos (length output))
                             (put-text-property mode-pos (1+ mode-pos)
                                                'fr/eshell-mode-marker
-                                               t output)))))
+                                               t output)
+                            (put-text-property
+                             mode-pos (1+ mode-pos) 'face
+                             (list :foreground (fr/eshell--omp-vi-color mode))
+                             output)))))
                     output)))))))))))
 
   (defun fr/eshell-prompt-function ()
