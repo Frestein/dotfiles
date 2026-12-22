@@ -2790,7 +2790,8 @@ Return nil when no worktree has the revision's branch or commit checked out."
           :n "S-<return>" #'fr/magit-refs-status-at-point
           :n "S-RET" #'fr/magit-refs-status-at-point))
 
-  (add-hook! doom-after-modules-config :append #'fr/magit--init-map-h)
+  (add-hook! 'magit-status-mode-hook :append #'fr/magit--init-map-h)
+  (add-hook! 'magit-refs-mode-hook :append #'fr/magit--init-map-h)
 
   (after! magit
     (defun fr/magit-refs-status-at-point ()
