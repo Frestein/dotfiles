@@ -176,7 +176,12 @@
                          (+ (string-match "\n" output) 2)
                          'fr/eshell-mode-marker
                          output)
-                        t))))))))
+                        t))
+            (should (equal (get-text-property
+                            (+ (string-match "\n" output) 2)
+                            'face
+                            output)
+                           '(:foreground "#B16286")))))))))
 
 (ert-deftest fr-eshell-test-omp-warns-once-when-missing ()
   "Warn once and return nil when Oh My Posh is unavailable."
