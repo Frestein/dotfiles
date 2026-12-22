@@ -4,11 +4,11 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later AND MIT
 ;; Generated from overrides.org - do not edit directly.
 
-;; Adapted Doom Emacs functions; MIT license, see LICENSES/MIT.txt.
+;; Adapted Doom Emacs functions.
 
 (when (modulep! :completion vertico)
   (when (modulep! :config default +bindings)
-    ;; Adapted from doomemacs/doomemacs@20393c7 (MIT; see LICENSES/MIT.txt).
+    ;; Adapted from doomemacs/doomemacs@20393c7.
     (defadvice! fr/man-or-woman ()
       "Use `consult-man' at point when possible, falling back to `woman'."
       :override #'+default/man-or-woman
@@ -22,7 +22,7 @@
 
 (when (modulep! :lang org)
   (after! org
-    ;; Adapted from doomemacs/modules@68a8e81 (MIT; see LICENSES/MIT.txt).
+    ;; Adapted from doomemacs/modules@68a8e81.
     ;; TODO: Send this upstream to Doom: `+org/dwim-at-point' should use
     ;; `toc-org-toc-org-regexp' and `org-archive-tag' instead of hardcoded
     ;; "TOC"/"ARCHIVE" tags.
@@ -180,7 +180,7 @@ If on a:
     ;; Adding emails to the agenda.
     ;; Perfect for when you see an email you want to reply to
     ;; later, but don't want to forget about.
-    ;; Adapted from doomemacs/modules@68a8e81 (MIT; see LICENSES/MIT.txt).
+    ;; Adapted from doomemacs/modules@68a8e81.
     (defadvice! fr/mu4e-capture-msg-to-agenda (arg)
       "Refile a message and add a entry in `+org-capture-emails-file' with a
 deadline.  Default deadline is today.  With one prefix, deadline
