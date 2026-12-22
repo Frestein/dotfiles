@@ -18,8 +18,7 @@
           (if (fboundp #'consult-man)
               (consult-man (Man-default-man-entry))
             (call-interactively (or (command-remapping #'man) #'man)))
-        (call-interactively #'woman)))
-  ))
+        (call-interactively #'woman)))))
 
 (when (modulep! :lang org)
   (after! org
@@ -174,8 +173,7 @@ If on a:
                  (call-interactively #'org-open-at-point)
                (+org--toggle-inline-images-in-subtree
                 (org-element-property :begin context)
-                (org-element-property :end context))))))))
-  ))
+                (org-element-property :end context))))))))))
 
 (when (modulep! :email mu4e)
   (after! mu4e
@@ -251,5 +249,4 @@ is tomorrow.  With two prefixes, select the deadline."
                     (plist-get msg :subject) 40 nil nil t)
                    (cond ((= arg 1) "today")
                          ((= arg 4) "tomorrow")
-                         (t         "later"))))))
-  ))
+                         (t         "later"))))))))

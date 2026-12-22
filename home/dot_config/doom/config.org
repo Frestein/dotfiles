@@ -3655,8 +3655,7 @@ With prefix ARG, pass it to `org-edit-special'."
                "STRT(s)"                  ; Active/In Progress
                "HOLD(h)"                  ; On Hold
                "|"
-               "DONE(d)"                  ; Completed
-               )
+               "DONE(d)")                 ; Completed
               (sequence
                "[ ](T)"                   ; Action
                "[-](S)"                   ; Active/In Progress
@@ -3715,9 +3714,7 @@ With prefix ARG, pass it to `org-edit-special'."
              (string-match-p toc-org-toc-org-regexp
                              (buffer-substring-no-properties
                               (line-beginning-position)
-                              (line-end-position))))))
-
-    ))
+                              (line-end-position))))))))
 #+end_src
 
 *** Org Agenda
@@ -5067,14 +5064,13 @@ current users."
     (advice-add 'telega-server--ensure-build :around
                 #'fr/telega-server-ensure-build-a)
 
-    ;; Use MTProto TgWsProxy
-    (when (fboundp 'fr/telega-add-proxy-tgwsproxy)
-      (fr/telega-add-proxy-tgwsproxy t))
-
     ;; Ignore messages from blocked senders.
     ;; (add-hook 'telega-msg-ignore-predicates
     ;;           (telega-match-gen-predicate 'msg '(sender is-blocked)))
-    ))
+
+    ;; Use MTProto TgWsProxy
+    (when (fboundp 'fr/telega-add-proxy-tgwsproxy)
+      (fr/telega-add-proxy-tgwsproxy t))))
 #+end_src
 
 ** XMPP

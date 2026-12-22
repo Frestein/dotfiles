@@ -11,11 +11,10 @@
     (advice-add 'telega-server--ensure-build :around
                 #'fr/telega-server-ensure-build-a)
 
-    ;; Use MTProto TgWsProxy
-    (when (fboundp 'fr/telega-add-proxy-tgwsproxy)
-      (fr/telega-add-proxy-tgwsproxy t))
-
     ;; Ignore messages from blocked senders.
     ;; (add-hook 'telega-msg-ignore-predicates
     ;;           (telega-match-gen-predicate 'msg '(sender is-blocked)))
-    ))
+
+    ;; Use MTProto TgWsProxy
+    (when (fboundp 'fr/telega-add-proxy-tgwsproxy)
+      (fr/telega-add-proxy-tgwsproxy t))))
