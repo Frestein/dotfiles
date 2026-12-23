@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Frestein <fresteinart@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for stale mute recovery and volume state in game audio focus."""
+"""Tests for focus-aware game state, stale mute recovery, and Kanata sync."""
 
 import importlib.machinery
 import importlib.util
@@ -11,15 +11,15 @@ from types import SimpleNamespace
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = REPO_ROOT / "home" / "dot_config" / "hypr" / "scripts"
-SCRIPT = SCRIPTS_DIR / "executable_game-audio-focus.py"
+SCRIPT = SCRIPTS_DIR / "executable_game-focus.py"
 sys.path.insert(0, str(SCRIPTS_DIR))
-loader = importlib.machinery.SourceFileLoader("game_audio_focus", str(SCRIPT))
+loader = importlib.machinery.SourceFileLoader("game_focus", str(SCRIPT))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 if spec is None:
     raise RuntimeError(f"Cannot load {SCRIPT}")
-audio = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = audio
-loader.exec_module(audio)
+focus = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = focus
+loader.exec_module(focus)
 
 
 class FakeKanata:
@@ -62,8 +62,8 @@ class FakeAudio:
             }
         ]
 
-    def daemon(self, active_pid: int = 300) -> audio.GameAudioFocus:
-        daemon = audio.GameAudioFocus()
+    def daemon(self, active_pid: int = 300) -> focus.GameFocus:
+        daemon = focus.GameFocus()
         groups = {100: None, 200: (200, 1), 300: (200, 1)}
         daemon.game_detector = SimpleNamespace(game_group=lambda pid: groups.get(pid))
         daemon.kanata = FakeKanata()

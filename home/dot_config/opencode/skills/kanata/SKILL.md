@@ -17,9 +17,9 @@ validation instead of documenting user-specific keybindings in prose.
 
 - `~/.config/kanata/kanata.kbd`
 
-The `game` layer is switched by the Hyprland game-focus daemon over Kanata's
-TCP control port (`127.0.0.1:10000`); there is no separate class-to-layer
-switcher config.
+The `game` layer is switched by `~/.config/hypr/scripts/game-focus.py` over
+Kanata's TCP control port (`127.0.0.1:10000`); there is no separate
+class-to-layer switcher config.
 
 ## Config structure
 

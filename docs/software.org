@@ -15,6 +15,9 @@ global =hyprland= skill.
 - ~autostart.lua~ - Startup hook.
 - ~lib/~ - Reusable logic.
 - ~scripts/~ - Scripts used only by Hyprland.
+- ~scripts/game-focus.py~ - Focus-aware game controller: audio, workspaces,
+  and Kanata layer (helpers: ~game_detection.py~, ~game_names.py~,
+  ~kanata_client.py~; unit: ~game-focus.service~).
 - ~themes/~ - Color schemes.
 - ~wallpapers/hyprlock/~ - Lock screen wallpaper.
 - ~hypridle.conf~ - Configuration for hypridle.
