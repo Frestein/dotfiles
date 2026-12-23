@@ -2,9 +2,9 @@
 name: kanata
 description: >-
   Use when editing this repository's kanata keyboard config — kanata.kbd,
-  defsrc/deflayermap/deftemplate/defalias, layers, tap-hold actions or the
-  kanata-switcher class-to-layer map — or when the user mentions kanata config
-  validation and keyboard remapping.
+  defsrc/deflayermap/deftemplate/defalias, layers, tap-hold actions or game
+  layer switching — or when the user mentions kanata config validation and
+  keyboard remapping.
 ---
 
 # kanata
@@ -16,8 +16,10 @@ validation instead of documenting user-specific keybindings in prose.
 ## Paths
 
 - `~/.config/kanata/kanata.kbd`
-- `~/.config/kanata/kanata-switcher.json`
-- `~/.config/systemd/user/kanata-switcher.service.d/override.conf`
+
+The `game` layer is switched by the Hyprland game-focus daemon over Kanata's
+TCP control port (`127.0.0.1:10000`); there is no separate class-to-layer
+switcher config.
 
 ## Config structure
 
@@ -31,11 +33,9 @@ validation instead of documenting user-specific keybindings in prose.
 - `defalias` maps aliases to actions (`tap-hold-release-keys`, `multi`,
   `layer-switch`, `on-idle-fakekey`). Layers are declared with `deflayermap`;
   `transparent` and `game` are real layers, not placeholders.
-- `kanata-switcher.json` maps window-class regexes to layer names. The entry
-  marked `default` is the fallback; keep class strings as regexes.
-- `kanata.service` runs kanata with a TCP port, and the switcher unit override
-  orders it after the graphical session. Use the `systemd` skill for changes
-  to those units.
+- `kanata.service` runs kanata with its TCP control port enabled. Use the
+  `systemd` skill for changes to that unit; game-focus switches to `game` when
+  a game window is focused and back to `base` when focus leaves the game.
 
 ## Verification
 

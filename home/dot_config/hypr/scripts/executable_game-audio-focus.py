@@ -21,6 +21,7 @@ from typing import Any
 
 from game_detection import GameDetector
 from game_names import GameNameResolver
+from kanata_client import KanataClient
 
 RECONCILE_INTERVAL = 2.0
 SOCKET_TIMEOUT = 0.2
@@ -138,6 +139,7 @@ class GameAudioFocus:
         self.known_streams: set[int] = set()
         self.game_detector = GameDetector()
         self.game_names = GameNameResolver()
+        self.kanata = KanataClient()
 
     def runtime_path(self, name: str) -> str:
         runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
@@ -566,6 +568,7 @@ class GameAudioFocus:
             if active_pid is not None
             else None
         )
+        self.update_kanata_layer(active_group is not None)
 
         streams = self.pactl_streams()
         if streams is None:
@@ -799,6 +802,24 @@ class GameAudioFocus:
         except Exception as exc:  # noqa: BLE001 - keep the daemon alive
             log(f"reconcile failed: {exc}")
 
+    def update_kanata_layer(self, is_game: bool) -> None:
+        try:
+            layer = self.kanata.sync_game_focus(is_game)
+        except RuntimeError as exc:
+            log(str(exc))
+            return
+        if layer is not None:
+            log(f"kanata layer -> {layer}")
+
+    def restore_kanata_base(self) -> None:
+        try:
+            layer = self.kanata.restore_base()
+        except RuntimeError as exc:
+            log(str(exc))
+            return
+        if layer is not None:
+            log(f"kanata layer -> {layer}")
+
     def place_game_windows(self) -> None:
         clients_data = self.hyprctl_json("clients")
         if not isinstance(clients_data, list):
@@ -915,6 +936,7 @@ class GameAudioFocus:
             if self.audio_process is not None and self.audio_process.poll() is None:
                 self.audio_process.terminate()
             self.cleanup()
+            self.restore_kanata_base()
             log("stopped")
             for fd in (self.wakeup_r, self.wakeup_w):
                 try:
