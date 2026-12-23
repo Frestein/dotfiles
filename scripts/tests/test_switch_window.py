@@ -18,8 +18,7 @@ SCRIPT = (
     / "dot_config"
     / "hypr"
     / "scripts"
-    / "fuzzel"
-    / "executable_switch-window.py"
+    / "executable_fuzzel-switch-window.py"
 )
 loader = importlib.machinery.SourceFileLoader("switch_window", str(SCRIPT))
 spec = importlib.util.spec_from_loader(loader.name, loader)
