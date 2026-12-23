@@ -22,6 +22,19 @@ sys.modules[spec.name] = audio
 loader.exec_module(audio)
 
 
+class FakeKanata:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, object]] = []
+
+    def sync_game_focus(self, is_game: bool) -> str | None:
+        self.calls.append(("sync", is_game))
+        return "game" if is_game else "base"
+
+    def restore_base(self) -> str | None:
+        self.calls.append(("restore", None))
+        return "base"
+
+
 class FakeAudio:
     def __init__(
         self,
@@ -53,6 +66,7 @@ class FakeAudio:
         daemon = audio.GameAudioFocus()
         groups = {100: None, 200: (200, 1), 300: (200, 1)}
         daemon.game_detector = SimpleNamespace(game_group=lambda pid: groups.get(pid))
+        daemon.kanata = FakeKanata()
         daemon.hyprctl_json = lambda command: {"pid": active_pid}
         daemon.pactl_streams = self.stream
         daemon.hardware_sink = lambda: (67, "hw")
@@ -136,6 +150,33 @@ class FadeOutVolumeTests(unittest.TestCase):
         self.assertEqual(fake.volumes, [40000, 50000])
         self.assertTrue(daemon.states[42].owned_mute)
         self.assertEqual(daemon.states[42].level, 1.0)
+
+
+class KanataSyncTests(unittest.TestCase):
+    def test_reconcile_switches_layer_on_game_focus_changes(self) -> None:
+        fake = FakeAudio()
+        daemon = fake.daemon(active_pid=200)
+        self.assertTrue(daemon.reconcile(now=0.0))
+        self.assertEqual(daemon.kanata.calls, [("sync", True)])
+        daemon.hyprctl_json = lambda command: {"pid": 100}
+        self.assertTrue(daemon.reconcile(now=1.0))
+        self.assertEqual(daemon.kanata.calls, [("sync", True), ("sync", False)])
+        daemon.restore_kanata_base()
+        self.assertEqual(
+            daemon.kanata.calls,
+            [("sync", True), ("sync", False), ("restore", None)],
+        )
+
+    def test_kanata_error_does_not_break_reconcile(self) -> None:
+        fake = FakeAudio()
+        daemon = fake.daemon(active_pid=200)
+
+        class BrokenKanata:
+            def sync_game_focus(self, is_game: bool) -> str | None:
+                raise RuntimeError("offline")
+
+        daemon.kanata = BrokenKanata()
+        self.assertTrue(daemon.reconcile(now=0.0))
 
 
 if __name__ == "__main__":
