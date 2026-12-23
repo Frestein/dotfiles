@@ -383,7 +383,7 @@
 		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/hyprland_get_layout.sh",
 		"exec-if": "pgrep -x Hyprland",
 		"return-type": "json",
-		"on-click": "hyprctl eval 'require(\"scripts.toggle_monocle\")()'",
+		"on-click": "hyprctl eval 'require(\"lib.toggle-monocle\")()'",
 		"tooltip": true,
 		"signal": 10
 	}

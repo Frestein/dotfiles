@@ -1,6 +1,6 @@
 -- All keybindings and submap definitions
 
-local context_history = require "lib.context_history"
+local context_history = require "lib.context-history"
 local paths = require "lib.paths"
 
 -- ===========================================================================
@@ -111,8 +111,8 @@ local dmenu_launcher = "fuzzel -p ' ' -l 15"
 local dmenu_clipboard = "cliphist-fuzzel-img"
 local dmenu_pass = "gopass-menu"
 local dmenu_files = "dmenu_extended_run --no-settings"
-local dmenu_launch_as_root = paths.scripts_path .. "/fuzzel/launch-as-root.sh"
-local dmenu_switch_window = paths.scripts_path .. "/fuzzel/switch-window.py"
+local dmenu_launch_as_root = "fuzzel-launch-as-root"
+local dmenu_switch_window = paths.scripts_path .. "/fuzzel-switch-window.py"
 
 -- Bar
 -- stylua: ignore
@@ -126,10 +126,10 @@ local bar_restart_service = scu "restart waybar"
 
 -- Hyprland scripts
 local colorpicker = paths.scripts_path .. "/colorpicker.sh"
-local kill_active = require "scripts.kill_active"
-local move_focus = require "scripts.smart_focus"
-local toggle_monocle = require "scripts.toggle_monocle"
-local zoom = require "scripts.zoom"
+local kill_active = require "lib.kill-active"
+local move_focus = require "lib.smart-focus"
+local toggle_monocle = require "lib.toggle-monocle"
+local zoom = require "lib.zoom"
 
 -- ===========================================================================
 -- Binds

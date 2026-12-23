@@ -10,7 +10,9 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "home" / "dot_config" / "hypr" / "scripts" / "game_detection.py"
+SCRIPT = (
+    REPO_ROOT / "home" / "dot_config" / "hypr" / "scripts" / "game" / "detection.py"
+)
 loader = importlib.machinery.SourceFileLoader("game_detection", str(SCRIPT))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 if spec is None:

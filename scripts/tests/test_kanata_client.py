@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / "home" / "dot_config" / "hypr" / "scripts" / "kanata_client.py"
+SCRIPT = REPO_ROOT / "home" / "dot_config" / "hypr" / "scripts" / "game" / "kanata.py"
 loader = importlib.machinery.SourceFileLoader("kanata_client", str(SCRIPT))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 if spec is None:

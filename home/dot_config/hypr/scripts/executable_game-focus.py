@@ -19,9 +19,9 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from game_detection import GameDetector
-from game_names import GameNameResolver
-from kanata_client import KanataClient
+from game.detection import GameDetector
+from game.kanata import KanataClient
+from game.names import GameNameResolver
 
 RECONCILE_INTERVAL = 2.0
 SOCKET_TIMEOUT = 0.2
