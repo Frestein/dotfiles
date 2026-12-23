@@ -11,5 +11,6 @@ return {
 	config_home = config_home,
 	state_home = state_home,
 	scripts_path = config_home .. "/hypr/scripts",
+	waybar_scripts_path = config_home .. "/waybar/scripts",
 	wallpapers_path = config_home .. "/hypr/wallpapers",
 }
