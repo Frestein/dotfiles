@@ -72,7 +72,6 @@
        (lookup +yandex)
        (lsp +eglot)
        (magit +forge)
-       git-auto-commit
        (pass +auth)
        pdf
        nov
