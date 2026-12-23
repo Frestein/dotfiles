@@ -1,8 +1,9 @@
 -- Unified MRU history for regular and special workspaces.
 --
 -- Hyprland's `workspace previous` only tracks regular workspaces. This module
--- keeps both kinds in one history so Alt-Tab can treat special workspaces as
--- regular context peers.
+-- keeps both kinds in one history so Alt-Tab can treat full-window special
+-- workspaces as regular context peers. Transient specials can be configured
+-- to stay out of the history.
 
 local M = {}
 
@@ -16,11 +17,23 @@ local function is_transient(name)
 	return transient_specials[name] == true
 end
 
+local function is_transient_context(context)
+	return context.kind == "special" and is_transient(context.name)
+end
+
+---Mark special workspaces that should stay out of the Alt-Tab history.
+---Names may be given with or without the `special:` prefix.
 ---@param names string[]
 function M.set_transient_specials(names)
 	transient_specials = {}
 	for _, name in ipairs(names) do
 		transient_specials[name:gsub("^special:", "")] = true
+	end
+
+	for i = #history, 1, -1 do
+		if is_transient_context(history[i]) then
+			table.remove(history, i)
+		end
 	end
 end
 
@@ -79,7 +92,7 @@ local function record(context)
 		return
 	end
 
-	if context.kind == "special" and is_transient(context.name) then
+	if is_transient_context(context) then
 		return
 	end
 
@@ -122,7 +135,7 @@ local function sync_current()
 		return history[1]
 	end
 
-	if actual.kind == "special" and is_transient(actual.name) then
+	if is_transient_context(actual) then
 		return actual
 	end
 
