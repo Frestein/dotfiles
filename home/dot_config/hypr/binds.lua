@@ -219,6 +219,11 @@ local special_autostart = {
 	["special:mu4e"] = emacs_mu4e,
 }
 
+-- Popup special workspaces are not full-window contexts, so keep them out of
+-- the Alt-Tab history.
+local transient_specials = { "calc", "top", "yazi" }
+context_history.set_transient_specials(transient_specials)
+
 hl.on("workspace.created", function(ws)
 	if not ws.is_empty then
 		return
