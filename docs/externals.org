@@ -503,6 +503,19 @@ executable = true
 {{- end }}
 #+end_src
 
+*** git-sync
+
+[[https://github.com/simonthum/git-sync][git-sync]] synchronizes tracking
+repositories. The script is pinned to a commit because upstream has no releases.
+
+#+begin_src toml :tangle ../home/.chezmoiexternals/shell.toml.tmpl
+
+[".local/bin/git-sync"]
+type = "file"
+url = "https://raw.githubusercontent.com/simonthum/git-sync/b991840c5533c010adda58015de44ba36d6bc1d0/git-sync"
+executable = true
+#+end_src
+
 ** Fish
 
 *** Archive extraction

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+
+git_sync="${HOME}/.local/bin/git-sync"
+if [[ ! -x "$git_sync" ]]; then
+	echo "org-git-sync: git-sync not found: $git_sync" >&2
+	exit 1
+fi
+
+documents_dir="$(xdg-user-dir DOCUMENTS)"
+org_dir="${documents_dir}/org"
+if [[ ! -d "$org_dir" ]]; then
+	echo "org-git-sync: org directory not found: $org_dir" >&2
+	exit 1
+fi
+
+if ! git -C "$org_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+	echo "org-git-sync: not a git repository: $org_dir" >&2
+	exit 1
+fi
+
+cd "$org_dir"
+exec "$git_sync" "$@"
