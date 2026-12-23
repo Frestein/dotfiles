@@ -36,9 +36,12 @@ def read_proc_stat(pid: int, proc_root: str = "/proc") -> tuple[int, int] | None
         return None
 
 
-def game_marker_kind(pid: int, proc_root: str = "/proc") -> str | None:
+def game_marker(pid: int, proc_root: str = "/proc") -> tuple[str, str | None] | None:
     steam = False
+    steam_app_id: str | None = None
+    steam_game_id: str | None = None
     faugus = False
+    faugus_id: str | None = None
     try:
         with open(os.path.join(proc_root, str(pid), "environ"), "rb") as environ_file:
             environ = environ_file.read()
@@ -48,14 +51,26 @@ def game_marker_kind(pid: int, proc_root: str = "/proc") -> str | None:
         key, separator, value = entry.partition(b"=")
         if not separator or not value:
             continue
-        if key in STEAM_ENV_KEYS:
+        text = value.decode(errors="ignore")
+        if key == b"SteamAppId":
             steam = True
-        elif key in FAUGUS_ENV_KEYS or (key == b"GAMEID" and value.startswith(b"umu-")):
+            steam_app_id = text
+        elif key in STEAM_ENV_KEYS:
+            steam = True
+            if key == b"SteamGameId" and steam_game_id is None:
+                steam_game_id = text
+        elif key in FAUGUS_ENV_KEYS:
             faugus = True
+            if faugus_id is None:
+                faugus_id = text
+        elif key == b"GAMEID" and value.startswith(b"umu-"):
+            faugus = True
+            if faugus_id is None:
+                faugus_id = text.removeprefix("umu-")
     if steam:
-        return "steam"
+        return "steam", steam_app_id or steam_game_id
     if faugus:
-        return "faugus"
+        return "faugus", faugus_id
 
     try:
         with open(os.path.join(proc_root, str(pid), "cmdline"), "rb") as cmdline_file:
@@ -67,36 +82,52 @@ def game_marker_kind(pid: int, proc_root: str = "/proc") -> str | None:
             continue
         text = arg.decode(errors="ignore")
         if os.path.basename(text) in FAUGUS_CMDLINE_NAMES or "faugus.runner" in text:
-            return "faugus"
+            return "faugus", None
     return None
+
+
+def game_marker_kind(pid: int, proc_root: str = "/proc") -> str | None:
+    marker = game_marker(pid, proc_root)
+    return marker[0] if marker is not None else None
 
 
 class GameDetector:
     def __init__(self, proc_root: str = "/proc") -> None:
         self.proc_root = proc_root
-        self.marker_cache: dict[tuple[int, int], str | None] = {}
-        self.group_cache: dict[tuple[int, int], tuple[int, int] | None] = {}
+        self.marker_cache: dict[tuple[int, int], tuple[str, str | None] | None] = {}
+        self.info_cache: dict[
+            tuple[int, int],
+            tuple[tuple[int, int], tuple[str, str | None]] | None,
+        ] = {}
 
-    def process_marker(self, pid: int, starttime: int) -> str | None:
+    def process_marker_info(
+        self, pid: int, starttime: int
+    ) -> tuple[str, str | None] | None:
         key = (pid, starttime)
         if key in self.marker_cache:
             return self.marker_cache[key]
-        marker = game_marker_kind(pid, self.proc_root)
+        marker = game_marker(pid, self.proc_root)
         if len(self.marker_cache) > CACHE_LIMIT:
             self.marker_cache.clear()
         self.marker_cache[key] = marker
         return marker
 
-    def game_group(self, pid: int) -> tuple[int, int] | None:
+    def process_marker(self, pid: int, starttime: int) -> str | None:
+        marker = self.process_marker_info(pid, starttime)
+        return marker[0] if marker is not None else None
+
+    def game_info(
+        self, pid: int
+    ) -> tuple[tuple[int, int], tuple[str, str | None]] | None:
         stat = read_proc_stat(pid, self.proc_root)
         if stat is None:
             return None
         cache_key = (pid, stat[1])
-        if cache_key in self.group_cache:
-            return self.group_cache[cache_key]
+        if cache_key in self.info_cache:
+            return self.info_cache[cache_key]
 
-        steam_group: tuple[int, int] | None = None
-        faugus_group: tuple[int, int] | None = None
+        steam_info: tuple[tuple[int, int], tuple[str, str | None]] | None = None
+        faugus_info: tuple[tuple[int, int], tuple[str, str | None]] | None = None
         current = pid
         seen: set[int] = set()
         for _ in range(MAX_ANCESTORS):
@@ -109,15 +140,21 @@ class GameDetector:
             if current_stat is None:
                 break
             ppid, starttime = current_stat
-            marker = self.process_marker(current, starttime)
-            if marker == "steam":
-                steam_group = (current, starttime)
-            elif marker == "faugus":
-                faugus_group = (current, starttime)
+            marker = self.process_marker_info(current, starttime)
+            if marker is not None:
+                info = ((current, starttime), marker)
+                if marker[0] == "steam":
+                    steam_info = info
+                elif marker[0] == "faugus":
+                    faugus_info = info
             current = ppid
 
-        group = steam_group or faugus_group
-        if len(self.group_cache) > CACHE_LIMIT:
-            self.group_cache.clear()
-        self.group_cache[cache_key] = group
-        return group
+        info = steam_info or faugus_info
+        if len(self.info_cache) > CACHE_LIMIT:
+            self.info_cache.clear()
+        self.info_cache[cache_key] = info
+        return info
+
+    def game_group(self, pid: int) -> tuple[int, int] | None:
+        info = self.game_info(pid)
+        return info[0] if info is not None else None

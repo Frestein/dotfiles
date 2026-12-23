@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from game_detection import GameDetector
+from game_names import GameNameResolver
 
 RECONCILE_INTERVAL = 2.0
 SOCKET_TIMEOUT = 0.2
@@ -68,10 +69,65 @@ def fade_curve(progress: float) -> float:
     return (1.0 - math.cos(math.pi * clamped)) / 2.0
 
 
+def client_workspace_key(client: dict[str, Any]) -> tuple[int | None, str] | None:
+    workspace = client.get("workspace")
+    if not isinstance(workspace, dict):
+        return None
+    workspace_id = parse_int(workspace.get("id"))
+    name = str(workspace.get("name") or workspace.get("id") or "")
+    if workspace_id is None and not name:
+        return None
+    return workspace_id, name
+
+
+def game_window_moves(
+    clients: list[dict[str, Any]],
+    active_workspace: tuple[int | None, str] | None,
+    detector: GameDetector,
+    names: GameNameResolver,
+) -> list[tuple[str, str, bool]]:
+    moves: list[tuple[str, str, bool]] = []
+    for client in clients:
+        if not isinstance(client, dict) or client.get("monitor") == -1:
+            continue
+        address = client.get("address")
+        if not isinstance(address, str) or not address:
+            continue
+        workspace = client_workspace_key(client)
+        if workspace is None:
+            continue
+        pid = parse_pid(client.get("pid"))
+        if pid is None:
+            continue
+        info = detector.game_info(pid)
+        if info is None:
+            continue
+        group, marker = info
+        workspace_name = names.workspace_for(
+            group,
+            marker,
+            client.get("title"),
+            client.get("class") or client.get("initialClass"),
+        )
+        if workspace[1] == workspace_name:
+            continue
+        moves.append((address, workspace_name, workspace == active_workspace))
+    return moves
+
+
+def move_window_expression(address: str, workspace_name: str, follow: bool) -> str:
+    follow_option = "" if follow else ", follow = false"
+    return (
+        f'hl.dsp.window.move({{ workspace = "{workspace_name}"'
+        f'{follow_option}, window = "address:{address}" }})'
+    )
+
+
 class GameAudioFocus:
     def __init__(self) -> None:
         self.stop = threading.Event()
         self.dirty = threading.Event()
+        self.windows_dirty = threading.Event()
         self.wakeup_r, self.wakeup_w = os.pipe()
         os.set_blocking(self.wakeup_r, False)
         os.set_blocking(self.wakeup_w, False)
@@ -81,6 +137,7 @@ class GameAudioFocus:
         self.pending_loaded: set[int] = set()
         self.known_streams: set[int] = set()
         self.game_detector = GameDetector()
+        self.game_names = GameNameResolver()
 
     def runtime_path(self, name: str) -> str:
         runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
@@ -725,6 +782,30 @@ class GameAudioFocus:
         except Exception as exc:  # noqa: BLE001 - keep the daemon alive
             log(f"reconcile failed: {exc}")
 
+    def place_game_windows(self) -> None:
+        clients_data = self.hyprctl_json("clients")
+        if not isinstance(clients_data, list):
+            return
+        clients = [client for client in clients_data if isinstance(client, dict)]
+        active_window = self.hyprctl_json("activewindow")
+        active_workspace = (
+            client_workspace_key(active_window)
+            if isinstance(active_window, dict)
+            else None
+        )
+        for address, workspace_name, follow in game_window_moves(
+            clients, active_workspace, self.game_detector, self.game_names
+        ):
+            expression = move_window_expression(address, workspace_name, follow)
+            if self.run_command(["hyprctl", "dispatch", expression]) is not None:
+                log(f"move game window {address} to workspace {workspace_name}")
+
+    def safe_place_game_windows(self) -> None:
+        try:
+            self.place_game_windows()
+        except Exception as exc:  # noqa: BLE001 - keep the daemon alive
+            log(f"window placement failed: {exc}")
+
     def safe_advance_fades(self, now: float) -> None:
         try:
             self.advance_fades(now)
@@ -759,9 +840,13 @@ class GameAudioFocus:
 
                 try:
                     self.safe_reconcile()
+                    self.safe_place_game_windows()
                     last_reconcile = time.monotonic()
                     while not self.stop.is_set():
                         now = time.monotonic()
+                        if self.windows_dirty.is_set():
+                            self.windows_dirty.clear()
+                            self.safe_place_game_windows()
                         if (
                             self.dirty.is_set()
                             or now - last_reconcile >= RECONCILE_INTERVAL
@@ -801,6 +886,8 @@ class GameAudioFocus:
                             line = raw_line.decode(errors="replace")
                             if line.startswith("activewindow"):
                                 self.dirty.set()
+                            elif line.startswith("openwindow"):
+                                self.windows_dirty.set()
                 finally:
                     hypr_socket.close()
                     buffer = b""

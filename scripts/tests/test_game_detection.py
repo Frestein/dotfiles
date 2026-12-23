@@ -77,6 +77,10 @@ class MarkerTests(unittest.TestCase):
             self.assertEqual(detection.game_marker_kind(13, str(root)), "faugus")
             self.assertEqual(detection.game_marker_kind(14, str(root)), "faugus")
             self.assertIsNone(detection.game_marker_kind(15, str(root)))
+            self.assertEqual(detection.game_marker(10, str(root)), ("steam", "123"))
+            self.assertEqual(detection.game_marker(11, str(root)), ("faugus", "game"))
+            self.assertEqual(detection.game_marker(12, str(root)), ("faugus", "123"))
+            self.assertEqual(detection.game_marker(13, str(root)), ("faugus", None))
 
     def test_steam_has_priority_over_faugus_marker(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -94,6 +98,19 @@ class GameGroupTests(unittest.TestCase):
             write_proc(root, 300, ppid=1, starttime=30, environ=b"SteamAppId=1\0")
             detector = detection.GameDetector(str(root))
             self.assertEqual(detector.game_group(100), (300, 30))
+            info = detector.game_info(100)
+            self.assertEqual(info, ((300, 30), ("steam", "1")))
+
+    def test_game_info_keeps_faugus_game_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_proc(root, 100, ppid=200, starttime=10)
+            write_proc(root, 200, ppid=1, starttime=20, environ=b"FAUGUSID=my-game\0")
+            detector = detection.GameDetector(str(root))
+            self.assertEqual(
+                detector.game_info(100),
+                ((200, 20), ("faugus", "my-game")),
+            )
 
     def test_faugus_group_is_highest_faugus_ancestor(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
