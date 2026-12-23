@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Frestein <fresteinart@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Keep game audio audible only while focused and bypass JamesDSP for games."""
+"""Coordinate game audio, workspaces, and Kanata layer from focus."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ CLEANUP_FADE_DURATION = 0.12
 
 
 def log(message: str) -> None:
-    print(f"game-audio-focus: {message}", file=sys.stderr, flush=True)
+    print(f"game-focus: {message}", file=sys.stderr, flush=True)
 
 
 def parse_int(value: Any) -> int | None:
@@ -124,7 +124,7 @@ def move_window_expression(address: str, workspace_name: str, follow: bool) -> s
     )
 
 
-class GameAudioFocus:
+class GameFocus:
     def __init__(self) -> None:
         self.stop = threading.Event()
         self.dirty = threading.Event()
@@ -147,7 +147,7 @@ class GameAudioFocus:
 
     def load_state(self) -> dict[int, StreamState]:
         try:
-            with open(self.runtime_path("game-audio-focus.state")) as state_file:
+            with open(self.runtime_path("game-focus.state")) as state_file:
                 data = json.load(state_file)
         except (OSError, json.JSONDecodeError):
             return {}
@@ -180,7 +180,7 @@ class GameAudioFocus:
         return states
 
     def save_state(self) -> None:
-        path = self.runtime_path("game-audio-focus.state")
+        path = self.runtime_path("game-focus.state")
         temp_path = f"{path}.tmp"
         data = {
             str(index): {
@@ -948,7 +948,7 @@ class GameAudioFocus:
 
 def acquire_lock() -> int | None:
     runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
-    path = os.path.join(runtime_dir, "game-audio-focus.lock")
+    path = os.path.join(runtime_dir, "game-focus.lock")
     try:
         lock_fd = os.open(path, os.O_WRONLY | os.O_CREAT, 0o600)
     except OSError:
@@ -967,7 +967,7 @@ def main() -> int:
         log("already running or lock unavailable")
         return 1
     try:
-        return GameAudioFocus().run()
+        return GameFocus().run()
     finally:
         os.close(lock_fd)
 
