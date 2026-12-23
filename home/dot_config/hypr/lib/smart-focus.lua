@@ -15,7 +15,8 @@ end
 
 ---@param direction string # l, r, u or d
 local function smart_focus(direction)
-	local ws = hl.get_active_workspace()
+	local monitor = hl.get_active_monitor()
+	local ws = monitor and (hl.get_active_special_workspace(monitor) or hl.get_active_workspace(monitor))
 	if ws and ws.tiled_layout == "monocle" then
 		cycle(direction)
 		return
