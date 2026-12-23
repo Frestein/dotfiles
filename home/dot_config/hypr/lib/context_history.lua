@@ -10,6 +10,19 @@ local MAX_HISTORY = 50
 
 local history = {}
 local suppressed = false
+local transient_specials = {}
+
+local function is_transient(name)
+	return transient_specials[name] == true
+end
+
+---@param names string[]
+function M.set_transient_specials(names)
+	transient_specials = {}
+	for _, name in ipairs(names) do
+		transient_specials[name:gsub("^special:", "")] = true
+	end
+end
 
 local function context_key(kind, address)
 	return kind .. ":" .. address
@@ -66,6 +79,10 @@ local function record(context)
 		return
 	end
 
+	if context.kind == "special" and is_transient(context.name) then
+		return
+	end
+
 	for i = #history, 1, -1 do
 		if history[i].key == context.key then
 			table.remove(history, i)
@@ -105,6 +122,10 @@ local function sync_current()
 		return history[1]
 	end
 
+	if actual.kind == "special" and is_transient(actual.name) then
+		return actual
+	end
+
 	if not history[1] or history[1].key ~= actual.key then
 		record(actual)
 	else
@@ -112,6 +133,21 @@ local function sync_current()
 	end
 
 	return actual
+end
+
+---@param context table
+local function leave_special(context)
+	local monitor = hl.get_active_monitor()
+	local base = monitor and regular_context(hl.get_active_workspace(monitor)) or nil
+	if base then
+		M.focus_workspace(base.selector)
+		return
+	end
+
+	guarded(function()
+		hl.dispatch(hl.dsp.workspace.toggle_special(context.name))
+	end)
+	sync_current()
 end
 
 ---@param selector string
@@ -133,7 +169,11 @@ function M.open_special(name)
 
 	local current = sync_current()
 	if current and current.kind == "special" and current.name == name then
-		M.back()
+		if is_transient(name) then
+			leave_special(current)
+		else
+			M.back()
+		end
 		return
 	end
 
@@ -151,11 +191,7 @@ function M.back()
 
 	if not previous then
 		if current and current.kind == "special" then
-			local monitor = hl.get_active_monitor()
-			local base = monitor and regular_context(hl.get_active_workspace(monitor)) or nil
-			if base then
-				M.focus_workspace(base.selector)
-			end
+			leave_special(current)
 		else
 			M.focus_workspace "previous"
 		end
