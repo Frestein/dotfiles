@@ -174,7 +174,6 @@ class WindowListTests(unittest.TestCase):
             display_workspace="2 [focused]",
             title="Title",
             icon="firefox,application-x-executable",
-            sort_key=(0, 2, "2"),
         )
         payload = sw.build_fuzzel_input([entry])
         self.assertEqual(
@@ -192,7 +191,6 @@ class FuzzelTests(unittest.TestCase):
                 display_workspace="2",
                 title="Title",
                 icon="icon",
-                sort_key=(0, 2, "2"),
             )
         ]
 
@@ -257,6 +255,40 @@ class FocusWindowTests(unittest.TestCase):
         self.assertEqual(calls, [sw.focus_expression("0x2")])
 
 
+class HyprctlPairTests(unittest.TestCase):
+    def test_runs_commands_in_parallel_and_parses_json(self) -> None:
+        first = mock.Mock()
+        first.communicate.return_value = ("[]\n", "")
+        first.returncode = 0
+        second = mock.Mock()
+        second.communicate.return_value = ('{"address":"0x2"}\n', "")
+        second.returncode = 0
+        with mock.patch.object(
+            sw.subprocess, "Popen", side_effect=[first, second]
+        ) as popen:
+            clients, active = sw.run_hyprctl_json_pair(("clients", "activewindow"))
+        self.assertEqual(clients, [])
+        self.assertEqual(active, {"address": "0x2"})
+        self.assertEqual(
+            [call.args[0] for call in popen.call_args_list],
+            [["hyprctl", "-j", "clients"], ["hyprctl", "-j", "activewindow"]],
+        )
+
+    def test_failure_stops_remaining_process(self) -> None:
+        first = mock.Mock()
+        first.communicate.return_value = ("", "boom")
+        first.returncode = 1
+        second = mock.Mock()
+        second.poll.return_value = None
+        with (
+            mock.patch.object(sw.subprocess, "Popen", side_effect=[first, second]),
+            self.assertRaises(RuntimeError),
+        ):
+            sw.run_hyprctl_json_pair(("clients", "activewindow"))
+        second.kill.assert_called_once()
+        second.wait.assert_called_once()
+
+
 class MainTests(unittest.TestCase):
     def test_main_focuses_selected_window(self) -> None:
         clients = [
@@ -271,8 +303,8 @@ class MainTests(unittest.TestCase):
         with (
             mock.patch.object(
                 sw,
-                "run_hyprctl_json",
-                side_effect=[clients, {"address": "0x2"}],
+                "run_hyprctl_json_pair",
+                return_value=(clients, {"address": "0x2"}),
             ),
             mock.patch.object(sw, "build_icon_index", return_value=sw.IconIndex()),
             mock.patch.object(sw, "choose_window", return_value="0x2"),
@@ -295,8 +327,8 @@ class MainTests(unittest.TestCase):
         with (
             mock.patch.object(
                 sw,
-                "run_hyprctl_json",
-                side_effect=[clients, {"address": "0x2"}],
+                "run_hyprctl_json_pair",
+                return_value=(clients, {"address": "0x2"}),
             ),
             mock.patch.object(sw, "build_icon_index", return_value=sw.IconIndex()),
             mock.patch.object(sw, "choose_window", return_value=None),
