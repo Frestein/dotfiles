@@ -624,6 +624,22 @@ class GameAudioFocus:
                 target_sink_loaded = True
             self.route_stream_to_hardware(index, stream, target_sink)
 
+            if state is None and muted and index not in self.known_streams:
+                recovered = self.stream_volumes(stream)
+                if not any(recovered):
+                    recovered = [65536] * len(recovered)
+                state = StreamState(
+                    pid=pid,
+                    volumes=recovered,
+                    owned_mute=True,
+                    level=1.0,
+                )
+                self.states[index] = state
+                changed = True
+                log(f"recover stale mute on sink-input #{index}")
+                if group != active_group:
+                    self.set_stream_volumes(index, recovered, 1.0)
+
             if group != active_group:
                 if self.handle_unfocused(index, pid, stream, state, muted, now):
                     changed = True
@@ -657,8 +673,9 @@ class GameAudioFocus:
                 if now < state.settle_until:
                     continue
                 if self.set_stream_mute(index, True):
+                    self.set_stream_volumes(index, state.volumes, 1.0)
                     state.owned_mute = True
-                    state.level = 0.0
+                    state.level = 1.0
                     state.target = 0.0
                     state.fade_active = False
                     state.settle_until = None
