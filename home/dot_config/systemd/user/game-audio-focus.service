@@ -1,0 +1,16 @@
+[Unit]
+Description=Focus-aware game audio control
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service
+
+[Service]
+Type=exec
+ExecCondition=/lib/systemd/systemd-xdg-autostart-condition "Hyprland" ""
+ExecStart=%h/.config/hypr/scripts/game-audio-focus.py
+Restart=on-failure
+RestartSec=1s
+TimeoutStopSec=5s
+Slice=background-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target
