@@ -5,6 +5,7 @@
 local home = os.getenv "HOME"
 local config_home = os.getenv "XDG_CONFIG_HOME" or (home .. "/.config")
 local state_home = os.getenv "XDG_STATE_HOME" or (home .. "/.local/state")
+local wallpapers_path = os.getenv "XDG_WALLPAPERS_DIR" or (home .. "/Pictures/wallpapers")
 
 return {
 	home = home,
@@ -12,5 +13,5 @@ return {
 	state_home = state_home,
 	scripts_path = config_home .. "/hypr/scripts",
 	waybar_scripts_path = config_home .. "/waybar/scripts",
-	wallpapers_path = config_home .. "/hypr/wallpapers",
+	wallpapers_path = wallpapers_path,
 }

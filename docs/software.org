@@ -20,11 +20,12 @@ global =hyprland= skill.
 - ~scripts/game-focus.py~ - Focus-aware game controller: audio, workspaces,
   and Kanata layer; helpers live in ~scripts/game/~.
 - ~themes/~ - Color schemes.
-- ~wallpapers/hyprlock/~ - Lock screen wallpaper.
 - ~hypridle.conf~ - Configuration for hypridle.
 - ~hyprlock.conf~ - Configuration for hyprlock.
 - ~hyprpaper.conf~ - Configuration for hyprpaper.
 - ~hyprtoolkit.conf~ - Configuration for hyprtoolkit.
+
+Lock screen wallpaper lives in ~~/Pictures/wallpapers/lockscreen/~.
 
 * Qutebrowser
 
