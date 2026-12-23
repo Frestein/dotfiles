@@ -4,8 +4,8 @@
 # Toggle the Waybar auto-hide lock and report its state to Waybar.
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
-# shellcheck source=home/dot_config/hypr/scripts/waybar-state.sh
-. "$SCRIPT_DIR/waybar-state.sh"
+# shellcheck source=home/dot_config/waybar/scripts/state.sh
+. "$SCRIPT_DIR/state.sh"
 
 WAYBAR_SIGNAL=8
 

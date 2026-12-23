@@ -363,12 +363,12 @@
 		"tooltip": true
 	},
 	"custom/auto-hide-lock": {
-		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle-waybar-lock.sh --status",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/toggle-lock.sh --status",
 		"return-type": "json",
 		"format": "{text}",
 		"hide-empty-text": true,
 		"tooltip": true,
-		"on-click": "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/toggle-waybar-lock.sh --toggle",
+		"on-click": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/toggle-lock.sh --toggle",
 		"signal": 8
 	},
 	"custom/weather": {
