@@ -112,7 +112,7 @@ local dmenu_clipboard = "cliphist-fuzzel-img"
 local dmenu_pass = "gopass-menu"
 local dmenu_files = "dmenu_extended_run --no-settings"
 local dmenu_launch_as_root = paths.scripts_path .. "/fuzzel/launch-as-root.sh"
-local dmenu_switch_window = paths.scripts_path .. "/fuzzel/switch-window.sh"
+local dmenu_switch_window = paths.scripts_path .. "/fuzzel/switch-window.py"
 
 -- Bar
 -- stylua: ignore
