@@ -1,6 +1,7 @@
+--- @sync entry
 -- SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
 -- SPDX-License-Identifier: GPL-3.0-or-later
-local get_files = ya.sync(function()
+local function get_files()
 	local files = {}
 	for _, file in pairs(cx.active.selected) do
 		files[#files + 1] = {
@@ -18,7 +19,7 @@ local get_files = ya.sync(function()
 		end
 	end
 	return files
-end)
+end
 
 local function encode_path(path)
 	return (path:gsub("[^A-Za-z0-9%-._~/]", function(char)
@@ -59,7 +60,9 @@ local function entry()
 
 	local files = get_files()
 	if #files > 0 then
-		copy_uri_list(files)
+		ya.async(function()
+			copy_uri_list(files)
+		end)
 	end
 end
 

@@ -66,12 +66,23 @@ Yazi shell-escapes placeholder values. For a loop over selected files use
 
 ### Contexts and state
 
-`cx` is only available in synchronous context. Wrap access to
-`cx.active.current.hovered`, `cx.active.selected`, and other `cx` fields in
-`ya.sync(function() ... end)`. Return plain strings, numbers, booleans, and
-tables from the sync function. Avoid returning live `File` userdata; when a
-URL is needed, return `tostring(url)` and reconstruct it with `Url(...)` in
-the async context.
+`cx` is only available in synchronous context and is `nil` in an
+asynchronous plugin entry. Choose one of two forms:
+
+- For an entry that needs `cx` throughout, put `--- @sync entry` in the
+  leading annotation block at the very top of `main.lua`. Yazi scans only
+  initial `---` lines and stops at the first non-`---` line, so an SPDX
+  header or any other comment placed above it silently disables the
+  annotation and leaves the entry asynchronous. Keep `--- @since` in the
+  same top block; previewers use `--- @sync peek` the same way.
+- Inside a `--- @sync entry`, run asynchronous APIs and external commands in
+  `ya.async(function() ... end)` so the UI does not block. The async closure
+  can capture plain values and sendable objects from the sync entry.
+- For an asynchronous entry or helper, wrap access to `cx` in
+  `ya.sync(function() ... end)`. Return plain strings, numbers, booleans,
+  and tables from the sync function. Avoid returning live `File` userdata;
+  when a URL is needed, return `tostring(url)` and reconstruct it with
+  `Url(...)` in the async context.
 
 - `cx.active.current.hovered` is the hovered file in the current folder.
 - `cx.active.selected` is the selected-file collection for the active tab.
