@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync Org repository with its git remote every 10 minutes
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=true
+
+[Install]
+WantedBy=timers.target

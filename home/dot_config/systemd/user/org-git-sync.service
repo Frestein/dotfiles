@@ -1,0 +1,6 @@
+[Unit]
+Description=Sync Org repository with its git remote
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/org-git-sync
