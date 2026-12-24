@@ -25,7 +25,7 @@ global =hyprland= skill.
 - ~hyprpaper.conf~ - Configuration for hyprpaper.
 - ~hyprtoolkit.conf~ - Configuration for hyprtoolkit.
 
-Lock screen wallpaper lives in ~~/Pictures/wallpapers/lockscreen/~.
+Lock screen wallpaper lives in ~~/Pictures/lockscreen/~.
 
 * Qutebrowser
 

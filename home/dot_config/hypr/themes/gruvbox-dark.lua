@@ -72,7 +72,7 @@ M.bright_cyan = M.bright_6
 M.bright_white = M.bright_7
 
 M.background = M.regular_0
-M.background_image = paths.wallpapers_path .. "/lockscreen/gruvbox_a_city_skyline_with_many_tall_buildings_01.png"
+M.background_image = paths.lockscreen_path .. "/gruvbox_a_city_skyline_with_many_tall_buildings_01.png"
 
 M.accent = M.bright_2
 M.accent_alpha = M.bright_alpha_2
