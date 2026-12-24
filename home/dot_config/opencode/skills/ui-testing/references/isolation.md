@@ -29,7 +29,10 @@ isolated; verify the display/socket belongs to the test task.
   ports that another concurrent agent may already use.
 - Use temporary browser profiles and remove them with the task directory.
 - Stop test processes and servers in a `finally`/`trap` cleanup path; never
-  leave stray processes holding the display or ports.
+  leave stray processes holding the display or ports. In shell tests, put
+  cleanup inside `trap 'kill "$pid" 2>/dev/null || true' EXIT` instead of a
+  standalone `kill` command, which matches the `kill *` ask policy; only
+  signal PIDs started by the test itself.
 - Do not touch another session's `/tmp/opencode` directory.
 
 ## When isolation is incomplete

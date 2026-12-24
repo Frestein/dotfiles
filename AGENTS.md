@@ -133,8 +133,8 @@ add both attributes so forges track the Org file instead of the output.
   auditing skill style or resolving a skill ID.
 - Never invoke secret backends (`gopass`, `secret-tool`, `pass`), read shell
   histories or the zoxide database (`zoxide query`, `zoxide edit`, and the
-  `z`/`zi` aliases), or print private key material. Shell commands are denied
-  by the `policies` block in
+  `z`/`zi` aliases), or print private key material. Those shell commands are
+  denied by the `policies` block in
   `home/dot_config/opencode/opencode.jsonc.tmpl`; this rule explains why.
 - Never read mpv viewing history or watch-later state: `watch_history.jsonl`,
   files under the mpv watch-later directory, or any other local file containing

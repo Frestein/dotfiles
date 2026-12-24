@@ -35,13 +35,14 @@
     }
   },
   "permissions": [
+    // Ordered rules; unmatched actions use the base allow policy. `--auto`
+    // auto-approves `ask`, so hard limits belong in the `policies` block below.
     // Provider image/video generation is unavailable; use local rendering.
     { "action": "generate_image", "resource": "*", "effect": "deny" },
     { "action": "generate_video", "resource": "*", "effect": "deny" },
 
     // GitHub CLI: ask by default; never expose credentials.
     { "action": "shell", "resource": "gh *", "effect": "ask" },
-    { "action": "shell", "resource": "gh api *", "effect": "ask" },
     { "action": "shell", "resource": "gh auth token *", "effect": "deny" },
     { "action": "shell", "resource": "gh auth status *--show-token*", "effect": "deny" },
     { "action": "shell", "resource": "gh config get *oauth_token*", "effect": "deny" },
@@ -148,15 +149,28 @@
     { "action": "shell", "resource": "makepkg *--syncdeps*", "effect": "ask" },
     { "action": "shell", "resource": "makepkg *--install*", "effect": "ask" },
 
-    // Environment dumps and .env files can expose credentials. The `.env`
-    // rule is deliberately broad: a mixed command could name a template too.
+    // Environment dumps and .env files can expose credentials. Match actual
+    // .env filenames and variants, not arbitrary `.env` substrings such as
+    // `os.environ` inside heredocs.
     { "action": "shell", "resource": "printenv *", "effect": "ask" },
-    { "action": "shell", "resource": "*/printenv", "effect": "ask" },
-    { "action": "shell", "resource": "*/printenv *", "effect": "ask" },
+    { "action": "shell", "resource": "/*/printenv", "effect": "ask" },
+    { "action": "shell", "resource": "/*/printenv *", "effect": "ask" },
+    { "action": "shell", "resource": "~/*/printenv", "effect": "ask" },
+    { "action": "shell", "resource": "~/*/printenv *", "effect": "ask" },
+    { "action": "shell", "resource": "$HOME/*/printenv", "effect": "ask" },
+    { "action": "shell", "resource": "$HOME/*/printenv *", "effect": "ask" },
+    { "action": "shell", "resource": "./printenv", "effect": "ask" },
+    { "action": "shell", "resource": "./printenv *", "effect": "ask" },
     { "action": "shell", "resource": "env", "effect": "ask" },
     { "action": "shell", "resource": "env -*", "effect": "ask" },
-    { "action": "shell", "resource": "*/env", "effect": "ask" },
-    { "action": "shell", "resource": "*/env *", "effect": "ask" },
+    { "action": "shell", "resource": "/*/env", "effect": "ask" },
+    { "action": "shell", "resource": "/*/env *", "effect": "ask" },
+    { "action": "shell", "resource": "~/*/env", "effect": "ask" },
+    { "action": "shell", "resource": "~/*/env *", "effect": "ask" },
+    { "action": "shell", "resource": "$HOME/*/env", "effect": "ask" },
+    { "action": "shell", "resource": "$HOME/*/env *", "effect": "ask" },
+    { "action": "shell", "resource": "./env", "effect": "ask" },
+    { "action": "shell", "resource": "./env *", "effect": "ask" },
     { "action": "shell", "resource": "export", "effect": "ask" },
     { "action": "shell", "resource": "export -p", "effect": "ask" },
     { "action": "shell", "resource": "set", "effect": "ask" },
@@ -167,7 +181,10 @@
     { "action": "shell", "resource": "ps e*", "effect": "ask" },
     { "action": "shell", "resource": "ps *eww*", "effect": "ask" },
     { "action": "shell", "resource": "ps *auxe*", "effect": "ask" },
-    { "action": "shell", "resource": "*.env*", "effect": "ask" },
+    { "action": "shell", "resource": "*.env", "effect": "ask" },
+    { "action": "shell", "resource": "*.env.*", "effect": "ask" },
+    { "action": "shell", "resource": "*.envrc", "effect": "ask" },
+    { "action": "shell", "resource": "*.envrc.*", "effect": "ask" },
 
     // Power and disk operations need approval; sleep is denied in policies.
     { "action": "shell", "resource": "shutdown *", "effect": "ask" },
@@ -187,10 +204,15 @@
     { "action": "shell", "resource": "wipefs *", "effect": "ask" }
   ],
   "policies": [
-    // Chezmoi: deny all invocations, including global flags and wrappers,
-    // then allow only metadata-only path queries. `*/chezmoi` covers full paths.
+    // Chezmoi: deny direct invocations and common bare wrappers, then allow
+    // metadata-only path queries. The allow rules are best effort; global
+    // flags after the subcommand are not inspected.
     { "action": "tool.use", "resource": "shell:chezmoi *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*/chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:/*/bin/chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:~/*/bin/chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:$HOME/*/bin/chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:./chezmoi *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:./bin/chezmoi *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:sudo chezmoi *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:command chezmoi *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:env chezmoi *", "effect": "deny" },
@@ -210,7 +232,10 @@
 
     // Live Emacs evaluation must use emacsclient-eval, never direct emacsclient.
     { "action": "tool.use", "resource": "shell:emacsclient *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:*/emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:/*/emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:~/*/emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:$HOME/*/emacsclient *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:./emacsclient *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:sudo emacsclient *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:command emacsclient *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:env emacsclient *", "effect": "deny" },
