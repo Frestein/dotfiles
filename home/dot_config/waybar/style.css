@@ -9,15 +9,12 @@
 * {
 	font-family: monospace;
 	font-size: 13px;
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 /* Waybar window */
 window#waybar {
 	background-color: @regular0;
 	color: @bright7;
-	transition-property: background-color;
-	transition-duration: 0.5s;
 }
 
 /* Buttons (generic) */
@@ -34,8 +31,14 @@ button:hover {
 tooltip {
 	color: @bright7;
 	background-color: @regular0;
-	border: solid 2px @bright0;
+	border: 1px solid @bg1;
 	border-radius: 0;
+	box-shadow: none;
+	padding: 4px 6px;
+}
+
+tooltip label {
+	font-size: 12px;
 }
 
 /* =============================================
@@ -45,12 +48,12 @@ tooltip {
 /* Module areas */
 .modules-left,
 .modules-right {
-	padding: 0 5px;
+	padding: 0 4px;
 }
 
 /* Options for label-based modules */
 label.module {
-	padding: 0 5px;
+	padding: 0 6px;
 }
 
 /* Options for box-based modules */
@@ -58,18 +61,147 @@ box.module {
 	padding: 0 5px;
 }
 
-/* Collapsible drawer children */
-.temperature-collapsible-children > *,
-.disk-collapsible-children > *,
-.session-collapsible-children > * {
-	padding: 0 4px;
-	transition: background-color 0.2s ease;
+/* Single-glyph modules use 24x24 slots; padding centers glyph ink. */
+#custom-session-icon,
+#custom-session-lock,
+#custom-session-logout,
+#custom-session-reboot,
+#custom-session-shutdown,
+#custom-auto-hide-lock,
+#custom-notifications,
+#custom-tray-icon,
+#custom-hyprland-layout,
+#custom-temperature-icon,
+#custom-disk-icon,
+#custom-brightness,
+#custom-memory-icon,
+#cpu.icon,
+#custom-network-icon,
+#wireplumber.source,
+#wireplumber.sink {
+	min-height: 24px;
 }
 
-.temperature-collapsible-children > *:hover,
-.disk-collapsible-children > *:hover,
-.session-collapsible-children > *:hover {
-	background-color: rgba(0, 0, 0, 0.2);
+#custom-session-icon {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-notifications {
+	padding-left: 7px;
+	padding-right: 9px;
+}
+
+#custom-notifications.has-count {
+	padding-right: 5px;
+}
+
+#custom-notifications.dnd-only {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-session-lock,
+#custom-session-logout {
+	padding-left: 7px;
+	padding-right: 9px;
+}
+
+#custom-session-reboot {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-session-shutdown {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-auto-hide-lock {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-tray-icon,
+#custom-temperature-icon,
+#custom-disk-icon {
+	padding-left: 8px;
+	padding-right: 8px;
+}
+
+/* hyprland layout: corner tile with a colored stripe on the left. */
+#custom-hyprland-layout {
+	margin-left: -4px;
+	color: @bright4;
+	border-left: 1px solid @bright4;
+	padding-left: 7px;
+	padding-right: 8px;
+}
+
+#custom-hyprland-layout.monocle {
+	color: @bright3;
+	border-left: 1px solid @bright3;
+}
+
+#custom-brightness {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-memory-icon {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#cpu.icon {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-network-icon {
+	padding-left: 7px;
+	padding-right: 9px;
+}
+
+#custom-network-icon.wifi {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#custom-network-icon.disconnected {
+	padding-left: 6px;
+	padding-right: 10px;
+}
+
+#wireplumber.source {
+	padding-left: 8px;
+	padding-right: 8px;
+}
+
+#wireplumber.source.source-muted {
+	padding-left: 7px;
+	padding-right: 9px;
+}
+
+#wireplumber.sink {
+	padding-left: 8px;
+	padding-right: 8px;
+}
+
+#wireplumber.sink.sink-muted {
+	padding-left: 7px;
+	padding-right: 9px;
+}
+
+/* Text-bearing modules keep optical padding for glyph overhang. */
+#language {
+	padding-left: 5px;
+	padding-right: 12px;
+}
+
+#custom-jamesdsp {
+	padding-left: 6px;
+	padding-right: 10px;
 }
 
 /* Workspaces */
@@ -80,7 +212,13 @@ box.module {
 #workspaces button {
 	padding: 0 5px;
 	color: @bright7;
-	transition: background-color 0.2s ease;
+	background-color: transparent;
+	background-image: none;
+	border: none;
+	box-shadow: none;
+	transition-property: background-color, color;
+	transition-duration: 0.12s;
+	transition-timing-function: ease;
 }
 
 #workspaces button:not(.empty) {
@@ -97,7 +235,19 @@ box.module {
 }
 
 #workspaces button:hover {
-	box-shadow: inset 0 -2px @bright7;
+	background-color: #222222;
+	color: @bright4;
+	box-shadow: none;
+}
+
+#workspaces button.active:hover {
+	background-color: #222222;
+	color: @bright2;
+}
+
+#workspaces button.urgent:hover {
+	background-color: #222222;
+	color: @bright3;
 }
 
 /* If workspaces is the leftmost module, omit left margin */
@@ -112,7 +262,27 @@ box.module {
 
 /* System Tray */
 #tray {
-	padding: 0 5px;
+	padding: 0;
+}
+
+#tray widget image {
+	padding: 6px 6px;
+	transition-property: background-color;
+	transition-duration: 0.12s;
+	transition-timing-function: ease;
+}
+
+#tray widget:hover image {
+	background-color: #222222;
+}
+
+#custom-tray-icon {
+	color: @bright7;
+}
+
+box#tray-collapsible.expanded #custom-tray-icon,
+box#tray-collapsible.expanded #tray {
+	background-color: #222222;
 }
 
 #tray > .passive {
@@ -123,7 +293,114 @@ box.module {
 	-gtk-icon-effect: highlight;
 }
 
-/* Clock */
+/* Interactive modules */
+#custom-session-icon,
+#custom-session-lock,
+#custom-session-logout,
+#custom-session-reboot,
+#custom-session-shutdown,
+#custom-timer,
+#custom-auto-hide-lock,
+#custom-notifications,
+#custom-chezmoi,
+#custom-aur-status,
+#custom-tray-icon,
+#custom-hyprland-layout,
+#language,
+#custom-network-icon,
+#custom-network-value,
+#custom-jamesdsp,
+#custom-temperature-icon,
+#custom-memory-icon,
+#custom-memory-total,
+#custom-disk-icon,
+#custom-disk-root,
+#custom-disk-home,
+#custom-disk-main,
+#custom-disk-scratch,
+#custom-brightness,
+#custom-brightness-value,
+#cpu,
+#custom-weather,
+#wireplumber {
+	transition-property: background-color, color;
+	transition-duration: 0.12s;
+	transition-timing-function: ease;
+}
+
+/* Clock reads its calendar classes synchronously; never transition its color. */
+#clock {
+	transition-property: background-color;
+	transition-duration: 0.12s;
+	transition-timing-function: ease;
+}
+
+#language:hover,
+#wireplumber:hover,
+#clock:hover,
+#cpu:hover {
+	background-color: #222222;
+}
+
+/* Custom modules receive the hover state on their inner box */
+box:hover #custom-session-icon,
+box:hover #custom-timer,
+box:hover #custom-auto-hide-lock,
+box:hover #custom-notifications,
+box:hover #custom-chezmoi,
+box:hover #custom-aur-status,
+box:hover #custom-tray-icon,
+box:hover #custom-hyprland-layout,
+box:hover #custom-network-icon,
+box:hover #custom-network-value,
+box:hover #custom-jamesdsp,
+box:hover #custom-temperature-icon,
+box:hover #custom-memory-icon,
+box:hover #custom-memory-total,
+box:hover #custom-disk-icon,
+box:hover #custom-brightness,
+box:hover #custom-brightness-value,
+box:hover #custom-weather {
+	background-color: #222222;
+}
+
+/* Smart groups highlight their revealed values as one module */
+box#network-collapsible.expanded label,
+box#mic-collapsible.expanded label,
+box#sink-collapsible.expanded label,
+box#cpu-collapsible.expanded label,
+box#memory-collapsible.expanded label,
+box#temperature-collapsible.expanded label,
+box#brightness-collapsible.expanded label {
+	background-color: #222222;
+}
+
+/* Revealed values continue the icon without doubling its gap */
+#custom-network-value,
+#custom-memory-total,
+#custom-brightness-value,
+#wireplumber.source-value,
+#wireplumber.sink-value,
+#cpu.value {
+	padding-right: 0;
+}
+
+#custom-memory-swap {
+	padding-right: 3px;
+}
+
+/* Network */
+#custom-network-icon.disconnected,
+#custom-network-value.disconnected {
+	color: @bright1;
+}
+
+#custom-network-icon.linked,
+#custom-network-value.linked {
+	color: @bright3;
+}
+
+/* Calendar */
 .calendar-today {
 	color: @bright3;
 }
@@ -142,6 +419,11 @@ box.module {
 
 .calendar-months {
 	color: @bright2;
+}
+
+/* Notifications */
+#custom-notifications.dnd {
+	color: @bright3;
 }
 
 /* Timer */
@@ -205,14 +487,6 @@ box.module {
 }
 
 /* Temperature */
-#temperature.cpu {
-	color: @bright4;
-}
-
-#temperature.gpu {
-	color: @bright6;
-}
-
 #temperature.warning {
 	color: @bright3;
 }
@@ -221,17 +495,40 @@ box.module {
 	color: @bright1;
 }
 
-/* Disk */
-#disk.root {
-	color: @bright2;
-}
-
-#disk.home {
+#custom-temperature-icon.warning {
 	color: @bright3;
 }
 
-#disk.hdd1 {
-	color: @orange1;
+#custom-temperature-icon.critical {
+	color: @bright1;
+}
+
+/* Memory */
+#custom-memory-icon.warning,
+#memory.warning,
+#custom-memory-swap.warning {
+	color: @bright3;
+}
+
+#custom-memory-icon.critical,
+#memory.critical,
+#custom-memory-swap.critical {
+	color: @bright1;
+}
+
+/* Disk usage */
+#custom-disk-root.warning,
+#custom-disk-home.warning,
+#custom-disk-main.warning,
+#custom-disk-scratch.warning {
+	color: @bright3;
+}
+
+#custom-disk-root.critical,
+#custom-disk-home.critical,
+#custom-disk-main.critical,
+#custom-disk-scratch.critical {
+	color: @bright1;
 }
 
 /* Session */
@@ -253,4 +550,36 @@ box.module {
 
 #custom-session-shutdown {
 	color: @bright1;
+}
+
+/* Collapsible drawer children */
+.collapsible-children label {
+	transition-property: background-color, color;
+	transition-duration: 0.12s;
+	transition-timing-function: ease;
+}
+
+.collapsible-children label:hover,
+.collapsible-children box:hover label {
+	background-color: #222222;
+}
+
+.collapsible-children box:hover #custom-session-lock {
+	background-color: @bright4;
+	color: @regular0;
+}
+
+.collapsible-children box:hover #custom-session-logout {
+	background-color: @bright6;
+	color: @regular0;
+}
+
+.collapsible-children box:hover #custom-session-reboot {
+	background-color: @bright3;
+	color: @regular0;
+}
+
+.collapsible-children box:hover #custom-session-shutdown {
+	background-color: @bright1;
+	color: @regular0;
 }

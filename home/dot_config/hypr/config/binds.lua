@@ -119,8 +119,8 @@ local dmenu_switch_window = paths.scripts_path .. "/fuzzel-switch-window.py"
 local bar_toggle_auto_hide = scu("is-active --quiet waybar-auto-hide")
 	.. " && " .. scu("stop waybar-auto-hide")
 	.. " || " .. scu("start waybar-auto-hide")
-local bar_toggle_visibility = paths.waybar_scripts_path .. "/toggle-visibility.sh"
-local bar_lock_visibility = paths.waybar_scripts_path .. "/toggle-lock.sh"
+local bar_toggle_visibility = paths.waybar_scripts_path .. "/auto-hide/toggle-visibility.sh"
+local bar_lock_visibility = paths.waybar_scripts_path .. "/auto-hide/toggle-lock.sh"
 local bar_reload_config = scu "reload waybar"
 local bar_restart_service = scu "restart waybar"
 

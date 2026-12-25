@@ -403,14 +403,27 @@ waybar_status() {
 	_end=$(date -d "@$STATE_DEADLINE" +%H:%M:%S 2>/dev/null || printf '?')
 	_label=${STATE_LABEL:-Timer}
 	_text="󰔛 $_formatted"
-	_tooltip="$_label
-Ends at: $_end"
+	_color="#b8bb26"
+	case "$_class" in
+	warning) _color="#fabd2f" ;;
+	critical) _color="#fb4934" ;;
+	esac
 
 	jq -cn \
 		--arg text "$_text" \
-		--arg tooltip "$_tooltip" \
 		--arg class "$_class" \
-		'{text: $text, tooltip: $tooltip, class: $class}'
+		--arg label "$_label" \
+		--arg end "$_end" \
+		--arg color "$_color" \
+		'{
+			text: $text,
+			class: $class,
+			tooltip: (
+				"<b>" + ($label | @html) + "</b>"
+				+ " <span foreground=\"" + $color + "\">" + $class + "</span>\n"
+				+ "<span foreground=\"#83a598\">Ends at:</span> " + ($end | @html)
+			)
+		}'
 }
 
 menu() {

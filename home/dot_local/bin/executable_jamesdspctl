@@ -65,37 +65,46 @@ print_waybar_json() {
 		'{text: $text, tooltip: $tooltip, class: $class}'
 }
 
+markup_escape() {
+	jq -rn --arg value "$1" '$value | @html'
+}
+
 print_waybar_status() {
 	if ! command -v jamesdsp >/dev/null 2>&1; then
-		print_waybar_json "off" "JamesDSP: not found" "offline"
+		print_waybar_json "off" "<b>JamesDSP</b>
+<span foreground=\"#fb4934\">not found</span>" "offline"
 		return 0
 	fi
 
 	if ! master_enable=$(jamesdsp --get master_enable 2>/dev/null); then
-		print_waybar_json "off" "JamesDSP: not running" "offline"
+		print_waybar_json "off" "<b>JamesDSP</b>
+<span foreground=\"#fb4934\">not running</span>" "offline"
 		return 0
 	fi
 
 	preset=$(current_preset)
+	preset_markup=$(markup_escape "$preset")
 
 	case "$master_enable" in
 	true)
-		bypass_state="disabled"
 		class="active"
+		state_label="active"
+		state_color="#b8bb26"
 		;;
 	false)
-		bypass_state="enabled"
 		class="bypass"
+		state_label="bypass"
+		state_color="#fabd2f"
 		;;
 	*)
-		print_waybar_json "off" "JamesDSP: unknown state" "offline"
+		print_waybar_json "off" "<b>JamesDSP</b>
+<span foreground=\"#fb4934\">unknown state</span>" "offline"
 		return 0
 		;;
 	esac
 
-	tooltip="JamesDSP
-Preset: $preset
-Bypass: $bypass_state"
+	tooltip="<b>JamesDSP</b> <span foreground=\"$state_color\">$state_label</span>
+<span foreground=\"#83a598\">Preset:</span> $preset_markup"
 
 	print_waybar_json "$preset" "$tooltip" "$class"
 }

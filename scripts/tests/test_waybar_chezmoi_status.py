@@ -3,10 +3,12 @@
 """Tests for the Waybar chezmoi status helper."""
 
 import contextlib
+import html
 import importlib.util
 import io
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -22,7 +24,7 @@ SCRIPT = (
     / "dot_config"
     / "waybar"
     / "scripts"
-    / "executable_chezmoi_status.py"
+    / "executable_chezmoi-status.py"
 )
 spec = importlib.util.spec_from_file_location("waybar_chezmoi_status", SCRIPT)
 if spec is None or spec.loader is None:
@@ -37,6 +39,11 @@ MM .config/attention
  D .config/deleted
  R .chezmoiscripts/run_onchange_example.sh
 """
+
+
+def plain_tooltip(payload: dict[str, str]) -> str:
+    text = re.sub(r"<[^>]+>", "", payload["tooltip"]).replace("\r", "\n")
+    return html.unescape(text)
 
 
 class StateDirTests(unittest.TestCase):
@@ -94,18 +101,34 @@ class PayloadTests(unittest.TestCase):
         )
         self.assertEqual(payload["text"], "5")
         self.assertEqual(payload["class"], "attention")
-        self.assertIn("Files: 4", payload["tooltip"])
-        self.assertIn("Modified (M): 2", payload["tooltip"])
-        self.assertIn("Scripts (R): 1", payload["tooltip"])
-        self.assertIn("Needs attention (MM): 1", payload["tooltip"])
-        self.assertIn(".config/new file", payload["tooltip"])
-        self.assertIn("Last successful check: 2026-12-06 12:00:00", payload["tooltip"])
+        self.assertIn(
+            '<span foreground="#fe8019">5 pending changes</span>',
+            payload["tooltip"],
+        )
+        self.assertIn(
+            '<span foreground="#83a598">Files:</span> 4',
+            payload["tooltip"],
+        )
+        self.assertIn(
+            '<b><span foreground="#fabd2f">M</span></b> .config/modified',
+            payload["tooltip"],
+        )
+        plain = plain_tooltip(payload)
+        self.assertIn("Modified (M): 2", plain)
+        self.assertIn("Scripts (R): 1", plain)
+        self.assertIn("Needs attention (MM): 1", plain)
+        self.assertIn(".config/new file", plain)
+        self.assertIn("Last successful check: 2026-12-06 12:00:00", plain)
 
     def test_clean_payload_hides_text(self) -> None:
         payload = chezmoi_status.build_payload([], checked_at="2026-12-06 12:00:00")
         self.assertEqual(payload["text"], "")
         self.assertEqual(payload["class"], "clean")
-        self.assertIn("Chezmoi: synchronized", payload["tooltip"])
+        self.assertIn(
+            '<span foreground="#b8bb26">synchronized</span>',
+            payload["tooltip"],
+        )
+        self.assertIn("Chezmoi synchronized", plain_tooltip(payload))
 
     def test_pending_class_is_used_without_local_changes(self) -> None:
         entries = chezmoi_status.parse_status(" M .config/modified\n")
@@ -207,7 +230,10 @@ class MainTests(unittest.TestCase):
         self.assertEqual(payload["text"], "!")
         self.assertEqual(payload["class"], "error")
         self.assertIn("status failed", payload["tooltip"])
-        self.assertIn("Last successful check: 2026-12-06 12:00:00", payload["tooltip"])
+        self.assertIn(
+            "Last successful check: 2026-12-06 12:00:00",
+            plain_tooltip(payload),
+        )
 
     def test_success_writes_cache(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

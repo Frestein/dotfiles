@@ -4,7 +4,7 @@
 # Toggle the Waybar auto-hide lock and report its state to Waybar.
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
-# shellcheck source=home/dot_config/waybar/scripts/state.sh
+# shellcheck source=home/dot_config/waybar/scripts/auto-hide/state.sh
 . "$SCRIPT_DIR/state.sh"
 
 WAYBAR_SIGNAL=8
@@ -23,10 +23,10 @@ EOF
 print_status() {
 	if [ -f "$LOCK" ]; then
 		printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' \
-			"" "Waybar auto-hide: locked" "locked"
+			"" "<b>Waybar auto-hide</b> <span foreground='#fabd2f'>locked</span>" "locked"
 	else
 		printf '{"text":"","tooltip":"%s","class":"%s"}\n' \
-			"Waybar auto-hide: unlocked" "unlocked"
+			"<b>Waybar auto-hide</b> <span foreground='#83a598'>unlocked</span>" "unlocked"
 	fi
 }
 
