@@ -3,34 +3,35 @@
 	// General options
 	"layer": "top",
 	"height": 20,
-	"spacing": 4,
+	"spacing": 0,
 	"start_hidden": false,
 	"reload_style_on_change": true,
 	// Module positions
 	"modules-left": [
+		"custom/hyprland-layout",
 		"group/session-collapsible",
 		"clock",
 		"custom/timer",
 		"custom/weather",
-		"custom/jamesdsp",
 		"custom/auto-hide-lock",
 		"custom/notifications",
 		"custom/chezmoi",
 		"custom/aur-status",
-		"group/tray-collapsible",
-		"custom/hyprland-layout",
 		"hyprland/submap"
 	],
 	"modules-center": ["hyprland/workspaces"],
 	"modules-right": [
+		"group/tray-collapsible",
 		"hyprland/language",
-		"group/wireplumber-collapsible",
-		"group/disk-collapsible",
+		"group/network-collapsible",
 		"group/temperature-collapsible",
-		"network",
-		"cpu",
+		"group/cpu-collapsible",
 		"group/memory-collapsible",
-		"custom/brightness"
+		"group/disk-collapsible",
+		"group/brightness-collapsible",
+		"group/mic-collapsible",
+		"group/sink-collapsible",
+		"custom/jamesdsp"
 	],
 	// Modules
 	"hyprland/workspaces": {
@@ -53,7 +54,7 @@
 		"tooltip": false
 	},
 	"hyprland/language": {
-		"format": " {short}",
+		"format": "{short} 󰌌",
 		"keyboard-name": "kanata",
 		"on-click": "hyprctl switchxkblayout kanata next"
 	},
@@ -61,72 +62,104 @@
 		"format": "󰘳 {}",
 		"tooltip": false
 	},
-	"group/wireplumber-collapsible": {
+	"group/mic-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
-			"transition-duration": 200,
+			"transition-duration": 160,
 			"transition-left-to-right": false,
-			"reveal-delay": 120,
-			"children-class": "wireplumber-collapsible-children"
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
 		},
-		"modules": [
-			"custom/wireplumber-icon",
-			"wireplumber#source",
-			"wireplumber#sink"
-		]
+		"modules": ["wireplumber#source", "wireplumber#source-value"]
+	},
+	"group/sink-collapsible": {
+		"orientation": "inherit",
+		"drawer": {
+			"transition-duration": 160,
+			"transition-left-to-right": false,
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
+		},
+		"modules": ["wireplumber#sink", "wireplumber#sink-value"]
 	},
 	"custom/jamesdsp": {
 		"exec": "jamesdspctl --waybar",
 		"return-type": "json",
-		"format": " {}",
+		"format": "{} ",
 		"interval": 5,
 		"signal": 11,
 		"on-click": "jamesdspctl --toggle",
 		"on-click-right": "jamesdspctl --choose-preset",
 		"tooltip": true
 	},
-	"custom/wireplumber-icon": {
-		"format": "󰓃",
-		"cursor": true,
-		"tooltip": false,
+	"wireplumber#sink": {
+		"format": "{icon}",
+		"format-muted": "󰝟",
+		"format-icons": ["󰕿", "󰖀", "󰕾"],
+		"on-click": "volctl --toggle",
+		"scroll-step": 2.0,
 		"menu": "on-click-right",
 		"menu-file": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/audio.xml",
 		"menu-actions": {
 			"pavucontrol": "pavucontrol",
 			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
-		}
+		},
+		"tooltip": false
 	},
-	"wireplumber#sink": {
-		"format": "{icon} {volume}%",
-		"format-muted": "󰝟",
-		"format-icons": ["󰕿", "󰖀", "󰕾"],
+	"wireplumber#sink-value": {
+		"format": "{volume}%",
 		"on-click": "volctl --toggle",
 		"scroll-step": 2.0,
+		"menu": "on-click-right",
+		"menu-file": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/audio.xml",
+		"menu-actions": {
+			"pavucontrol": "pavucontrol",
+			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
+		},
 		"tooltip": false
 	},
 	"wireplumber#source": {
 		"node-type": "Audio/Source",
-		"format": "󰍬 {volume}%",
+		"format": "󰍬",
 		"format-muted": "󰍭",
 		"on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+		"menu": "on-click-right",
+		"menu-file": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/audio.xml",
+		"menu-actions": {
+			"pavucontrol": "pavucontrol",
+			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
+		},
+		"tooltip": false
+	},
+	"wireplumber#source-value": {
+		"node-type": "Audio/Source",
+		"format": "{volume}%",
+		"on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+		"menu": "on-click-right",
+		"menu-file": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/audio.xml",
+		"menu-actions": {
+			"pavucontrol": "pavucontrol",
+			"pwmenu": "pwmenu -l custom --launcher-command \"fuzzel -d --minimal-lines -w 58 -p 'PipeWire ' --placeholder 'Choose...'\""
+		},
 		"tooltip": false
 	},
 	"group/tray-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
-			"transition-duration": 200,
-			"reveal-delay": 120,
-			"children-class": "tray-collapsible-children"
+			"transition-duration": 160,
+			"transition-left-to-right": false,
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
 		},
 		"modules": ["custom/tray-icon", "tray"]
 	},
 	"custom/tray-icon": {
-		"format": "",
+		"format": "",
 		"tooltip": false,
 		"cursor": true
 	},
 	"tray": {
-		"spacing": 10,
+		"spacing": 2,
 		"icon-size": 12
 	},
 	"clock": {
@@ -162,50 +195,96 @@
 		"signal": 14,
 		"format": "{}",
 		"hide-empty-text": true,
-		"on-click": "timerctl --menu",
-		"on-click-right": "timerctl --cancel",
+		"on-click": "timerctl --cancel",
+		"on-click-right": "timerctl --menu",
 		"tooltip": true
 	},
-	"cpu": {
-		"format": " {usage}%"
+	"group/cpu-collapsible": {
+		"orientation": "inherit",
+		"drawer": {
+			"transition-duration": 160,
+			"transition-left-to-right": false,
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
+		},
+		"modules": ["cpu#icon", "cpu#value"]
+	},
+	"cpu#icon": {
+		"format": "",
+		"format-normal": "{usage}% ",
+		"states": {
+			"normal": 65
+		},
+		"tooltip": false
+	},
+	"cpu#value": {
+		"format": "{usage}%",
+		"format-normal": "",
+		"states": {
+			"normal": 65
+		},
+		"tooltip": false
 	},
 	"group/memory-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
-			"transition-duration": 200,
+			"transition-duration": 160,
 			"transition-left-to-right": false,
-			"reveal-delay": 120,
-			"children-class": "memory-collapsible-children"
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
 		},
-		"modules": ["custom/memory-icon", "memory#ram", "memory#swap"]
+		"modules": [
+			"custom/memory-icon",
+			"memory#ram",
+			"custom/memory-swap",
+			"custom/memory-total"
+		]
 	},
 	"custom/memory-icon": {
-		"format": " {}%",
-		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/memory_icon.sh",
+		"format": "{}",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/memory-usage.sh",
+		"return-type": "json",
 		"interval": 30,
 		"cursor": true,
 		"tooltip": false
 	},
-	"memory#ram": {
-		"format": " {}%",
-		"tooltip-format": "RAM"
+	"custom/memory-total": {
+		"format": "{}",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/memory-usage.sh --hover",
+		"return-type": "json",
+		"interval": 30,
+		"tooltip": false
 	},
-	"memory#swap": {
-		"format": "󰯍 {swapPercentage}%",
-		"tooltip-format": "Swap"
+	"memory#ram": {
+		"format": "{}% ",
+		"states": {
+			"warning": 75,
+			"critical": 90
+		},
+		"tooltip": false
+	},
+	"custom/memory-swap": {
+		"format": "{}% 󰯍",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/memory-swap.py",
+		"return-type": "json",
+		"interval": 30,
+		"tooltip": false
 	},
 	"group/temperature-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
-			"transition-duration": 200,
+			"transition-duration": 160,
 			"transition-left-to-right": false,
-			"reveal-delay": 120,
-			"children-class": "temperature-collapsible-children"
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
 		},
 		"modules": ["custom/temperature-icon", "temperature#cpu", "temperature#gpu"]
 	},
 	"custom/temperature-icon": {
-		"format": "",
+		"format": "{}",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/temperature-state.py",
+		"return-type": "json",
+		"interval": 10,
 		"cursor": true,
 		"tooltip": false
 	},
@@ -214,62 +293,96 @@
 		"input-filename": "temp1_input",
 		"warning-threshold": 65,
 		"critical-threshold": 72,
-		"format": "{temperatureC}°C",
-		"tooltip-format": "CPU"
+		"format": "{temperatureC}°C CPU",
+		"tooltip": false
 	},
 	"temperature#gpu": {
 		"hwmon-name": "amdgpu",
 		"input-filename": "temp1_input",
 		"warning-threshold": 80,
 		"critical-threshold": 86,
-		"format": "{temperatureC}°C",
-		"tooltip-format": "GPU"
+		"format": "{temperatureC}°C GPU",
+		"tooltip": false
 	},
-	"network": {
-		"format-wifi": " {essid} ({signalStrength}%)",
-		"format-ethernet": "󰑩 {bandwidthTotalBytes}",
-		"format-linked": "󰩩 {ifname} (No IP)",
-		"format-disconnected": "󱖣 Disconnected",
-		"tooltip-format": " {bandwidthDownBytes}\n {bandwidthUpBytes}",
-		"on-click": "view-network -n",
-		"interval": 5
+	"group/network-collapsible": {
+		"orientation": "inherit",
+		"drawer": {
+			"transition-duration": 160,
+			"transition-left-to-right": false,
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
+		},
+		"modules": ["custom/network-icon", "custom/network-value"]
+	},
+	"custom/network-icon": {
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/network-status.py",
+		"return-type": "json",
+		"format": "{}",
+		"interval": 2,
+		"tooltip": true
+	},
+	"custom/network-value": {
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/network-status.py --hover",
+		"return-type": "json",
+		"format": "{}",
+		"interval": 2,
+		"tooltip": true
 	},
 	"group/disk-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
-			"transition-duration": 200,
+			"transition-duration": 160,
 			"transition-left-to-right": false,
-			"reveal-delay": 120,
-			"children-class": "disk-collapsible-children"
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
 		},
-		"modules": ["custom/disk-icon", "disk#root", "disk#home", "disk#hdd1"]
+		"modules": [
+			"custom/disk-icon",
+			"custom/disk-root",
+			"custom/disk-home",
+			"custom/disk-main",
+			"custom/disk-scratch"
+		]
 	},
 	"custom/disk-icon": {
 		"format": "󰋊",
 		"cursor": true,
 		"tooltip": false
 	},
-	"disk#root": {
-		"format": "{free:G}G",
-		"paths": ["/"],
-		"tooltip-format": "Root: {used}/{total} ({percentage_used}%)"
+	"custom/disk-root": {
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/disk-usage.py --path / --label '/' --name Root",
+		"return-type": "json",
+		"format": "{}",
+		"interval": 30,
+		"tooltip": true
 	},
-	"disk#home": {
-		"format": "{free:G}G",
-		"paths": ["/home"],
-		"tooltip-format": "Home: {used}/{total} ({percentage_used}%)"
+	"custom/disk-home": {
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/disk-usage.py --path /home --label '~' --name Home",
+		"return-type": "json",
+		"format": "{}",
+		"interval": 30,
+		"tooltip": true
 	},
-	"disk#hdd1": {
-		"format": "{free:G}G",
-		"paths": ["/mnt/sda"],
-		"tooltip-format": "HDD1: {used}/{total} ({percentage_used}%)"
+	"custom/disk-main": {
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/disk-usage.py --path /mnt/sda --label main --name Main",
+		"return-type": "json",
+		"format": "{}",
+		"interval": 30,
+		"tooltip": true
+	},
+	"custom/disk-scratch": {
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/disk-usage.py --path /mnt/scratch --label scratch --name Scratch",
+		"return-type": "json",
+		"format": "{}",
+		"interval": 30,
+		"tooltip": true
 	},
 	"group/session-collapsible": {
 		"orientation": "inherit",
 		"drawer": {
-			"transition-duration": 200,
-			"reveal-delay": 120,
-			"children-class": "session-collapsible-children"
+			"transition-duration": 160,
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
 		},
 		"modules": [
 			"custom/session-icon",
@@ -281,42 +394,68 @@
 	},
 	"custom/session-icon": {
 		"format": "󰣇",
-		"tooltip-format": "Uptime: {}",
+		"tooltip-format": "<span foreground=\"#83a598\">Uptime:</span> {}",
 		"exec": "uptime --pretty | sed 's/up //'",
 		"interval": 60,
 		"cursor": true
 	},
 	"custom/session-lock": {
 		"format": "",
-		"tooltip-format": "Lock",
+		"tooltip-format": "<b><span foreground=\"#83a598\">Lock</span></b>",
 		"on-click": "sessionctl --lock --confirm",
 		"tooltip": true,
 		"cursor": true
 	},
 	"custom/session-logout": {
 		"format": "󰗽",
-		"tooltip-format": "Logout",
+		"tooltip-format": "<b><span foreground=\"#8ec07c\">Logout</span></b>",
 		"on-click": "sessionctl --logout --confirm",
 		"tooltip": true,
 		"cursor": true
 	},
 	"custom/session-reboot": {
 		"format": "",
-		"tooltip-format": "Reboot",
+		"tooltip-format": "<b><span foreground=\"#fabd2f\">Reboot</span></b>",
 		"on-click": "sessionctl --reboot --confirm",
 		"tooltip": true,
 		"cursor": true
 	},
 	"custom/session-shutdown": {
 		"format": "",
-		"tooltip-format": "Shutdown",
+		"tooltip-format": "<b><span foreground=\"#fb4934\">Shutdown</span></b>",
 		"on-click": "sessionctl --shutdown --confirm",
 		"tooltip": true,
 		"cursor": true
 	},
+	"group/brightness-collapsible": {
+		"orientation": "inherit",
+		"drawer": {
+			"transition-duration": 160,
+			"transition-left-to-right": false,
+			"reveal-delay": 70,
+			"children-class": "collapsible-children"
+		},
+		"modules": ["custom/brightness", "custom/brightness-value"]
+	},
 	"custom/brightness": {
-		"format": "{icon} {text}%",
+		"format": "{icon}",
 		"format-icons": ["󰃞", "󰃟", "󰃠"],
+		"return-type": "json",
+		"exec": "brightnessctl --get",
+		"on-click": "pkill -SIGRTMIN+9 waybar",
+		"on-scroll-up": "brightnessctl --inc",
+		"on-scroll-down": "brightnessctl --dec",
+		"menu": "on-click-right",
+		"menu-file": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/modules/brightness.xml",
+		"menu-actions": {
+			"custom": "brightnessctl --dmenu",
+			"bluelight": "toggle-bluelight"
+		},
+		"signal": 9,
+		"tooltip": false
+	},
+	"custom/brightness-value": {
+		"format": "{text}%",
 		"return-type": "json",
 		"exec": "brightnessctl --get",
 		"on-click": "pkill -SIGRTMIN+9 waybar",
@@ -333,21 +472,22 @@
 	},
 	"custom/notifications": {
 		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/notifications.sh",
+		"return-type": "json",
 		"interval": 2,
 		"format": "{}",
-		"on-click": "view-notifications",
-		"on-click-right": "makoctl mode -t dnd",
-		"tooltip": false
+		"on-click": "makoctl mode -t dnd",
+		"on-click-right": "view-notifications",
+		"tooltip": true
 	},
 	"custom/chezmoi": {
 		"format": "󰣖 {text}",
 		"hide-empty-text": true,
-		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/chezmoi_status.py",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/chezmoi-status.py",
 		"return-type": "json",
 		"interval": 300,
 		"signal": 12,
 		"exec-on-event": false,
-		"on-click": "footclient chezmoi diff; pkill -SIGRTMIN+12 waybar",
+		"on-click": "footclient env 'DELTA_PAGER=less -R -+F' chezmoi diff; pkill -SIGRTMIN+12 waybar",
 		"on-click-right": "pkill -SIGRTMIN+12 waybar",
 		"tooltip": true
 	},
@@ -363,12 +503,12 @@
 		"tooltip": true
 	},
 	"custom/auto-hide-lock": {
-		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/toggle-lock.sh --status",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/auto-hide/toggle-lock.sh --status",
 		"return-type": "json",
 		"format": "{text}",
 		"hide-empty-text": true,
 		"tooltip": true,
-		"on-click": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/toggle-lock.sh --toggle",
+		"on-click": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/auto-hide/toggle-lock.sh --toggle",
 		"signal": 8
 	},
 	"custom/weather": {
@@ -380,7 +520,7 @@
 	},
 	"custom/hyprland-layout": {
 		"format": "{}",
-		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/hyprland_get_layout.sh",
+		"exec": "${XDG_CONFIG_HOME:-$HOME/.config}/waybar/scripts/hyprland-get-layout.sh",
 		"exec-if": "pgrep -x Hyprland",
 		"return-type": "json",
 		"on-click": "hyprctl eval 'require(\"lib.toggle-monocle\")()'",

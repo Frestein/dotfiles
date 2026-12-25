@@ -24,6 +24,19 @@ from pathlib import Path
 STATUS_TIMEOUT = 30
 MAX_TOOLTIP_ENTRIES = 20
 STATUS_COMMAND = ("chezmoi", "status", "--path-style=relative")
+COLOR_LABEL = "#83a598"
+COLOR_OK = "#b8bb26"
+COLOR_WARNING = "#fabd2f"
+COLOR_ERROR = "#fb4934"
+COLOR_SCRIPT = "#8ec07c"
+COLOR_ATTENTION = "#fe8019"
+COLOR_DIM = "#928374"
+ACTION_COLORS = {
+    "M": COLOR_WARNING,
+    "A": COLOR_OK,
+    "D": COLOR_ERROR,
+    "R": COLOR_SCRIPT,
+}
 
 
 def default_state_dir() -> Path:
@@ -114,52 +127,77 @@ def escape_text(value: str) -> str:
     return html.escape(value, quote=False)
 
 
+def colorize(text: str, color: str, *, bold: bool = False) -> str:
+    result = f'<span foreground="{color}">{escape_text(text)}</span>'
+    return f"<b>{result}</b>" if bold else result
+
+
+def summary_line(label: str, value: int, color: str = COLOR_LABEL) -> str:
+    return f"{colorize(label, color)} {value}"
+
+
+def entry_markup(entry: Entry) -> str:
+    visible = entry.status.strip() or "??"
+    if entry.status[0] != " ":
+        color = COLOR_ATTENTION
+    else:
+        color = ACTION_COLORS.get(entry.status[1], "#d3869b")
+    return f"{colorize(visible, color, bold=True)} {escape_text(entry.path)}"
+
+
 def current_timestamp() -> str:
     return datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
 
 
 def build_payload(entries: list[Entry], *, checked_at: str) -> dict[str, str]:
     summary = summarize(entries)
+    last_check = (
+        f"{colorize('Last successful check:', COLOR_DIM)} {escape_text(checked_at)}"
+    )
     if summary.total == 0:
         return {
             "text": "",
             "tooltip": "\r".join(
                 [
-                    "Chezmoi: synchronized",
-                    f"Last successful check: {escape_text(checked_at)}",
+                    f"<b>Chezmoi</b> {colorize('synchronized', COLOR_OK)}",
+                    last_check,
                 ]
             ),
             "class": "clean",
         }
 
     noun = "change" if summary.total == 1 else "changes"
+    header_color = COLOR_ATTENTION if summary.attention else COLOR_WARNING
     lines = [
-        f"<b>Chezmoi: {summary.total} pending {noun}</b>",
+        f"<b>Chezmoi</b> {colorize(f'{summary.total} pending {noun}', header_color)}",
         "",
-        f"Files: {summary.files}",
-        f"Modified (M): {summary.modified}",
-        f"Added (A): {summary.added}",
-        f"Deleted (D): {summary.deleted}",
-        f"Scripts (R): {summary.scripts}",
-        f"Needs attention (MM): {summary.mm}",
-        f"Local target changes: {summary.attention}",
+        summary_line("Files:", summary.files),
+        summary_line("Modified (M):", summary.modified),
+        summary_line("Added (A):", summary.added),
+        summary_line("Deleted (D):", summary.deleted),
+        summary_line("Scripts (R):", summary.scripts),
+        summary_line(
+            "Needs attention (MM):",
+            summary.mm,
+            COLOR_ATTENTION if summary.mm else COLOR_LABEL,
+        ),
+        summary_line(
+            "Local target changes:",
+            summary.attention,
+            COLOR_ATTENTION if summary.attention else COLOR_LABEL,
+        ),
     ]
     if summary.other:
-        lines.append(f"Other: {summary.other}")
+        lines.append(summary_line("Other:", summary.other))
 
     lines.append("")
     for entry in entries[:MAX_TOOLTIP_ENTRIES]:
-        lines.append(f"{escape_text(entry.status)} {escape_text(entry.path)}")
+        lines.append(entry_markup(entry))
     remaining = summary.total - MAX_TOOLTIP_ENTRIES
     if remaining > 0:
-        lines.append(f"… and {remaining} more")
+        lines.append(colorize(f"… and {remaining} more", COLOR_LABEL))
 
-    lines.extend(
-        [
-            "",
-            f"Last successful check: {escape_text(checked_at)}",
-        ]
-    )
+    lines.extend(["", last_check])
     return {
         "text": str(summary.total),
         "tooltip": "\r".join(lines),
@@ -169,14 +207,17 @@ def build_payload(entries: list[Entry], *, checked_at: str) -> dict[str, str]:
 
 def error_payload(message: str, *, last_success: str = "") -> dict[str, str]:
     lines = [
-        "<b>Chezmoi status failed</b>",
+        f"<b>Chezmoi</b> {colorize('status failed', COLOR_ERROR)}",
         escape_text(message),
     ]
     if last_success:
         lines.extend(
             [
                 "",
-                f"Last successful check: {escape_text(last_success)}",
+                (
+                    f"{colorize('Last successful check:', COLOR_DIM)} "
+                    f"{escape_text(last_success)}"
+                ),
             ]
         )
     return {
@@ -189,7 +230,9 @@ def error_payload(message: str, *, last_success: str = "") -> dict[str, str]:
 def checking_payload() -> dict[str, str]:
     return {
         "text": "…",
-        "tooltip": "Chezmoi status is already running",
+        "tooltip": (
+            f"<b>Chezmoi</b> {colorize('status is already running', COLOR_WARNING)}"
+        ),
         "class": "checking",
     }
 

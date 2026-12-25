@@ -16,7 +16,7 @@ if ! command -v waybar >/dev/null 2>&1; then
 fi
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
-# shellcheck source=home/dot_config/waybar/scripts/state.sh
+# shellcheck source=home/dot_config/waybar/scripts/auto-hide/state.sh
 . "$SCRIPT_DIR/state.sh"
 
 TOLERANCE=10 # Allowed pixel deviation from the monitor edges

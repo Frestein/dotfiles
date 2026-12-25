@@ -4,8 +4,8 @@ PartOf=graphical-session.target waybar.service
 After=graphical-session.target waybar.service
 
 [Service]
-ExecStart=%E/waybar/scripts/auto-hide.sh
-ExecStopPost=%E/waybar/scripts/show.sh
+ExecStart=%E/waybar/scripts/auto-hide/auto-hide.sh
+ExecStopPost=%E/waybar/scripts/auto-hide/show.sh
 Restart=on-failure
 
 [Install]

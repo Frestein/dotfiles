@@ -29,6 +29,13 @@ STATUS_COLORS = {
     "orphan": "#fb4934",
     "missing": "#d3869b",
 }
+RELATION_COLORS = {
+    "P": "#b8bb26",
+    "C": "#83a598",
+}
+COLOR_DIM = "#928374"
+COLOR_ATTENTION = "#fe8019"
+AUR_USER = os.environ.get("AUR_USER", "Frestein")
 CACHE_DIR = (
     Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "aur-status"
 )
@@ -44,6 +51,7 @@ class PackageStatus:
     name: str
     installed: str
     maintainer: str | None = None
+    co_maintainers: tuple[str, ...] = ()
     out_of_date: str | None = None
     statuses: tuple[str, ...] = ()
 
@@ -206,6 +214,12 @@ def build_aur_statuses(
         maintainer = (
             str(maintainer_value) if isinstance(maintainer_value, str) else None
         )
+        co_value = info.get("CoMaintainers")
+        co_maintainers = (
+            tuple(str(value) for value in co_value if isinstance(value, str))
+            if isinstance(co_value, list)
+            else ()
+        )
         out_of_date = format_timestamp(info.get("OutOfDate"))
         statuses: list[str] = []
         if out_of_date is not None:
@@ -217,6 +231,7 @@ def build_aur_statuses(
                 name=name,
                 installed=installed_version,
                 maintainer=maintainer,
+                co_maintainers=co_maintainers,
                 out_of_date=out_of_date,
                 statuses=tuple(statuses),
             )
@@ -236,6 +251,24 @@ def select_packages(
 ) -> list[PackageStatus]:
     selected = packages if include_all else [p for p in packages if p.is_problem]
     return sorted(selected, key=lambda p: (status_priority(p.statuses), p.name))
+
+
+def package_relation(package: PackageStatus, user: str | None = None) -> str | None:
+    requested = (AUR_USER if user is None else user).casefold()
+    if package.maintainer and package.maintainer.casefold() == requested:
+        return "P"
+    if any(name.casefold() == requested for name in package.co_maintainers):
+        return "C"
+    return None
+
+
+def relation_marker(package: PackageStatus, *, markup: bool) -> str:
+    relation = package_relation(package)
+    if relation is None:
+        return "  "
+    if not markup:
+        return f"{relation} "
+    return f'<span foreground="{RELATION_COLORS[relation]}"><b>{relation}</b></span> '
 
 
 def package_details(package: PackageStatus) -> str:
@@ -258,7 +291,7 @@ def print_table(packages: list[PackageStatus]) -> None:
         rows.append(
             (
                 ", ".join(package.statuses) if package.statuses else "ok",
-                package.name,
+                relation_marker(package, markup=False) + package.name,
                 package.installed,
                 package_details(package),
             )
@@ -288,6 +321,8 @@ def json_packages(packages: list[PackageStatus]) -> dict[str, object]:
                 "name": package.name,
                 "installed": package.installed,
                 "maintainer": package.maintainer,
+                "co_maintainers": list(package.co_maintainers),
+                "relation": package_relation(package),
                 "out_of_date": package.out_of_date,
                 "statuses": list(package.statuses),
             }
@@ -317,15 +352,36 @@ def build_summary(
         else None
     )
     if count == 0:
-        tooltip = "AUR: no issues"
-        if stale_line is not None:
-            tooltip += "\n\n" + (escape(stale_line) if markup else stale_line)
+        if markup:
+            tooltip = '<b>AUR</b> <span foreground="#b8bb26">no issues</span>'
+            if stale_line is not None:
+                tooltip += "\n\n" + colorize(stale_line, COLOR_ATTENTION, markup=True)
+        else:
+            tooltip = "AUR: no issues"
+            if stale_line is not None:
+                tooltip += "\n\n" + stale_line
         return 0, "", tooltip
 
     noun = "package" if count == 1 else "packages"
     verb = "needs" if count == 1 else "need"
-    header = f"AUR: {count} {noun} {verb} attention"
-    lines = [f"<b>{header}</b>" if markup else header, ""]
+    statuses = [status for package in problems for status in package.statuses]
+    package_class = "clean"
+    for status in STATUS_ORDER:
+        if status in statuses:
+            package_class = status
+            break
+    if markup:
+        header_color = STATUS_COLORS.get(package_class, COLOR_ATTENTION)
+        lines = [
+            (
+                f'<b>AUR</b> <span foreground="{header_color}">'
+                f"{count} {noun} {verb} attention</span>"
+            ),
+            "",
+        ]
+    else:
+        header = f"AUR: {count} {noun} {verb} attention"
+        lines = [header, ""]
     for status, title in (
         ("flagged", "Flagged"),
         ("orphan", "Orphaned"),
@@ -336,26 +392,36 @@ def build_summary(
         for package in problems:
             if status not in package.statuses:
                 continue
-            if status == "flagged":
-                suffix = f" ({package.out_of_date})" if package.out_of_date else ""
-                text = f"  {package.name}{suffix}"
+            marker = relation_marker(package, markup=markup)
+            if markup:
+                if status == "flagged":
+                    detail = (
+                        f' <span foreground="{COLOR_DIM}">'
+                        f"({escape(package.out_of_date)})</span>"
+                        if package.out_of_date
+                        else ""
+                    )
+                else:
+                    detail = (
+                        f' <span foreground="{COLOR_DIM}">'
+                        f"({escape(package.installed)})</span>"
+                    )
+                entries.append(f"{marker}<b>{escape(package.name)}</b>{detail}")
             else:
-                text = f"  {package.name} ({package.installed})"
-            entries.append(escape(text) if markup else text)
+                if status == "flagged":
+                    suffix = f" ({package.out_of_date})" if package.out_of_date else ""
+                    text = f"{package.name}{suffix}"
+                else:
+                    text = f"{package.name} ({package.installed})"
+                entries.append(marker + text)
         if entries:
             lines.append(colorize(f"{title}:", color, markup=markup, bold=True))
             lines.extend(entries)
             lines.append("")
 
-    statuses = [status for package in problems for status in package.statuses]
-    package_class = "clean"
-    for status in STATUS_ORDER:
-        if status in statuses:
-            package_class = status
-            break
     if stale_line is not None:
         package_class = "stale"
-        lines.append(escape(stale_line) if markup else stale_line)
+        lines.append(colorize(stale_line, COLOR_ATTENTION, markup=markup))
     return count, "\n".join(lines).rstrip(), package_class
 
 
@@ -380,7 +446,10 @@ def emit_error_waybar() -> None:
         json.dumps(
             {
                 "text": "?",
-                "tooltip": "AUR: request failed and no cached data",
+                "tooltip": (
+                    '<b>AUR</b> <span foreground="#fb4934">'
+                    "request failed and no cached data</span>"
+                ),
                 "class": "error",
             },
             ensure_ascii=False,
