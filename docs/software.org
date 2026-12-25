@@ -205,5 +205,9 @@ skill before restarting or reconfiguring it.
 
 - =xorg-fonts-misc= is a temporary workaround for the Steam updater/bootstrap
   window showing tofu instead of non-Latin text under Wayland. That window
-  uses X11 core fonts rather than fontconfig. Remove the package once the Steam
+  uses X11 core fonts rather than fontconfig and requests a =misc-fixed=
+  =iso10646-1= font. Installing =xorg-fonts-misc= alone does not help if
+  =/usr/share/fonts/misc/fonts.dir= is stale or missing: regenerate it with
+  =mkfontscale= and =mkfontdir= from =xorg-mkfontscale=, then run
+  =xset fp rehash= and restart Steam. Remove the packages once the Steam
   updater renders non-Latin text under Wayland.
