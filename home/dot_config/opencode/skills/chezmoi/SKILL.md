@@ -94,6 +94,13 @@ In source names, `dot_` becomes `.`, `private_` sets restrictive permissions, `e
 - Use `git status` and `git diff` in the repository root.
 - `chezmoi source-path <target>` and `chezmoi managed` are safe: they read metadata, not secret values.
 - Show the resulting `git diff` to the user and ask them to run `chezmoi apply`.
+- Terminal-launched diffs: the session exports `LESS='-i -M -F'` and
+  `[diff] pager = "delta"`; short diffs make `less` exit immediately and close
+  a single-command terminal such as `footclient`. Guard interactive
+  `chezmoi diff` invocations with
+  `env 'DELTA_PAGER=less -R -+F' chezmoi diff` (the same pattern is used by
+  `singboxctl`/`dnscryptctl` menu diffs; see the hyprland skill's
+  `references/waybar.md` for Waybar clicks).
 
 ## Debug logs
 
