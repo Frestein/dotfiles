@@ -270,6 +270,8 @@
     { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/Tools/*", "effect": "allow" },
     { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/.local/bin/*", "effect": "allow" },
     { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/.local/share/opencode/tool-output/*", "effect": "allow" },
+    // Worktrees created by tools.opencode.worktree_create.
+    { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/.local/share/opencode/worktree/*", "effect": "allow" },
     { "action": "tool.use", "resource": "external_directory:{{ .chezmoi.homeDir }}/.local/state/opencode/*", "effect": "allow" },
     { "action": "tool.use", "resource": "external_directory:/tmp/opencode/*", "effect": "allow" },
     { "action": "tool.use", "resource": "external_directory:/tmp/aur", "effect": "allow" },
