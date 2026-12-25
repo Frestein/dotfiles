@@ -63,6 +63,20 @@ Waybar lives at `~/.config/waybar/`: `config.jsonc` (JSONC with comments and a
 - Session lock and auto-hide lock serve different purposes; keep distinct
   glyphs when both are shown.
 
+## Layout and repaint
+
+- Keep every module inside its parent allocation. Negative horizontal margins
+  or offsets can paint a border or glyph outside the container, where GTK
+  excludes it from the Wayland damage region; the text updates while that
+  strip stays stale. Adjust container padding instead (for example zero
+  `.modules-left` left padding for a flush first module).
+- Keep state color changes out of transitions. Use `border-left-color`
+  longhand and `transition-property: background-color` when only hover
+  backgrounds should animate, so an indicator stripe recolors immediately.
+- If only one part of a module fails to repaint, check the damage rectangles
+  with `WAYLAND_DEBUG=client` on an isolated headless Wayland compositor
+  before changing colors.
+
 ## Verification
 
 - Validate JSONC syntax without `jq` (it rejects comments):
