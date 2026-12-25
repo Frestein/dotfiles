@@ -201,6 +201,8 @@ class WaybarConfigTests(unittest.TestCase):
         layout_rule = style.split("#custom-hyprland-layout {", 1)[1].split("}", 1)[0]
         self.assertNotIn("margin-left", layout_rule)
         self.assertIn("border-left: 1px solid @bright4;", layout_rule)
+        self.assertIn("transition-property: background-color;", layout_rule)
+        self.assertIn("transition-duration: 0.12s;", layout_rule)
         monocle_rule = style.split("#custom-hyprland-layout.monocle {", 1)[1].split(
             "}", 1
         )[0]

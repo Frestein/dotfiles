@@ -140,6 +140,9 @@ box.module {
 	border-left: 1px solid @bright4;
 	padding-left: 7px;
 	padding-right: 8px;
+	transition-property: background-color;
+	transition-duration: 0.12s;
+	transition-timing-function: ease;
 }
 
 #custom-hyprland-layout.monocle {
