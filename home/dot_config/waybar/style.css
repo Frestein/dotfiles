@@ -46,7 +46,10 @@ tooltip label {
    ============================================= */
 
 /* Module areas */
-.modules-left,
+.modules-left {
+	padding: 0 4px 0 0;
+}
+
 .modules-right {
 	padding: 0 4px;
 }
@@ -129,9 +132,10 @@ box.module {
 	padding-right: 8px;
 }
 
-/* hyprland layout: corner tile with a colored stripe on the left. */
+/* hyprland layout: flush corner tile with a colored stripe on the left.
+   Do not pull the label with a negative margin: GTK damages only from the
+   container content origin, leaving the stripe outside the repaint region. */
 #custom-hyprland-layout {
-	margin-left: -4px;
 	color: @bright4;
 	border-left: 1px solid @bright4;
 	padding-left: 7px;
@@ -140,7 +144,7 @@ box.module {
 
 #custom-hyprland-layout.monocle {
 	color: @bright3;
-	border-left: 1px solid @bright3;
+	border-left-color: @bright3;
 }
 
 #custom-brightness {
@@ -305,7 +309,6 @@ box#tray-collapsible.expanded #tray {
 #custom-chezmoi,
 #custom-aur-status,
 #custom-tray-icon,
-#custom-hyprland-layout,
 #language,
 #custom-network-icon,
 #custom-network-value,

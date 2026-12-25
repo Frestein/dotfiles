@@ -21,6 +21,7 @@ from unittest import mock
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = REPO_ROOT / "home" / "dot_config" / "waybar" / "scripts"
 CONFIG = REPO_ROOT / "home" / "dot_config" / "waybar" / "config.jsonc"
+STYLE = REPO_ROOT / "home" / "dot_config" / "waybar" / "style.css"
 AUTO_HIDE_LOCK = SCRIPTS / "auto-hide" / "executable_toggle-lock.sh"
 
 
@@ -190,6 +191,20 @@ class WaybarConfigTests(unittest.TestCase):
         )
         self.assertEqual(self.config["custom/tray-icon"]["format"], "")
         self.assertEqual(self.config["hyprland/submap"]["format"], "󰘳 {}")
+
+    def test_layout_stripe_stays_inside_damaged_region(self) -> None:
+        style = STYLE.read_text(encoding="utf-8")
+        self.assertIn(
+            ".modules-left {\n\tpadding: 0 4px 0 0;\n}",
+            style,
+        )
+        layout_rule = style.split("#custom-hyprland-layout {", 1)[1].split("}", 1)[0]
+        self.assertNotIn("margin-left", layout_rule)
+        self.assertIn("border-left: 1px solid @bright4;", layout_rule)
+        monocle_rule = style.split("#custom-hyprland-layout.monocle {", 1)[1].split(
+            "}", 1
+        )[0]
+        self.assertIn("border-left-color: @bright3;", monocle_rule)
 
     def test_icon_formats(self) -> None:
         self.assertEqual(self.config["hyprland/language"]["format"], "{short} 󰌌")
