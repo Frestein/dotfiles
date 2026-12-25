@@ -144,6 +144,10 @@ waybar` reloads the config; `SIGUSR1` toggles visibility by default and can
   be remapped with `on-sigusr1`.
 - Plain `jq` rejects the comments in JSONC. Validate with a JSONC-aware tool
   or the editor, then check the bar visually after reload.
+- Read `references/waybar.md` before editing group drawers, tooltips, click
+  commands or icons: it covers drawer direction, Pango escaping, the
+  `LESS=-F` pager guard, mixed icon families and 24px slots, and headless
+  verification.
 
 ## Verification checklist
 
