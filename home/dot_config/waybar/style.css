@@ -338,7 +338,8 @@ box#tray-collapsible.expanded #tray {
 #language:hover,
 #wireplumber:hover,
 #clock:hover,
-#cpu:hover {
+#cpu:hover,
+#systemd-failed-units:hover {
 	background-color: #222222;
 }
 
@@ -445,6 +446,11 @@ box#brightness-collapsible.expanded label {
 }
 
 #custom-jamesdsp.offline {
+	color: @bright1;
+}
+
+/* Failed systemd units */
+#systemd-failed-units {
 	color: @bright1;
 }
 

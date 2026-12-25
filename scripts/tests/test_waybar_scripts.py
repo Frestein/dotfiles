@@ -197,6 +197,17 @@ class WaybarConfigTests(unittest.TestCase):
             "{}% 󰯍",
         )
 
+    def test_failed_systemd_units_module(self) -> None:
+        modules = self.config["modules-left"]
+        index = modules.index("systemd-failed-units")
+        self.assertEqual(modules[index - 1], "custom/chezmoi")
+        module = self.config["systemd-failed-units"]
+        self.assertEqual(module["format"], "󰀩 {nr_failed}")
+        self.assertTrue(module["hide-on-ok"])
+        self.assertTrue(module["system"])
+        self.assertTrue(module["user"])
+        self.assertIn("{failed_units_list}", module["tooltip-format"])
+
     def test_click_bindings_and_microphone_menu(self) -> None:
         timer = self.config["custom/timer"]
         self.assertEqual(timer["on-click"], "timerctl --cancel")

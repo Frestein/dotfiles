@@ -16,6 +16,7 @@
 		"custom/auto-hide-lock",
 		"custom/notifications",
 		"custom/chezmoi",
+		"systemd-failed-units",
 		"custom/aur-status",
 		"hyprland/submap"
 	],
@@ -490,6 +491,14 @@
 		"on-click": "footclient env 'DELTA_PAGER=less -R -+F' chezmoi diff; pkill -SIGRTMIN+12 waybar",
 		"on-click-right": "pkill -SIGRTMIN+12 waybar",
 		"tooltip": true
+	},
+	"systemd-failed-units": {
+		"format": "󰀩 {nr_failed}",
+		"hide-on-ok": true,
+		"system": true,
+		"user": true,
+		"tooltip-format": "<b>Failed units</b> <span foreground=\"#fb4934\">{nr_failed}</span>\n<span foreground=\"#83a598\">System:</span> {system_state}\n<span foreground=\"#83a598\">User:</span> {user_state}\n\n{failed_units_list}",
+		"tooltip-unit-format": "<span foreground=\"#83a598\">{name}</span> <span foreground=\"#928374\">({scope})</span>"
 	},
 	"custom/aur-status": {
 		"format": " {text}",
