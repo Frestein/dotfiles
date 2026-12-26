@@ -1212,10 +1212,6 @@ the terminal buffer is still current."
 ** Terminal Images
 
 #+begin_src elisp :tangle packages.el
-;; FIX: :os tty declared kkp only for Emacs 32+ while its config uses it
-;; below 32.  Fixed upstream in 04349d0c; drop this when the installed
-;; modules include that commit.
-;; https://github.com/doomemacs/modules/issues/109
 (when (< emacs-major-version 32)
   ;; TODO: Drop the recipe once benotn/kkp#39 is merged; it works around
   ;; Evil intercepting KKP's handshake and decoder setup on the first tty
@@ -1223,7 +1219,8 @@ the terminal buffer is still current."
   (package! kkp
     :recipe (:host github
              :repo "unship/kkp"
-             :branch "fix-evil-esc-filter-crash")))
+             :branch "fix-evil-esc-filter-crash"))
+  (unpin! kkp))
 
 (when (modulep! :os tty)
   (package! kitty-graphics
@@ -1986,13 +1983,6 @@ Require: `epub-thumbnailer' or `gnome-epub-thumbnailer' (executable)"
 ;; Generated from config.org - do not edit directly.
 #+end_src
 
-#+begin_src elisp :tangle packages.el
-;; FIX: since d814805 evil-snipe binds s/S in every buffer, overriding
-;; Magit keys; fixed in ca8ff482 (v2.2.0).  Unpin until Doom includes it.
-;; https://github.com/hlissner/evil-snipe/issues/103
-(unpin! evil-snipe)
-#+end_src
-
 #+begin_src elisp :tangle config/fr-editor.el
 (setopt default-input-method "russian-computer")
 (setopt calendar-week-start-day 1)
@@ -2666,11 +2656,11 @@ Disable ws-butler in Org Mode.
   :hook (doom-after-init . global-colorful-mode)
   :config
   (add-to-list 'global-colorful-modes 'conf-mode)
-  (add-to-list 'colorful-extra-color-keyword-functions
+  (add-to-list 'colorful-color-functions
                '(conf-mode . colorful-add-color-names))
   (when (modulep! :lang emacs-lisp)
     (add-to-list 'global-colorful-modes 'helpful-mode)
-    (add-to-list 'colorful-extra-color-keyword-functions
+    (add-to-list 'colorful-color-functions
                  '(helpful-mode . colorful-add-color-names)))
   :custom-face (colorful-base ((nil (:box nil)))))
 
@@ -3761,18 +3751,7 @@ With prefix ARG, pass it to `org-edit-special'."
                :prepend t
                :kill-buffer t)))
 
-    (setopt org-refile-targets '((org-agenda-files :maxlevel . 6)))
-
-    (defun fr/org--dwim-at-toc-heading-p (context)
-      "Return non-nil if CONTEXT is a toc-org heading."
-      (and (fboundp 'toc-org-insert-toc)
-           (bound-and-true-p toc-org-toc-org-regexp)
-           (save-excursion
-             (goto-char (org-element-property :begin context))
-             (string-match-p toc-org-toc-org-regexp
-                             (buffer-substring-no-properties
-                              (line-beginning-position)
-                              (line-end-position))))))))
+    (setopt org-refile-targets '((org-agenda-files :maxlevel . 6)))))
 #+end_src
 
 *** Org Agenda
