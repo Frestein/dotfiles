@@ -32,6 +32,7 @@
   (package! cycle-at-point))
 
 (package! colorful-mode)
+(unpin! colorful-mode)
 
 (when (and (modulep! :tools magit +delta)
            (executable-find "delta"))
