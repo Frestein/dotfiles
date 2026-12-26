@@ -10,6 +10,7 @@
   (setopt agent-shell-session-restore-verbosity 'full)
   (setopt agent-shell-header-style 'text)
   (setopt agent-shell-show-welcome-message nil)
+  (setopt agent-shell-show-usage-at-turn-end nil)
   (setopt fr/agent-shell-notification-open-function 'switch-to-buffer)
   (setopt agent-shell-screenshot-command
           '("grimblast" "save" "area"))
