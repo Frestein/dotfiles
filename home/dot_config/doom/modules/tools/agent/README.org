@@ -5,9 +5,10 @@
 
 * Description :unfold:
 Runs ACP agents inside Emacs with [[pkg:agent-shell]]. OpenCode is the preferred
-agent, and Mistral Vibe is registered as a second one. Sessions restore
-verbosely, the welcome message is hidden, and screenshots use =grimblast=.
-Bindings live under ~SPC a~ and in a local leader menu after evil-collection.
+agent; the built-in agent list includes Mistral Vibe and the other bundled
+agents. Sessions restore verbosely, the welcome message is hidden, and
+screenshots use =grimblast=. Bindings live under ~SPC a~ and in a local leader
+menu after evil-collection.
 
 ** Maintainers
 - [[codeberg:Frestein]]
@@ -21,9 +22,8 @@ Bindings live under ~SPC a~ and in a local leader menu after evil-collection.
 - [[package:shell-maker]]
 
 ** Hacks
-- Defines [[fns:fr/agent-shell-mistral-vibe-make-config]] to register Mistral Vibe.
 - Defines [[fns:fr/agent-shell-switch-buffer]] to show each shell's project,
-  state, session mode, model, and title in the switch list.
+  state, activity, session mode, model, title, and location in the switch list.
 - Defines [[fns:fr/agent-shell-goto-prompt]] and binds it to [[kbd:G]] in
   normal state and [[kbd:S-RET]].
 - Defines [[fns:fr/agent-shell-ret]] and binds it to [[kbd:RET]]; it submits
