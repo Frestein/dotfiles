@@ -10,10 +10,6 @@
            (executable-find "atuin"))
   (package! eshell-atuin))
 
-;; FIX: :os tty declared kkp only for Emacs 32+ while its config uses it
-;; below 32.  Fixed upstream in 04349d0c; drop this when the installed
-;; modules include that commit.
-;; https://github.com/doomemacs/modules/issues/109
 (when (< emacs-major-version 32)
   ;; TODO: Drop the recipe once benotn/kkp#39 is merged; it works around
   ;; Evil intercepting KKP's handshake and decoder setup on the first tty
@@ -21,7 +17,8 @@
   (package! kkp
     :recipe (:host github
              :repo "unship/kkp"
-             :branch "fix-evil-esc-filter-crash")))
+             :branch "fix-evil-esc-filter-crash"))
+  (unpin! kkp))
 
 (when (modulep! :os tty)
   (package! kitty-graphics
@@ -30,11 +27,6 @@
 
 (when (modulep! :config default +gnupg)
   (package! pinentry))
-
-;; FIX: since d814805 evil-snipe binds s/S in every buffer, overriding
-;; Magit keys; fixed in ca8ff482 (v2.2.0).  Unpin until Doom includes it.
-;; https://github.com/hlissner/evil-snipe/issues/103
-(unpin! evil-snipe)
 
 (when (modulep! :editor evil +dial)
   (package! cycle-at-point))

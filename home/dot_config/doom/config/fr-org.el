@@ -261,18 +261,7 @@ With prefix ARG, pass it to `org-edit-special'."
                :prepend t
                :kill-buffer t)))
 
-    (setopt org-refile-targets '((org-agenda-files :maxlevel . 6)))
-
-    (defun fr/org--dwim-at-toc-heading-p (context)
-      "Return non-nil if CONTEXT is a toc-org heading."
-      (and (fboundp 'toc-org-insert-toc)
-           (bound-and-true-p toc-org-toc-org-regexp)
-           (save-excursion
-             (goto-char (org-element-property :begin context))
-             (string-match-p toc-org-toc-org-regexp
-                             (buffer-substring-no-properties
-                              (line-beginning-position)
-                              (line-end-position))))))))
+    (setopt org-refile-targets '((org-agenda-files :maxlevel . 6)))))
 
 (setopt org-attach-auto-tag nil) ; Don't do it!
 

@@ -142,11 +142,11 @@
   :hook (doom-after-init . global-colorful-mode)
   :config
   (add-to-list 'global-colorful-modes 'conf-mode)
-  (add-to-list 'colorful-extra-color-keyword-functions
+  (add-to-list 'colorful-color-functions
                '(conf-mode . colorful-add-color-names))
   (when (modulep! :lang emacs-lisp)
     (add-to-list 'global-colorful-modes 'helpful-mode)
-    (add-to-list 'colorful-extra-color-keyword-functions
+    (add-to-list 'colorful-color-functions
                  '(helpful-mode . colorful-add-color-names)))
   :custom-face (colorful-base ((nil (:box nil)))))
 
