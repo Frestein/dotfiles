@@ -2649,6 +2649,7 @@ Disable ws-butler in Org Mode.
 
 #+begin_src elisp :tangle packages.el
 (package! colorful-mode)
+(unpin! colorful-mode)
 #+end_src
 
 #+begin_src elisp :tangle config/fr-editor.el
