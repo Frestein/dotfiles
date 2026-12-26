@@ -14,98 +14,90 @@ With universal prefix ARG, call `agent-shell' with DWIM context."
       (agent-shell))))
 
 ;;;###autoload
-(defun fr/agent-shell-new-shell-choose-agent (&optional arg)
-  "Start a new agent shell and choose the agent without DWIM.
-With universal prefix ARG, use DWIM context."
-  (interactive "P")
-  (require 'agent-shell)
-  (let ((agent-shell-preferred-agent-config nil)
-        (agent-shell-context-sources (if arg agent-shell-context-sources nil)))
-    (agent-shell '(4))))
-
-;;;###autoload
 (defun fr/agent-shell-switch-buffer ()
-  "Switch to an agent-shell buffer, showing its project, state, session mode, model, and title."
+  "Switch to an agent-shell buffer, showing its project, state, activity, mode, model, title, and location."
   (interactive)
+  (require 'agent-shell)
   (let* ((buffers (or (agent-shell-buffers)
                       (user-error "No agent-shell buffers")))
-         (entries
+         (rows
           (mapcar
-           (lambda (buffer)
-             (with-current-buffer buffer
-               (list (cons :buffer buffer)
-                     (cons :name (or (map-elt agent-shell--state :base-buffer-name)
-                                     (buffer-name buffer)))
-                     (cons :prefix (agent-shell--buffer-name-prefix
-                                    (map-nested-elt agent-shell--state
-                                                    '(:agent-config :buffer-name))))
-                     (cons :icon (when agent-shell-show-config-icons
-                                   (agent-shell--config-icon
-                                    :config (agent-shell-get-config buffer))))
-                     (cons :status (symbol-name (agent-shell-status)))
-                     (cons :mode (or (agent-shell-get-mode-name agent-shell--state)
-                                     ""))
-                     (cons :model (agent-shell-get-model-name agent-shell--state))
-                     (cons :title (string-trim
-                                   (car (split-string
-                                         (or (map-nested-elt
-                                              agent-shell--state
-                                              '(:session :title))
-                                             "")
-                                         "\n")))))))
-           buffers))
-         (display-name (lambda (entry)
-                         (string-remove-prefix (or (map-elt entry :prefix) "")
-                                               (map-elt entry :name))))
+           (lambda (row)
+             (with-current-buffer (map-elt row :buffer)
+               (append row
+                       (list (cons :mode (or (agent-shell-get-mode-name
+                                              agent-shell--state)
+                                             ""))
+                             (cons :model (agent-shell-get-model-name
+                                           agent-shell--state))))))
+           (agent-shell--shell-buffer-rows :buffers buffers)))
+         (actives (mapcar (lambda (row)
+                            (or (agent-shell--format-relative-time
+                                 (map-elt row :last-activity-time))
+                                ""))
+                          rows))
          (name-width (apply #'max
-                            (mapcar (lambda (entry)
-                                      (length (funcall display-name entry)))
-                                    entries)))
+                            (mapcar (lambda (row)
+                                      (length (map-elt row :name)))
+                                    rows)))
          (status-width (apply #'max
-                              (mapcar (lambda (entry)
-                                        (length (map-elt entry :status)))
-                                      entries)))
+                              (mapcar (lambda (row)
+                                        (length (map-elt row :status)))
+                                      rows)))
+         (active-width (apply #'max (mapcar #'length actives)))
          (mode-width (apply #'max
-                            (mapcar (lambda (entry)
-                                      (length (map-elt entry :mode)))
-                                    entries)))
+                            (mapcar (lambda (row)
+                                      (length (map-elt row :mode)))
+                                    rows)))
          (model-width (apply #'max
-                             (mapcar (lambda (entry)
-                                       (length (or (map-elt entry :model) "")))
-                                     entries)))
+                             (mapcar (lambda (row)
+                                       (length (or (map-elt row :model) "")))
+                                     rows)))
+         (location-width (/ (window-width (minibuffer-window)) 3))
          (choices
-          (mapcar
-           (lambda (entry)
+          (seq-mapn
+           (lambda (row active)
              (cons (propertize
                     (concat
                      (string-pad
-                      (propertize (funcall display-name entry)
+                      (propertize (map-elt row :name)
                                   'face 'agent-shell-buffer-name)
                       (1+ name-width))
                      (string-pad
-                      (propertize (map-elt entry :status)
-                                  'face (pcase (map-elt entry :status)
-                                          ("busy" 'agent-shell-warning)
-                                          ("blocked" 'agent-shell-error)
-                                          (_ 'agent-shell-success)))
+                      (propertize (map-elt row :status)
+                                  'face (agent-shell--status-face
+                                         (map-elt row :status)))
                       (1+ status-width))
+                     (when (> active-width 0)
+                       (concat
+                        (propertize (string-pad active active-width nil t)
+                                    'face 'agent-shell-session-date)
+                        " "))
                      (string-pad
-                      (propertize (map-elt entry :mode)
+                      (propertize (map-elt row :mode)
                                   'face 'agent-shell-session-mode)
                       (1+ mode-width))
                      (when (> model-width 0)
                        (string-pad
-                        (propertize (or (map-elt entry :model) "")
+                        (propertize (or (map-elt row :model) "")
                                     'face 'agent-shell-model)
                         (1+ model-width)))
-                     (propertize
-                      (if (> (length (map-elt entry :title)) 50)
-                          (concat (substring (map-elt entry :title) 0 47) "...")
-                        (map-elt entry :title))
-                      'face 'agent-shell-session-title))
-                    'agent-shell--icon (map-elt entry :icon))
-                   (map-elt entry :buffer)))
-           entries)))
+                     (propertize (map-elt row :title)
+                                 'face 'agent-shell-session-title)
+                     " "
+                     (let ((location
+                            (agent-shell--truncate-location
+                             :location (map-elt row :location)
+                             :max-width location-width)))
+                       (concat
+                        (propertize " " 'display
+                                    `(space :align-to
+                                            (- right ,(1+ (string-width location)))))
+                        (propertize location
+                                    'face 'agent-shell-session-directory))))
+                    'agent-shell--icon (map-elt row :icon))
+                   (map-elt row :buffer)))
+           rows actives)))
     (let* ((table (lambda (string pred action)
                     (if (eq action 'metadata)
                         '(metadata
@@ -163,7 +155,7 @@ so a stray RET in the transcript cannot send a prompt."
         (:prefix ("a" . "agent")
          :desc "Agent shell" "a" #'fr/agent-shell
          :desc "Select buffer" "b" #'fr/agent-shell-switch-buffer
-         :desc "New shell" "n" #'fr/agent-shell-new-shell-choose-agent
+         :desc "New shell" "n" #'agent-shell-new-shell
          :desc "Toggle agent shell" "t" #'agent-shell-toggle))
 
   (map! :map agent-shell-mode-map
