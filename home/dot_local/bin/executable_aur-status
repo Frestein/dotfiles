@@ -49,7 +49,7 @@ class StatusError(RuntimeError):
 @dataclass(frozen=True)
 class PackageStatus:
     name: str
-    installed: str
+    installed: str | None
     maintainer: str | None = None
     co_maintainers: tuple[str, ...] = ()
     out_of_date: str | None = None
@@ -98,32 +98,62 @@ def installed_foreign_packages() -> dict[str, str]:
     return {name: versions.get(name, "?") for name in names}
 
 
+def fetch_aur_results(params: list[tuple[str, str]]) -> list[object]:
+    url = f"{AUR_RPC_URL}?{urllib.parse.urlencode(params)}"
+    request = urllib.request.Request(url, headers={"User-Agent": "aur-status/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+            payload = json.load(response)
+    except (OSError, ValueError) as error:
+        raise StatusError(f"AUR request failed: {error}") from error
+    if not isinstance(payload, dict) or payload.get("type") == "error":
+        detail = (
+            payload.get("error")
+            if isinstance(payload, dict)
+            else "invalid AUR RPC response"
+        )
+        raise StatusError(f"AUR RPC error: {detail or 'invalid AUR RPC response'}")
+    results = payload.get("results")
+    if not isinstance(results, list):
+        raise StatusError("AUR RPC error: invalid AUR RPC response")
+    return results
+
+
+def collect_aur_results(raw_results: list[object]) -> dict[str, dict[str, object]]:
+    results: dict[str, dict[str, object]] = {}
+    for result in raw_results:
+        if not isinstance(result, dict):
+            continue
+        name = result.get("Name")
+        if isinstance(name, str):
+            results[name] = result
+    return results
+
+
 def fetch_aur_info(names: list[str]) -> dict[str, dict[str, object]]:
     results: dict[str, dict[str, object]] = {}
     for start in range(0, len(names), BATCH_SIZE):
         batch = names[start : start + BATCH_SIZE]
         params = [("v", "5"), ("type", "info")]
         params.extend(("arg[]", name) for name in batch)
-        url = f"{AUR_RPC_URL}?{urllib.parse.urlencode(params)}"
-        request = urllib.request.Request(url, headers={"User-Agent": "aur-status/1.0"})
-        try:
-            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
-                payload = json.load(response)
-        except (OSError, ValueError) as error:
-            raise StatusError(f"AUR request failed: {error}") from error
-        if not isinstance(payload, dict) or payload.get("type") == "error":
-            detail = (
-                payload.get("error")
-                if isinstance(payload, dict)
-                else "invalid AUR RPC response"
-            )
-            raise StatusError(f"AUR RPC error: {detail or 'invalid AUR RPC response'}")
-        if not isinstance(payload.get("results"), list):
-            raise StatusError("AUR RPC error: invalid AUR RPC response")
-        for result in payload["results"]:
-            name = result.get("Name")
-            if isinstance(name, str):
-                results[name] = result
+        results.update(collect_aur_results(fetch_aur_results(params)))
+    return results
+
+
+def fetch_aur_maintained_info(user: str) -> dict[str, dict[str, object]]:
+    params = [
+        ("v", "5"),
+        ("type", "search"),
+        ("by", "maintainer"),
+        ("arg", user),
+    ]
+    return collect_aur_results(fetch_aur_results(params))
+
+
+def fetch_all_aur_info(names: list[str]) -> dict[str, dict[str, object]]:
+    results = fetch_aur_info(names)
+    for name, info in fetch_aur_maintained_info(AUR_USER).items():
+        results.setdefault(name, info)
     return results
 
 
@@ -172,7 +202,7 @@ def fetch_aur_with_cache(
     names: list[str],
 ) -> tuple[dict[str, dict[str, object]], int | None]:
     try:
-        results = fetch_aur_info(names)
+        results = fetch_all_aur_info(names)
     except StatusError:
         cached = load_cache(names)
         if cached is None:
@@ -199,9 +229,12 @@ def build_aur_statuses(
     installed: dict[str, str], results: dict[str, dict[str, object]]
 ) -> list[PackageStatus]:
     packages: list[PackageStatus] = []
-    for name, installed_version in sorted(installed.items()):
+    for name in sorted(set(installed) | set(results)):
+        installed_version = installed.get(name)
         info = results.get(name)
         if info is None:
+            if installed_version is None:
+                continue
             packages.append(
                 PackageStatus(
                     name=name,
@@ -226,16 +259,17 @@ def build_aur_statuses(
             statuses.append("flagged")
         if maintainer is None:
             statuses.append("orphan")
-        packages.append(
-            PackageStatus(
-                name=name,
-                installed=installed_version,
-                maintainer=maintainer,
-                co_maintainers=co_maintainers,
-                out_of_date=out_of_date,
-                statuses=tuple(statuses),
-            )
+        package = PackageStatus(
+            name=name,
+            installed=installed_version,
+            maintainer=maintainer,
+            co_maintainers=co_maintainers,
+            out_of_date=out_of_date,
+            statuses=tuple(statuses),
         )
+        if installed_version is None and package_relation(package) is None:
+            continue
+        packages.append(package)
     return packages
 
 
@@ -292,7 +326,7 @@ def print_table(packages: list[PackageStatus]) -> None:
             (
                 ", ".join(package.statuses) if package.statuses else "ok",
                 relation_marker(package, markup=False) + package.name,
-                package.installed,
+                package.installed or "-",
                 package_details(package),
             )
         )
@@ -360,7 +394,8 @@ def build_summary(
             tooltip = "AUR: no issues"
             if stale_line is not None:
                 tooltip += "\n\n" + stale_line
-        return 0, "", tooltip
+        package_class = "stale" if stale_line is not None else "clean"
+        return 0, tooltip, package_class
 
     noun = "package" if count == 1 else "packages"
     verb = "needs" if count == 1 else "need"
@@ -395,24 +430,33 @@ def build_summary(
             marker = relation_marker(package, markup=markup)
             if markup:
                 if status == "flagged":
+                    parts: list[str] = []
+                    if package.out_of_date:
+                        parts.append(escape(package.out_of_date))
+                    if package.installed is None:
+                        parts.append("not installed")
                     detail = (
-                        f' <span foreground="{COLOR_DIM}">'
-                        f"({escape(package.out_of_date)})</span>"
-                        if package.out_of_date
+                        f' <span foreground="{COLOR_DIM}">({", ".join(parts)})</span>'
+                        if parts
                         else ""
                     )
                 else:
+                    installed_label = escape(package.installed or "not installed")
                     detail = (
-                        f' <span foreground="{COLOR_DIM}">'
-                        f"({escape(package.installed)})</span>"
+                        f' <span foreground="{COLOR_DIM}">({installed_label})</span>'
                     )
                 entries.append(f"{marker}<b>{escape(package.name)}</b>{detail}")
             else:
                 if status == "flagged":
-                    suffix = f" ({package.out_of_date})" if package.out_of_date else ""
+                    parts = []
+                    if package.out_of_date:
+                        parts.append(package.out_of_date)
+                    if package.installed is None:
+                        parts.append("not installed")
+                    suffix = f" ({', '.join(parts)})" if parts else ""
                     text = f"{package.name}{suffix}"
                 else:
-                    text = f"{package.name} ({package.installed})"
+                    text = f"{package.name} ({package.installed or 'not installed'})"
                 entries.append(marker + text)
         if entries:
             lines.append(colorize(f"{title}:", color, markup=markup, bold=True))

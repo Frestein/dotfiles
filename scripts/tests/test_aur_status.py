@@ -141,6 +141,124 @@ class AurStatusTests(unittest.TestCase):
             "request failed and no cached data</span>",
         )
 
+    def test_waybar_without_issues_keeps_tooltip_and_clean_class(self) -> None:
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            aur_status.print_waybar([], None)
+        payload = json.loads(stdout.getvalue())
+        self.assertEqual(payload["text"], "")
+        self.assertEqual(payload["class"], "clean")
+        self.assertEqual(
+            payload["tooltip"],
+            '<b>AUR</b> <span foreground="#b8bb26">no issues</span>',
+        )
+
+    def test_waybar_stale_without_issues_uses_stale_class(self) -> None:
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            aur_status.print_waybar([], 1767225600)
+        payload = json.loads(stdout.getvalue())
+        self.assertEqual(payload["text"], "")
+        self.assertEqual(payload["class"], "stale")
+        self.assertIn("Showing cached data from", payload["tooltip"])
+
+    def test_hybrid_includes_flagged_maintained_packages_not_installed(self) -> None:
+        results = {
+            "installed": {"Name": "installed", "Maintainer": "Other"},
+            "mine": {
+                "Name": "mine",
+                "Maintainer": "Frestein",
+                "OutOfDate": 1767225600,
+            },
+            "foreign": {
+                "Name": "foreign",
+                "Maintainer": "Other",
+                "OutOfDate": 1767225600,
+            },
+        }
+        with mock.patch.object(aur_status, "AUR_USER", "Frestein"):
+            packages = aur_status.build_aur_statuses({"installed": "1.0"}, results)
+            problems = aur_status.select_packages(packages, False)
+            listed = aur_status.select_packages(packages, True)
+            payload = aur_status.json_packages(packages)
+        by_name = {package.name: package for package in packages}
+        self.assertEqual(set(by_name), {"installed", "mine"})
+        self.assertIsNone(by_name["mine"].installed)
+        self.assertEqual(by_name["mine"].statuses, ("flagged",))
+        self.assertEqual([problem.name for problem in problems], ["mine"])
+        self.assertEqual([package.name for package in listed], ["mine", "installed"])
+        json_packages = {entry["name"]: entry for entry in payload["packages"]}
+        self.assertIsNone(json_packages["mine"]["installed"])
+        self.assertEqual(json_packages["mine"]["relation"], "P")
+
+    def test_tooltip_marks_flagged_package_not_installed(self) -> None:
+        with mock.patch.object(aur_status, "AUR_USER", "Frestein"):
+            packages = [
+                aur_status.PackageStatus(
+                    name="mine",
+                    installed=None,
+                    maintainer="Frestein",
+                    out_of_date="2026-01-01",
+                    statuses=("flagged",),
+                )
+            ]
+            count, tooltip, package_class = aur_status.build_summary(
+                packages, markup=True
+            )
+        self.assertEqual(count, 1)
+        self.assertEqual(package_class, "flagged")
+        self.assertIn(
+            '<b>mine</b> <span foreground="#928374">(2026-01-01, not installed)</span>',
+            tooltip,
+        )
+
+    def test_table_shows_dash_for_uninstalled_package(self) -> None:
+        with mock.patch.object(aur_status, "AUR_USER", "Frestein"):
+            package = aur_status.PackageStatus(
+                name="mine",
+                installed=None,
+                maintainer="Frestein",
+                out_of_date="2026-01-01",
+                statuses=("flagged",),
+            )
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                aur_status.print_table([package])
+        output = stdout.getvalue()
+        self.assertIn("P mine", output)
+        self.assertIn(" - ", output)
+
+    def test_fetch_all_aur_info_merges_maintained_packages(self) -> None:
+        installed_info = {
+            "installed": {
+                "Name": "installed",
+                "Maintainer": "Other",
+                "CoMaintainers": ["Frestein"],
+            }
+        }
+        maintained_info = {
+            "mine": {
+                "Name": "mine",
+                "Maintainer": "Frestein",
+                "OutOfDate": 1767225600,
+            },
+            "installed": {"Name": "installed", "Maintainer": "Frestein"},
+        }
+        with (
+            mock.patch.object(
+                aur_status, "fetch_aur_info", return_value=installed_info
+            ),
+            mock.patch.object(
+                aur_status,
+                "fetch_aur_maintained_info",
+                return_value=maintained_info,
+            ),
+        ):
+            results = aur_status.fetch_all_aur_info(["installed"])
+        self.assertEqual(set(results), {"installed", "mine"})
+        self.assertEqual(results["installed"], installed_info["installed"])
+        self.assertEqual(results["mine"], maintained_info["mine"])
+
 
 if __name__ == "__main__":
     unittest.main()
