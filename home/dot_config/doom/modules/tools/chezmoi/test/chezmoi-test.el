@@ -36,6 +36,12 @@
 (unless (fboundp 'chezmoi--locally)
   (defmacro chezmoi--locally (&rest body)
     `(progn ,@body)))
+(unless (fboundp 'chezmoi--template-file-p)
+  (defun chezmoi--template-file-p (file)
+    "Return non-nil if source FILE is a chezmoi template."
+    (and file
+         (or (string-suffix-p ".tmpl" file)
+             (string-match-p "/\\.chezmoitemplates/" file)))))
 (load (expand-file-name "../autoload/files.el"
                         (file-name-directory (or load-file-name buffer-file-name)))
       nil t)
@@ -355,14 +361,11 @@
             (setq default-directory stale))
           (cl-letf (((symbol-function 'fr/chezmoi-source-dir)
                      (lambda (&optional _) dir))
-                    ((symbol-function 'chezmoi--command-line)
-                     (lambda (args) args))
-                    ((symbol-function 'chezmoi--command-result-output)
-                     (lambda (output) output))
-                    ((symbol-function 'chezmoi--run-command)
-                     (lambda (_command)
-                       (setq captured default-directory)
-                       "status output"))
+                    ((symbol-function 'chezmoi-status)
+                     (lambda (&optional _)
+                       (setq captured (with-current-buffer buffer
+                                        default-directory))
+                       buffer))
                     ((symbol-function 'fr/chezmoi--show-buffer)
                      (lambda (buf _arg) buf)))
             (fr/chezmoi-status nil))

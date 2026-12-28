@@ -3,29 +3,12 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;;###autoload
-(defun fr/chezmoi-status (arg)
-  "View output of `chezmoi status' in a status-buffer.
-If ARG is non-nil, switch to the status-buffer."
-  (interactive "i")
-  (let ((b (fr/chezmoi--command-buffer "*chezmoi-status*")))
-    (with-current-buffer b
-      (let ((inhibit-read-only t))
-        (erase-buffer)
-        (insert
-         (chezmoi--locally
-          (chezmoi--command-result-output
-           (chezmoi--run-command
-            (chezmoi--command-line "--no-pager status --use-builtin-diff")))))
-        (diff-mode)
-        (read-only-mode 1)
-        (whitespace-mode 0)))
-    (fr/chezmoi--show-buffer b arg)
-    b))
-
-;;;###autoload
-(defun fr/chezmoi-dired-re-add-marked-files ()
-  "Re-add files marked in Dired to source state."
-  (interactive)
-  (dolist (file (dired-get-marked-files))
-    (shell-command (concat chezmoi-command " re-add "
-                           (shell-quote-argument file)))))
+(defun fr/chezmoi-status (&optional arg)
+  "Show `chezmoi status' in its popup buffer.
+With prefix ARG, select the status window.  Upstream `chezmoi-status'
+fills the buffer and sets up `special-mode' and refresh."
+  (interactive "P")
+  (let ((buffer (fr/chezmoi--command-buffer "*chezmoi-status*")))
+    (chezmoi-status t)
+    (fr/chezmoi--show-buffer buffer arg)
+    buffer))

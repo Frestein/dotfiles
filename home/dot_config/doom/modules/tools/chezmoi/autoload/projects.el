@@ -240,8 +240,7 @@ for a chezmoi worktree."
   "Return non-nil if FILE is a chezmoi template source file."
   (and file
        (fr/chezmoi--source-dir-for-file file)
-       (or (string-suffix-p ".tmpl" file)
-           (string-match-p "/\\.chezmoitemplates/" file))))
+       (chezmoi--template-file-p file)))
 
 ;;;###autoload
 (defun fr/chezmoi--app-project-root (dir)

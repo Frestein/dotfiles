@@ -45,21 +45,13 @@ With prefix ARG, prompt for a chezmoi worktree."
 
 (use-package! chezmoi
   :config
-  ;; `lil/' marks code ported from Lillenne's fork and absent upstream; `fr/'
-  ;; is our own glue. Drop the prefix when preparing an upstream patch.
-  ;; Upstream dropped these knobs.
-  (defcustom fr/chezmoi-mode-overwrite-destination nil
-    "Always attach a hook to write to the target file in chezmoi buffers.
-If the target has been changed, it will be overwritten."
-    :group 'chezmoi
-    :type '(boolean))
-
+  ;; Upstream still lacks this option.
   (defcustom fr/chezmoi-use-template-source-mode-regex '(".*")
     "If any regex matches, activate the target file major mode in template files."
     :group 'chezmoi
     :type '(repeat string))
 
-  (setopt fr/chezmoi-mode-overwrite-destination t)
+  (setopt chezmoi-mode-overwrite-destination t)
 
   (defadvice! fr/chezmoi-mode-a (fn &optional arg)
     "Keep automatic target sync enabled only for main source buffers."
@@ -67,7 +59,7 @@ If the target has been changed, it will be overwritten."
     (funcall fn arg)
     (when (and chezmoi-mode
                (not (fr/chezmoi--main-source-p (buffer-file-name))))
-      (remove-hook 'after-save-hook #'chezmoi-write t)))
+      (remove-hook 'after-save-hook #'chezmoi--write-after-save t)))
 
   (defadvice! fr/chezmoi-write-a (fn &optional file arg)
     "Sync FILE using the source worktree that contains it.
@@ -159,8 +151,9 @@ configuration files."
             (unless chezmoi-mode (chezmoi-mode))
             source-file)))))
 
-  ;; Upstream's version uses `switch-to-buffer' (which ignores popup rules) and
-  ;; lets the configured delta pager emit ANSI codes, so override both.
+  ;; Upstream's version uses `switch-to-buffer' (which ignores popup rules), so
+  ;; override it for the popup rule; `--no-pager' is built into
+  ;; `chezmoi--command-line' upstream.
   (defadvice! fr/chezmoi-diff (arg)
     "View output of `chezmoi diff' in a diff-buffer.
 If ARG is non-nil, switch to the diff-buffer."
@@ -174,28 +167,12 @@ If ARG is non-nil, switch to the diff-buffer."
            (chezmoi--locally
             (chezmoi--command-result-output
              (chezmoi--run-command
-              (chezmoi--command-line "--no-pager diff --use-builtin-diff")))))
+              (chezmoi--command-line "diff --use-builtin-diff")))))
           (diff-mode)
           (read-only-mode 1)
           (whitespace-mode 0)))
       (fr/chezmoi--show-buffer b arg)
       b))
-
-  ;; The original function does not support the --encrypt flag.
-  (defadvice! fr/chezmoi-dired-add-marked-files (&optional arg)
-    "Add files marked in Dired to source state.
-With universal argument ARG, adds `--encrypt' flag."
-    :override #'chezmoi-dired-add-marked-files
-    (interactive "P")
-    (dolist (file (dired-get-marked-files))
-      (shell-command (concat chezmoi-command " add "
-                             (if arg "--encrypt " "")
-                             (shell-quote-argument file)))))
-
-  (when (modulep! :editor evil)
-    (add-hook! chezmoi-mode #'fr/chezmoi--evil-h))
-
-  (add-hook! chezmoi-mode #'fr/chezmoi--mode-overwrite-destination-h)
 
   (add-hook 'find-file-hook #'fr/chezmoi--source-find-file-h)
   (add-hook 'after-save-hook #'fr/chezmoi--tangle-config-h)

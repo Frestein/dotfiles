@@ -3,15 +3,6 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;;###autoload
-(defun fr/chezmoi--mode-overwrite-destination-h ()
-  "Always sync the target on save when the destination option is set.
-See `fr/chezmoi-mode-overwrite-destination'."
-  (when (and chezmoi-mode
-             fr/chezmoi-mode-overwrite-destination
-             (fr/chezmoi--main-source-p (buffer-file-name)))
-    (add-hook! 'after-save-hook :local #'chezmoi-write)))
-
-;;;###autoload
 (defun fr/chezmoi--target-file-in-source (source-file root)
   "Return the target file for SOURCE-FILE using worktree ROOT."
   (cl-first
@@ -64,11 +55,10 @@ See `fr/chezmoi-mode-overwrite-destination'."
   "Display BUFFER as a popup, selecting it only with a prefix ARG."
   (display-buffer buffer)
   (when arg
-    (when-let ((window (get-buffer-window buffer)))
+    (when-let* ((window (get-buffer-window buffer)))
       (select-window window))))
 
-;; Ported from Lillenne's fork: helpers and merge commands that upstream
-;; no longer ships.
+;; Ported from Lillenne's fork.
 ;;;###autoload
 (defun fr/chezmoi-source-file-p (file)
   "Return non-nil if FILE is in a chezmoi source directory."
@@ -102,11 +92,3 @@ See `fr/chezmoi-mode-overwrite-destination'."
         (dolist (file files)
           (when (file-exists-p file)
             (chezmoi-write file)))))))
-
-;;;###autoload
-(defun fr/chezmoi-template-file-p (file)
-  "Return non-nil if FILE is a chezmoi template file.
-Does not check if the file is managed by chezmoi."
-  (chezmoi--template-file-p (if (fr/chezmoi-source-file-p file)
-                                file
-                              (chezmoi-source-file file))))

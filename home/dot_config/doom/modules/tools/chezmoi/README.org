@@ -39,7 +39,8 @@ A =doctor.el= checks the CLI. Dired gets extra bindings.
 - Resolves source directories dynamically for private config, browse,
   ripgrep, find, and dirvish quick access from the current worktree.
 - Overrides [[fns:chezmoi-managed]] to drop =.chezmoi*= entries.
-- Restores upstream-dropped options [[var:fr/chezmoi-mode-overwrite-destination]] and
+- Sets upstream [[var:chezmoi-mode-overwrite-destination]] to =t=, wraps
+  upstream [[cmd:chezmoi-status]] for popup display, and keeps
   [[var:fr/chezmoi-use-template-source-mode-regex]].
 - Registers [[cmd:chezmoi-magit-status]] in [[var:ghostel-eval-cmds]] when
   [[module::term ghostel]] is enabled.
