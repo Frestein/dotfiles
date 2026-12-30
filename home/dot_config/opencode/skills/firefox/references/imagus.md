@@ -68,9 +68,38 @@ Changing `padding`, `gap`, tile size, or adding popup padding independently
 breaks this invariant. Re-derive the combination and verify multiple `n × h`
 grids (for example 2×1, 4×3, 6×3) with padding equal on all four sides.
 
-Gallery hides the caption badge and the toolbar Save button via `:has()` on
-the visible `#imagus-gallery`. Video tiles use a 38% square badge with a
-smaller triangle; keep those relative to `--gallery-grid-size`.
+## Intentional hidden upstream UI
+
+- Cursor hints are disabled on purpose: `#imagus-cursor` is hidden with
+  `display: none !important` in `customCss`, and both `cursorHints` and
+  `cursorHintsOnHovered` are false. Upstream reimplemented the cursor on
+  `#imagus-cursor::after`; do not restyle or re-enable it after updates.
+- The caption stays hidden in fullscreen through
+  `#imagus-popup.fs #imagus-caption { display: none !important; }`. This is
+  deliberate, not a missing style.
+- Gallery hides the caption badge and the toolbar Save button via `:has()` on
+  the visible `#imagus-gallery`. Video tiles use a 38% square badge with a
+  smaller triangle; keep those relative to `--gallery-grid-size`.
+
+## Toolbar placement
+
+`#imagus-toolbar` sits flush with the popup's inner top-right corner using
+`top: 0` and `right: 0`, with the popup's `1px` border forming the outer frame
+and the toolbar's `border-left`/`border-bottom` drawing the inner divider. Do
+not add a `-1px` offset to compensate for the border; in fullscreen the popup
+border is removed and the same offsets keep the toolbar flush with the
+viewport corner.
+
+## Options-page Sieve markup and Ace popups
+
+The Sieve rule name and action buttons live under
+`#sieve_container > div > .rule-header`, and regex/code fields sit inside
+`.regex-editor-field`. Keep the options selectors updated for this wrapper.
+
+Ace's autocomplete popup (`.ace_autocomplete`) and its `#doc-tooltip` are
+appended to `body`, outside `#sieve_container`. Style them in
+`customCssOptions` with enough specificity or `!important` to beat Ace's
+built-in light `autocompletion.css`.
 
 ## Loader
 
