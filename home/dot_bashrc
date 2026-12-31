@@ -20,7 +20,7 @@ if [ -n "$FISH__BIND_MODE" ]; then
 fi
 
 if command -v oh-my-posh >/dev/null 2>&1; then
-	eval "$(oh-my-posh init bash --config="$XDG_CONFIG_HOME/oh-my-posh/themes/bubblesline.omp.toml")"
+	eval "$(oh-my-posh init bash --config="$XDG_CONFIG_HOME/oh-my-posh/themes/brackets.omp.toml")"
 fi
 
 # ------------------Completions & Initializations-------------- #

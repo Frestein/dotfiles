@@ -1,0 +1,135 @@
+#:schema https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
+
+version = 4
+
+# =============================================================================
+# Top line (Context information)
+# =============================================================================
+
+[[blocks]]
+type = "prompt"
+alignment = "left"
+
+# --- Directory ---------------------------------------------------------------
+[[blocks.segments]]
+type = "path"
+style = "plain"
+foreground = "#B8BB26"
+template = "<#665C54>[</> {{ .Path }}<#665C54>]</>"
+
+[blocks.segments.properties]
+style = "folder"
+
+# --- Git ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "git"
+style = "plain"
+foreground = "#83A598"
+template = " <#665C54>[</>{{ .UpstreamIcon }}{{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+branch_icon = " "
+branch_identical_icon = ""
+branch_gone_icon = ""
+fetch_status = true
+fetch_upstream_icon = true
+source = "cli"
+
+[blocks.segments.properties.mapped_branches]
+"feat/*" = " "
+"bug/*" = " "
+
+# --- Top-right context -------------------------------------------------------
+[[blocks]]
+type = "prompt"
+alignment = "right"
+overflow = "hide"
+
+# --- Lua ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "lua"
+style = "plain"
+foreground = "#458588"
+template = "<#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+
+# --- Python ------------------------------------------------------------------
+[[blocks.segments]]
+type = "python"
+style = "plain"
+foreground = "#458588"
+template = " <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+
+# --- Go -----------------------------------------------------------------------
+[[blocks.segments]]
+type = "go"
+style = "plain"
+foreground = "#83A598"
+template = " <#665C54>[</>󰟓 {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+
+# --- Java --------------------------------------------------------------------
+[[blocks.segments]]
+type = "java"
+style = "plain"
+foreground = "#F29111"
+template = " <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+
+# --- Kotlin ------------------------------------------------------------------
+[[blocks.segments]]
+type = "kotlin"
+style = "plain"
+foreground = "#906cff"
+template = " <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+fetch_version = false
+
+# --- User (bash fallback, where rprompt is unavailable) ----------------------
+[[blocks.segments]]
+type = "session"
+style = "plain"
+foreground = "#98971A"
+template = '{{ if eq .Shell "bash" }} <#665C54>[</>{{ .UserName }}<#665C54>]</>{{ end }}'
+
+# =============================================================================
+# Bottom line (Mode and status)
+# =============================================================================
+
+[[blocks]]
+type = "prompt"
+alignment = "left"
+newline = true
+
+# --- Vi mode -----------------------------------------------------------------
+[[blocks.segments]]
+type = "text"
+style = "plain"
+foreground = "#B16286"
+foreground_templates = [
+  '{{ if or (eq .Env.FISH__BIND_MODE "default") (contains "N" .Env.POSH_VI_MODE) }}#458588{{ end }}',
+  '{{ if or (eq .Env.FISH__BIND_MODE "insert") (contains "I" .Env.POSH_VI_MODE) }}#B16286{{ end }}',
+  '{{ if or (eq .Env.FISH__BIND_MODE "visual") (contains "V" .Env.POSH_VI_MODE) }}#689D6A{{ end }}',
+  '{{ if or (eq .Env.FISH__BIND_MODE "replace") (eq .Env.FISH__BIND_MODE "replace_one") (contains "R" .Env.POSH_VI_MODE) }}#D79921{{ end }}',
+]
+template = '{{if eq .Env.FISH__BIND_MODE "default"}}<#665C54>[</>N<#665C54>]</>{{else if eq .Env.FISH__BIND_MODE "insert"}}<#665C54>[</>I<#665C54>]</>{{else if or (eq .Env.FISH__BIND_MODE "replace") (eq .Env.FISH__BIND_MODE "replace_one")}}<#665C54>[</>R<#665C54>]</>{{else if eq .Env.FISH__BIND_MODE "visual"}}<#665C54>[</>V<#665C54>]</>{{else if contains "N" .Env.POSH_VI_MODE}}<#665C54>[</>N<#665C54>]</>{{else if contains "R" .Env.POSH_VI_MODE}}<#665C54>[</>R<#665C54>]</>{{else if contains "V" .Env.POSH_VI_MODE}}<#665C54>[</>V<#665C54>]</>{{else}}<#665C54>[</>I<#665C54>]</>{{end}} '
+
+# --- Exit code ---------------------------------------------------------------
+[[blocks.segments]]
+type = "status"
+style = "plain"
+foreground = "#FB4934"
+template = "{{ if .Error }}<#665C54>[</>{{ .Code }}<#665C54>]</> {{ end }}"
+
+# =============================================================================
+# Right prompt (User)
+# =============================================================================
+
+[[blocks]]
+type = "rprompt"
+alignment = "right"
+
+# --- User --------------------------------------------------------------------
+[[blocks.segments]]
+type = "session"
+style = "plain"
+foreground = "#98971A"
+template = "<#665C54>[</>{{ .UserName }}<#665C54>]</>"
