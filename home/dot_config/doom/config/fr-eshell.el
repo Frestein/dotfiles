@@ -11,7 +11,7 @@
     (setopt eshell-banner-message "")     ; Disable top banner message
     (setopt eshell-highlight-prompt nil)
     (setopt eshell-prompt-function #'fr/eshell-prompt-function)
-    (setopt eshell-prompt-regexp "^[^#$\n]* ❯ ")
+    (setopt eshell-prompt-regexp "^\\[[NIVR?]\\]\\(?: \\[[0-9]+\\]\\)? ")
     ;; Keep the mode line visible; Doom hides it in terminal buffers.
     (remove-hook! 'eshell-mode-hook #'mode-line-invisible-mode))
 
@@ -220,15 +220,10 @@
     "Return the two-line Eshell prompt rendered by Oh My Posh."
     (let* ((status (or eshell-last-command-status 0))
            (rendered (fr/eshell--omp-render status))
-           (suffix (propertize "❯ "
-                               'face (if (zerop status)
-                                         '(:inherit success :weight bold)
-                                       '(:inherit error :weight bold))))
-           (prompt (concat (or rendered
-                               (progn
-                                 (setq-local fr/eshell--omp-top-groups nil)
-                                 (fr/eshell--omp-fallback)))
-                           suffix)))
+           (prompt (or rendered
+                       (progn
+                         (setq-local fr/eshell--omp-top-groups nil)
+                         (fr/eshell--omp-fallback)))))
       (add-text-properties 0 (length prompt)
                            '(read-only t rear-nonsticky (read-only))
                            prompt)

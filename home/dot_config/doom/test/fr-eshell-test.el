@@ -137,7 +137,7 @@
            (start (point)))
       (setq-local fr/eshell--omp-top-groups groups)
       (insert (fr/eshell--omp-justify-groups groups 20)
-              "\n[I] ❯ ")
+              "\n[I] ")
       (add-text-properties
        start (point)
        '(front-sticky (field)
@@ -165,8 +165,9 @@
 (ert-deftest fr-eshell-test-prompt-regexp ()
   "Match the bracketed prompt lines with the configured regexp."
   (let ((regexp (fr/eshell-test--prompt-regexp)))
-    (should (string-match-p (concat regexp "\\'") "[I] ❯ "))
-    (should (string-match-p (concat regexp "\\'") "[I] [1] ❯ "))
+    (should (string-match-p (concat regexp "\\'") "[I] "))
+    (should (string-match-p (concat regexp "\\'") "[I] [1] "))
+    (should-not (string-match-p regexp "[ ~/src/dotfiles] [ main]"))
     (should-not (string-match-p regexp "output text"))))
 
 (ert-deftest fr-eshell-test-omp-theme-contract ()
@@ -191,7 +192,7 @@
 (ert-deftest fr-eshell-test-omp-render ()
   "Render and align a successful Oh My Posh prompt."
   (fr/eshell-test--with-omp
-      "cat <<'EOF'\nleft\uE000right\n[I] ❯ \nEOF\n"
+      "cat <<'EOF'\nleft\uE000right\n[I] \nEOF\n"
     (with-temp-buffer
       (let ((fr/eshell--omp-warned nil))
         (cl-letf (((symbol-function 'fr/eshell--omp-window-width)
@@ -217,7 +218,7 @@
 (ert-deftest fr-eshell-test-omp-render-trailing-newline ()
   "Handle a trailing blank line without an index error."
   (fr/eshell-test--with-omp
-      "cat <<'EOF'\nleft\uE000right\n[I] ❯ \n\nEOF\n"
+      "cat <<'EOF'\nleft\uE000right\n[I] \n\nEOF\n"
     (with-temp-buffer
       (let ((fr/eshell--omp-warned nil))
         (cl-letf (((symbol-function 'fr/eshell--omp-window-width)
