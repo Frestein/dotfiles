@@ -113,11 +113,12 @@ class LayoutStatusTests(unittest.TestCase):
             )
         return json.loads(result.stdout)
 
-    def test_single_letter_layout_payloads(self) -> None:
+    def test_bracketed_layout_payloads(self) -> None:
         self.assertEqual(
             self.run_layout("monocle"),
             {
-                "text": "M",
+                "text": '<span foreground="#a89984">[</span>M'
+                '<span foreground="#a89984">]</span>',
                 "tooltip": '<b>Layout</b> <span foreground="#fabd2f">Monocle</span>\n'
                 '<span foreground="#83a598">Click:</span> Switch to '
                 '<span foreground="#83a598">Dwindle</span>',
@@ -127,7 +128,8 @@ class LayoutStatusTests(unittest.TestCase):
         self.assertEqual(
             self.run_layout("dwindle"),
             {
-                "text": "D",
+                "text": '<span foreground="#a89984">[</span>D'
+                '<span foreground="#a89984">]</span>',
                 "tooltip": '<b>Layout</b> <span foreground="#83a598">Dwindle</span>\n'
                 '<span foreground="#83a598">Click:</span> Switch to '
                 '<span foreground="#fabd2f">Monocle</span>',
@@ -178,8 +180,12 @@ class WaybarConfigTests(unittest.TestCase):
         cls.config = load_waybar_config()
 
     def test_layout_tray_and_submap_wiring(self) -> None:
+        self.assertNotIn(
+            "custom/hyprland-layout",
+            self.config["modules-left"],
+        )
         self.assertEqual(
-            self.config["modules-left"][0],
+            self.config["modules-right"][-1],
             "custom/hyprland-layout",
         )
         self.assertEqual(
@@ -192,21 +198,30 @@ class WaybarConfigTests(unittest.TestCase):
         self.assertEqual(self.config["custom/tray-icon"]["format"], "")
         self.assertEqual(self.config["hyprland/submap"]["format"], "󰘳 {}")
 
-    def test_layout_stripe_stays_inside_damaged_region(self) -> None:
+    def test_layout_brackets_stay_inside_damaged_region(self) -> None:
         style = STYLE.read_text(encoding="utf-8")
         self.assertIn(
-            ".modules-left {\n\tpadding: 0 4px 0 0;\n}",
+            ".modules-left {\n\tpadding: 0 4px;\n}",
+            style,
+        )
+        self.assertIn(
+            ".modules-right {\n\tpadding: 0 0 0 4px;\n}",
             style,
         )
         layout_rule = style.split("#custom-hyprland-layout {", 1)[1].split("}", 1)[0]
         self.assertNotIn("margin-left", layout_rule)
-        self.assertIn("border-left: 1px solid @bright4;", layout_rule)
+        self.assertNotIn("margin-right", layout_rule)
+        self.assertNotIn("border", layout_rule)
+        self.assertIn("color: @bright4;", layout_rule)
+        self.assertIn("padding-left: 8px;", layout_rule)
+        self.assertIn("padding-right: 8px;", layout_rule)
         self.assertIn("transition-property: background-color;", layout_rule)
         self.assertIn("transition-duration: 0.12s;", layout_rule)
         monocle_rule = style.split("#custom-hyprland-layout.monocle {", 1)[1].split(
             "}", 1
         )[0]
-        self.assertIn("border-left-color: @bright3;", monocle_rule)
+        self.assertNotIn("border", monocle_rule)
+        self.assertIn("color: @bright3;", monocle_rule)
 
     def test_icon_formats(self) -> None:
         self.assertEqual(self.config["hyprland/language"]["format"], "{short} 󰌌")

@@ -8,7 +8,6 @@
 	"reload_style_on_change": true,
 	// Module positions
 	"modules-left": [
-		"custom/hyprland-layout",
 		"group/session-collapsible",
 		"clock",
 		"custom/timer",
@@ -32,7 +31,8 @@
 		"group/brightness-collapsible",
 		"group/mic-collapsible",
 		"group/sink-collapsible",
-		"custom/jamesdsp"
+		"custom/jamesdsp",
+		"custom/hyprland-layout"
 	],
 	// Modules
 	"hyprland/workspaces": {

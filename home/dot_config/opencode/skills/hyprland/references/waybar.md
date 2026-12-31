@@ -25,10 +25,13 @@ Waybar lives at `~/.config/waybar/`: `config.jsonc` (JSONC with comments and a
 - `states` entries activate at value `>=` threshold, except battery and
   wireplumber which use `<=`; `format-<state>` overrides the base `format`.
 
-## Tooltips
+## Markup and tooltips
 
 - Waybar renders tooltips as Pango markup; JSON `tooltip` fields and
   `tooltip-format` accept `<b>`, `<span foreground="...">` and similar tags.
+- Custom module JSON `text` also accepts Pango markup because `escape`
+  defaults to false; use spans for mixed colors such as dim brackets around
+  the layout state letter.
 - Escape dynamic values: `@html` in jq and `html.escape`/`escape` in Python.
   Keep attribute quoting consistent across scripts.
 - Palette: labels `#83a598`, success `#b8bb26`, warning `#fabd2f`, error
@@ -68,11 +71,12 @@ Waybar lives at `~/.config/waybar/`: `config.jsonc` (JSONC with comments and a
 - Keep every module inside its parent allocation. Negative horizontal margins
   or offsets can paint a border or glyph outside the container, where GTK
   excludes it from the Wayland damage region; the text updates while that
-  strip stays stale. Adjust container padding instead (for example zero
-  `.modules-left` left padding for a flush first module).
-- Keep state color changes out of transitions. Use `border-left-color`
-  longhand and `transition-property: background-color` when only hover
-  backgrounds should animate, so an indicator stripe recolors immediately.
+  strip stays stale. Adjust container padding instead (for example zero the
+  outer horizontal padding of `.modules-left` or `.modules-right` when its
+  edge tile is flush against the screen edge).
+- Keep state color changes out of transitions. Use
+  `transition-property: background-color` when only hover backgrounds should
+  animate, so state text or indicator colors change immediately.
 - If only one part of a module fails to repaint, check the damage rectangles
   with `WAYLAND_DEBUG=client` on an isolated headless Wayland compositor
   before changing colors.

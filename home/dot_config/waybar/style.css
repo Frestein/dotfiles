@@ -47,11 +47,11 @@ tooltip label {
 
 /* Module areas */
 .modules-left {
-	padding: 0 4px 0 0;
+	padding: 0 4px;
 }
 
 .modules-right {
-	padding: 0 4px;
+	padding: 0 0 0 4px;
 }
 
 /* Options for label-based modules */
@@ -132,13 +132,10 @@ box.module {
 	padding-right: 8px;
 }
 
-/* hyprland layout: flush corner tile with a colored stripe on the left.
-   Do not pull the label with a negative margin: GTK damages only from the
-   container content origin, leaving the stripe outside the repaint region. */
+/* hyprland layout: terminal-style bracketed state letter. */
 #custom-hyprland-layout {
 	color: @bright4;
-	border-left: 1px solid @bright4;
-	padding-left: 7px;
+	padding-left: 8px;
 	padding-right: 8px;
 	transition-property: background-color;
 	transition-duration: 0.12s;
@@ -147,7 +144,6 @@ box.module {
 
 #custom-hyprland-layout.monocle {
 	color: @bright3;
-	border-left-color: @bright3;
 }
 
 #custom-brightness {
