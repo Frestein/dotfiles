@@ -34,7 +34,15 @@ function __fr_omp_record_command --on-event fish_postexec -d "Remember the last 
     set --global __fr_omp_last_command $argv[1]
 end
 
-if not functions -q __fr_omp_fish_prompt
+function __fr_omp_prompt_is_wrapped
+    functions fish_prompt | string match -q -- '*__fr_omp_fish_prompt*'
+end
+
+if functions -q fish_prompt
+    and not __fr_omp_prompt_is_wrapped
+    if functions -q __fr_omp_fish_prompt
+        functions -e __fr_omp_fish_prompt
+    end
     functions -c fish_prompt __fr_omp_fish_prompt
 end
 

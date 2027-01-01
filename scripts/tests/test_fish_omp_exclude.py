@@ -17,15 +17,19 @@ CONF_DIR = REPO_ROOT / "home" / "dot_config" / "private_fish" / "conf.d"
 FISH = shutil.which("fish")
 
 
-def run_fish(script: str) -> list[str]:
+def run_fish(script: str, stub_script: str | None = None) -> list[str]:
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         bin_dir = root / "bin"
         bin_dir.mkdir()
         stub = bin_dir / "oh-my-posh"
         stub.write_text(
-            "#!/bin/sh\n"
-            "printf 'function fish_prompt; echo \"DUR=$CMD_DURATION\"; end\\n'\n",
+            stub_script
+            if stub_script is not None
+            else (
+                "#!/bin/sh\n"
+                "printf 'function fish_prompt; echo \"DUR=$CMD_DURATION\"; end\\n'\n"
+            ),
             encoding="utf-8",
         )
         stub.chmod(0o755)
@@ -102,6 +106,22 @@ echo "restored:$CMD_DURATION"
                 "restored:2500",
             ],
         )
+
+    def test_reload_refreshes_wrapped_prompt(self) -> None:
+        omp = shlex.quote(str(CONF_DIR / "01-omp.fish"))
+        stub = """#!/bin/sh
+printf 'function fish_prompt; echo "%s $CMD_DURATION"; end\\n' "$STUB_PROMPT"
+"""
+        script = f"""\
+set -gx STUB_PROMPT one
+source {omp}
+set -gx STUB_PROMPT two
+source {omp}
+set -g CMD_DURATION 2500
+fish_prompt
+echo "restored:$CMD_DURATION"
+"""
+        self.assertEqual(run_fish(script, stub), ["two 2500", "restored:2500"])
 
     def test_done_reuses_interactive_exclusions(self) -> None:
         omp = shlex.quote(str(CONF_DIR / "01-omp.fish"))
