@@ -442,6 +442,7 @@ class OhMyPoshThemeTests(unittest.TestCase):
             self.assertIn(ICON_FENNEL, output)
             self.assertIn(f"{ICON_EMACS} 42.1", output)
             self.assertIn(f"{ICON_COMMON_LISP} 2.4.0", output)
+            self.assertNotIn("]  [", output.splitlines()[0])
             self.assertIn(ICON_RUST, output)
             self.assertIn(f"{ICON_PROJECT} 0.1.0 x", output)
             self.assertLess(output.index(ICON_RUST), output.index(ICON_PROJECT))

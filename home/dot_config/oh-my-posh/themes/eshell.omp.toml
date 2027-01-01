@@ -25,7 +25,7 @@ style = "letter"
 type = "git"
 style = "plain"
 foreground = "#83A598"
-template = "  <#665C54>[</>{{ .UpstreamIcon }}{{ if .Rebase }}{{ .Rebase.HEAD }}{{ else if or .Merge .CherryPick .Revert }}{{ .Ref }}{{ else }}{{ .HEAD }}{{ end }}{{ if .Rebase }} <#FE8019>rebase {{ .Rebase.Current }}/{{ .Rebase.Total }}</>{{ else if .CherryPick }} <#FE8019>cherry-pick</>{{ else if .Revert }} <#FE8019>revert</>{{ else if .Merge }} <#FE8019>merge</>{{ end }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if and .Upstream .UpstreamGone }} <#FB4934>󰌸</>{{ end }}{{ if .Working.Changed }} <#D79921>󱇨 {{ add .Working.Modified .Working.Added .Working.Deleted .Working.Untracked .Working.Moved .Working.Unmerged .Working.Conflicted .Working.Missing .Working.Clean .Working.Ignored }}</>{{ end }}{{ if .Staging.Changed }} <#B8BB26>󰸩 {{ add .Staging.Modified .Staging.Added .Staging.Deleted .Staging.Untracked .Staging.Moved .Staging.Unmerged .Staging.Conflicted .Staging.Missing .Staging.Clean .Staging.Ignored }}</>{{ end }}{{ if gt .StashCount 0 }} <#D3869B>󱈎 {{ .StashCount }}</>{{ end }}{{ if gt .WorktreeCount 0 }} <#8EC07C>󱏒 {{ .WorktreeCount }}</>{{ end }}<#665C54>]</>"
+template = " <#665C54>[</>{{ .UpstreamIcon }}{{ if .Rebase }}{{ .Rebase.HEAD }}{{ else if or .Merge .CherryPick .Revert }}{{ .Ref }}{{ else }}{{ .HEAD }}{{ end }}{{ if .Rebase }} <#FE8019>rebase {{ .Rebase.Current }}/{{ .Rebase.Total }}</>{{ else if .CherryPick }} <#FE8019>cherry-pick</>{{ else if .Revert }} <#FE8019>revert</>{{ else if .Merge }} <#FE8019>merge</>{{ end }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if and .Upstream .UpstreamGone }} <#FB4934>󰌸</>{{ end }}{{ if .Working.Changed }} <#D79921>󱇨 {{ add .Working.Modified .Working.Added .Working.Deleted .Working.Untracked .Working.Moved .Working.Unmerged .Working.Conflicted .Working.Missing .Working.Clean .Working.Ignored }}</>{{ end }}{{ if .Staging.Changed }} <#B8BB26>󰸩 {{ add .Staging.Modified .Staging.Added .Staging.Deleted .Staging.Untracked .Staging.Moved .Staging.Unmerged .Staging.Conflicted .Staging.Missing .Staging.Clean .Staging.Ignored }}</>{{ end }}{{ if gt .StashCount 0 }} <#D3869B>󱈎 {{ .StashCount }}</>{{ end }}{{ if gt .WorktreeCount 0 }} <#8EC07C>󱏒 {{ .WorktreeCount }}</>{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 branch_icon = " "
@@ -67,7 +67,7 @@ tools = [
 type = "language"
 style = "plain"
 foreground = "#D3869B"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 name = "fennel"
@@ -81,21 +81,21 @@ tools = [
 type = "python"
 style = "plain"
 foreground = "#458588"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}{{ end }}<#665C54>]</>"
 
 # --- Go -----------------------------------------------------------------------
 [[blocks.segments]]
 type = "go"
 style = "plain"
 foreground = "#83A598"
-template = "  <#665C54>[</>󰟓 {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</>󰟓 {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Java --------------------------------------------------------------------
 [[blocks.segments]]
 type = "java"
 style = "plain"
 foreground = "#F29111"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 extensions = ["pom.xml", "build.gradle.kts", "build.sbt", ".java-version", "*.java", "*.class", "*.gradle", "*.jar"]
@@ -105,7 +105,7 @@ extensions = ["pom.xml", "build.gradle.kts", "build.sbt", ".java-version", "*.ja
 type = "kotlin"
 style = "plain"
 foreground = "#906cff"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 fetch_version = false
@@ -115,14 +115,14 @@ fetch_version = false
 type = "rust"
 style = "plain"
 foreground = "#FE8019"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Node --------------------------------------------------------------------
 [[blocks.segments]]
 type = "node"
 style = "plain"
 foreground = "#8EC07C"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 extensions = ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", ".nvmrc"]
@@ -132,7 +132,7 @@ extensions = ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"
 type = "deno"
 style = "plain"
 foreground = "#B8BB26"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 extensions = ["deno.json", "deno.jsonc", "deno.lock"]
@@ -142,63 +142,63 @@ extensions = ["deno.json", "deno.jsonc", "deno.lock"]
 type = "bun"
 style = "plain"
 foreground = "#FABD2F"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- PHP ---------------------------------------------------------------------
 [[blocks.segments]]
 type = "php"
 style = "plain"
 foreground = "#B16286"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Clojure -----------------------------------------------------------------
 [[blocks.segments]]
 type = "clojure"
 style = "plain"
 foreground = "#689D6A"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Nim ---------------------------------------------------------------------
 [[blocks.segments]]
 type = "nim"
 style = "plain"
 foreground = "#D79921"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Perl --------------------------------------------------------------------
 [[blocks.segments]]
 type = "perl"
 style = "plain"
 foreground = "#83A598"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Zig ---------------------------------------------------------------------
 [[blocks.segments]]
 type = "zig"
 style = "plain"
 foreground = "#F29111"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Ruby --------------------------------------------------------------------
 [[blocks.segments]]
 type = "ruby"
 style = "plain"
 foreground = "#FB4934"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Haskell -----------------------------------------------------------------
 [[blocks.segments]]
 type = "haskell"
 style = "plain"
 foreground = "#D3869B"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Emacs Lisp ---------------------------------------------------------------
 [[blocks.segments]]
 type = "language"
 style = "plain"
 foreground = "#B16286"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 name = "emacs-lisp"
@@ -213,7 +213,7 @@ tools = [
 type = "language"
 style = "plain"
 foreground = "#D3869B"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 name = "common-lisp"
@@ -227,34 +227,34 @@ tools = [
 type = "cmake"
 style = "plain"
 foreground = "#8EC07C"
-template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Docker -------------------------------------------------------------------
 [[blocks.segments]]
 type = "docker"
 style = "plain"
 foreground = "#83A598"
-template = "  <#665C54>[</> {{ .Context }}<#665C54>]</>"
+template = " <#665C54>[</> {{ .Context }}<#665C54>]</>"
 
 # --- Nix shell ----------------------------------------------------------------
 [[blocks.segments]]
 type = "nix-shell"
 style = "plain"
 foreground = "#689D6A"
-template = "  <#665C54>[</>󱄅 {{ if eq .Type \"unknown\" }}nix shell{{ else }}nix-{{ .Type }} shell{{ end }}<#665C54>]</>"
+template = " <#665C54>[</>󱄅 {{ if eq .Type \"unknown\" }}nix shell{{ else }}nix-{{ .Type }} shell{{ end }}<#665C54>]</>"
 
 # --- Project -----------------------------------------------------------------
 [[blocks.segments]]
 type = "project"
 style = "plain"
 foreground = "#D79921"
-template = "  <#665C54>[</> {{ if .Error }}<#928374>?</>{{ else }}{{ if .Version }}{{ .Version }} {{ end }}{{ .Name }}{{ if .Target }} {{ .Target }}{{ end }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</> {{ if .Error }}<#928374>?</>{{ else }}{{ if .Version }}{{ .Version }} {{ end }}{{ .Name }}{{ if .Target }} {{ .Target }}{{ end }}{{ end }}<#665C54>]</>"
 
 # --- Jobs --------------------------------------------------------------------
 [[blocks.segments]]
 type = "text"
 style = "plain"
-template = "{{ if gt .Jobs 0 }}  <#665C54>[</><#D79921>󰦖 {{ .Jobs }}</><#665C54>]</>{{ end }}"
+template = "{{ if gt .Jobs 0 }} <#665C54>[</><#D79921>󰦖 {{ .Jobs }}</><#665C54>]</>{{ end }}"
 
 # --- User --------------------------------------------------------------------
 [[blocks.segments]]
@@ -265,7 +265,7 @@ foreground_templates = [
   "{{ if .Root }}#FB4934{{ end }}",
   "{{ if .SSHSession }}#FABD2F{{ end }}",
 ]
-template = "  <#665C54>[</>{{ .UserName }}{{ if .SSHSession }}@{{ .HostName }}{{ end }}<#665C54>]</>"
+template = " <#665C54>[</>{{ .UserName }}{{ if .SSHSession }}@{{ .HostName }}{{ end }}<#665C54>]</>"
 
 # =============================================================================
 # Bottom line (Mode and prompt)
