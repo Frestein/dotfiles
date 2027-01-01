@@ -42,6 +42,21 @@
       ("R" . "#D79921"))
     "Foreground colors for Oh My Posh Vi mode letters.")
 
+  (defconst fr/eshell--omp-interactive-commands
+    '("nvim" "vim" "vi" "nano" "emacs" "emacsclient"
+      "btm" "btop" "yazi" "yy" "hx" "helix"
+      "less" "man" "fzf" "tv" "journalctl" "cha")
+    "Commands whose interactive run time is not meaningful.")
+
+  (defconst fr/eshell--omp-git-options-with-value
+    '("-C" "-c" "--git-dir" "--work-tree" "--namespace" "--exec-path"
+      "--super-prefix")
+    "Git global options that consume the following argument.")
+
+  (defconst fr/eshell--omp-git-interactive-subcommands
+    '("log" "diff" "show" "commit" "mergetool" "difftool")
+    "Git subcommands that wait for the user in a pager or editor.")
+
   (defconst fr/eshell--omp-right-marker "\uE000"
     "Right-side split marker in an Oh My Posh top prompt line.")
 
@@ -72,6 +87,58 @@
   (defun fr/eshell--omp-vi-color (mode)
     "Return the foreground color for Oh My Posh Vi MODE."
     (or (cdr (assoc mode fr/eshell--omp-vi-colors)) "#B16286"))
+
+  (defun fr/eshell--omp-flatten-args (args)
+    "Flatten nested Eshell ARGS into a list of strings."
+    (cond
+     ((null args) nil)
+     ((consp args)
+      (append (fr/eshell--omp-flatten-args (car args))
+              (fr/eshell--omp-flatten-args (cdr args))))
+     ((stringp args) (list (substring-no-properties args)))
+     (t (list (format "%s" args)))))
+
+  (defun fr/eshell--omp-git-interactive-p (args)
+    "Return non-nil when Eshell git ARGS invoke an interactive subcommand."
+    (let ((tokens (fr/eshell--omp-flatten-args args))
+          subcommand)
+      (while (and tokens (not subcommand))
+        (let ((token (pop tokens)))
+          (cond
+           ((member token fr/eshell--omp-git-options-with-value)
+            (pop tokens))
+           ((string-prefix-p "-" token) nil)
+           (t (setq subcommand token)))))
+      (cond
+       ((member subcommand fr/eshell--omp-git-interactive-subcommands) t)
+       ((equal subcommand "rebase")
+        (and (cl-some (lambda (arg)
+                        (member arg '("-i" "--interactive")))
+                      tokens)
+             t))
+       ((equal subcommand "add")
+        (and (cl-some (lambda (arg)
+                        (member arg '("-p" "--patch")))
+                      tokens)
+             t)))))
+
+  (defun fr/eshell--omp-interactive-command-p (command args)
+    "Return non-nil when COMMAND with ARGS is an interactive command."
+    (when (stringp command)
+      (let* ((name (file-name-nondirectory
+                    (substring-no-properties command)))
+             (tokens (fr/eshell--omp-flatten-args args))
+             (visual-commands (bound-and-true-p eshell-visual-commands))
+             (visual-subcommands (bound-and-true-p eshell-visual-subcommands))
+             (visual-options (bound-and-true-p eshell-visual-options)))
+        (or (member name fr/eshell--omp-interactive-commands)
+            (member name visual-commands)
+            (member (car tokens) (cdr (assoc name visual-subcommands)))
+            (cl-intersection tokens
+                             (cdr (assoc name visual-options))
+                             :test #'string=)
+            (and (string= name "git")
+                 (fr/eshell--omp-git-interactive-p args))))))
 
   (defun fr/eshell--omp-ansi (string)
     "Translate ANSI sequences in STRING to a string with `face' properties."
@@ -285,8 +352,15 @@
   (defun fr/eshell--omp-finish-command-h ()
     "Record the duration of the last Eshell command."
     (when fr/eshell--omp-command-start
-      (setq fr/eshell--omp-last-command-duration
-            (max 0 (- (float-time) fr/eshell--omp-command-start)))
+      (let ((command (and (boundp 'eshell-last-command-name)
+                          (symbol-value 'eshell-last-command-name)))
+            (args (and (boundp 'eshell-last-arguments)
+                       (symbol-value 'eshell-last-arguments))))
+        (if (and command
+                 (fr/eshell--omp-interactive-command-p command args))
+            (setq fr/eshell--omp-last-command-duration nil)
+          (setq fr/eshell--omp-last-command-duration
+                (max 0 (- (float-time) fr/eshell--omp-command-start)))))
       (setq fr/eshell--omp-command-start nil)))
 
   (defun fr/eshell--init-timer-h ()

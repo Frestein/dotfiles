@@ -253,6 +253,39 @@
         (should (= fr/eshell--omp-last-command-duration 2.5))
         (should-not fr/eshell--omp-command-start)))))
 
+(ert-deftest fr-eshell-test-omp-interactive-command ()
+  "Detect interactive commands and git subcommands."
+  (require 'eshell)
+  (require 'em-term)
+  (let ((eshell-visual-commands '("htop")))
+    (should (fr/eshell--omp-interactive-command-p "nvim" nil))
+    (should (fr/eshell--omp-interactive-command-p "/usr/bin/yazi" nil))
+    (should (fr/eshell--omp-interactive-command-p "yy" nil))
+    (should (fr/eshell--omp-interactive-command-p "htop" nil))
+    (should (fr/eshell--omp-interactive-command-p
+             "git" '("--no-pager" ("log"))))
+    (should (fr/eshell--omp-interactive-command-p
+             "git" '("--no-pager" ("-C" "repo" "diff"))))
+    (should (fr/eshell--omp-interactive-command-p
+             "git" '("--no-pager" ("rebase" "-i"))))
+    (should (fr/eshell--omp-interactive-command-p
+             "git" '("--no-pager" ("add" "--patch"))))
+    (should-not (fr/eshell--omp-interactive-command-p "sleep" '("0.01")))
+    (should-not (fr/eshell--omp-interactive-command-p
+                 "git" '("--no-pager" ("push" "origin" "log"))))))
+
+(ert-deftest fr-eshell-test-omp-command-timing-interactive ()
+  "Clear the duration of the last interactive Eshell command."
+  (require 'eshell)
+  (with-temp-buffer
+    (let ((eshell-last-command-name "nvim")
+          (eshell-last-arguments '("file")))
+      (setq-local fr/eshell--omp-last-command-duration 9.0)
+      (fr/eshell--omp-start-command-h)
+      (fr/eshell--omp-finish-command-h)
+      (should-not fr/eshell--omp-last-command-duration)
+      (should-not fr/eshell--omp-command-start))))
+
 (ert-deftest fr-eshell-test-omp-timer-hooks ()
   "Install Oh My Posh timing hooks in Eshell buffers."
   (require 'eshell)
