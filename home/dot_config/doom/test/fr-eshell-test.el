@@ -225,6 +225,42 @@
                    (lambda (&optional _window) 20)))
           (should (stringp (fr/eshell--omp-render 0))))))))
 
+(ert-deftest fr-eshell-test-omp-render-execution-time ()
+  "Pass the last command duration to Oh My Posh in milliseconds."
+  (let ((args-file (make-temp-file "fr-eshell-omp-args-")))
+    (unwind-protect
+        (fr/eshell-test--with-omp
+            (format "printf '%%s\\n' \"$@\" > %s\ncat <<'EOF'\nleft\uE000right\n[I] \nEOF\n"
+                    (shell-quote-argument args-file))
+          (with-temp-buffer
+            (setq fr/eshell--omp-last-command-duration 2.345)
+            (should (fr/eshell--omp-render 0)))
+          (with-temp-buffer
+            (insert-file-contents args-file)
+            (let ((args (split-string (buffer-string) "\n" t)))
+              (should (member "--execution-time" args))
+              (should (equal (cadr (member "--execution-time" args)) "2345")))))
+      (delete-file args-file))))
+
+(ert-deftest fr-eshell-test-omp-command-timing ()
+  "Measure command duration from the Eshell command hooks."
+  (with-temp-buffer
+    (let ((times '(100.0 102.5)))
+      (cl-letf (((symbol-function 'float-time)
+                 (lambda () (pop times))))
+        (fr/eshell--omp-start-command-h)
+        (fr/eshell--omp-finish-command-h)
+        (should (= fr/eshell--omp-last-command-duration 2.5))
+        (should-not fr/eshell--omp-command-start)))))
+
+(ert-deftest fr-eshell-test-omp-timer-hooks ()
+  "Install Oh My Posh timing hooks in Eshell buffers."
+  (require 'eshell)
+  (with-temp-buffer
+    (fr/eshell--init-timer-h)
+    (should (memq #'fr/eshell--omp-start-command-h eshell-pre-command-hook))
+    (should (memq #'fr/eshell--omp-finish-command-h eshell-post-command-hook))))
+
 (ert-deftest fr-eshell-test-omp-warns-once-when-missing ()
   "Warn once and return nil when Oh My Posh is unavailable."
   (let* ((dir (make-temp-file "fr-eshell-test-" t))

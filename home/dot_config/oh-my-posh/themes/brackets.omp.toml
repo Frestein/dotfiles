@@ -119,6 +119,17 @@ style = "plain"
 foreground = "#FB4934"
 template = "{{ if .Error }}<#665C54>[</>{{ .Code }}<#665C54>]</> {{ end }}"
 
+# --- Execution time ----------------------------------------------------------
+[[blocks.segments]]
+type = "executiontime"
+style = "plain"
+foreground = "#D79921"
+template = "<#665C54>[</>{{ .FormattedMs }}<#665C54>]</> "
+
+[blocks.segments.properties]
+threshold = 2000
+style = "austin"
+
 # =============================================================================
 # Right prompt (User)
 # =============================================================================

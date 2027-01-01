@@ -707,6 +707,12 @@ the variable `message-log-max'."
   (defvar-local fr/eshell--omp-top-groups nil
     "Cons of the canonical left and right top prompt groups.")
 
+  (defvar-local fr/eshell--omp-command-start nil
+    "Start time of the current Eshell command, or nil.")
+
+  (defvar-local fr/eshell--omp-last-command-duration nil
+    "Duration in seconds of the last Eshell command, or nil.")
+
   (defvar fr/eshell--omp-warned nil
     "Non-nil once an Oh My Posh failure has been reported.")
 
@@ -816,6 +822,9 @@ the variable `message-log-max'."
         (let* ((buffer (current-buffer))
                (width (fr/eshell--omp-window-width))
                (mode (fr/eshell--omp-vi-mode))
+               (duration (max 0 (round (* 1000
+                                          (or fr/eshell--omp-last-command-duration
+                                              0)))))
                (process-environment
                 (cons (concat "POSH_VI_MODE=" mode)
                       (cl-remove-if (lambda (entry)
@@ -826,6 +835,7 @@ the variable `message-log-max'."
                            "--shell" "eshell"
                            "--pwd" (directory-file-name default-directory)
                            "--status" (number-to-string status)
+                           "--execution-time" (number-to-string duration)
                            "--terminal-width" (number-to-string width))))
           (with-temp-buffer
             (let* ((coding-system-for-read 'utf-8-unix)
@@ -922,6 +932,22 @@ the variable `message-log-max'."
     "Add prompt refitting hooks to the current Eshell buffer."
     (add-hook 'window-size-change-functions #'fr/eshell--omp-refit-h nil t))
 
+  (defun fr/eshell--omp-start-command-h ()
+    "Record the start time of the current Eshell command."
+    (setq fr/eshell--omp-command-start (float-time)))
+
+  (defun fr/eshell--omp-finish-command-h ()
+    "Record the duration of the last Eshell command."
+    (when fr/eshell--omp-command-start
+      (setq fr/eshell--omp-last-command-duration
+            (max 0 (- (float-time) fr/eshell--omp-command-start)))
+      (setq fr/eshell--omp-command-start nil)))
+
+  (defun fr/eshell--init-timer-h ()
+    "Add Oh My Posh command timing hooks to the current Eshell buffer."
+    (add-hook 'eshell-pre-command-hook #'fr/eshell--omp-start-command-h nil t)
+    (add-hook 'eshell-post-command-hook #'fr/eshell--omp-finish-command-h -10 t))
+
   (defun fr/eshell--omp-sync-vi-mode-h ()
     "Update the current Eshell prompt Vi mode indicator."
     (when (eq major-mode 'eshell-mode)
@@ -942,6 +968,7 @@ the variable `message-log-max'."
 
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-map-h)
   (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-refit-h)
+  (add-hook! 'eshell-mode-hook :append #'fr/eshell--init-timer-h)
   (add-hook 'text-scale-mode-hook #'fr/eshell--omp-refit-h)
   (add-hook! 'eshell-pre-command-hook :append #'fr/eshell--init-env-h)
 
