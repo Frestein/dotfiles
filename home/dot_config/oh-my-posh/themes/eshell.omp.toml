@@ -193,6 +193,35 @@ style = "plain"
 foreground = "#D3869B"
 template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
+# --- Emacs Lisp ---------------------------------------------------------------
+[[blocks.segments]]
+type = "language"
+style = "plain"
+foreground = "#B16286"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+name = "emacs-lisp"
+extensions = ["*.el"]
+tools = [
+  { name = "emacsclient", executable = "emacsclient", args = ["--version"], regex = 'emacsclient (?P<version>[0-9]+(?:\.[0-9]+)*)' },
+  { name = "emacs", executable = "emacs", args = ["--version"], regex = 'GNU Emacs (?P<version>[0-9]+(?:\.[0-9]+)*)' },
+]
+
+# --- Common Lisp --------------------------------------------------------------
+[[blocks.segments]]
+type = "language"
+style = "plain"
+foreground = "#D3869B"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+name = "common-lisp"
+extensions = ["*.lisp", "*.lsp", "*.asd"]
+tools = [
+  { name = "sbcl", executable = "sbcl", args = ["--version"], regex = 'SBCL (?P<version>[0-9]+(?:\.[0-9]+)*)' },
+]
+
 # --- CMake -------------------------------------------------------------------
 [[blocks.segments]]
 type = "cmake"

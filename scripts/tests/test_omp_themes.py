@@ -39,6 +39,8 @@ ICON_PERL = "\ue769"
 ICON_ZIG = "\ue8ef"
 ICON_RUBY = "\ue739"
 ICON_HASKELL = "\ue777"
+ICON_EMACS = "\ue632"
+ICON_COMMON_LISP = "\ue6b0"
 ICON_CMAKE = "\ue794"
 ICON_DOCKER = "\ue7b0"
 ICON_NIX = "\U000f1105"
@@ -99,6 +101,13 @@ def run_omp(
         text=True,
     )
     return result.stdout
+
+
+def write_tool(directory: Path, name: str, output: str) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    tool = directory / name
+    tool.write_text(f"#!/bin/sh\nprintf '%s\\n' '{output}'\n", encoding="utf-8")
+    tool.chmod(0o755)
 
 
 def run_git(cwd: Path, *args: str) -> None:
@@ -295,6 +304,65 @@ class OhMyPoshThemeTests(unittest.TestCase):
                         self.assertNotIn(ICON_NODE, line)
                         self.assertNotIn(ICON_DENO, line)
 
+    def test_lisp_language_segments(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base_env = {"FISH__BIND_MODE": "insert"}
+
+            emacsclient_bin = root / "bin-emacsclient"
+            write_tool(emacsclient_bin, "emacsclient", "emacsclient 42.1")
+            project = root / "emacs-client"
+            project.mkdir()
+            (project / "init.el").write_text("(provide 'init)\n", encoding="utf-8")
+            line = run_omp(
+                "primary",
+                shell="fish",
+                cwd=project,
+                env={**base_env, "PATH": str(emacsclient_bin)},
+            ).splitlines()[0]
+            self.assertIn(f"{ICON_EMACS} 42.1", line)
+
+            emacs_bin = root / "bin-emacs"
+            write_tool(emacs_bin, "emacs", "GNU Emacs 43.2")
+            line = run_omp(
+                "primary",
+                shell="fish",
+                cwd=project,
+                env={**base_env, "PATH": str(emacs_bin)},
+            ).splitlines()[0]
+            self.assertIn(f"{ICON_EMACS} 43.2", line)
+
+            sbcl_bin = root / "bin-sbcl"
+            write_tool(sbcl_bin, "sbcl", "SBCL 2.4.0")
+            for extension in ("lisp", "lsp", "asd"):
+                with self.subTest(extension=extension):
+                    project = root / f"common-lisp-{extension}"
+                    project.mkdir()
+                    (project / f"demo.{extension}").write_text(
+                        "(defpackage :demo)\n", encoding="utf-8"
+                    )
+                    line = run_omp(
+                        "primary",
+                        shell="fish",
+                        cwd=project,
+                        env={**base_env, "PATH": str(sbcl_bin)},
+                    ).splitlines()[0]
+                    self.assertIn(f"{ICON_COMMON_LISP} 2.4.0", line)
+
+            empty_bin = root / "bin-empty"
+            empty_bin.mkdir()
+            missing = root / "common-lisp-missing"
+            missing.mkdir()
+            (missing / "demo.lisp").write_text("(defpackage :demo)\n", encoding="utf-8")
+            line = run_omp(
+                "primary",
+                shell="fish",
+                cwd=missing,
+                env={**base_env, "PATH": str(empty_bin)},
+            ).splitlines()[0]
+            self.assertIn(f"{ICON_COMMON_LISP} ?", line)
+            self.assertNotIn("NO VERSION", line)
+
     def test_project_segment_follows_language(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
@@ -346,9 +414,13 @@ class OhMyPoshThemeTests(unittest.TestCase):
                 / "executable_lua-project-version"
             )
             (bin_dir / "lua-project-version").symlink_to(helper)
+            write_tool(bin_dir, "emacsclient", "emacsclient 42.1")
+            write_tool(bin_dir, "sbcl", "SBCL 2.4.0")
             (project / "main.lua").write_text("print(1)\n", encoding="utf-8")
             (project / ".luajit").write_text("\n", encoding="utf-8")
             (project / "main.fnl").write_text("(print 1)\n", encoding="utf-8")
+            (project / "init.el").write_text("(provide 'init)\n", encoding="utf-8")
+            (project / "demo.lisp").write_text("(defpackage :demo)\n", encoding="utf-8")
             (project / "Cargo.toml").write_text(
                 '[package]\nname = "x"\nversion = "0.1.0"\n', encoding="utf-8"
             )
@@ -368,9 +440,13 @@ class OhMyPoshThemeTests(unittest.TestCase):
             self.assertIn("~/.l/s/c/h/d/nvim", output)
             self.assertIn(f"{ICON_LUA} LuaJIT 2.1", output)
             self.assertIn(ICON_FENNEL, output)
+            self.assertIn(f"{ICON_EMACS} 42.1", output)
+            self.assertIn(f"{ICON_COMMON_LISP} 2.4.0", output)
             self.assertIn(ICON_RUST, output)
             self.assertIn(f"{ICON_PROJECT} 0.1.0 x", output)
             self.assertLess(output.index(ICON_RUST), output.index(ICON_PROJECT))
+            self.assertLess(output.index(ICON_EMACS), output.index(ICON_PROJECT))
+            self.assertLess(output.index(ICON_COMMON_LISP), output.index(ICON_PROJECT))
             self.assertIn("[I]", output)
 
     def test_context_segments(self) -> None:
