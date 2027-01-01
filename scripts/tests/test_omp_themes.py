@@ -22,6 +22,23 @@ ICON_WORKING = "\U000f11e8"
 ICON_STAGED = "\U000f0e29"
 ICON_STASH = "\U000f120e"
 ICON_WORKTREE = "\U000f13d2"
+ICON_LUA = "\ue620"
+ICON_FENNEL = "\ue6af"
+ICON_RUST = "\ue7a8"
+ICON_NODE = "\ue718"
+ICON_DENO = "\ue7c0"
+ICON_BUN = "\ue76f"
+ICON_PHP = "\ue73d"
+ICON_CLOJURE = "\ue768"
+ICON_JAVA = "\ue738"
+ICON_NIM = "\ue841"
+ICON_PERL = "\ue769"
+ICON_ZIG = "\ue8ef"
+ICON_RUBY = "\ue739"
+ICON_HASKELL = "\ue777"
+ICON_CMAKE = "\ue794"
+ICON_DOCKER = "\ue7b0"
+ICON_NIX = "\U000f1105"
 
 
 def clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
@@ -29,7 +46,16 @@ def clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
         key: value
         for key, value in os.environ.items()
         if not key.startswith(("POSH_", "GIT_"))
-        and key not in ("FISH__BIND_MODE", "SSH_CONNECTION", "SSH_CLIENT")
+        and key
+        not in (
+            "FISH__BIND_MODE",
+            "SSH_CONNECTION",
+            "SSH_CLIENT",
+            "DOCKER_CONTEXT",
+            "DOCKER_HOST",
+            "DOCKER_CONFIG",
+            "IN_NIX_SHELL",
+        )
     }
     env.update(extra or {})
     return env
@@ -64,6 +90,7 @@ def run_omp(
         capture_output=True,
         encoding="utf-8",
         env=clean_env(env),
+        cwd=cwd,
         text=True,
     )
     return result.stdout
@@ -199,6 +226,85 @@ class OhMyPoshThemeTests(unittest.TestCase):
             ).splitlines()
             self.assertIn("󰦖 2", wide[0])
             self.assertIn(f"[{user}]", wide[0])
+
+    def test_language_segments(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            helper = (
+                REPO_ROOT
+                / "home"
+                / "dot_local"
+                / "bin"
+                / "executable_lua-project-version"
+            )
+            (bin_dir / "lua-project-version").symlink_to(helper)
+            base_env = {
+                "FISH__BIND_MODE": "insert",
+                "PATH": f"{bin_dir}:{os.environ['PATH']}",
+            }
+            cases = [
+                ("lua", "main.lua", ICON_LUA, "Lua "),
+                ("luajit", "main.lua", ICON_LUA, "LuaJIT 2.1"),
+                ("fennel", "main.fnl", ICON_FENNEL, None),
+                ("rust", "Cargo.toml", ICON_RUST, None),
+                ("node", "package.json", ICON_NODE, None),
+                ("deno", "deno.json", ICON_DENO, None),
+                ("bun", "bun.lock", ICON_BUN, None),
+                ("php", "index.php", ICON_PHP, None),
+                ("clojure", "main.clj", ICON_CLOJURE, None),
+                ("nim", "main.nim", ICON_NIM, None),
+                ("perl", "main.pl", ICON_PERL, None),
+                ("zig", "main.zig", ICON_ZIG, None),
+                ("ruby", "main.rb", ICON_RUBY, None),
+                ("haskell", "Main.hs", ICON_HASKELL, None),
+                ("cmake", "CMakeLists.txt", ICON_CMAKE, None),
+            ]
+            for name, filename, icon, expected in cases:
+                with self.subTest(language=name):
+                    project = root / name
+                    project.mkdir()
+                    (project / filename).write_text("\n", encoding="utf-8")
+                    if name == "luajit":
+                        (project / ".luajit").write_text("\n", encoding="utf-8")
+                    line = run_omp(
+                        "primary",
+                        shell="fish",
+                        cwd=project,
+                        env=base_env,
+                        width=160,
+                    ).splitlines()[0]
+                    self.assertIn(icon, line)
+                    if expected:
+                        self.assertIn(expected, line)
+                    if name == "clojure":
+                        self.assertNotIn(ICON_JAVA, line)
+                    if name == "node":
+                        self.assertNotIn(ICON_DENO, line)
+                        self.assertNotIn(ICON_BUN, line)
+                    if name == "deno":
+                        self.assertNotIn(ICON_NODE, line)
+                        self.assertNotIn(ICON_BUN, line)
+                    if name == "bun":
+                        self.assertNotIn(ICON_NODE, line)
+                        self.assertNotIn(ICON_DENO, line)
+
+    def test_context_segments(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            line = run_omp(
+                "primary",
+                shell="fish",
+                cwd=directory,
+                env={
+                    "FISH__BIND_MODE": "insert",
+                    "DOCKER_CONTEXT": "demo",
+                    "IN_NIX_SHELL": "pure",
+                },
+                width=160,
+            ).splitlines()[0]
+            self.assertIn(f"{ICON_DOCKER} demo", line)
+            self.assertIn(f"{ICON_NIX} nix-pure shell", line)
 
 
 if __name__ == "__main__":

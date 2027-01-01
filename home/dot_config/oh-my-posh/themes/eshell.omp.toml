@@ -49,10 +49,32 @@ template = "\uE000"
 
 # --- Lua ---------------------------------------------------------------------
 [[blocks.segments]]
-type = "lua"
+type = "language"
 style = "plain"
 foreground = "#458588"
 template = "<#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+name = "lua-project"
+extensions = ["*.lua", "*.rockspec"]
+folders = ["lua"]
+tools = [
+  { name = "lua-project-version", executable = "lua-project-version", args = [], regex = '(?P<version>(?:LuaJIT|Lua) [0-9]+(?:\.[0-9]+)*)' },
+]
+
+# --- Fennel ------------------------------------------------------------------
+[[blocks.segments]]
+type = "language"
+style = "plain"
+foreground = "#D3869B"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+name = "fennel"
+extensions = ["*.fnl"]
+tools = [
+  { name = "fennel", executable = "fennel", args = ["--version"], regex = 'Fennel (?P<version>[0-9]+\.[0-9]+(?:\.[0-9]+)?)' },
+]
 
 # --- Python ------------------------------------------------------------------
 [[blocks.segments]]
@@ -75,6 +97,9 @@ style = "plain"
 foreground = "#F29111"
 template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
+[blocks.segments.properties]
+extensions = ["pom.xml", "build.gradle.kts", "build.sbt", ".java-version", "*.java", "*.class", "*.gradle", "*.jar"]
+
 # --- Kotlin ------------------------------------------------------------------
 [[blocks.segments]]
 type = "kotlin"
@@ -84,6 +109,110 @@ template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ 
 
 [blocks.segments.properties]
 fetch_version = false
+
+# --- Rust --------------------------------------------------------------------
+[[blocks.segments]]
+type = "rust"
+style = "plain"
+foreground = "#FE8019"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Node --------------------------------------------------------------------
+[[blocks.segments]]
+type = "node"
+style = "plain"
+foreground = "#8EC07C"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+extensions = ["package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", ".nvmrc"]
+
+# --- Deno --------------------------------------------------------------------
+[[blocks.segments]]
+type = "deno"
+style = "plain"
+foreground = "#B8BB26"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+[blocks.segments.properties]
+extensions = ["deno.json", "deno.jsonc", "deno.lock"]
+
+# --- Bun ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "bun"
+style = "plain"
+foreground = "#FABD2F"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- PHP ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "php"
+style = "plain"
+foreground = "#B16286"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Clojure -----------------------------------------------------------------
+[[blocks.segments]]
+type = "clojure"
+style = "plain"
+foreground = "#689D6A"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Nim ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "nim"
+style = "plain"
+foreground = "#D79921"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Perl --------------------------------------------------------------------
+[[blocks.segments]]
+type = "perl"
+style = "plain"
+foreground = "#83A598"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Zig ---------------------------------------------------------------------
+[[blocks.segments]]
+type = "zig"
+style = "plain"
+foreground = "#F29111"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Ruby --------------------------------------------------------------------
+[[blocks.segments]]
+type = "ruby"
+style = "plain"
+foreground = "#FB4934"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Haskell -----------------------------------------------------------------
+[[blocks.segments]]
+type = "haskell"
+style = "plain"
+foreground = "#D3869B"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- CMake -------------------------------------------------------------------
+[[blocks.segments]]
+type = "cmake"
+style = "plain"
+foreground = "#8EC07C"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
+
+# --- Docker -------------------------------------------------------------------
+[[blocks.segments]]
+type = "docker"
+style = "plain"
+foreground = "#83A598"
+template = "  <#665C54>[</> {{ .Context }}<#665C54>]</>"
+
+# --- Nix shell ----------------------------------------------------------------
+[[blocks.segments]]
+type = "nix-shell"
+style = "plain"
+foreground = "#689D6A"
+template = "  <#665C54>[</>󱄅 {{ if eq .Type \"unknown\" }}nix shell{{ else }}nix-{{ .Type }} shell{{ end }}<#665C54>]</>"
 
 # --- Jobs --------------------------------------------------------------------
 [[blocks.segments]]

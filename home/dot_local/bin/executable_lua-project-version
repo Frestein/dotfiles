@@ -1,0 +1,64 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -eu
+
+dir=$(pwd -P)
+home=${HOME:-/}
+marker=
+
+while :; do
+    if [ -r "$dir/.luarc.json" ]; then
+        runtime=$(
+            sed -n 's/.*"runtime\.version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+                "$dir/.luarc.json" | head -n 1
+        )
+        case $runtime in
+            LuaJIT*) marker=luajit; break ;;
+            Lua*) marker=lua; break ;;
+        esac
+    fi
+    if [ -e "$dir/.luajit" ]; then
+        marker=luajit
+        break
+    fi
+    if [ -r "$dir/vim.yml" ] &&
+        grep -Eq '^[[:space:]]*base:[[:space:]]*lua51[[:space:]]*$' "$dir/vim.yml"; then
+        marker=luajit
+        break
+    fi
+    if [ -e "$dir/.git" ] || [ "$dir" = "$home" ] || [ "$dir" = "/" ]; then
+        break
+    fi
+    parent=${dir%/*}
+    [ -n "$parent" ] || parent=/
+    [ "$parent" = "$dir" ] && break
+    dir=$parent
+done
+
+print_lua() {
+    if ! command -v lua >/dev/null 2>&1; then
+        return 1
+    fi
+    version=$(lua -v 2>&1 | sed -n 's/^Lua \([0-9][0-9.]*\).*/\1/p' | head -n 1)
+    [ -n "$version" ] || return 1
+    printf 'Lua %s\n' "$version"
+}
+
+print_luajit() {
+    if ! command -v luajit >/dev/null 2>&1; then
+        return 1
+    fi
+    version=$(luajit -v 2>&1 |
+        sed -n 's/^LuaJIT \([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' |
+        head -n 1)
+    [ -n "$version" ] || return 1
+    printf 'LuaJIT %s\n' "$version"
+}
+
+case $marker in
+    luajit) print_luajit || print_lua ;;
+    lua) print_lua || print_luajit ;;
+    *) print_lua || print_luajit ;;
+esac
