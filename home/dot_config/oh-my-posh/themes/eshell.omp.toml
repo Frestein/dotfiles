@@ -52,35 +52,35 @@ template = "\uE000"
 type = "lua"
 style = "plain"
 foreground = "#458588"
-template = "<#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+template = "<#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Python ------------------------------------------------------------------
 [[blocks.segments]]
 type = "python"
 style = "plain"
 foreground = "#458588"
-template = "  <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}{{ end }}<#665C54>]</>"
 
 # --- Go -----------------------------------------------------------------------
 [[blocks.segments]]
 type = "go"
 style = "plain"
 foreground = "#83A598"
-template = "  <#665C54>[</>󰟓 {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+template = "  <#665C54>[</>󰟓 {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Java --------------------------------------------------------------------
 [[blocks.segments]]
 type = "java"
 style = "plain"
 foreground = "#F29111"
-template = "  <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 # --- Kotlin ------------------------------------------------------------------
 [[blocks.segments]]
 type = "kotlin"
 style = "plain"
 foreground = "#906cff"
-template = "  <#665C54>[</> {{ if not .Error }}{{ .Full }}{{ else }}{{ .Error }}{{ end }}<#665C54>]</>"
+template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ else if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 fetch_version = false
