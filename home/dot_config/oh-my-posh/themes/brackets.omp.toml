@@ -104,6 +104,8 @@ alignment = "left"
 newline = true
 
 # --- Vi mode -----------------------------------------------------------------
+# Bash renders the mode via Readline mode strings and suppresses the static
+# brackets; keep a zero-width space so the bottom line stays alive when empty.
 [[blocks.segments]]
 type = "text"
 style = "plain"
@@ -114,7 +116,7 @@ foreground_templates = [
   '{{ if or (eq .Env.FISH__BIND_MODE "visual") (contains "V" .Env.POSH_VI_MODE) }}#689D6A{{ end }}',
   '{{ if or (eq .Env.FISH__BIND_MODE "replace") (eq .Env.FISH__BIND_MODE "replace_one") (contains "R" .Env.POSH_VI_MODE) }}#D79921{{ end }}',
 ]
-template = '{{if eq .Env.FISH__BIND_MODE "default"}}<#665C54>[</>N<#665C54>]</>{{else if eq .Env.FISH__BIND_MODE "insert"}}<#665C54>[</>I<#665C54>]</>{{else if or (eq .Env.FISH__BIND_MODE "replace") (eq .Env.FISH__BIND_MODE "replace_one")}}<#665C54>[</>R<#665C54>]</>{{else if eq .Env.FISH__BIND_MODE "visual"}}<#665C54>[</>V<#665C54>]</>{{else if contains "N" .Env.POSH_VI_MODE}}<#665C54>[</>N<#665C54>]</>{{else if contains "R" .Env.POSH_VI_MODE}}<#665C54>[</>R<#665C54>]</>{{else if contains "V" .Env.POSH_VI_MODE}}<#665C54>[</>V<#665C54>]</>{{else}}<#665C54>[</>I<#665C54>]</>{{end}} '
+template = '{{if eq .Shell "bash"}} {{"\u200b"}}{{else}}{{if eq .Env.FISH__BIND_MODE "default"}}<#665C54>[</>N<#665C54>]</>{{else if eq .Env.FISH__BIND_MODE "insert"}}<#665C54>[</>I<#665C54>]</>{{else if or (eq .Env.FISH__BIND_MODE "replace") (eq .Env.FISH__BIND_MODE "replace_one")}}<#665C54>[</>R<#665C54>]</>{{else if eq .Env.FISH__BIND_MODE "visual"}}<#665C54>[</>V<#665C54>]</>{{else if contains "N" .Env.POSH_VI_MODE}}<#665C54>[</>N<#665C54>]</>{{else if contains "R" .Env.POSH_VI_MODE}}<#665C54>[</>R<#665C54>]</>{{else if contains "V" .Env.POSH_VI_MODE}}<#665C54>[</>V<#665C54>]</>{{else}}<#665C54>[</>I<#665C54>]</>{{end}} {{end}}'
 
 # --- Exit code ---------------------------------------------------------------
 [[blocks.segments]]
