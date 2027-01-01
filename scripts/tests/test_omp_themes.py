@@ -16,6 +16,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 THEME = (
     REPO_ROOT / "home" / "dot_config" / "oh-my-posh" / "themes" / "brackets.omp.toml"
 )
+ESHELL_THEME = (
+    REPO_ROOT / "home" / "dot_config" / "oh-my-posh" / "themes" / "eshell.omp.toml"
+)
 OMP = shutil.which("oh-my-posh")
 
 ICON_WORKING = "\U000f11e8"
@@ -69,6 +72,7 @@ def run_omp(
     extra: list[str] | None = None,
     env: dict[str, str] | None = None,
     width: int = 120,
+    theme: Path = THEME,
 ) -> str:
     result = subprocess.run(
         [
@@ -76,7 +80,7 @@ def run_omp(
             "print",
             prompt,
             "--config",
-            str(THEME),
+            str(theme),
             "--shell",
             shell,
             "--terminal-width",
@@ -305,6 +309,49 @@ class OhMyPoshThemeTests(unittest.TestCase):
                 width=120,
             ).splitlines()[0]
             self.assertIn("~/.l/s/c/h/d/nvim", line)
+
+    def test_eshell_theme_language_and_path(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            home = root / "home"
+            project = (
+                home / ".local" / "share" / "chezmoi" / "home" / "dot_config" / "nvim"
+            )
+            project.mkdir(parents=True)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            helper = (
+                REPO_ROOT
+                / "home"
+                / "dot_local"
+                / "bin"
+                / "executable_lua-project-version"
+            )
+            (bin_dir / "lua-project-version").symlink_to(helper)
+            (project / "main.lua").write_text("print(1)\n", encoding="utf-8")
+            (project / ".luajit").write_text("\n", encoding="utf-8")
+            (project / "main.fnl").write_text("(print 1)\n", encoding="utf-8")
+            (project / "Cargo.toml").write_text(
+                '[package]\nname = "x"\n', encoding="utf-8"
+            )
+            output = run_omp(
+                "primary",
+                shell="eshell",
+                cwd=project,
+                env={
+                    "FISH__BIND_MODE": "insert",
+                    "HOME": str(home),
+                    "PATH": f"{bin_dir}:{os.environ['PATH']}",
+                    "POSH_VI_MODE": "I",
+                },
+                width=160,
+                theme=ESHELL_THEME,
+            )
+            self.assertIn("~/.l/s/c/h/d/nvim", output)
+            self.assertIn(f"{ICON_LUA} LuaJIT 2.1", output)
+            self.assertIn(ICON_FENNEL, output)
+            self.assertIn(ICON_RUST, output)
+            self.assertIn("[I]", output)
 
     def test_context_segments(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
