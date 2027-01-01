@@ -1,7 +1,7 @@
 ;;; tools/daemons/autoload/journalctl.el -*- lexical-binding: t; -*-
 ;;;###if (modulep! +journalctl)
 
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;;;###autoload
 (defun fr/daemons-journalctl-open (unit &optional user-p)

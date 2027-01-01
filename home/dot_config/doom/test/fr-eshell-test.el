@@ -1,5 +1,5 @@
 ;;; test/fr-eshell-test.el --- Tests for Eshell configuration -*- lexical-binding: t; -*-
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Commentary:

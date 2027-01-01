@@ -1,7 +1,7 @@
 ;;; lang/systemd/autoload/journalctl.el -*- lexical-binding: t; -*-
 ;;;###if (modulep! :tools daemons +journalctl)
 
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 (defun fr/systemd--journalctl-unit ()
   "Return (UNIT . USER-P) for the current systemd unit buffer."

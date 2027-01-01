@@ -1,5 +1,5 @@
 ;;; config/fr-css.el -*- lexical-binding: t; -*-
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Generated from config.org - do not edit directly.
 

@@ -1,5 +1,5 @@
 ;;; config/compile-angel/init.el -*- lexical-binding: t; -*-
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; Ensure Emacs loads the most recent byte-compiled files.

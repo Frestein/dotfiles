@@ -1,6 +1,6 @@
 ;;; config/fr-overrides.el -*- lexical-binding: t; -*-
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
-;; SPDX-FileCopyrightText: 2014-2026 Henrik Lissner
+;; SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
+;; SPDX-FileCopyrightText: 2014-2027 Henrik Lissner
 ;; SPDX-License-Identifier: GPL-3.0-or-later AND MIT
 ;; Generated from overrides.org - do not edit directly.
 

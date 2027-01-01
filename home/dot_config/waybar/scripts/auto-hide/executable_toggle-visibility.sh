@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+# SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Toggle waybar visibility and keep the shared state file in sync, so the

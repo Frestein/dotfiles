@@ -12,7 +12,7 @@
 // @run-at       document-start
 // ==/UserScript==
 
-// SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+// SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Match the codec filter used in mpv: allow H.264/VP8, block VP9/AV1.

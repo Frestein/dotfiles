@@ -1,7 +1,7 @@
 ;;; app/telega/autoload/icons.el -*- lexical-binding: t; -*-
 ;;;###if (modulep! +icons)
 
-;; SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+;; SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;; Unified function to get icons with padding and color

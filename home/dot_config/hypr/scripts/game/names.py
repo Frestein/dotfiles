@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Frestein <fresteinart@gmail.com>
+# SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Resolve game names into unique Hyprland workspace slugs."""
 

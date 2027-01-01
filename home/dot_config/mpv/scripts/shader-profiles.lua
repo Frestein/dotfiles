@@ -1,4 +1,4 @@
--- SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+-- SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- shader-profiles.lua
 -- Persist manually selected GLSL shader presets per playlist or directory.

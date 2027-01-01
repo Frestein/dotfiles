@@ -1,4 +1,4 @@
--- SPDX-FileCopyrightText: 2024-2026 Frestein <fresteinart@gmail.com>
+-- SPDX-FileCopyrightText: 2024-2027 Frestein <fresteinart@gmail.com>
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Close the active window on a double press: one press alone does nothing,
 -- so closing needs a confirmation and never loses a window to misfires.
