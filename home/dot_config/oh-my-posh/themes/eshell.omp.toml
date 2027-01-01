@@ -214,6 +214,13 @@ style = "plain"
 foreground = "#689D6A"
 template = "  <#665C54>[</>󱄅 {{ if eq .Type \"unknown\" }}nix shell{{ else }}nix-{{ .Type }} shell{{ end }}<#665C54>]</>"
 
+# --- Project -----------------------------------------------------------------
+[[blocks.segments]]
+type = "project"
+style = "plain"
+foreground = "#D79921"
+template = "  <#665C54>[</> {{ if .Error }}<#928374>?</>{{ else }}{{ if .Version }}{{ .Version }} {{ end }}{{ .Name }}{{ if .Target }} {{ .Target }}{{ end }}{{ end }}<#665C54>]</>"
+
 # --- Jobs --------------------------------------------------------------------
 [[blocks.segments]]
 type = "text"

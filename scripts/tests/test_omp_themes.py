@@ -42,6 +42,7 @@ ICON_HASKELL = "\ue777"
 ICON_CMAKE = "\ue794"
 ICON_DOCKER = "\ue7b0"
 ICON_NIX = "\U000f1105"
+ICON_PROJECT = "\uf487"
 
 
 def clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
@@ -294,6 +295,23 @@ class OhMyPoshThemeTests(unittest.TestCase):
                         self.assertNotIn(ICON_NODE, line)
                         self.assertNotIn(ICON_DENO, line)
 
+    def test_project_segment_follows_language(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            (project / "Cargo.toml").write_text(
+                '[package]\nname = "demo"\nversion = "0.1.0"\n',
+                encoding="utf-8",
+            )
+            line = run_omp(
+                "primary",
+                shell="fish",
+                cwd=project,
+                env={"FISH__BIND_MODE": "insert"},
+                width=120,
+            ).splitlines()[0]
+            self.assertIn(f"{ICON_PROJECT} 0.1.0 demo", line)
+            self.assertLess(line.index(ICON_RUST), line.index(ICON_PROJECT))
+
     def test_letter_path_style(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory) / "home"
@@ -332,7 +350,7 @@ class OhMyPoshThemeTests(unittest.TestCase):
             (project / ".luajit").write_text("\n", encoding="utf-8")
             (project / "main.fnl").write_text("(print 1)\n", encoding="utf-8")
             (project / "Cargo.toml").write_text(
-                '[package]\nname = "x"\n', encoding="utf-8"
+                '[package]\nname = "x"\nversion = "0.1.0"\n', encoding="utf-8"
             )
             output = run_omp(
                 "primary",
@@ -351,6 +369,8 @@ class OhMyPoshThemeTests(unittest.TestCase):
             self.assertIn(f"{ICON_LUA} LuaJIT 2.1", output)
             self.assertIn(ICON_FENNEL, output)
             self.assertIn(ICON_RUST, output)
+            self.assertIn(f"{ICON_PROJECT} 0.1.0 x", output)
+            self.assertLess(output.index(ICON_RUST), output.index(ICON_PROJECT))
             self.assertIn("[I]", output)
 
     def test_context_segments(self) -> None:
