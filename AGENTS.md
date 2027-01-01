@@ -62,6 +62,25 @@ Integrate session branches without merge commits or their default
 4. After a fast-forward, verify linear history and remove the merged worktree
    and branch.
 
+## Git signing
+
+Every commit must carry a valid GPG signature.
+
+- Never disable signing for repository commits: no `--no-gpg-sign`, no
+  `-c commit.gpgsign=false`, and no null `GIT_CONFIG_GLOBAL` /
+  `GIT_CONFIG_NOSYSTEM` around real commits.
+- Never create commits through plumbing such as `git commit-tree`, squash
+  scripts, or history rewrites without `-S`; with `git filter-branch` use
+  `--commit-filter 'git commit-tree -S "$@"'`.
+- After every commit, amend, rebase, or filter-branch verify that
+  `git log --format=%G?` reports `G` for every new commit and that author and
+  committer are `Frestein <fresteinart@gmail.com>`.
+- These hooks enforce the policy: `check-commit-signing` checks the signing
+  configuration before committing, and `check-commit-signatures` rejects
+  unsigned commits before pushing. Do not bypass them.
+- If signing fails, stop and report the failure instead of creating an
+  unsigned commit.
+
 ## Chezmoi source state
 
 All changes are made in the source state only, never in deployed targets

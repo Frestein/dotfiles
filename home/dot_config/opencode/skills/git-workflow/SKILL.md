@@ -58,6 +58,21 @@ description: >-
   merged branch. Do not remove unmerged, dirty, or other sessions' worktrees
   and branches; leave them in place and report.
 
+## Signing
+
+- Every commit must be signed with a valid GPG signature.
+- Never use `--no-gpg-sign`, `-c commit.gpgsign=false`, or a null
+  `GIT_CONFIG_GLOBAL` / `GIT_CONFIG_NOSYSTEM` for repository commits.
+- Never create commits through plumbing such as `git commit-tree`, squash
+  scripts, or history rewrites without `-S`. With `git filter-branch`, use
+  `--commit-filter 'git commit-tree -S "$@"'`.
+- After every commit, amend, rebase, or filter-branch, verify with
+  `git log --format=%G?` that every new commit reports `G`, and check that
+  author and committer match the configured identity.
+- If signing fails, stop and report it instead of creating an unsigned
+  commit.
+- Do not bypass `pre-commit` signing checks or `pre-push` signature checks.
+
 ## History
 
 - Never rewrite published history without explicit user approval.

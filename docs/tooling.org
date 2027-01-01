@@ -114,7 +114,7 @@ The hook configuration below owns =prek.toml=; do not edit the generated file.
 #+begin_src toml :tangle ../prek.toml :noweb yes
 # Generated from docs/tooling.org - do not edit directly.
 
-default_install_hook_types = ["pre-commit", "commit-msg"]
+default_install_hook_types = ["pre-commit", "commit-msg", "pre-push"]
 
 [[repos]]
 repo = "https://github.com/compilerla/conventional-pre-commit"
@@ -164,6 +164,24 @@ name = "Check commit message width"
 entry = "python3 scripts/check-commit-body.py"
 language = "system"
 stages = ["commit-msg"]
+
+[[repos.hooks]]
+id = "check-commit-signing"
+name = "Check commit signing is enabled"
+entry = "python3 scripts/check-commit-signing.py"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+id = "check-commit-signatures"
+name = "Check pushed commits are signed"
+entry = "python3 scripts/check-commit-signatures.py"
+language = "system"
+stages = ["pre-push"]
+pass_filenames = false
+always_run = true
 
 [[repos.hooks]]
 id = "check-commit-body-tests"
