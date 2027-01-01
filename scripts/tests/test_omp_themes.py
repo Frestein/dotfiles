@@ -42,6 +42,7 @@ def run_omp(
     cwd: str | Path,
     extra: list[str] | None = None,
     env: dict[str, str] | None = None,
+    width: int = 120,
 ) -> str:
     result = subprocess.run(
         [
@@ -53,7 +54,7 @@ def run_omp(
             "--shell",
             shell,
             "--terminal-width",
-            "120",
+            str(width),
             "--pwd",
             str(cwd),
             "--plain",
@@ -174,7 +175,30 @@ class OhMyPoshThemeTests(unittest.TestCase):
                 env={"FISH__BIND_MODE": "insert"},
                 extra=["--status", "1", "--execution-time", "2500"],
             )
-            self.assertIn("[2.5s]", shown)
+            self.assertIn("[2s]", shown)
+            self.assertNotIn("2.5s", shown)
+
+    def test_narrow_terminal_hides_right_context(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            user = getpass.getuser()
+            narrow = run_omp(
+                "primary",
+                shell="bash",
+                cwd=directory,
+                extra=["--job-count", "2"],
+                width=30,
+            ).splitlines()
+            self.assertEqual(len(narrow), 2)
+            self.assertNotIn(f"[{user}]", narrow[0])
+            wide = run_omp(
+                "primary",
+                shell="bash",
+                cwd=directory,
+                extra=["--job-count", "2"],
+                width=80,
+            ).splitlines()
+            self.assertIn("󰦖 2", wide[0])
+            self.assertIn(f"[{user}]", wide[0])
 
 
 if __name__ == "__main__":

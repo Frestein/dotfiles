@@ -134,4 +134,4 @@ template = "<#665C54>[</>{{ .FormattedMs }}<#665C54>]</> "
 
 [blocks.segments.properties]
 threshold = 2000
-style = "austin"
+style = "round"
