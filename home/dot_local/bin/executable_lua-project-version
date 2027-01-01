@@ -7,6 +7,7 @@ set -eu
 dir=$(pwd -P)
 home=${HOME:-/}
 marker=
+lua_minor=
 
 while :; do
     if [ -r "$dir/.luarc.json" ]; then
@@ -15,8 +16,16 @@ while :; do
                 "$dir/.luarc.json" | head -n 1
         )
         case $runtime in
-            LuaJIT*) marker=luajit; break ;;
-            Lua*) marker=lua; break ;;
+            LuaJIT*)
+                marker=luajit
+                break
+                ;;
+            Lua*)
+                marker=lua
+                lua_minor=$(printf '%s\n' "$runtime" |
+                    sed -n 's/^Lua[[:space:]]*\([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
+                break
+                ;;
         esac
     fi
     if [ -e "$dir/.luajit" ]; then
@@ -38,11 +47,21 @@ while :; do
 done
 
 print_lua() {
-    if ! command -v lua >/dev/null 2>&1; then
+    command_name=${1:-lua}
+    expected=${2:-}
+    if ! command -v "$command_name" >/dev/null 2>&1; then
         return 1
     fi
-    version=$(lua -v 2>&1 | sed -n 's/^Lua \([0-9][0-9.]*\).*/\1/p' | head -n 1)
+    version=$("$command_name" -v 2>&1 |
+        sed -n 's/^Lua \([0-9][0-9.]*\).*/\1/p' |
+        head -n 1)
     [ -n "$version" ] || return 1
+    if [ -n "$expected" ]; then
+        case $version in
+            "$expected" | "$expected".*) ;;
+            *) return 1 ;;
+        esac
+    fi
     printf 'Lua %s\n' "$version"
 }
 
@@ -57,8 +76,10 @@ print_luajit() {
     printf 'LuaJIT %s\n' "$version"
 }
 
-case $marker in
-    luajit) print_luajit || print_lua ;;
-    lua) print_lua || print_luajit ;;
-    *) print_lua || print_luajit ;;
-esac
+if [ "$marker" = luajit ]; then
+    print_luajit || print_lua
+elif [ -n "$lua_minor" ]; then
+    print_lua "lua$lua_minor" "$lua_minor" || print_lua lua "$lua_minor"
+else
+    print_lua || print_luajit
+fi

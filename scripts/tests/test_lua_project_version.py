@@ -54,7 +54,27 @@ class LuaProjectVersionTests(unittest.TestCase):
             '{\n  "runtime.version": "Lua 5.5"\n}\n',
             encoding="utf-8",
         )
-        self.assertRegex(self.version(lua), r"^Lua \d+\.\d+\.\d+$")
+        self.assertRegex(self.version(lua), r"^Lua 5\.5\.\d+$")
+
+    @unittest.skipUnless(shutil.which("lua5.4"), "lua5.4 is required")
+    def test_luarc_lua54_runtime(self) -> None:
+        project = self.root / "lua54-project"
+        project.mkdir()
+        (project / ".luarc.json").write_text(
+            '{\n  "runtime.version": "Lua 5.4"\n}\n',
+            encoding="utf-8",
+        )
+        self.assertRegex(self.version(project), r"^Lua 5\.4\.\d+$")
+
+    @unittest.skipUnless(shutil.which("lua5.1"), "lua5.1 is required")
+    def test_luarc_lua51_runtime(self) -> None:
+        project = self.root / "lua51-project"
+        project.mkdir()
+        (project / ".luarc.json").write_text(
+            '{\n  "runtime.version": "Lua 5.1"\n}\n',
+            encoding="utf-8",
+        )
+        self.assertRegex(self.version(project), r"^Lua 5\.1\.\d+$")
 
     def test_luajit_marker_and_nested_directory(self) -> None:
         project = self.root / "marked"
