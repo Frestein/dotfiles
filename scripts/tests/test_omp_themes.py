@@ -290,6 +290,22 @@ class OhMyPoshThemeTests(unittest.TestCase):
                         self.assertNotIn(ICON_NODE, line)
                         self.assertNotIn(ICON_DENO, line)
 
+    def test_letter_path_style(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory) / "home"
+            project = (
+                home / ".local" / "share" / "chezmoi" / "home" / "dot_config" / "nvim"
+            )
+            project.mkdir(parents=True)
+            line = run_omp(
+                "primary",
+                shell="fish",
+                cwd=project,
+                env={"FISH__BIND_MODE": "insert", "HOME": str(home)},
+                width=120,
+            ).splitlines()[0]
+            self.assertIn("~/.l/s/c/h/d/nvim", line)
+
     def test_context_segments(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             line = run_omp(

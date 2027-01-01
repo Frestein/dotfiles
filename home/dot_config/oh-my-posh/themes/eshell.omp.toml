@@ -18,7 +18,7 @@ foreground = "#B8BB26"
 template = "<#665C54>[</> {{ .Path }}<#665C54>]</>"
 
 [blocks.segments.properties]
-style = "agnoster_short"
+style = "letter"
 
 # --- Git ---------------------------------------------------------------------
 [[blocks.segments]]
