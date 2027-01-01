@@ -88,7 +88,11 @@ fetch_version = false
 type = "session"
 style = "plain"
 foreground = "#98971A"
-template = '{{ if eq .Shell "bash" }} <#665C54>[</>{{ .UserName }}<#665C54>]</>{{ end }}'
+foreground_templates = [
+  "{{ if .Root }}#FB4934{{ end }}",
+  "{{ if .SSHSession }}#FABD2F{{ end }}",
+]
+template = '{{ if eq .Shell "bash" }} <#665C54>[</>{{ .UserName }}{{ if .SSHSession }}@{{ .HostName }}{{ end }}<#665C54>]</>{{ end }}'
 
 # =============================================================================
 # Bottom line (Mode and status)
@@ -143,4 +147,8 @@ alignment = "right"
 type = "session"
 style = "plain"
 foreground = "#98971A"
-template = "<#665C54>[</>{{ .UserName }}<#665C54>]</>"
+foreground_templates = [
+  "{{ if .Root }}#FB4934{{ end }}",
+  "{{ if .SSHSession }}#FABD2F{{ end }}",
+]
+template = "<#665C54>[</>{{ .UserName }}{{ if .SSHSession }}@{{ .HostName }}{{ end }}<#665C54>]</>"
