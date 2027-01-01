@@ -25,10 +25,12 @@ style = "agnoster_short"
 type = "git"
 style = "plain"
 foreground = "#83A598"
-template = "  <#665C54>[</>{{ .UpstreamIcon }}{{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}<#665C54>]</>"
+template = "  <#665C54>[</>{{ .UpstreamIcon }}{{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} <#D79921>󱇨 {{ add .Working.Modified .Working.Added .Working.Deleted .Working.Untracked .Working.Moved .Working.Unmerged .Working.Conflicted .Working.Missing .Working.Clean .Working.Ignored }}</>{{ end }}{{ if .Staging.Changed }} <#B8BB26>󰸩 {{ add .Staging.Modified .Staging.Added .Staging.Deleted .Staging.Untracked .Staging.Moved .Staging.Unmerged .Staging.Conflicted .Staging.Missing .Staging.Clean .Staging.Ignored }}</>{{ end }}{{ if gt .StashCount 0 }} <#D3869B>󱈎 {{ .StashCount }}</>{{ end }}{{ if gt .WorktreeCount 0 }} <#8EC07C>󱏒 {{ .WorktreeCount }}</>{{ end }}<#665C54>]</>"
 
 [blocks.segments.properties]
 branch_icon = " "
+branch_ahead_icon = "↑ "
+branch_behind_icon = "↓ "
 branch_identical_icon = ""
 branch_gone_icon = ""
 fetch_status = true
