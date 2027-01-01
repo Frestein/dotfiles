@@ -825,6 +825,10 @@ the variable `message-log-max'."
                (duration (max 0 (round (* 1000
                                           (or fr/eshell--omp-last-command-duration
                                               0)))))
+               (jobs (cl-count-if
+                      #'cdr
+                      (and (boundp 'eshell-process-list)
+                           (symbol-value 'eshell-process-list))))
                (process-environment
                 (cons (concat "POSH_VI_MODE=" mode)
                       (cl-remove-if (lambda (entry)
@@ -836,6 +840,7 @@ the variable `message-log-max'."
                            "--pwd" (directory-file-name default-directory)
                            "--status" (number-to-string status)
                            "--execution-time" (number-to-string duration)
+                           "--job-count" (number-to-string jobs)
                            "--terminal-width" (number-to-string width))))
           (with-temp-buffer
             (let* ((coding-system-for-read 'utf-8-unix)

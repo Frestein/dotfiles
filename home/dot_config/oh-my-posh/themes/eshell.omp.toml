@@ -85,6 +85,12 @@ template = "  <#665C54>[</> {{ if eq .Error \"NO VERSION\" }}<#928374>?</>{{ 
 [blocks.segments.properties]
 fetch_version = false
 
+# --- Jobs --------------------------------------------------------------------
+[[blocks.segments]]
+type = "text"
+style = "plain"
+template = "{{ if gt .Jobs 0 }}  <#665C54>[</><#D79921>󰦖 {{ .Jobs }}</><#665C54>]</>{{ end }}"
+
 # --- User --------------------------------------------------------------------
 [[blocks.segments]]
 type = "session"
